@@ -31,16 +31,16 @@ export const STAGES: Stage[] = [
 	{
 		id: "stage-4",
 		number: 4,
-		title: "Investing & Retirement",
-		ageRange: "Ages 22–30",
-		summary: "Capture free 401(k) matches, compare Roth vs. Traditional, and let time + low fees compound.",
+		title: "Big Purchases: Cars, Insurance & Homes",
+		ageRange: "Ages 22–32",
+		summary: "See the real 6-year cost of cars, avoid insurance gaps, and run honest rent-vs-buy math.",
 	},
 	{
 		id: "stage-5",
 		number: 5,
-		title: "Big Purchases: Cars, Insurance & Homes",
+		title: "Investing & Retirement",
 		ageRange: "Ages 24–35",
-		summary: "See the real 6-year cost of cars, avoid insurance gaps, and run honest rent-vs-buy math.",
+		summary: "Capture free 401(k) matches, compare Roth vs. Traditional, and let time + low fees compound.",
 	},
 	{
 		id: "stage-6",

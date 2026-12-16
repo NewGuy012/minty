@@ -27,13 +27,43 @@ export const STAGE_6_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "To build life-changing money quickly, you have to put half your savings into high-upside crypto.",
-			reality:
-				"A -75% crash on a 50% allocation turns $100k into $62.5k while a 5% cap limits the same crash to a minor $3.75k scratch—and steady index compounding reliably builds real wealth without blow-up risk.",
-		},
+		myths: [
+			{
+				myth: "To build life-changing money quickly, you have to put half your savings into high-upside crypto.",
+				reality:
+					"A -75% crash on a 50% allocation turns $100k into $62.5k while a 5% cap limits the same crash to a minor $3.75k scratch—and steady index compounding reliably builds real wealth without blow-up risk.",
+			},
+			{
+				myth: "If a coin drops 80%, it only needs an 80% bounce to get back to break-even.",
+				reality:
+					"Losses hurt asymmetrically: an -80% crash turns $10,000 into $2,000, which requires a +400% gain just to get back to $10,000.",
+			},
+			{
+				myth: "Every dip in a speculative token or meme stock is guaranteed to bounce back eventually.",
+				reality:
+					"Unlike broad stock [[Index Fund|index-fund]] baskets backed by corporate earnings, individual tokens and hype stocks regularly fade 90%–99% and never revisit prior highs.",
+			},
+		],
+		faqs: [
+			{
+				question: "Should I buy any crypto or speculative assets before having an emergency fund?",
+				answer:
+					"No—build your liquid [[Emergency Fund|emergency-fund]] and capture your full 401(k) [[Employer Match|employer-match]] first so short-term [[Volatility|volatility]] never forces you to sell at a loss to pay rent.",
+			},
+			{
+				question: "What does disciplined position sizing look like if I still want exposure?",
+				answer:
+					"Cap speculative assets at 0%–5% of your total portfolio using [[Position Sizing|position-sizing]], treat the money as 100% loseable, and trim back to 5% if a surge pushes it to 15%–20%.",
+			},
+			{
+				question: "How are crypto gains and trades taxed in the US?",
+				answer:
+					"The IRS taxes crypto like property—selling for cash, swapping one coin for another, or spending appreciated coins triggers taxable capital gains or losses.",
+			},
+		],
 		scenario: {
 			prompt: "You have $20,000 invested plus $400/month over 5 years. Test 0%, 5%, and 50% speculative crypto allocations across market regimes:",
+			primerChoiceId: "yolo-50",
 			choices: [
 				{
 					id: "zero-core",

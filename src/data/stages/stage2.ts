@@ -39,11 +39,40 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "8% interest means earning 8% of my starting deposit every year—basically a straight line.",
-			reality:
-				"With [[Compound Interest|compound-interest]], year 20 earns 8% on your entire accumulated balance, not just year 1's deposit—producing more than double what [[Simple Interest|simple-interest]] earns over 25 years.",
-		},
+		myths: [
+			{
+				myth: "8% interest means earning 8% of my starting deposit every year—basically a straight line.",
+				reality:
+					"With [[Compound Interest|compound-interest]], year 20 earns 8% on your entire accumulated balance, not just year 1's deposit—producing more than double what [[Simple Interest|simple-interest]] earns over 25 years.",
+			},
+			{
+				myth: "APR and APY are just different words for the exact same annual percentage rate.",
+				reality:
+					"[[APR|apr]] excludes intra-year compounding while [[APY|apy]] includes it—so a credit card charging 24% APR compounded daily actually costs roughly 27.1% APY over a year.",
+			},
+			{
+				myth: "You need tens of thousands of dollars before compound interest actually matters.",
+				reality:
+					"Time does the heavy lifting: $150/month compounded at 8% beats large late lump sums because early dollars get multiple doubling cycles.",
+			},
+		],
+		faqs: [
+			{
+				question: "How does the Rule of 72 work with compound interest?",
+				answer:
+					"Divide 72 by your annual return percentage to estimate how many years it takes to double your money—at 8%, money doubles roughly every 9 years (72 ÷ 8 = 9).",
+			},
+			{
+				question: "Why do savings accounts advertise APY while loans advertise APR?",
+				answer:
+					"Banks advertise [[APY|apy]] on savings because compounding makes the yield look higher, while lenders highlight [[APR|apr]] on credit cards and loans because it looks lower than the effective compounded cost.",
+			},
+			{
+				question: "Do student loans and auto loans use simple or compound interest?",
+				answer:
+					"Most federal student loans and standard auto loans accrue simple daily interest on unpaid principal—whereas unpaid credit card interest capitalizes into the balance and compounds rapidly.",
+			},
+		],
 		scenario: {
 			prompt: "You put $5,000 to work (plus $150/month) at 8%. Compare simple interest vs monthly compounding:",
 			choices: [
@@ -156,13 +185,43 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Store '0% interest for 12 months' cards only charge interest on whatever tiny balance is left at month 13.",
-			reality:
-				"Most retail promo cards use [[Deferred Interest|deferred-interest]]: miss the payoff deadline by $1 or one late day and the lender adds retroactive interest from day one on the original purchase amount.",
-		},
+		myths: [
+			{
+				myth: "Store '0% interest for 12 months' cards only charge interest on whatever tiny balance is left at month 13.",
+				reality:
+					"Most retail promo cards use [[Deferred Interest|deferred-interest]]: miss the payoff deadline by $1 or one late day and the lender adds retroactive interest from day one on the original purchase amount.",
+			},
+			{
+				myth: "Making the minimum payment on time protects me from building bigger debt.",
+				reality:
+					"Paying only the [[Minimum Payment|minimum-payment]] stretches a $3,000 furniture purchase over nearly 6 years and adds ~$2,600+ in interest—and if the payment doesn't cover monthly interest, the balance actually grows.",
+			},
+			{
+				myth: "Using four Buy Now, Pay Later plans instead of a credit card has zero financial risk.",
+				reality:
+					"Stacking multiple [[BNPL|bnpl]] schedules hides total monthly obligations, triggers late fees or overdrafts on autopay, and offers weaker dispute protection than paying a credit card in full.",
+			},
+		],
+		faqs: [
+			{
+				question: "If I pay my statement balance in full every month, do I owe any credit card interest?",
+				answer:
+					"No—paying your full [[Statement Balance|statement-balance]] by the due date preserves your grace period, so you pay $0 interest while keeping fraud protections and rewards.",
+			},
+			{
+				question: "How can I tell a true 0% intro APR card apart from deferred interest?",
+				answer:
+					"Look for the words 'if not paid in full within X months, interest will be charged from the purchase date'—that phrase signals [[Deferred Interest|deferred-interest]].",
+			},
+			{
+				question: "What happens if I miss one payment on a 0% promo?",
+				answer:
+					"Many card issuers immediately cancel the promo rate, apply a ~29% penalty APR, and—on store deferred-interest promos—bill every cent of back-interest accrued since day one.",
+			},
+		],
 		scenario: {
 			prompt: "You buy $3,000 of furniture & gear on a 24% APR card (or a 12-month deferred-interest promo). Choose your payoff plan:",
+			primerChoiceId: "min-payment",
 			choices: [
 				{
 					id: "pay-full",
@@ -332,11 +391,40 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Carrying a small unpaid balance on my credit card each month helps build my credit score faster.",
-			reality:
-				"False! Paying the full statement balance on time every month builds maximum score with $0 interest—carrying a balance only burns money and raises [[Credit Utilization|credit-utilization]].",
-		},
+		myths: [
+			{
+				myth: "Carrying a small unpaid balance on my credit card each month helps build my credit score faster.",
+				reality:
+					"False! Paying the full statement balance on time every month builds maximum score with $0 interest—carrying a balance only burns money and raises [[Credit Utilization|credit-utilization]].",
+			},
+			{
+				myth: "Checking my own credit score lowers it because it counts as a hard inquiry.",
+				reality:
+					"Checking your own credit report or score is a soft pull with zero score impact; only applying for new loans or credit cards creates a [[Hard Inquiry|hard-inquiry]].",
+			},
+			{
+				myth: "Earning a high salary automatically gives you an 800 credit score.",
+				reality:
+					"Income is not even part of the [[Credit Score (FICO)|credit-score]] formula—a high earner with missed payments or maxed-out cards can sit below 620 while a frugal grad hits 780+.",
+			},
+		],
+		faqs: [
+			{
+				question: "How fast can paying down card balances raise my credit score?",
+				answer:
+					"[[Credit Utilization|credit-utilization]] resets every billing cycle with no memory—paying a card from 80% down to under 10% before the statement date can jump your score within 30 days.",
+			},
+			{
+				question: "Should I close my oldest credit card once I stop using it?",
+				answer:
+					"If it has no annual fee, keep it open with a tiny recurring bill on autopay—closing it shrinks total available credit (spiking utilization) and eventually drops your account history length.",
+			},
+			{
+				question: "How many points matter between a 660 score and a 760 score?",
+				answer:
+					"On a $320,000 30-year mortgage and $24,000 auto loan, jumping from subprime/fair to the 760+ prime tier routinely saves $40,000–$80,000+ in lifetime interest.",
+			},
+		],
 		scenario: {
 			prompt: "Compare how different credit habits translate into your FICO score and borrowing rates:",
 			choices: [
@@ -455,13 +543,43 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
-			reality:
-				"Federal loans include fixed rates, income-driven repayment caps, and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
-		},
+		myths: [
+			{
+				myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
+				reality:
+					"Federal loans include fixed rates, income-driven repayment caps, and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
+			},
+			{
+				myth: "Employers care way more about which name-brand private school you attended than your major or skills.",
+				reality:
+					"Beyond a tiny slice of Wall Street or elite consulting pipelines, starting pay tracks your field, internships, and portfolio far more than whether your degree started at community college.",
+			},
+			{
+				myth: "Submitting the FAFSA is pointless unless your family makes very low income.",
+				reality:
+					"Many colleges require the [[FAFSA|fafsa]] even for merit aid, work-study, and low-rate federal student loans—leaving it blank forfeits options automatically.",
+			},
+		],
+		faqs: [
+			{
+				question: "What is a safe rule of thumb for how much to borrow for a degree?",
+				answer:
+					"Keep total student debt at graduation below your realistic first-year starting salary so standard 10-year loan payments stay around 10%–12% of gross pay.",
+			},
+			{
+				question: "What's the difference between subsidized and unsubsidized federal loans?",
+				answer:
+					"On a [[Subsidized Federal Loan|subsidized-loan]], the government pays interest while you're enrolled at least half-time; unsubsidized loans accrue interest from the day funds disburse.",
+			},
+			{
+				question: "Does transferring from community college show up negatively on a diploma?",
+				answer:
+					"No—your final bachelor's diploma comes solely from the 4-year university you graduate from, identical to classmates who paid 4 years of university tuition.",
+			},
+		],
 		scenario: {
 			prompt: "Compare three degree paths for a bachelor's degree—plus federal vs. private loan rates:",
+			primerChoiceId: "in-state",
 			choices: [
 				{
 					id: "cc-transfer",

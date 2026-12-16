@@ -149,7 +149,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 		showingAlt && result?.alternateChart ? result.alternateChart.chart : result?.chart;
 
 	return (
-		<section className="scenario-box" aria-labelledby="scenario-heading">
+		<section id="scenario-lab" className="scenario-box" aria-labelledby="scenario-heading">
 			<div className="scenario-top">
 				<span className="pill pill-mint">Interactive Decision Lab</span>
 				<h2 id="scenario-heading" className="scenario-prompt">

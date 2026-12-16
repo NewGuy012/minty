@@ -124,6 +124,7 @@ export interface ScenarioResult {
 
 export interface ScenarioSpec {
 	prompt: string;
+	primerChoiceId?: string;
 	choices: ScenarioChoice[];
 	controls: ScenarioControl[];
 	evaluate: (choiceId: string, inputs: ScenarioInputs) => ScenarioResult;
@@ -136,6 +137,16 @@ export interface QuickCheckQuestion {
 	explanation: string;
 }
 
+export interface MythItem {
+	myth: string;
+	reality: string;
+}
+
+export interface FaqItem {
+	question: string;
+	answer: string;
+}
+
 export interface Lesson {
 	slug: string;
 	number: number;
@@ -144,10 +155,8 @@ export interface Lesson {
 	subtitle: string;
 	readMinutes: number;
 	sections: LessonSection[];
-	myth: {
-		myth: string;
-		reality: string;
-	};
+	myths: MythItem[];
+	faqs: FaqItem[];
 	scenario: ScenarioSpec;
 	quickCheck: QuickCheckQuestion[];
 }

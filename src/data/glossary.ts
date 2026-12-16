@@ -257,69 +257,11 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 
 	// Stage 4
 	{
-		id: "401k",
-		term: "401(k) Plan",
-		short: "A workplace retirement account letting you invest directly from paychecks, up to $24,500 in 2026.",
-		example: "Contributing 5% on $60,000 puts $3,000 into investments—and lowers taxable pay if Traditional.",
-		stageId: "stage-4",
-		lessonSlug: "401k-match-roth-ira",
-	},
-	{
-		id: "employer-match",
-		term: "Employer Match",
-		short: "Free extra money your employer deposits into your 401(k) when you contribute—an instant 100% return.",
-		example: "A 5% match on $60,000 gives you $3,000/yr of free wealth you lose if you contribute 0%.",
-		stageId: "stage-4",
-		lessonSlug: "401k-match-roth-ira",
-	},
-	{
-		id: "roth-ira",
-		term: "Roth IRA",
-		short: "A personal retirement account ($7,500 limit in 2026) funded with after-tax cash that grows tax-free forever.",
-		example: "Invest $5,000 in a Roth at 23 and decades of growth come out 100% tax-free in retirement.",
-		stageId: "stage-4",
-		lessonSlug: "401k-match-roth-ira",
-	},
-	{
-		id: "index-fund",
-		term: "Index Fund",
-		short: "A single low-cost fund holding hundreds or thousands of companies automatically tracking the market.",
-		example: "An S&P 500 or total-market ETF gives instant diversification for ~0.03%–0.05% per year.",
-		stageId: "stage-4",
-		lessonSlug: "investing-stocks-index-funds",
-	},
-	{
-		id: "expense-ratio",
-		term: "Expense Ratio",
-		short: "The annual fee percentage deducted automatically from an investment fund's assets.",
-		example: "Paying 1.00% instead of 0.04% on $400/mo over 30 years quietly drains over $90,000.",
-		stageId: "stage-4",
-		lessonSlug: "investing-stocks-index-funds",
-	},
-	{
-		id: "diversification",
-		term: "Diversification",
-		short: "Spreading money across many businesses and sectors so one company failing can't wipe you out.",
-		example: "Owning 500 companies beats betting half your savings on one trendy ticker.",
-		stageId: "stage-4",
-		lessonSlug: "investing-stocks-index-funds",
-	},
-	{
-		id: "four-percent-rule",
-		term: "4% Withdrawal Rule",
-		short: "A retirement guideline suggesting a diversified portfolio can support ~4% initial annual spending.",
-		example: "A $1,000,000 nest egg supports roughly $40,000/year before inflation adjustments.",
-		stageId: "stage-4",
-		lessonSlug: "retirement-starting-early",
-	},
-
-	// Stage 5
-	{
 		id: "depreciation",
 		term: "Depreciation",
 		short: "The steady drop in an asset's resale value over time—steepest in the first 3 years of a new car.",
 		example: "A $36,000 new car commonly loses $12,000+ of value in its first 36 months.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "cars-lease-vs-buy",
 	},
 	{
@@ -327,7 +269,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Auto Lease",
 		short: "A multi-year car rental with mileage caps and return fees where you build zero equity at the end.",
 		example: "Two consecutive 3-year leases leave you paying $30k+ with no car owned in year 6.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "cars-lease-vs-buy",
 	},
 	{
@@ -335,7 +277,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Liability Coverage",
 		short: "Insurance paying for injuries and property damage you cause to others—your wages can be garnished if too low.",
 		example: "State minimum $15k property coverage leaves you personally owing $35k if you total a $50k SUV.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "auto-insurance",
 	},
 	{
@@ -343,7 +285,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Insurance Deductible",
 		short: "The upfront amount you pay out of pocket on a claim before your insurer covers the rest.",
 		example: "Raising a collision deductible from $500 to $1,000 lowers premiums if you have emergency cash.",
-	stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "auto-insurance",
 	},
 	{
@@ -351,7 +293,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Home Equity",
 		short: "Your home's market value minus whatever mortgage principal you still owe.",
 		example: "A $420,000 house with a $280,000 loan gives you $140,000 in equity.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "rent-vs-buy-home",
 	},
 	{
@@ -359,7 +301,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Closing Costs",
 		short: "Upfront lender, appraisal, title, and agent fees when buying (2–5%) or selling (5–6%) a home.",
 		example: "Selling a house after 2 years often loses money because closing friction eats early appreciation.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "rent-vs-buy-home",
 	},
 	{
@@ -367,7 +309,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Amortization",
 		short: "Paying off a loan in fixed installments where early payments go mostly to interest and later ones to principal.",
 		example: "Month 1 of a $300k 6.5% mortgage puts $1,625 to interest and only $271 toward principal.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "mortgages-amortization",
 	},
 	{
@@ -375,7 +317,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "PMI (Private Mortgage Insurance)",
 		short: "An extra monthly fee lenders charge when your down payment is under 20%, protecting the lender—not you.",
 		example: "Putting 5% down instead of 20% can add $150–$250/mo in PMI until equity reaches 22%.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "mortgages-amortization",
 	},
 	{
@@ -383,7 +325,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Property Tax",
 		short: "An annual local tax based on assessed home value funding public schools, fire departments, and roads.",
 		example: "At 2.2%, a $400,000 home owes $8,800/year ($733/mo) in property taxes—forever, even after payoff.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "property-tax",
 	},
 	{
@@ -391,8 +333,66 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Escrow Account",
 		short: "A monthly reserve collected with your mortgage payment so your lender pays property tax and home insurance bills.",
 		example: "When county property taxes jump, your monthly escrow portion automatically increases too.",
-		stageId: "stage-5",
+		stageId: "stage-4",
 		lessonSlug: "property-tax",
+	},
+
+	// Stage 5
+	{
+		id: "401k",
+		term: "401(k) Plan",
+		short: "A workplace retirement account letting you invest directly from paychecks, up to $24,500 in 2026.",
+		example: "Contributing 5% on $60,000 puts $3,000 into investments—and lowers taxable pay if Traditional.",
+		stageId: "stage-5",
+		lessonSlug: "401k-match-roth-ira",
+	},
+	{
+		id: "employer-match",
+		term: "Employer Match",
+		short: "Free extra money your employer deposits into your 401(k) when you contribute—an instant 100% return.",
+		example: "A 5% match on $60,000 gives you $3,000/yr of free wealth you lose if you contribute 0%.",
+		stageId: "stage-5",
+		lessonSlug: "401k-match-roth-ira",
+	},
+	{
+		id: "roth-ira",
+		term: "Roth IRA",
+		short: "A personal retirement account ($7,500 limit in 2026) funded with after-tax cash that grows tax-free forever.",
+		example: "Invest $5,000 in a Roth at 23 and decades of growth come out 100% tax-free in retirement.",
+		stageId: "stage-5",
+		lessonSlug: "401k-match-roth-ira",
+	},
+	{
+		id: "index-fund",
+		term: "Index Fund",
+		short: "A single low-cost fund holding hundreds or thousands of companies automatically tracking the market.",
+		example: "An S&P 500 or total-market ETF gives instant diversification for ~0.03%–0.05% per year.",
+		stageId: "stage-5",
+		lessonSlug: "investing-stocks-index-funds",
+	},
+	{
+		id: "expense-ratio",
+		term: "Expense Ratio",
+		short: "The annual fee percentage deducted automatically from an investment fund's assets.",
+		example: "Paying 1.00% instead of 0.04% on $400/mo over 30 years quietly drains over $90,000.",
+		stageId: "stage-5",
+		lessonSlug: "investing-stocks-index-funds",
+	},
+	{
+		id: "diversification",
+		term: "Diversification",
+		short: "Spreading money across many businesses and sectors so one company failing can't wipe you out.",
+		example: "Owning 500 companies beats betting half your savings on one trendy ticker.",
+		stageId: "stage-5",
+		lessonSlug: "investing-stocks-index-funds",
+	},
+	{
+		id: "four-percent-rule",
+		term: "4% Withdrawal Rule",
+		short: "A retirement guideline suggesting a diversified portfolio can support ~4% initial annual spending.",
+		example: "A $1,000,000 nest egg supports roughly $40,000/year before inflation adjustments.",
+		stageId: "stage-5",
+		lessonSlug: "retirement-starting-early",
 	},
 
 	// Stage 6

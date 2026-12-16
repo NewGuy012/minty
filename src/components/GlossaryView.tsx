@@ -85,37 +85,57 @@ export function GlossaryView({
 			{filtered.length === 0 ? (
 				<div className="empty-state">No glossary terms matched "{query}".</div>
 			) : (
-				<div className="glossary-grid">
-					{filtered.map((term) => {
-						const stage = STAGE_BY_ID.get(term.stageId);
-						const lesson = LESSON_BY_SLUG.get(term.lessonSlug);
-						const isHighlighted = term.id === activeTargetId;
-						return (
-							<article
-								key={term.id}
-								id={`term-${term.id}`}
-								className={`glossary-card${isHighlighted ? " is-highlighted" : ""}`}
-							>
-								<div className="glossary-card-top">
-									<h2 className="glossary-term">{term.term}</h2>
-									<span className="pill pill-neutral">Stage {stage?.number}</span>
-								</div>
-								<p className="glossary-short">{term.short}</p>
-								<p className="glossary-example">
-									<strong>Example:</strong> {term.example}
-								</p>
-								{lesson ? (
-									<AppLink
-										to={`/lesson/${lesson.slug}`}
-										className="glossary-jump"
-										onNavigate={onNavigate}
+				<div className="glossary-table-wrap">
+					<table className="glossary-table">
+						<thead>
+							<tr>
+								<th scope="col">Term</th>
+								<th scope="col">Stage</th>
+								<th scope="col">Definition &amp; Example</th>
+								<th scope="col">Lesson</th>
+							</tr>
+						</thead>
+						<tbody>
+							{filtered.map((term) => {
+								const stage = STAGE_BY_ID.get(term.stageId);
+								const lesson = LESSON_BY_SLUG.get(term.lessonSlug);
+								const isHighlighted = term.id === activeTargetId;
+								return (
+									<tr
+										key={term.id}
+										id={`term-${term.id}`}
+										className={isHighlighted ? "is-highlighted" : undefined}
 									>
-										Explore in #{lesson.number}: {lesson.title} →
-									</AppLink>
-								) : null}
-							</article>
-						);
-					})}
+										<td className="glossary-cell-term">
+											<strong className="glossary-term">{term.term}</strong>
+										</td>
+										<td className="glossary-cell-stage">
+											<span className="pill pill-neutral glossary-stage-pill">
+												Stage {stage?.number}
+											</span>
+										</td>
+										<td className="glossary-cell-def">
+											<p className="glossary-short">{term.short}</p>
+											<p className="glossary-example">
+												<strong>Example:</strong> {term.example}
+											</p>
+										</td>
+										<td className="glossary-cell-lesson">
+											{lesson ? (
+												<AppLink
+													to={`/lesson/${lesson.slug}`}
+													className="glossary-jump"
+													onNavigate={onNavigate}
+												>
+													#{lesson.number}: {lesson.title} →
+												</AppLink>
+											) : null}
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
 				</div>
 			)}
 		</div>

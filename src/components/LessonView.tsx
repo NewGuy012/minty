@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { LESSONS, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
-import type { Lesson } from "../data/types.ts";
+import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
+import { ChartRenderer } from "./Charts.tsx";
 import { RichText } from "./RichText.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 
@@ -18,12 +19,16 @@ interface LessonViewProps {
 function LessonArticle({
 	lesson,
 	isCompleted,
+	showSidebarButton,
+	onShowSidebar,
 	onNavigate,
 	onToggleComplete,
 	onMarkComplete,
 }: {
 	lesson: Lesson;
 	isCompleted: boolean;
+	showSidebarButton: boolean;
+	onShowSidebar: () => void;
 	onNavigate: (path: string) => void;
 	onToggleComplete: (slug: string) => void;
 	onMarkComplete: (slug: string) => void;
@@ -34,6 +39,19 @@ function LessonArticle({
 	const currentIndex = LESSONS.findIndex((item) => item.slug === lesson.slug);
 	const prevLesson = currentIndex > 0 ? LESSONS[currentIndex - 1] : undefined;
 	const nextLesson = currentIndex >= 0 && currentIndex < LESSONS.length - 1 ? LESSONS[currentIndex + 1] : undefined;
+	const primerChoice =
+		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
+		lesson.scenario.choices[0];
+	const primerResult = useMemo(
+		() =>
+			primerChoice
+				? lesson.scenario.evaluate(
+						primerChoice.id,
+						normalizeScenarioInputs(lesson.scenario.controls, primerChoice.defaults),
+					)
+				: null,
+		[lesson.scenario, primerChoice],
+	);
 
 	const handleAnswer = (qIdx: number, optIdx: number, correctIdx: number) => {
 		setAnswers((prev) => {
@@ -49,6 +67,22 @@ function LessonArticle({
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
+				{showSidebarButton ? (
+					<>
+						<button
+							type="button"
+							className="btn-sidebar-reopen"
+							aria-controls="lesson-sidebar"
+							aria-expanded={false}
+							onClick={onShowSidebar}
+						>
+							Curriculum ({lesson.number}/{LESSONS.length}) »
+						</button>
+						<span className="desktop-only-sep" aria-hidden="true">
+							·
+						</span>
+					</>
+				) : null}
 				<AppLink to="/" className="link-crumb" onNavigate={onNavigate}>
 					All 20 Decisions
 				</AppLink>
@@ -72,6 +106,23 @@ function LessonArticle({
 					Tip: Click any <span className="term-hint-sample">underlined term</span> for a quick plain-English definition.
 				</p>
 			</header>
+
+			{primerResult ? (
+				<section className="lesson-primer" aria-labelledby="lesson-primer-heading">
+					<div className="primer-head">
+						<div className="primer-title-wrap">
+							<span className="pill pill-mint">At a Glance</span>
+							<h2 id="lesson-primer-heading" className="primer-title">
+								{primerResult.verdictTitle}
+							</h2>
+						</div>
+						<a href="#scenario-lab" className="primer-jump">
+							Interactive Lab ↓
+						</a>
+					</div>
+					<ChartRenderer spec={primerResult.chart} />
+				</section>
+			) : null}
 
 			<div className="lesson-sections">
 				{lesson.sections.map((section) => (
@@ -126,15 +177,48 @@ function LessonArticle({
 				</section>
 			) : null}
 
-			<aside className="myth-card" aria-label="Common money myth">
-				<span className="myth-label">Myth vs. Reality</span>
-				<p className="myth-claim">"{lesson.myth.myth}"</p>
-				<p className="myth-reality">
-					<RichText text={lesson.myth.reality} onNavigate={onNavigate} />
-				</p>
+			<aside className="myth-card" aria-labelledby="common-myths-title">
+				<div className="myth-card-head">
+					<span className="myth-label">Myth vs. Reality</span>
+					<h2 id="common-myths-title" className="myths-heading">
+						Common Money Myths
+					</h2>
+				</div>
+				<div className="myth-list">
+					{lesson.myths.map((item) => (
+						<div key={item.myth} className="myth-item">
+							<p className="myth-claim">"{item.myth}"</p>
+							<p className="myth-reality">
+								<RichText text={item.reality} onNavigate={onNavigate} />
+							</p>
+						</div>
+					))}
+				</div>
 			</aside>
 
 			<ScenarioPlayer key={lesson.slug} scenario={lesson.scenario} />
+
+			<section className="faq-card" aria-labelledby="lesson-faq-title">
+				<div className="faq-header">
+					<span className="pill pill-neutral">FAQ</span>
+					<h2 id="lesson-faq-title">Frequently Asked Questions</h2>
+				</div>
+				<div className="faq-list">
+					{lesson.faqs.map((faq) => (
+						<details key={faq.question} className="faq-item">
+							<summary className="faq-question">
+								<span>{faq.question}</span>
+								<span className="faq-chevron" aria-hidden="true">
+									▸
+								</span>
+							</summary>
+							<p className="faq-answer">
+								<RichText text={faq.answer} onNavigate={onNavigate} />
+							</p>
+						</details>
+					))}
+				</div>
+			</section>
 
 			<section className="quick-check-card" aria-labelledby="quick-check-title">
 				<div className="quick-check-header">
@@ -227,14 +311,26 @@ export function LessonView({
 	onMarkComplete,
 }: LessonViewProps) {
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	const [desktopOpen, setDesktopOpen] = useState(true);
+	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(() => new Set());
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 
+	const toggleStage = (stageId: StageId) => {
+		setExpandedStages((prev) => {
+			const next = new Set(prev);
+			if (next.has(stageId)) next.delete(stageId);
+			else next.add(stageId);
+			return next;
+		});
+	};
+
 	return (
-		<div className="lesson-layout">
+		<div className={`lesson-layout${desktopOpen ? "" : " is-collapsed"}`}>
 			<div className="mobile-rail-bar">
 				<button
 					type="button"
 					className="btn-secondary"
+					aria-controls="lesson-sidebar"
 					aria-expanded={drawerOpen}
 					onClick={() => setDrawerOpen((prev) => !prev)}
 				>
@@ -242,35 +338,74 @@ export function LessonView({
 				</button>
 			</div>
 
-			<aside className={`lesson-sidebar${drawerOpen ? " is-open" : ""}`} aria-label="Curriculum navigation">
+			<aside
+				id="lesson-sidebar"
+				className={`lesson-sidebar${drawerOpen ? " is-open" : ""}`}
+				aria-label="Curriculum navigation"
+			>
+				<div className="sidebar-top">
+					<span className="sidebar-heading tnum">
+						Curriculum · {lesson.number}/{LESSONS.length}
+					</span>
+					<button
+						type="button"
+						className="btn-sidebar-toggle"
+						aria-controls="lesson-sidebar"
+						aria-expanded={desktopOpen}
+						onClick={() => setDesktopOpen(false)}
+					>
+						« Hide
+					</button>
+				</div>
+
 				<div className="sidebar-inner">
 					{STAGES.map((stage) => {
 						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
+						const isOpen = expandedStages.has(stage.id);
+						const isCurrentStage = stage.id === lesson.stageId;
+						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
+						const listId = `sidebar-stage-${stage.id}`;
 						return (
 							<div key={stage.id} className="sidebar-group">
-								<div className="sidebar-stage-title">
-									Stage {stage.number}: {stage.title}
-								</div>
-								<ul className="sidebar-list">
-									{items.map((item) => {
-										const active = item.slug === lesson.slug;
-										const done = completedSet.has(item.slug);
-										return (
-											<li key={item.slug}>
-												<AppLink
-													to={`/lesson/${item.slug}`}
-													className={`sidebar-link${active ? " is-active" : ""}${done ? " is-done" : ""}`}
-													aria-current={active ? "page" : undefined}
-													onClick={() => setDrawerOpen(false)}
-													onNavigate={onNavigate}
-												>
-													<span className="sidebar-num tnum">{done ? "✓" : item.number}</span>
-													<span>{item.title}</span>
-												</AppLink>
-											</li>
-										);
-									})}
-								</ul>
+								<button
+									type="button"
+									className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}`}
+									aria-expanded={isOpen}
+									aria-controls={listId}
+									onClick={() => toggleStage(stage.id)}
+								>
+									<span className="sidebar-stage-chevron" aria-hidden="true">
+										{isOpen ? "▾" : "▸"}
+									</span>
+									<span className="sidebar-stage-title">
+										Stage {stage.number}: {stage.title}
+									</span>
+									<span className="sidebar-stage-count tnum">
+										{doneCount}/{items.length}
+									</span>
+								</button>
+								{isOpen ? (
+									<ul id={listId} className="sidebar-list">
+										{items.map((item) => {
+											const active = item.slug === lesson.slug;
+											const done = completedSet.has(item.slug);
+											return (
+												<li key={item.slug}>
+													<AppLink
+														to={`/lesson/${item.slug}`}
+														className={`sidebar-link${active ? " is-active" : ""}${done ? " is-done" : ""}`}
+														aria-current={active ? "page" : undefined}
+														onClick={() => setDrawerOpen(false)}
+														onNavigate={onNavigate}
+													>
+														<span className="sidebar-num tnum">{done ? "✓" : item.number}</span>
+														<span>{item.title}</span>
+													</AppLink>
+												</li>
+											);
+										})}
+									</ul>
+								) : null}
 							</div>
 						);
 					})}
@@ -281,6 +416,8 @@ export function LessonView({
 				key={lesson.slug}
 				lesson={lesson}
 				isCompleted={completedSet.has(lesson.slug)}
+				showSidebarButton={!desktopOpen}
+				onShowSidebar={() => setDesktopOpen(true)}
 				onNavigate={onNavigate}
 				onToggleComplete={onToggleComplete}
 				onMarkComplete={onMarkComplete}

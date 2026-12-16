@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import mintyLogo from "./assets/minty-logo.svg";
-import { AppLink } from "./components/AppLink.tsx";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
+import { SiteHeader } from "./components/SiteHeader.tsx";
 import { LESSON_BY_SLUG, LESSONS } from "./data/curriculum.ts";
+import { usePreferences } from "./state/preferences.ts";
 import { useProgress } from "./state/progress.ts";
 
 function parseRoute(pathname: string) {
@@ -32,6 +32,7 @@ export function App() {
 		hash: window.location.hash,
 	}));
 	const { progress, toggleCompleted, markCompleted, setLastVisited, resetProgress } = useProgress();
+	const { theme, fontSize, setTheme, setFontSize } = usePreferences();
 
 	const route = parseRoute(location.pathname);
 	const activeLesson = route.view === "lesson" && route.slug ? LESSON_BY_SLUG.get(route.slug) : undefined;
@@ -39,6 +40,9 @@ export function App() {
 		route.view === "glossary" && location.hash.length > 1
 			? decodeURIComponent(location.hash.slice(1))
 			: null;
+	const scrollToTimeline = route.view === "roadmap" && location.hash === "#timeline";
+	const activeNav =
+		route.view === "roadmap" ? (scrollToTimeline ? "roadmap" : "home") : route.view;
 
 	useEffect(() => {
 		const handlePop = () =>
@@ -72,39 +76,24 @@ export function App() {
 		}
 		if (!hash) {
 			window.scrollTo({ top: 0, behavior: "smooth" });
+		} else if (nextFull === currFull) {
+			const targetId = decodeURIComponent(hash.slice(1));
+			document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
 		}
 	}, []);
 
 	return (
 		<div className="app-shell">
-			<header className="site-header">
-				<div className="header-inner">
-					<AppLink to="/" className="brand-btn" onNavigate={navigate}>
-						<img src={mintyLogo} alt="" width={32} height={32} />
-						<span className="brand-name">Minty</span>
-					</AppLink>
-
-					<nav className="top-nav" aria-label="Primary navigation">
-						<AppLink
-							to="/"
-							className={`nav-link${route.view === "roadmap" ? " is-active" : ""}`}
-							onNavigate={navigate}
-						>
-							Roadmap
-						</AppLink>
-						<AppLink
-							to="/glossary"
-							className={`nav-link${route.view === "glossary" ? " is-active" : ""}`}
-							onNavigate={navigate}
-						>
-							Glossary
-						</AppLink>
-						<span className="nav-progress tnum">
-							{progress.completedSlugs.length}/{LESSONS.length} done
-						</span>
-					</nav>
-				</div>
-			</header>
+			<SiteHeader
+				activeNav={activeNav}
+				completedCount={progress.completedSlugs.length}
+				totalLessons={LESSONS.length}
+				theme={theme}
+				fontSize={fontSize}
+				onSelectTheme={setTheme}
+				onSelectFontSize={setFontSize}
+				onNavigate={navigate}
+			/>
 
 			<main className="page-container">
 				{activeLesson ? (
@@ -118,7 +107,12 @@ export function App() {
 				) : route.view === "glossary" ? (
 					<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
 				) : (
-					<RoadmapView progress={progress} onNavigate={navigate} onResetProgress={resetProgress} />
+					<RoadmapView
+						progress={progress}
+						scrollToTimeline={scrollToTimeline}
+						onNavigate={navigate}
+						onResetProgress={resetProgress}
+					/>
 				)}
 			</main>
 

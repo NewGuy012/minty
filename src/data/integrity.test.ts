@@ -73,11 +73,14 @@ describe("curriculum & scenario integrity", () => {
 			expect(lesson.sections).toHaveLength(2);
 			expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
 			expect((GLOSSARY_BY_LESSON.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
+			expect(lesson.myths.length).toBeGreaterThanOrEqual(2);
+			expect(lesson.faqs.length).toBeGreaterThanOrEqual(2);
 			expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
 
 			const allCopy = [
 				...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
-				lesson.myth.reality,
+				...lesson.myths.map((m) => m.reality),
+				...lesson.faqs.map((f) => f.answer),
 			];
 			for (const text of allCopy) {
 				for (const termId of extractGlossaryIds(text)) {
@@ -97,6 +100,9 @@ describe("curriculum & scenario integrity", () => {
 	test("all 20 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
 		for (const lesson of LESSONS) {
 			expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
+			if (lesson.scenario.primerChoiceId) {
+				expect(lesson.scenario.choices.some((c) => c.id === lesson.scenario.primerChoiceId)).toBe(true);
+			}
 			const controlIds = new Set(lesson.scenario.controls.map((c) => c.id));
 
 			for (const choice of lesson.scenario.choices) {

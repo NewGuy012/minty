@@ -38,13 +38,43 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Getting a $3,600 tax refund means the IRS gave me extra money—people who break even got a bad deal.",
-			reality:
-				"Your actual annual tax owed stays identical! A $3,600 [[Tax Refund|tax-refund]] simply means $300/month was unnecessarily held out of your paychecks all year at 0% interest.",
-		},
+		myths: [
+			{
+				myth: "Getting a $3,600 tax refund means the IRS gave me extra money—people who break even got a bad deal.",
+				reality:
+					"Your actual annual tax owed stays identical! A $3,600 [[Tax Refund|tax-refund]] simply means $300/month was unnecessarily held out of your paychecks all year at 0% interest.",
+			},
+			{
+				myth: "If I owe $200 in April, it means I'm in trouble or messed up my taxes.",
+				reality:
+					"Breaking even within a few hundred dollars either way means your [[Form W-4|w4]] was dialed in accurately—you kept your paycheck cash working for you all year instead of lending it interest-free.",
+			},
+			{
+				myth: "Side-gig or 1099 freelance cash automatically has taxes taken out just like my W-2 job.",
+				reality:
+					"Clients send 1099s without withholding federal, state, or self-employment taxes—you must set aside ~25%–30% or increase W-4 withholding to avoid an April surprise bill.",
+			},
+		],
+		faqs: [
+			{
+				question: "What is the difference between a W-4 and a W-2?",
+				answer:
+					"You fill out [[Form W-4|w4]] when starting a job so payroll estimates tax withholding each payday; your employer sends [[Form W-2|w2]] in January summarizing what you earned and prepaid.",
+			},
+			{
+				question: "When does working two W-2 jobs cause a surprise tax bill?",
+				answer:
+					"Each employer withholds taxes as if that job is your only income—giving you the $16,100 standard deduction twice unless you check the 'Multiple Jobs' box on [[Form W-4|w4]].",
+			},
+			{
+				question: "Do I pay a penalty if I owe money in April?",
+				answer:
+					"Generally no underpayment penalty applies if you owe under $1,000 at filing or prepaid at least 90% of this year's tax (or 100% of last year's tax).",
+			},
+		],
 		scenario: {
 			prompt: "On a $62,000 W-2 salary, how should you set your W-4 withholding?",
+			primerChoiceId: "big-refund",
 			choices: [
 				{
 					id: "accurate",
@@ -152,11 +182,40 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Getting a raise that pushes me into the 22% tax bracket can actually make my take-home paycheck go down.",
-			reality:
-				"Impossible under progressive brackets! Only the extra dollars above the bracket threshold are taxed at 22%, so earning $1 more always leaves you with more [[Net Pay|net-pay]].",
-		},
+		myths: [
+			{
+				myth: "Getting a raise that pushes me into the 22% tax bracket can actually make my take-home paycheck go down.",
+				reality:
+					"Impossible under progressive brackets! Only the extra dollars above the bracket threshold are taxed at 22%, so earning $1 more always leaves you with more [[Net Pay|net-pay]].",
+			},
+			{
+				myth: "If my marginal tax bracket is 22%, then 22% of my entire paycheck goes to the IRS.",
+				reality:
+					"Because your $16,100 standard deduction is taxed at 0% and lower slices fill the 10% and 12% buckets, your [[Effective Tax Rate|effective-tax-rate]] is much lower than your [[Marginal Tax Rate|marginal-tax-rate]].",
+			},
+			{
+				myth: "Moving to a 0% income tax state always lowers my total tax burden automatically.",
+				reality:
+					"States with 0% wage tax (like Texas or Florida) often rely on higher property taxes and sales taxes—always compare combined income + housing + local taxes.",
+			},
+		],
+		faqs: [
+			{
+				question: "Why does the Social Security tax stop at $184,500 in 2026?",
+				answer:
+					"By law, the 6.2% Social Security portion of [[FICA Taxes|fica]] applies only up to the annual wage cap ($184,500 in 2026), while 1.45% Medicare applies to all wages (+0.9% above $200,000).",
+			},
+			{
+				question: "What does marginal tax rate actually tell me?",
+				answer:
+					"Your [[Marginal Tax Rate|marginal-tax-rate]] tells you the tax rate on your *next* dollar of income—or how many cents you save per dollar contributed to a Traditional 401(k) or HSA.",
+			},
+			{
+				question: "Do overtime wages get taxed at a permanently higher rate?",
+				answer:
+					"No—payroll software may temporarily over-withhold on a big bonus or overtime check, but any excess withholding comes right back when you file your return.",
+			},
+		],
 		scenario: {
 			prompt: "Test a raise crossing the 12% -> 22% line and compare federal, state, and FICA taxes across states:",
 			choices: [
@@ -282,11 +341,40 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Spending $2,000 on something 'tax-deductible' means I get $2,000 back on my taxes.",
-			reality:
-				"If you take the $16,100 [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.",
-		},
+		myths: [
+			{
+				myth: "Spending $2,000 on something 'tax-deductible' means I get $2,000 back on my taxes.",
+				reality:
+					"If you take the $16,100 [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.",
+			},
+			{
+				myth: "Donating $300 to charity always reduces my taxes even when I don't itemize.",
+				reality:
+					"Unless total itemized expenses beat the $16,100 [[Standard Deduction|standard-deduction]] (or an explicit above-the-line rule applies), standard-deduction filers get no extra tax break from small itemized receipts.",
+			},
+			{
+				myth: "Tax credits and tax deductions affect my refund in basically the same way.",
+				reality:
+					"A [[Tax Credit|tax-credit]] cuts your tax bill dollar-for-dollar, while a [[Tax Deduction|tax-deduction]] only trims taxable income—making a $1,000 credit roughly 4x–8x stronger than a $1,000 deduction.",
+			},
+		],
+		faqs: [
+			{
+				question: "Can I claim both the $16,100 standard deduction and my Traditional 401(k) or HSA contributions?",
+				answer:
+					"Yes! Pre-tax 401(k), HSA, and traditional IRA/student-loan-interest adjustments lower your adjusted gross income *before* the [[Standard Deduction|standard-deduction]] applies.",
+			},
+			{
+				question: "What makes a tax credit 'refundable' vs. 'non-refundable'?",
+				answer:
+					"A non-refundable credit can zero out your IRS tax bill but no further, while a refundable credit (like parts of the EITC or Child Tax Credit) pays the leftover excess to you in cash.",
+			},
+			{
+				question: "Do most young adults itemize deductions or take the standard deduction?",
+				answer:
+					"Nearly 90% of filers take the [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married in 2026) because it beats typical rent, student interest, and state taxes combined.",
+			},
+		],
 		scenario: {
 			prompt: "Compare $2,000 as a tax deduction vs. $2,000 as a tax credit on a $70,000 income:",
 			choices: [
@@ -400,11 +488,40 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Almost half of every federal tax dollar goes to cash welfare checks for people who don't work.",
-			reality:
-				"Over half of federal + payroll spending funds Social Security and Healthcare (Medicare/Medicaid), and major work supports like the [[EITC|eitc]] specifically reward earned wages.",
-		},
+		myths: [
+			{
+				myth: "Almost half of every federal tax dollar goes to cash welfare checks for people who don't work.",
+				reality:
+					"Over half of federal + payroll spending funds Social Security and Healthcare (Medicare/Medicaid), and major work supports like the [[EITC|eitc]] specifically reward earned wages.",
+			},
+			{
+				myth: "Unemployment insurance replaces 100% of my salary if I ever get laid off.",
+				reality:
+					"State UI usually covers ~40%–55% of prior wages up to a strict weekly state cap (often $400–$850/wk) and typically runs up to 26 weeks—never full paycheck replacement.",
+			},
+			{
+				myth: "Unemployment benefits and refundable tax credits are never taxed or tied to work.",
+				reality:
+					"Unemployment checks count as taxable federal income on your return, while the [[EITC|eitc]] strictly requires earned wages from work to qualify.",
+			},
+		],
+		faqs: [
+			{
+				question: "Do I lose Unemployment Insurance eligibility if I quit voluntarily?",
+				answer:
+					"In most cases yes—state UI covers workers laid off through no fault of their own, not voluntary quits or terminations for serious misconduct.",
+			},
+			{
+				question: "Should I have taxes withheld from unemployment checks?",
+				answer:
+					"Electing 10% federal withholding on UI payments avoids a surprise tax bill the following April if you return to work later in the year.",
+			},
+			{
+				question: "Why can a low-earning worker still qualify for the EITC with $0 federal tax owed?",
+				answer:
+					"The [[EITC|eitc]] is fully refundable—meaning even if your standard deduction wipes out all income tax owed, the credit pays out directly as part of your refund.",
+			},
+		],
 		scenario: {
 			prompt: "Explore where every tax dollar goes—and test how Unemployment Insurance + 2026 EITC cushion a job loss:",
 			choices: [

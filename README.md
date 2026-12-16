@@ -20,8 +20,8 @@
 1. **First Job & Everyday Money** — Job offer take-home vs. match, checking vs. HYSA emergency funds, and moving out solo vs. roommates.
 2. **Interest, Credit & College** — Simple vs. compound math, credit cards/BNPL & 0% deferred-interest traps, 5 FICO factors, and college ROI + student loans.
 3. **Taxes & Public Support** — Automatic W-2 withholding vs. April refunds, 2026 marginal brackets & FICA/state taxes, deductions vs. credits, and UI + EITC safety nets.
-4. **Investing & Retirement** — 401(k) employer matches & Roth vs. Traditional, index fund fee drag, and why starting at 22 beats playing catch-up at 42.
-5. **Big Purchases: Cars, Insurance & Homes** — 6-year net cost of leases vs. buying used, auto liability limits vs. deductibles, rent-vs-buy horizons, mortgage amortization/PMI, and property tax escrow.
+4. **Big Purchases: Cars, Insurance & Homes** — 6-year net cost of leases vs. buying used, auto liability limits vs. deductibles, rent-vs-buy horizons, mortgage amortization/PMI, and property tax escrow.
+5. **Investing & Retirement** — 401(k) employer matches & Roth vs. Traditional, index fund fee drag, and why starting at 22 beats playing catch-up at 42.
 6. **High-Risk & Speculation** — Position sizing speculative crypto bets (0% vs. 5% vs. 50%) across bull, flat, and crash regimes.
 
 ## Quick Start (Bun)

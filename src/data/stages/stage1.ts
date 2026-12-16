@@ -91,11 +91,40 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "The job with the highest base salary always leaves you wealthiest.",
-			reality:
-				"A $62,000 job in a high-tax state with zero match can leave you with less total wealth and nearly the same [[Net Pay|net-pay]] as a $58,000 offer in a lower-tax state with a 4% [[401(k)|401k]] match.",
-		},
+		myths: [
+			{
+				myth: "The job with the highest base salary always leaves you wealthiest.",
+				reality:
+					"A $62,000 job in a high-tax state with zero match can leave you with less total wealth and nearly the same [[Net Pay|net-pay]] as a $58,000 offer in a lower-tax state with a 4% [[401(k)|401k]] match.",
+			},
+			{
+				myth: "Pre-tax 401(k) contributions exempt those wages from every tax on your pay stub.",
+				reality:
+					"Traditional 401(k) dollars skip federal and most state income taxes right now, but [[FICA Taxes|fica]] (6.2% Social Security + 1.45% Medicare) still apply to your full gross salary.",
+			},
+			{
+				myth: "Every job offer's hourly or monthly value equals annual salary divided by 12.",
+				reality:
+					"Most salaried workers get paid 26 biweekly paychecks per year—so two months have 3 paydays—and health premiums, parking, and state taxes all subtract from [[Gross Pay|gross-pay]].",
+			},
+		],
+		faqs: [
+			{
+				question: "Should I compare offers by gross salary or total compensation?",
+				answer:
+					"Always compare total after-tax compensation: take-home [[Net Pay|net-pay]] plus your [[Employer Match|employer-match]], health insurance cost difference, and any guaranteed cash bonus.",
+			},
+			{
+				question: "Why does FICA look smaller on my paycheck than federal income tax—or vice versa?",
+				answer:
+					"[[FICA Taxes|fica]] is a flat 7.65% from dollar one up to $184,500, whereas federal income tax starts at 0% on your first $16,100 standard deduction and climbs gradually.",
+			},
+			{
+				question: "What if my employer match has a vesting schedule?",
+				answer:
+					"Your own 401(k) contributions are 100% yours immediately, while matching dollars may vest over 1–4 years—still grab the full match unless you already plan to leave before vesting.",
+			},
+		],
 		scenario: {
 			prompt: "You have two entry-level offers on the table. Which offer leaves you better off in year one?",
 			choices: [
@@ -248,11 +277,40 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Leaving $6,000 in my regular checking account is safest and doesn't cost me anything.",
-			reality:
-				"At 0.01%, $6,000 earns $0.60 a year while inflation erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
-		},
+		myths: [
+			{
+				myth: "Leaving $6,000 in my regular checking account is safest and doesn't cost me anything.",
+				reality:
+					"At 0.01%, $6,000 earns $0.60 a year while inflation erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
+			},
+			{
+				myth: "If I need emergency cash from an online HYSA, I'll have to wait weeks to access it.",
+				reality:
+					"FDIC-insured online HYSAs transfer to your checking account via ACH in 1–2 business days (and you can bridge urgent repairs on a card until the transfer clears).",
+			},
+			{
+				myth: "Overdraft protection on a debit card is a helpful free perk from my bank.",
+				reality:
+					"Opting into debit card overdraft lets the bank approve a $6 coffee when checking hits $0 and tack on a $35 [[Overdraft Fee|overdraft-fee]]—declining at the terminal costs $0.",
+			},
+		],
+		faqs: [
+			{
+				question: "How big should my starter emergency fund be?",
+				answer:
+					"Start with $1,000–$2,000 in an [[HYSA|hysa]] to stop minor car or medical shocks from hitting credit cards, then build up to 3–6 months of core living expenses.",
+			},
+			{
+				question: "Are high-yield online savings accounts actually safe?",
+				answer:
+					"Yes—as long as the bank is FDIC-insured (or NCUA-insured for credit unions), deposits up to $250,000 per depositor carry the exact same federal backing as brick-and-mortar banks.",
+			},
+			{
+				question: "Should I pay off 24% credit card debt before building a full 6-month HYSA?",
+				answer:
+					"Keep a small 1-month buffer in your [[Emergency Fund|emergency-fund]] so surprises don't push you deeper into debt, then attack 20%+ APR balances aggressively.",
+			},
+		],
 		scenario: {
 			prompt: "You've saved $4,500 after starting work. Then a $1,800 transmission repair hits. How do you structure your cash?",
 			choices: [
@@ -376,11 +434,40 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				],
 			},
 		],
-		myth: {
-			myth: "Saving $550/month with a roommate is tiny compared to making more money later.",
-			reality:
-				"Investing $550/month saved from splitting rent for just 5 years grows to over $39,000 at 7%—and if left invested until retirement, compounds into well over $300,000.",
-		},
+		myths: [
+			{
+				myth: "Saving $550/month with a roommate is tiny compared to making more money later.",
+				reality:
+					"Investing $550/month saved from splitting rent for just 5 years grows to over $39,000 at 7%—and if left invested until retirement, compounds into well over $300,000.",
+			},
+			{
+				myth: "If my landlord approves me for a studio, that means I can comfortably afford it.",
+				reality:
+					"Many landlords approve applicants earning 3x rent (~33% of gross pay before utilities), which can still eat 45%+ of your actual take-home [[Net Pay|net-pay]] once taxes and bills hit.",
+			},
+			{
+				myth: "My monthly housing cost is just the base rent printed on the apartment listing.",
+				reality:
+					"Electric, gas, water, Wi-Fi, parking, pet fees, and renters insurance routinely add $180–$350/month on top of base rent—all of which drop in half with roommates.",
+			},
+		],
+		faqs: [
+			{
+				question: "Is the 30% housing rule based on gross pay or take-home pay?",
+				answer:
+					"The traditional [[30% Housing Rule|thirty-percent-rule]] uses gross pay including utilities, though in high-tax or high-debt budgets aiming for 30%–35% of take-home pay keeps cash flow much healthier.",
+			},
+			{
+				question: "How much cash should I save before moving out for the first time?",
+				answer:
+					"Aim for first month's rent + [[Security Deposit|security-deposit]] + ~$500 for utility hookups and basics—typically 2x–2.5x monthly rent before touching your emergency fund.",
+			},
+			{
+				question: "What protects me financially when signing a joint lease with roommates?",
+				answer:
+					"Check whether your lease is 'joint and several' (meaning anyone can be billed if a roommate skips out), confirm utility accounts are shared transparently, and write down move-out rules upfront.",
+			},
+		],
 		scenario: {
 			prompt: "You earn $4,500/month gross (~$3,450 take-home). Do you rent a solo studio or split a 2-bedroom?",
 			choices: [

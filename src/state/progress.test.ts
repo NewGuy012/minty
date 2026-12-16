@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseRichText } from "../components/RichText.tsx";
+import { parsePreferencesJson } from "./preferences.ts";
 import { parseProgressJson } from "./progress.ts";
 
 describe("progress persistence parser", () => {
@@ -38,6 +39,21 @@ describe("progress persistence parser", () => {
 		expect(validLast).toEqual({
 			completedSlugs: ["property-tax"],
 			lastSlug: "property-tax",
+		});
+	});
+});
+
+describe("preferences persistence parser", () => {
+	test("handles malformed payloads and clamps invalid theme or fontSize values", () => {
+		expect(parsePreferencesJson(null)).toEqual({ theme: null, fontSize: "md" });
+		expect(parsePreferencesJson("{bad")).toEqual({ theme: null, fontSize: "md" });
+		expect(parsePreferencesJson(JSON.stringify({ theme: "sepia", fontSize: "xl" }))).toEqual({
+			theme: null,
+			fontSize: "md",
+		});
+		expect(parsePreferencesJson(JSON.stringify({ theme: "dark", fontSize: "lg" }))).toEqual({
+			theme: "dark",
+			fontSize: "lg",
 		});
 	});
 });
