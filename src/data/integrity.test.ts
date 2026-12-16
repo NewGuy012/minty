@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { LESSONS, LESSONS_BY_STAGE, LESSON_BY_SLUG, STAGES, STAGE_BY_ID } from "./curriculum.ts";
+import {
+	CORE_LESSONS,
+	CORE_STAGES,
+	EXTRA_LESSONS,
+	EXTRA_STAGE,
+	LESSONS,
+	LESSONS_BY_STAGE,
+	LESSON_BY_SLUG,
+	STAGES,
+	STAGE_BY_ID,
+} from "./curriculum.ts";
 import { GLOSSARY_BY_ID, GLOSSARY_BY_LESSON, GLOSSARY_TERMS } from "./glossary.ts";
 import type { ScenarioChartSpec, ScenarioInputs, ScenarioResult } from "./types.ts";
 
@@ -59,16 +69,26 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("6 stages, 20 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
-		expect(STAGES).toHaveLength(6);
-		expect(LESSONS).toHaveLength(20);
-		expect(LESSON_BY_SLUG.size).toBe(20);
-		expect(LESSONS_BY_STAGE.size).toBe(6);
+	test("7 stages (6 core + 1 optional), 25 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
+		expect(STAGES).toHaveLength(7);
+		expect(CORE_STAGES).toHaveLength(6);
+		expect(EXTRA_STAGE?.optional).toBe(true);
+		expect(CORE_LESSONS).toHaveLength(20);
+		expect(EXTRA_LESSONS).toHaveLength(5);
+		expect(LESSONS).toHaveLength(25);
+		expect(LESSON_BY_SLUG.size).toBe(25);
+		expect(LESSONS_BY_STAGE.size).toBe(7);
 
 		const referencedTerms = new Set<string>();
 
-		for (const [idx, lesson] of LESSONS.entries()) {
+		for (const [idx, lesson] of CORE_LESSONS.entries()) {
 			expect(lesson.number).toBe(idx + 1);
+		}
+		for (const [idx, lesson] of EXTRA_LESSONS.entries()) {
+			expect(lesson.number).toBe(idx + 1);
+		}
+
+		for (const lesson of LESSONS) {
 			expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
 			expect(lesson.sections).toHaveLength(2);
 			expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
@@ -97,7 +117,7 @@ describe("curriculum & scenario integrity", () => {
 		}
 	});
 
-	test("all 20 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
+	test("all 25 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
 		for (const lesson of LESSONS) {
 			expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
 			if (lesson.scenario.primerChoiceId) {

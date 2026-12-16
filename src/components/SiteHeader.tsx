@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { LESSONS, STAGE_BY_ID } from "../data/curriculum.ts";
+import { formatLessonTag, LESSONS, STAGE_BY_ID } from "../data/curriculum.ts";
 import { GLOSSARY_TERMS } from "../data/glossary.ts";
 import type { FontSize, ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -53,6 +53,7 @@ export function SiteHeader({
 			return (
 				lesson.title.toLowerCase().includes(normalizedQuery) ||
 				lesson.subtitle.toLowerCase().includes(normalizedQuery) ||
+				formatLessonTag(lesson).toLowerCase().includes(normalizedQuery) ||
 				`#${lesson.number}`.includes(normalizedQuery) ||
 				stageTitle.includes(normalizedQuery)
 			);
@@ -208,9 +209,11 @@ export function SiteHeader({
 															onNavigate={onNavigate}
 														>
 															<span className="header-search-title">
-																<span className="tnum">#{lesson.number}</span> {lesson.title}
+																<span className="tnum">{formatLessonTag(lesson)}</span> {lesson.title}
 															</span>
-															<span className="header-search-meta">Stage {stage?.number}</span>
+															<span className="header-search-meta">
+																{stage?.optional ? "Optional" : `Stage ${stage?.number}`}
+															</span>
 														</AppLink>
 													);
 												})}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import { formatLessonTag, LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { GLOSSARY_BY_ID, GLOSSARY_TERMS } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -76,7 +76,7 @@ export function GlossaryView({
 							className={`filter-pill${stageFilter === stage.id ? " is-active" : ""}`}
 							onClick={() => setStageFilter(stage.id)}
 						>
-							Stage {stage.number}
+							{stage.optional ? "Extra" : `Stage ${stage.number}`}
 						</button>
 					))}
 				</div>
@@ -111,7 +111,7 @@ export function GlossaryView({
 										</td>
 										<td className="glossary-cell-stage">
 											<span className="pill pill-neutral glossary-stage-pill">
-												Stage {stage?.number}
+												{stage?.optional ? "Extra" : `Stage ${stage?.number}`}
 											</span>
 										</td>
 										<td className="glossary-cell-def">
@@ -127,7 +127,7 @@ export function GlossaryView({
 													className="glossary-jump"
 													onNavigate={onNavigate}
 												>
-													#{lesson.number}: {lesson.title} →
+													{formatLessonTag(lesson)}: {lesson.title} →
 												</AppLink>
 											) : null}
 										</td>

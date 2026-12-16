@@ -5,9 +5,13 @@ import {
 	FEDERAL_BRACKETS,
 	FICA,
 	type FilingStatus,
+	HSA_2026,
+	LTCG_BRACKETS_2026,
+	NIIT_2026,
 	RETIREMENT_LIMITS_2026,
 	STANDARD_DEDUCTION,
 	STATE_PROFILES,
+	SUPPLEMENTAL_WITHHOLDING_RATE,
 	type StateId,
 } from "./benchmarks.ts";
 
@@ -837,5 +841,364 @@ export function calcRothVsTrad({
 		fullMatchRothAfterTax: finalPt.fullMatchRothAfterTax,
 		fullMatchTradAfterTax: finalPt.fullMatchTradAfterTax,
 		series,
+	};
+}
+
+function calcMedicalOutOfPocket(
+	medicalBills: number,
+	deductible: number,
+	coinsurance: number,
+	maxOop: number,
+) {
+	const bills = Math.max(0, medicalBills);
+	if (bills <= deductible) return bills;
+	return Math.min(maxOop, deductible + (bills - deductible) * coinsurance);
+}
+
+/** Compares 1-year net HDHP + HSA cost vs PPO and 20-year triple-tax HSA growth vs taxable brokerage. */
+export function calcHsaVsPpo({
+	grossIncome,
+	expectedMedical,
+	hsaEmployeeContrib,
+	stateId = "co",
+	years = 20,
+	annualReturn = 0.075,
+	employerSeed = 500,
+}: {
+	grossIncome: number;
+	expectedMedical: number;
+	hsaEmployeeContrib: number;
+	stateId?: StateId;
+	years?: number;
+	annualReturn?: number;
+	employerSeed?: number;
+}) {
+	const gross = Math.max(0, grossIncome);
+	const seed = Math.max(0, employerSeed);
+	const employeeHsa = clamp(hsaEmployeeContrib, 0, Math.max(0, HSA_2026.selfLimit - seed));
+	const totalHsaContrib = employeeHsa + seed;
+
+	const hdhpPremium = 2_160;
+	const ppoPremium = 4_560;
+	const hdhpOop = calcMedicalOutOfPocket(expectedMedical, 2_000, 0.2, 6_000);
+	const ppoOop = calcMedicalOutOfPocket(expectedMedical, 500, 0.2, 3_500);
+
+	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+	const fedBefore = calcMarginalTax(Math.max(0, gross - STANDARD_DEDUCTION.single), "single").totalTax;
+	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - STANDARD_DEDUCTION.single), "single").totalTax;
+	const stateBefore = calcStateTax(Math.max(0, gross - stateProfile.stdDeduction), stateId).tax;
+	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateProfile.stdDeduction), stateId).tax;
+	const ssSaved =
+		Math.max(0, Math.min(gross, FICA.ssWageBase) - Math.min(Math.max(0, gross - employeeHsa), FICA.ssWageBase)) *
+		FICA.ssRate;
+	const medSaved =
+		(gross * FICA.medicareRate +
+			Math.max(0, gross - FICA.additionalMedicareThreshold.single) * FICA.additionalMedicareRate) -
+		(Math.max(0, gross - employeeHsa) * FICA.medicareRate +
+			Math.max(0, gross - employeeHsa - FICA.additionalMedicareThreshold.single) * FICA.additionalMedicareRate);
+
+	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + (stateBefore - stateAfter) + ssSaved + medSaved);
+	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
+	const ppoNetCost = ppoPremium + ppoOop;
+
+	// Equal paycheck cash cost invested in taxable brokerage (no employer seed, 15% LTCG tax on growth)
+	const afterTaxSelfCost = Math.max(0, employeeHsa - hsaTaxSaved);
+	const hsaGrowth = calcCompound({ principal: 0, monthly: totalHsaContrib / 12, annualRate: annualReturn, years });
+	const taxableGrowth = calcCompound({ principal: 0, monthly: afterTaxSelfCost / 12, annualRate: annualReturn, years });
+	const series = hsaGrowth.series.map((pt, idx) => {
+		const taxPt = taxableGrowth.series[idx] ?? { balance: 0, contributed: 0, growth: 0 };
+		return {
+			year: pt.year,
+			hsaBalance: pt.balance,
+			taxableAfterTax: taxPt.contributed + Math.max(0, taxPt.growth) * (1 - 0.15),
+		};
+	});
+	const finalPt = series[series.length - 1] ?? { year: 0, hsaBalance: 0, taxableAfterTax: 0 };
+
+	return {
+		employeeHsa,
+		employerSeed: seed,
+		totalHsaContrib,
+		hsaTaxSaved,
+		hdhpPremium,
+		ppoPremium,
+		hdhpOop,
+		ppoOop,
+		hdhpNetCost,
+		ppoNetCost,
+		annualSavingsVsPpo: ppoNetCost - hdhpNetCost,
+		hsa20YrBalance: finalPt.hsaBalance,
+		taxable20YrAfterTax: finalPt.taxableAfterTax,
+		series,
+	};
+}
+
+function calcStackedLtcgTax(ordinaryTaxable: number, gain: number, status: FilingStatus): number {
+	const g = Math.max(0, gain);
+	if (g === 0) return 0;
+	let prev = 0;
+	let tax = 0;
+	for (const [cap, rate] of LTCG_BRACKETS_2026[status]) {
+		const slice = Math.max(0, Math.min(ordinaryTaxable + g, cap) - Math.max(ordinaryTaxable, prev));
+		tax += slice * rate;
+		prev = cap;
+	}
+	return tax;
+}
+
+/** Computes stacked 2026 LTCG brackets, 3.8% NIIT, short-term vs long-term tax, and loss harvesting savings. */
+export function calcCapitalGains({
+	ordinaryIncome,
+	realizedGain,
+	harvestedLoss = 0,
+	status = "single",
+}: {
+	ordinaryIncome: number;
+	realizedGain: number;
+	harvestedLoss?: number;
+	status?: FilingStatus;
+}) {
+	const income = Math.max(0, ordinaryIncome);
+	const gain = Math.max(0, realizedGain);
+	const loss = Math.max(0, harvestedLoss);
+	const ordinaryTaxable = Math.max(0, income - STANDARD_DEDUCTION[status]);
+	const niitThresh = NIIT_2026.threshold[status];
+
+	const niitForGain = (g: number) =>
+		g > 0 ? NIIT_2026.rate * Math.min(g, Math.max(0, income + g - niitThresh)) : 0;
+
+	const baseOrdTax = calcMarginalTax(ordinaryTaxable, status).totalTax;
+	const shortTermFedTax = calcMarginalTax(ordinaryTaxable + gain, status).totalTax - baseOrdTax;
+	const shortTermNiit = niitForGain(gain);
+	const shortTermTotalTax = shortTermFedTax + shortTermNiit;
+
+	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, gain, status);
+	const longTermNiit = niitForGain(gain);
+	const longTermTotalTax = longTermFedTax + longTermNiit;
+
+	const netAfterLoss = gain - loss;
+	let harvestedTax: number;
+	let ordinaryLossOffset = 0;
+	if (netAfterLoss >= 0) {
+		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, netAfterLoss, status) + niitForGain(netAfterLoss);
+	} else {
+		ordinaryLossOffset = Math.min(NIIT_2026.capitalLossOrdinaryCap, -netAfterLoss);
+		const reducedOrdTax = calcMarginalTax(Math.max(0, ordinaryTaxable - ordinaryLossOffset), status).totalTax;
+		harvestedTax = -(baseOrdTax - reducedOrdTax);
+	}
+
+	return {
+		shortTermTotalTax,
+		longTermFedTax,
+		longTermNiit,
+		longTermTotalTax,
+		harvestedTax,
+		ordinaryLossOffset,
+		holdingSavings: Math.max(0, shortTermTotalTax - longTermTotalTax),
+		harvestingSavings: Math.max(0, longTermTotalTax - harvestedTax),
+		netProceedsShortTerm: Math.max(0, gain - shortTermTotalTax),
+		netProceedsLongTerm: Math.max(0, gain - longTermTotalTax),
+		netProceedsHarvested: Math.max(0, gain - Math.max(0, harvestedTax)),
+		effectiveLtcgRate: gain > 0 ? longTermTotalTax / gain : 0,
+	};
+}
+
+/** Models RSU vesting taxes (22% supplemental withholding vs actual marginal gap) and 3-yr diversification. */
+export function calcRsuVesting({
+	baseSalary,
+	vestingValue,
+	stateId = "ca",
+	status = "single",
+}: {
+	baseSalary: number;
+	vestingValue: number;
+	stateId?: StateId;
+	status?: FilingStatus;
+}) {
+	const salary = Math.max(0, baseSalary);
+	const vest = Math.max(0, vestingValue);
+	const basePay = calcPaycheck({ grossAnnual: salary, stateId, status });
+	const combinedPay = calcPaycheck({ grossAnnual: salary + vest, stateId, status });
+
+	const actualFedTax = Math.max(0, combinedPay.federalTax - basePay.federalTax);
+	const actualStateTax = Math.max(0, combinedPay.stateTax - basePay.stateTax);
+	const actualFicaTax = Math.max(
+		0,
+		combinedPay.socialSecurity + combinedPay.medicare - (basePay.socialSecurity + basePay.medicare),
+	);
+	const totalTax = actualFedTax + actualStateTax + actualFicaTax;
+
+	const withheldFed = vest * SUPPLEMENTAL_WITHHOLDING_RATE;
+	const aprilFedGap = actualFedTax - withheldFed;
+	const netAfterTax = Math.max(0, vest - totalTax);
+
+	const diversified3Yr = calcCompound({
+		principal: netAfterTax,
+		monthly: 0,
+		annualRate: 0.075,
+		years: 3,
+	}).finalBalance;
+
+	return {
+		vestingValue: vest,
+		withheldFed,
+		actualFedTax,
+		actualStateTax,
+		actualFicaTax,
+		aprilFedGap,
+		totalTax,
+		netAfterTax,
+		effectiveVestTaxRate: vest > 0 ? totalTax / vest : 0,
+		diversified3Yr,
+		heldCrash3Yr: netAfterTax * 0.5,
+		heldFlat3Yr: netAfterTax,
+		heldRally3Yr: netAfterTax * 1.8,
+	};
+}
+
+/** Computes 2026 MFJ marriage tax bonus/penalty vs 2 single filers and compares 50/50 vs proportional bill splits. */
+export function calcMarriageTaxes({
+	incomeA,
+	incomeB,
+	sharedMonthlyBills,
+	stateId = "co",
+}: {
+	incomeA: number;
+	incomeB: number;
+	sharedMonthlyBills: number;
+	stateId?: StateId;
+}) {
+	const incA = Math.max(0, incomeA);
+	const incB = Math.max(0, incomeB);
+	const bills = Math.max(0, sharedMonthlyBills);
+
+	const payA = calcPaycheck({ grossAnnual: incA, stateId, status: "single" });
+	const payB = calcPaycheck({ grossAnnual: incB, stateId, status: "single" });
+	const combinedSingleFedTax = payA.federalTax + payB.federalTax;
+
+	const mfjTaxable = Math.max(0, incA + incB - STANDARD_DEDUCTION.mfj);
+	const mfjFedTax = calcMarginalTax(mfjTaxable, "mfj").totalTax;
+	const marriageDelta = combinedSingleFedTax - mfjFedTax;
+
+	// Allocate joint federal tax across partners cleanly so total household net cash matches.
+	const singleFedSum = combinedSingleFedTax;
+	const totalIncome = incA + incB;
+	const shareA = totalIncome > 0 ? incA / totalIncome : 0.5;
+	const shareB = 1 - shareA;
+	const fedA = singleFedSum > 0 ? mfjFedTax * (payA.federalTax / singleFedSum) : mfjFedTax * shareA;
+	const fedB = mfjFedTax - fedA;
+
+	const netMonthlyA = Math.max(0, incA - fedA - payA.stateTax - payA.socialSecurity - payA.medicare) / 12;
+	const netMonthlyB = Math.max(0, incB - fedB - payB.stateTax - payB.socialSecurity - payB.medicare) / 12;
+
+	const split50Bill = bills / 2;
+	const leftover50A = netMonthlyA - split50Bill;
+	const leftover50B = netMonthlyB - split50Bill;
+
+	const propBillA = bills * shareA;
+	const propBillB = bills * shareB;
+	const leftoverPropA = netMonthlyA - propBillA;
+	const leftoverPropB = netMonthlyB - propBillB;
+
+	return {
+		combinedSingleFedTax,
+		mfjFedTax,
+		marriageDelta,
+		netMonthlyA,
+		netMonthlyB,
+		leftover50A,
+		leftover50B,
+		leftoverPropA,
+		leftoverPropB,
+		propBillA,
+		propBillB,
+		shareA,
+	};
+}
+
+function simulateFiYears(
+	startPortfolio: number,
+	annualIncome: number,
+	savingsRatePct: number,
+	realReturn: number,
+	horizonYears = 60,
+) {
+	const sr = clamp(savingsRatePct, 1, 90) / 100;
+	const annualSave = annualIncome * sr;
+	const annualSpend = annualIncome * (1 - sr);
+	const fiTarget = annualSpend * 25;
+	const rMonth = Math.max(0, realReturn) / 12;
+	const monthlySave = annualSave / 12;
+
+	let bal = Math.max(0, startPortfolio);
+	let monthsToFi: number | null = bal >= fiTarget ? 0 : null;
+	const yearlyPoints: { year: number; portfolio: number; fiTarget: number }[] = [
+		{ year: 0, portfolio: bal, fiTarget },
+	];
+
+	for (let y = 1; y <= horizonYears; y++) {
+		for (let m = 1; m <= 12; m++) {
+			bal = bal * (1 + rMonth) + monthlySave;
+			if (monthsToFi === null && bal >= fiTarget) {
+				monthsToFi = (y - 1) * 12 + m;
+			}
+		}
+		yearlyPoints.push({ year: y, portfolio: bal, fiTarget });
+	}
+
+	return {
+		annualSave,
+		annualSpend,
+		fiTarget,
+		yearsToFi: monthsToFi !== null ? Number((monthsToFi / 12).toFixed(1)) : null,
+		yearlyPoints,
+	};
+}
+
+/** Projects years to 4%-rule Financial Independence (25x spending) and Coast FIRE target by age 65. */
+export function calcFireTimeline({
+	afterTaxIncome,
+	savingsRatePct,
+	currentPortfolio,
+	realReturn,
+	currentAge = 28,
+}: {
+	afterTaxIncome: number;
+	savingsRatePct: number;
+	currentPortfolio: number;
+	realReturn: number;
+	currentAge?: number;
+}) {
+	const income = Math.max(0, afterTaxIncome);
+	const startBal = Math.max(0, currentPortfolio);
+	const rate = clamp(realReturn, 0.01, 0.12);
+	const yearsTo65 = Math.max(1, 65 - Math.round(currentAge));
+
+	const primary = simulateFiYears(startBal, income, savingsRatePct, rate, 55);
+	const coastFactor = (1 + rate / 12) ** (yearsTo65 * 12);
+	const coastFireTarget = primary.fiTarget / coastFactor;
+	const isCoastReached = startBal >= coastFireTarget;
+
+	const plotMaxYear = Math.min(
+		50,
+		Math.max(20, Math.ceil((primary.yearsToFi ?? 40) + 5)),
+	);
+	const series = primary.yearlyPoints.slice(0, plotMaxYear + 1);
+
+	const rateBenchmarks = [10, 20, 35, 50, 65].map((pct) => ({
+		savingsRatePct: pct,
+		yearsToFi: simulateFiYears(startBal, income, pct, rate, 65).yearsToFi ?? 65,
+	}));
+
+	return {
+		annualSavings: primary.annualSave,
+		annualSpending: primary.annualSpend,
+		fiTarget: primary.fiTarget,
+		yearsToFi: primary.yearsToFi,
+		coastFireTarget,
+		isCoastReached,
+		fiAge: primary.yearsToFi !== null ? Math.round(currentAge + primary.yearsToFi) : null,
+		series,
+		rateBenchmarks,
 	};
 }

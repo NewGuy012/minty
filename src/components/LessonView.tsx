@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { LESSONS, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import {
+	CORE_LESSONS,
+	EXTRA_LESSONS,
+	formatLessonTag,
+	isExtraLesson,
+	LESSONS_BY_STAGE,
+	STAGE_BY_ID,
+	STAGES,
+} from "../data/curriculum.ts";
 import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
 import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
@@ -9,7 +17,7 @@ import { RichText } from "./RichText.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
-const STAGE_DIVIDER_AFTER = new Set<StageId>(["stage-3", "stage-5"]);
+const STAGE_DIVIDER_AFTER = new Set<StageId>(["stage-3", "stage-5", "stage-6"]);
 
 interface LessonViewProps {
 	lesson: Lesson;
@@ -34,10 +42,15 @@ function LessonArticle({
 }) {
 	const [answers, setAnswers] = useState<Map<number, number>>(() => new Map());
 	const stage = STAGE_BY_ID.get(lesson.stageId);
+	const isExtra = isExtraLesson(lesson);
+	const trackLessons = isExtra ? EXTRA_LESSONS : CORE_LESSONS;
 	const lessonTerms = GLOSSARY_BY_LESSON.get(lesson.slug) ?? [];
-	const currentIndex = LESSONS.findIndex((item) => item.slug === lesson.slug);
-	const prevLesson = currentIndex > 0 ? LESSONS[currentIndex - 1] : undefined;
-	const nextLesson = currentIndex >= 0 && currentIndex < LESSONS.length - 1 ? LESSONS[currentIndex + 1] : undefined;
+	const currentIndex = trackLessons.findIndex((item) => item.slug === lesson.slug);
+	const prevLesson = currentIndex > 0 ? trackLessons[currentIndex - 1] : undefined;
+	const nextLesson =
+		currentIndex >= 0 && currentIndex < trackLessons.length - 1
+			? trackLessons[currentIndex + 1]
+			: undefined;
 	const primerChoice =
 		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
 		lesson.scenario.choices[0];
@@ -66,8 +79,8 @@ function LessonArticle({
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
-				<AppLink to="/" className="link-crumb" onNavigate={onNavigate}>
-					All 20 Decisions
+				<AppLink to={isExtra ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
+					{isExtra ? "Optional Extracurriculars" : `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				<span>
@@ -78,7 +91,9 @@ function LessonArticle({
 			<header className="lesson-header">
 				<div className="lesson-meta-row">
 					<span className="pill pill-mint tnum">
-						Decision #{lesson.number} of {LESSONS.length}
+						{isExtra
+							? `Extracurricular #${lesson.number} of ${EXTRA_LESSONS.length}`
+							: `Decision #${lesson.number} of ${CORE_LESSONS.length}`}
 					</span>
 					<span className="pill pill-neutral">{stage?.ageRange}</span>
 					<span className="pill pill-neutral">{lesson.readMinutes} min read</span>
@@ -249,23 +264,25 @@ function LessonArticle({
 					<AppLink
 						to={`/lesson/${prevLesson.slug}`}
 						className="btn-secondary lesson-footer-link lesson-footer-prev"
-						title={`#${prevLesson.number} ${prevLesson.title}`}
+						title={`${formatLessonTag(prevLesson)} ${prevLesson.title}`}
 						onNavigate={onNavigate}
 					>
 						<span aria-hidden="true">←</span>
 						<span className="lesson-footer-label">
-							#{prevLesson.number} {prevLesson.title}
+							{formatLessonTag(prevLesson)} {prevLesson.title}
 						</span>
 					</AppLink>
 				) : (
 					<AppLink
-						to="/"
+						to={isExtra ? "/#extracurricular" : "/"}
 						className="btn-secondary lesson-footer-link lesson-footer-prev"
-						title="Back to Roadmap"
+						title={isExtra ? "All Extracurriculars" : "Back to Roadmap"}
 						onNavigate={onNavigate}
 					>
 						<span aria-hidden="true">←</span>
-						<span className="lesson-footer-label">Back to Roadmap</span>
+						<span className="lesson-footer-label">
+							{isExtra ? "All Extracurriculars" : "Back to Roadmap"}
+						</span>
 					</AppLink>
 				)}
 
@@ -281,22 +298,24 @@ function LessonArticle({
 					<AppLink
 						to={`/lesson/${nextLesson.slug}`}
 						className="btn-primary lesson-footer-link lesson-footer-next"
-						title={`Next: #${nextLesson.number} ${nextLesson.title}`}
+						title={`Next: ${formatLessonTag(nextLesson)} ${nextLesson.title}`}
 						onNavigate={onNavigate}
 					>
 						<span className="lesson-footer-label">
-							Next: #{nextLesson.number} {nextLesson.title}
+							Next: {formatLessonTag(nextLesson)} {nextLesson.title}
 						</span>
 						<span aria-hidden="true">→</span>
 					</AppLink>
 				) : (
 					<AppLink
-						to="/"
+						to={isExtra ? "/#extracurricular" : "/"}
 						className="btn-primary lesson-footer-link lesson-footer-next"
-						title="Finish Roadmap"
+						title={isExtra ? "Finish Extracurriculars" : "Finish Roadmap"}
 						onNavigate={onNavigate}
 					>
-						<span className="lesson-footer-label">Finish Roadmap</span>
+						<span className="lesson-footer-label">
+							{isExtra ? "Finish Extracurriculars" : "Finish Roadmap"}
+						</span>
 						<span aria-hidden="true">→</span>
 					</AppLink>
 				)}
@@ -391,7 +410,9 @@ export function LessonView({
 					aria-expanded={drawerOpen}
 					onClick={() => setDrawerOpen((prev) => !prev)}
 				>
-					{drawerOpen ? "Close Curriculum" : `Curriculum (${lesson.number}/${LESSONS.length})`}
+					{drawerOpen
+						? "Close Curriculum"
+						: `Curriculum (${isExtraLesson(lesson) ? formatLessonTag(lesson) : `${lesson.number}/${CORE_LESSONS.length}`})`}
 				</button>
 			</div>
 
@@ -408,7 +429,9 @@ export function LessonView({
 						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
 						const allDone = items.length > 0 && doneCount === items.length;
 						const listId = `sidebar-stage-${stage.id}`;
-						const stageLabel = `Stage ${stage.number}: ${stage.title}`;
+						const stageLabel = stage.optional
+							? `Stage 7 (Optional): ${stage.title}`
+							: `Stage ${stage.number}: ${stage.title}`;
 						return (
 							<div key={stage.id} className="sidebar-group">
 								<button
@@ -435,7 +458,9 @@ export function LessonView({
 									{showFullSidebar ? (
 										<>
 											<span className="sidebar-stage-text">
-												<span className="sidebar-stage-eyebrow">Stage {stage.number}</span>
+												<span className="sidebar-stage-eyebrow">
+													{stage.optional ? "Optional · Stage 7" : `Stage ${stage.number}`}
+												</span>
 												<span className="sidebar-stage-title">{stage.title}</span>
 											</span>
 											<span className="sidebar-stage-meta">
@@ -463,7 +488,9 @@ export function LessonView({
 														onClick={() => setDrawerOpen(false)}
 														onNavigate={onNavigate}
 													>
-														<span className="sidebar-num tnum">{done ? "✓" : item.number}</span>
+														<span className="sidebar-num tnum">
+															{done ? "✓" : stage.optional ? `E${item.number}` : item.number}
+														</span>
 														<span>{item.title}</span>
 													</AppLink>
 												</li>

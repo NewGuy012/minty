@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { LESSON_BY_SLUG, LESSONS, LESSONS_BY_STAGE, STAGES } from "../data/curriculum.ts";
+import {
+	CORE_LESSONS,
+	CORE_STAGES,
+	EXTRA_LESSONS,
+	EXTRA_STAGE,
+	isExtraLesson,
+	LESSON_BY_SLUG,
+	LESSONS_BY_STAGE,
+} from "../data/curriculum.ts";
 import type { StageId } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -8,12 +16,12 @@ import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface RoadmapViewProps {
 	progress: ProgressState;
-	scrollToTimeline?: boolean;
+	scrollTarget?: string | null;
 	onNavigate: (path: string) => void;
 	onResetProgress: () => void;
 }
 
-const STAGE_SHORT_LABELS: Record<StageId, string> = {
+const STAGE_SHORT_LABELS: Partial<Record<StageId, string>> = {
 	"stage-1": "First Job",
 	"stage-2": "Credit & College",
 	"stage-3": "Taxes & Support",
@@ -24,37 +32,39 @@ const STAGE_SHORT_LABELS: Record<StageId, string> = {
 
 export function RoadmapView({
 	progress,
-	scrollToTimeline = false,
+	scrollTarget = null,
 	onNavigate,
 	onResetProgress,
 }: RoadmapViewProps) {
 	const [confirmReset, setConfirmReset] = useState(false);
 
 	useEffect(() => {
-		if (!scrollToTimeline) return;
+		if (!scrollTarget) return;
 		const raf = requestAnimationFrame(() => {
-			document.getElementById("timeline")?.scrollIntoView({
+			document.getElementById(scrollTarget)?.scrollIntoView({
 				behavior: "smooth",
 				block: "start",
 			});
 		});
 		return () => cancelAnimationFrame(raf);
-	}, [scrollToTimeline]);
+	}, [scrollTarget]);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
-	const completedCount = completedSet.size;
-	const pct = Math.round((completedCount / LESSONS.length) * 100);
+	const completedCount = CORE_LESSONS.filter((l) => completedSet.has(l.slug)).length;
+	const extraDoneCount = EXTRA_LESSONS.filter((l) => completedSet.has(l.slug)).length;
+	const totalAnyCompleted = completedSet.size;
+	const pct = Math.round((completedCount / CORE_LESSONS.length) * 100);
 
 	const nextLesson = useMemo(() => {
 		if (progress.lastSlug) {
 			const last = LESSON_BY_SLUG.get(progress.lastSlug);
-			if (last && !completedSet.has(last.slug)) return last;
+			if (last && !isExtraLesson(last) && !completedSet.has(last.slug)) return last;
 		}
-		return LESSONS.find((l) => !completedSet.has(l.slug)) ?? LESSONS[0];
+		return CORE_LESSONS.find((l) => !completedSet.has(l.slug)) ?? CORE_LESSONS[0];
 	}, [progress.lastSlug, completedSet]);
 
 	const stageSummaries = useMemo(
 		() =>
-			STAGES.map((stage) => {
+			CORE_STAGES.map((stage) => {
 				const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
 				const targetLesson =
 					stageLessons.find((l) => l.slug === progress.lastSlug && !completedSet.has(l.slug)) ??
@@ -87,9 +97,9 @@ export function RoadmapView({
 						<span>Roadmap Progress</span>
 						<div className="progress-meta-right">
 							<strong className="tnum">
-								{completedCount} / {LESSONS.length} explored ({pct}%)
+								{completedCount} / {CORE_LESSONS.length} explored ({pct}%)
 							</strong>
-							{completedCount > 0 ? (
+							{totalAnyCompleted > 0 ? (
 								confirmReset ? (
 									<span className="progress-reset-row">
 										<span>Reset all?</span>
@@ -237,6 +247,49 @@ export function RoadmapView({
 									</span>
 								</AppLink>
 							</div>
+						);
+					})}
+				</div>
+			</section>
+
+			<section id="extracurricular" className="extra-section" aria-labelledby="extra-section-title">
+				<div className="extra-section-head">
+					<div>
+						<div className="extra-section-eyebrow">
+							<span className="pill pill-neutral">Stage 7 · Optional Extracurricular</span>
+							<span className="stage-badge tnum">
+								{extraDoneCount}/{EXTRA_LESSONS.length} explored
+							</span>
+						</div>
+						<h2 id="extra-section-title" className="stages-overview-title">
+							{EXTRA_STAGE?.title ?? "Advanced & Extracurricular"}
+						</h2>
+						<p className="stages-overview-sub">
+							Deep-dive topics you can explore in any order—tracked separately from the core 20-decision roadmap.
+						</p>
+					</div>
+				</div>
+
+				<div className="extra-grid">
+					{EXTRA_LESSONS.map((item) => {
+						const done = completedSet.has(item.slug);
+						return (
+							<AppLink
+								key={item.slug}
+								to={`/lesson/${item.slug}`}
+								className={`extra-card${done ? " is-done" : ""}`}
+								onNavigate={onNavigate}
+							>
+								<span className="extra-card-top">
+									<span className="stage-num tnum">Extra #{item.number}</span>
+									<span className={`stage-badge tnum${done ? " is-done" : ""}`}>
+										{done ? "✓ Explored" : `${item.readMinutes} min`}
+									</span>
+								</span>
+								<span className="extra-card-title">{item.title}</span>
+								<span className="extra-card-sub">{item.subtitle}</span>
+								<span className="extra-card-cta">{done ? "Review →" : "Explore →"}</span>
+							</AppLink>
 						);
 					})}
 				</div>

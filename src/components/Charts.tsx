@@ -4,15 +4,17 @@ import { clamp, fmtCompact, fmtPct, fmtUSD } from "../finance/math.ts";
 
 const PALETTE = ["#0f766e", "#10b981", "#0284c7", "#d97706", "#64748b", "#dc2626"];
 
-function formatMetric(value: number, unit: "$" | "%" | "mo"): string {
+function formatMetric(value: number, unit: "$" | "%" | "mo" | "yrs"): string {
 	if (unit === "$") return fmtUSD(value);
 	if (unit === "%") return `${Math.round(value)}%`;
+	if (unit === "yrs") return `${Number.isInteger(value) ? value : value.toFixed(1)} yrs`;
 	return `${Math.round(value)} mo`;
 }
 
-function formatAxis(value: number, unit: "$" | "%" | "mo"): string {
+function formatAxis(value: number, unit: "$" | "%" | "mo" | "yrs"): string {
 	if (unit === "$") return fmtCompact(value);
 	if (unit === "%") return `${Math.round(value)}%`;
+	if (unit === "yrs") return `${Math.round(value)}y`;
 	return `${Math.round(value)}m`;
 }
 

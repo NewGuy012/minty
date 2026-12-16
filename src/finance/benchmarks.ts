@@ -20,6 +20,34 @@ export const RETIREMENT_LIMITS_2026 = {
 	ira: 7_500,
 } as const;
 
+export const HSA_2026 = {
+	selfLimit: 4_400,
+	familyLimit: 8_750,
+	hdhpMinDeductibleSelf: 1_700,
+	hdhpMaxOopSelf: 8_500,
+} as const;
+
+export const LTCG_BRACKETS_2026: Record<FilingStatus, readonly Bracket[]> = {
+	single: [
+		[49_450, 0],
+		[545_500, 0.15],
+		[Infinity, 0.2],
+	],
+	mfj: [
+		[98_900, 0],
+		[613_700, 0.15],
+		[Infinity, 0.2],
+	],
+};
+
+export const NIIT_2026 = {
+	rate: 0.038,
+	threshold: { single: 200_000, mfj: 250_000 } as Record<FilingStatus, number>,
+	capitalLossOrdinaryCap: 3_000,
+} as const;
+
+export const SUPPLEMENTAL_WITHHOLDING_RATE = 0.22;
+
 export const STUDENT_LOAN_RATE_2026 = 0.0652;
 export const EITC_2026_SINGLE = { maxCredit: 664, phaseoutEnd: 19_540 } as const;
 

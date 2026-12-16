@@ -6,7 +6,8 @@ export type StageId =
 	| "stage-3"
 	| "stage-4"
 	| "stage-5"
-	| "stage-6";
+	| "stage-6"
+	| "stage-7";
 
 export interface GlossaryTerm {
 	id: string;
@@ -23,6 +24,7 @@ export interface Stage {
 	title: string;
 	ageRange: string;
 	summary: string;
+	optional?: boolean;
 }
 
 interface LessonSection {
@@ -70,7 +72,7 @@ export type ScenarioChartSpec =
 			kind: "bar";
 			title: string;
 			subtitle?: string;
-			unit: "$" | "%" | "mo";
+			unit: "$" | "%" | "mo" | "yrs";
 			stacked?: boolean;
 			items: {
 				label: string;

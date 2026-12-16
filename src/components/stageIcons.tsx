@@ -39,4 +39,9 @@ export const STAGE_ICONS: Record<StageId, ReactNode> = {
 			<polyline points="2 12 6 12 9 4 15 20 18 12 22 12" />
 		</svg>
 	),
+	"stage-7": (
+		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+			<polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.8 12 17.6 6.1 20.8 7.3 14.2 2.4 9.5 9.1 8.6" />
+		</svg>
+	),
 };

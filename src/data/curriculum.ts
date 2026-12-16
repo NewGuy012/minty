@@ -4,6 +4,7 @@ import { STAGE_3_LESSONS } from "./stages/stage3.ts";
 import { STAGE_4_LESSONS } from "./stages/stage4.ts";
 import { STAGE_5_LESSONS } from "./stages/stage5.ts";
 import { STAGE_6_LESSONS } from "./stages/stage6.ts";
+import { STAGE_7_LESSONS } from "./stages/stage7.ts";
 import type { Lesson, Stage, StageId } from "./types.ts";
 
 export const STAGES: Stage[] = [
@@ -49,9 +50,20 @@ export const STAGES: Stage[] = [
 		ageRange: "Anytime",
 		summary: "Use strict position sizing so speculative crypto bets never threaten your core plan.",
 	},
+	{
+		id: "stage-7",
+		number: 7,
+		title: "Advanced & Extracurricular",
+		ageRange: "Optional · Anytime",
+		optional: true,
+		summary: "Deep dives on HSAs, capital gains, RSUs, joint taxes, and early retirement savings math.",
+	},
 ];
 
-export const LESSONS: Lesson[] = [
+export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional);
+export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
+
+export const CORE_LESSONS: Lesson[] = [
 	...STAGE_1_LESSONS,
 	...STAGE_2_LESSONS,
 	...STAGE_3_LESSONS,
@@ -60,8 +72,20 @@ export const LESSONS: Lesson[] = [
 	...STAGE_6_LESSONS,
 ];
 
+export const EXTRA_LESSONS: Lesson[] = [...STAGE_7_LESSONS];
+
+export const LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];
+
 export const STAGE_BY_ID = new Map<StageId, Stage>(STAGES.map((s) => [s.id, s]));
 export const LESSON_BY_SLUG = new Map<string, Lesson>(LESSONS.map((l) => [l.slug, l]));
 export const LESSONS_BY_STAGE = new Map<StageId, Lesson[]>(
 	STAGES.map((s) => [s.id, LESSONS.filter((l) => l.stageId === s.id)]),
 );
+
+export function isExtraLesson(lesson: Lesson): boolean {
+	return STAGE_BY_ID.get(lesson.stageId)?.optional === true;
+}
+
+export function formatLessonTag(lesson: Lesson): string {
+	return isExtraLesson(lesson) ? `Extra #${lesson.number}` : `#${lesson.number}`;
+}

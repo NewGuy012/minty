@@ -3,7 +3,7 @@ import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
-import { LESSON_BY_SLUG, LESSONS } from "./data/curriculum.ts";
+import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
 import { usePreferences } from "./state/preferences.ts";
 import { useProgress } from "./state/progress.ts";
 
@@ -48,9 +48,16 @@ export function App() {
 	const route = parseRoute(location.pathname);
 	const activeLesson = route.view === "lesson" && route.slug ? LESSON_BY_SLUG.get(route.slug) : undefined;
 	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
-	const scrollToTimeline = route.view === "roadmap" && location.hash === "#timeline";
+	const scrollTarget =
+		route.view === "roadmap" && (location.hash === "#timeline" || location.hash === "#extracurricular")
+			? location.hash.slice(1)
+			: null;
 	const activeNav =
-		route.view === "roadmap" ? (scrollToTimeline ? "roadmap" : "home") : route.view;
+		route.view === "roadmap" ? (scrollTarget === "timeline" ? "roadmap" : "home") : route.view;
+	const completedCoreCount = progress.completedSlugs.filter((slug) => {
+		const item = LESSON_BY_SLUG.get(slug);
+		return item !== undefined && !isExtraLesson(item);
+	}).length;
 
 	useEffect(() => {
 		const handlePop = () =>
@@ -93,8 +100,8 @@ export function App() {
 		<div className="app-shell">
 			<SiteHeader
 				activeNav={activeNav}
-				completedCount={progress.completedSlugs.length}
-				totalLessons={LESSONS.length}
+				completedCount={completedCoreCount}
+				totalLessons={CORE_LESSONS.length}
 				theme={theme}
 				fontSize={fontSize}
 				onSelectTheme={setTheme}
@@ -116,7 +123,7 @@ export function App() {
 				) : (
 					<RoadmapView
 						progress={progress}
-						scrollToTimeline={scrollToTimeline}
+						scrollTarget={scrollTarget}
 						onNavigate={navigate}
 						onResetProgress={resetProgress}
 					/>
