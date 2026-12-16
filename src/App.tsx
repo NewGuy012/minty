@@ -132,10 +132,15 @@ export function App() {
 
 			<footer className="site-footer">
 				<div className="footer-inner">
-					<span>Minty · Interactive Personal Finance</span>
-					<span>
-						2026 US tax & rate benchmarks for educational simulation only — not individualized tax, legal, or investment advice.
-					</span>
+					<div className="footer-meta">
+						<span>Minty · Interactive Personal Finance</span>
+						<span>
+							2026 US tax & rate benchmarks for educational simulation only — not individualized tax, legal, or investment advice.
+						</span>
+					</div>
+					<p className="footer-verse">
+						“Wealth gained hastily will dwindle, but whoever gathers little by little will increase it.” — Proverbs 13:11 (ESV)
+					</p>
 				</div>
 			</footer>
 		</div>

@@ -79,25 +79,28 @@ export function RoadmapView({
 
 	return (
 		<div className="roadmap-page">
-			<section className="hero-card">
+			<section className="hero-section">
 				<div className="hero-head">
 					<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />
 					<div>
-						<span className="pill pill-mint">20 Real-World Decisions · 2026 US Rules</span>
+						<span className="glance-eyebrow">20 Real-World Decisions · 2026 US Rules</span>
 						<h1 className="hero-title">Money decisions, played out before they cost you.</h1>
 					</div>
 				</div>
 				<p className="hero-copy">
-					Explore your financial life chronologically—from your first paycheck and splitting rent to tax brackets,
+					Explore major financial decisions in life chronologically—from your first paycheck and splitting rent to tax brackets,
 					auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, then stress-test the numbers.
 				</p>
 
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
-						<span>Roadmap Progress</span>
-						<div className="progress-meta-right">
+						<div className="progress-meta-info">
+							<span>Roadmap Progress</span>
+							<span className="progress-meta-sep" aria-hidden="true">
+								·
+							</span>
 							<strong className="tnum">
-								{completedCount} / {CORE_LESSONS.length} explored ({pct}%)
+								{completedCount}/{CORE_LESSONS.length} explored ({pct}%)
 							</strong>
 							{totalAnyCompleted > 0 ? (
 								confirmReset ? (
@@ -127,11 +130,20 @@ export function RoadmapView({
 										className="btn-reset-link"
 										onClick={() => setConfirmReset(true)}
 									>
-										Reset progress
+										Reset
 									</button>
 								)
 							) : null}
 						</div>
+						{nextLesson ? (
+							<AppLink
+								to={`/lesson/${nextLesson.slug}`}
+								className="btn-primary progress-continue"
+								onNavigate={onNavigate}
+							>
+								Continue
+							</AppLink>
+						) : null}
 					</div>
 					<div className="progress-track">
 						<div className="progress-fill" style={{ width: `${pct}%` }} />
@@ -156,17 +168,6 @@ export function RoadmapView({
 							) : null,
 						)}
 					</div>
-					{nextLesson ? (
-						<div className="progress-actions">
-							<AppLink
-								to={`/lesson/${nextLesson.slug}`}
-								className="btn-primary"
-								onNavigate={onNavigate}
-							>
-								Continue
-							</AppLink>
-						</div>
-					) : null}
 				</div>
 			</section>
 
@@ -252,51 +253,55 @@ export function RoadmapView({
 				</div>
 			</section>
 
-			<section id="extracurricular" className="extra-section" aria-labelledby="extra-section-title">
-				<div className="extra-section-head">
-					<div>
-						<div className="extra-section-eyebrow">
-							<span className="pill pill-neutral">Stage 7 · Optional Extracurricular</span>
-							<span className="stage-badge tnum">
-								{extraDoneCount}/{EXTRA_LESSONS.length} explored
-							</span>
-						</div>
-						<h2 id="extra-section-title" className="stages-overview-title">
-							{EXTRA_STAGE?.title ?? "Advanced & Extracurricular"}
-						</h2>
-						<p className="stages-overview-sub">
-							Deep-dive topics you can explore in any order—tracked separately from the core 20-decision roadmap.
-						</p>
-					</div>
-				</div>
+			<hr className="md-rule roadmap-rule" />
 
-				<div className="extra-grid">
+			<section id="extracurricular" className="extra-section" aria-labelledby="extra-section-title">
+				<p className="lesson-doc-meta tnum">
+					<span>Stage 7 · Optional Extracurricular</span>
+					<span aria-hidden="true">·</span>
+					<span>
+						{extraDoneCount}/{EXTRA_LESSONS.length} explored
+					</span>
+				</p>
+				<h2 id="extra-section-title" className="md-h2">
+					{EXTRA_STAGE?.title ?? "Advanced & Extracurricular"}
+				</h2>
+				<p className="extra-sub">
+					Deep-dive topics you can explore in any order—tracked separately from the core 20-decision roadmap.
+				</p>
+
+				<div className="extra-list">
 					{EXTRA_LESSONS.map((item) => {
 						const done = completedSet.has(item.slug);
 						return (
 							<AppLink
 								key={item.slug}
 								to={`/lesson/${item.slug}`}
-								className={`extra-card${done ? " is-done" : ""}`}
+								className={`extra-row${done ? " is-done" : ""}`}
 								onNavigate={onNavigate}
 							>
-								<span className="extra-card-top">
-									<span className="stage-num tnum">Extra #{item.number}</span>
-									<span className={`stage-badge tnum${done ? " is-done" : ""}`}>
-										{done ? "✓ Explored" : `${item.readMinutes} min`}
+								<span className="extra-row-left">
+									<span className="extra-row-node tnum">{done ? "✓" : item.number}</span>
+									<span className="extra-row-title">{item.title}</span>
+								</span>
+								<span className="extra-row-right">
+									<span className={`extra-row-meta tnum${done ? " is-done" : ""}`}>
+										{done ? "Explored" : `${item.readMinutes} min`}
+									</span>
+									<span className="extra-row-arrow" aria-hidden="true">
+										→
 									</span>
 								</span>
-								<span className="extra-card-title">{item.title}</span>
-								<span className="extra-card-sub">{item.subtitle}</span>
-								<span className="extra-card-cta">{done ? "Review →" : "Explore →"}</span>
 							</AppLink>
 						);
 					})}
 				</div>
 			</section>
 
-			<section className="about-card" aria-labelledby="about-minty-title">
-				<span className="pill pill-neutral">About Minty</span>
+			<hr className="md-rule roadmap-rule" />
+
+			<section className="about-section" aria-labelledby="about-minty-title">
+				<span className="glance-eyebrow">About Minty</span>
 				<h2 id="about-minty-title" className="about-title">
 					Built to improve financial literacy in young adults in an interactive, fun, and educational way.
 				</h2>
