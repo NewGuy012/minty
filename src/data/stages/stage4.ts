@@ -694,7 +694,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				heading: "How it works: PITI + maintenance is the true cost of owning",
 				body: [
 					"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay PITI—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
-					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,040/yr in Colorado (0.51%), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
+					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
 				],
 			},
 			{
@@ -721,7 +721,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			{
 				myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
 				reality:
-					"Several 0%-income-tax states (like Texas) collect 1.6%–2.2%+ local property taxes—meaning owning a $400k home can cost $4,500+/year more in property tax than in Colorado.",
+					"Several 0%-income-tax states (like Texas) collect 1.6%–2.2%+ local property taxes—meaning owning a $400k home can cost $3,700+/year more in property tax than in California.",
 			},
 		],
 		faqs: [
@@ -745,10 +745,10 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			prompt: "Compare the full monthly PITI + maintenance bill on a $400,000 home across states:",
 			choices: [
 				{
-					id: "co-low",
-					label: "Colorado (~0.51% Property Tax)",
-					summary: "$170/mo property tax keeps total ownership cost lean.",
-					defaults: { homePrice: 400_000, stateKey: "co", ratePct: 6.5, downPct: 20 },
+					id: "ca-prop",
+					label: "California (~0.70% Property Tax)",
+					summary: "$233/mo effective property tax keeps rate modest under Prop 13.",
+					defaults: { homePrice: 400_000, stateKey: "ca", ratePct: 6.5, downPct: 20 },
 				},
 				{
 					id: "tx-high",
@@ -770,6 +770,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Property Tax Region",
 					options: [
+						{ value: "ca", label: "California (0.70%)" },
 						{ value: "co", label: "Colorado (0.51%)" },
 						{ value: "us", label: "US Average (0.99%)" },
 						{ value: "tx", label: "Texas (1.63%)" },
@@ -781,7 +782,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			],
 			evaluate: (_choiceId, inputs) => {
 				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 800_000);
-				const stateKey = getStrInput(inputs, "stateKey", "co");
+				const stateKey = getStrInput(inputs, "stateKey", "ca");
 				const taxProfile = getPropertyTaxProfile(stateKey);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
 				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 30);
@@ -793,7 +794,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				const monthlyInsurance = (price * 0.0045) / 12;
 				const monthlyMaint = (price * 0.01) / 12;
 				const totalMonthly = loan.monthlyPayment + monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint;
-				const coTax = (price * getPropertyTaxProfile("co").rate) / 12;
+				const caTax = (price * getPropertyTaxProfile("ca").rate) / 12;
 				const njTax = (price * getPropertyTaxProfile("nj").rate) / 12;
 
 				return {
@@ -806,8 +807,8 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
 					],
 					comparison: [
-						{ label: "Annual Property Tax (CO vs NJ)", primaryValue: fmtUSD(coTax * 12), secondaryValue: fmtUSD(njTax * 12) },
-						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(coTax * 120), secondaryValue: fmtUSD(njTax * 120) },
+						{ label: "Annual Property Tax (CA vs NJ)", primaryValue: fmtUSD(caTax * 12), secondaryValue: fmtUSD(njTax * 12) },
+						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(caTax * 120), secondaryValue: fmtUSD(njTax * 120) },
 						{
 							label: `Escrow + Upkeep${monthlyPmi > 0 ? " + PMI" : ""} vs P&I`,
 							primaryValue: fmtUSD(monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint),

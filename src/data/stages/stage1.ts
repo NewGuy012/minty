@@ -126,14 +126,14 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			choices: [
 				{
 					id: "offer-a",
-					label: "Offer A: $58,000 in Colorado + 4% Match",
-					summary: "Moderate state tax (4.4%) plus $2,320/yr free retirement match.",
-					defaults: { gross: 58_000, state: "co", k401Pct: 4, matchPct: 4 },
+					label: "Offer A: $58,000 in California + 4% Match",
+					summary: "Progressive CA tax plus $2,320/yr free retirement match.",
+					defaults: { gross: 58_000, state: "ca", k401Pct: 4, matchPct: 4 },
 				},
 				{
 					id: "offer-b",
 					label: "Offer B: $62,000 in California + 0% Match",
-					summary: "$4,000 higher base salary, higher state tax, no employer match.",
+					summary: "$4,000 higher base salary in CA, zero employer match.",
 					defaults: { gross: 62_000, state: "ca", k401Pct: 4, matchPct: 0 },
 				},
 			],
@@ -144,10 +144,10 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Work State",
 					options: [
+						{ value: "ca", label: "California (progressive)" },
 						{ value: "tx", label: "Texas (0% state tax)" },
 						{ value: "co", label: "Colorado (4.4% flat)" },
 						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ca", label: "California (progressive)" },
 						{ value: "ny", label: "New York (progressive)" },
 					],
 				},
@@ -156,7 +156,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			],
 			evaluate: (choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, 120_000);
-				const state = parseStateId(getStrInput(inputs, "state", "co"));
+				const state = parseStateId(getStrInput(inputs, "state", "ca"));
 				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 15);
 				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 6);
 
@@ -168,9 +168,9 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				});
 				const bench =
 					choiceId === "offer-b"
-						? calcPaycheck({ grossAnnual: 58_000, stateId: "co", preTax401kPct: 4, employerMatchPct: 4 })
+						? calcPaycheck({ grossAnnual: 58_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 4 })
 						: calcPaycheck({ grossAnnual: 62_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 0 });
-				const benchLabel = choiceId === "offer-b" ? "Offer A ($58k CO)" : "Offer B ($62k CA)";
+				const benchLabel = choiceId === "offer-b" ? "Offer A ($58k CA)" : "Offer B ($62k CA)";
 				const activeTotalWealth = active.netAnnual + active.employee401k + active.employerMatch;
 				const benchTotalWealth = bench.netAnnual + bench.employee401k + bench.employerMatch;
 				const wealthDiff = activeTotalWealth - benchTotalWealth;

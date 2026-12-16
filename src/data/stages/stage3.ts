@@ -102,7 +102,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, 130_000);
 				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, 4_800);
 
-				const pay = calcPaycheck({ grossAnnual: gross, stateId: "co" });
+				const pay = calcPaycheck({ grossAnnual: gross, stateId: "ca" });
 				const actualFedTax = pay.federalTax;
 				const withheldFed = Math.max(0, actualFedTax + delta);
 				const refundOrOwed = withheldFed - actualFedTax;
@@ -219,10 +219,10 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			prompt: "Test a raise crossing the 12% -> 22% line and compare federal, state, and FICA taxes across states:",
 			choices: [
 				{
-					id: "co-bracket",
-					label: "$78,000 in Colorado (4.4% Flat State Tax)",
-					summary: "Enters the 22% federal bracket while paying modest flat state tax.",
-					defaults: { gross: 78_000, state: "co" },
+					id: "ca-bracket",
+					label: "$78,000 in California (Progressive State Tax)",
+					summary: "Enters the 22% federal bracket alongside progressive CA brackets.",
+					defaults: { gross: 78_000, state: "ca" },
 				},
 				{
 					id: "tx-zero",
@@ -233,7 +233,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				{
 					id: "ca-prog",
 					label: "$195,000 in California (Hits SS Cap + High Bracket)",
-					summary: "Crosses Social Security wage cap ($184.5k) and progressive CA brackets.",
+					summary: "Crosses Social Security wage cap ($184.5k) and higher CA brackets.",
 					defaults: { gross: 195_000, state: "ca" },
 				},
 			],
@@ -244,18 +244,18 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "State of Residence",
 					options: [
+						{ value: "ca", label: "California (progressive)" },
 						{ value: "tx", label: "Texas (0%)" },
 						{ value: "fl", label: "Florida (0%)" },
 						{ value: "co", label: "Colorado (4.4% flat)" },
 						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ca", label: "California (progressive)" },
 						{ value: "ny", label: "New York (progressive)" },
 					],
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, 250_000);
-				const state = parseStateId(getStrInput(inputs, "state", "co"));
+				const state = parseStateId(getStrInput(inputs, "state", "ca"));
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: state });
 				const fedTaxable = Math.max(0, gross - STANDARD_DEDUCTION.single);

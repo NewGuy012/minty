@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { FICA, HSA_2026, NIIT_2026 } from "./benchmarks.ts";
+import {
+	DEFAULT_STATE_PROFILE,
+	FICA,
+	getPropertyTaxProfile,
+	HSA_2026,
+	NIIT_2026,
+	parseStateId,
+} from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcCapitalGains,
@@ -312,5 +319,49 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 			years: 65 - 28,
 		});
 		expect(coastCheck.finalBalance).toBeCloseTo(fast.fiTarget, 2);
+	});
+
+	test("state benchmarks and engines default to California", () => {
+		expect(DEFAULT_STATE_PROFILE.name).toBe("California");
+		expect(parseStateId("unknown")).toBe("ca");
+		expect(getPropertyTaxProfile("unknown")).toEqual(getPropertyTaxProfile("ca"));
+		expect(calcPaycheck({ grossAnnual: 78_000 }).stateTax).toBeCloseTo(
+			calcPaycheck({ grossAnnual: 78_000, stateId: "ca" }).stateTax,
+			6,
+		);
+		expect(
+			calcRothVsTrad({ grossAnnual: 64_000, contribPct: 5, matchPct: 5, retireTaxRate: 0.22 }).rothAfterTax,
+		).toBeCloseTo(
+			calcRothVsTrad({
+				grossAnnual: 64_000,
+				contribPct: 5,
+				matchPct: 5,
+				retireTaxRate: 0.22,
+				stateId: "ca",
+			}).rothAfterTax,
+			6,
+		);
+		expect(
+			calcHsaVsPpo({ grossIncome: 75_000, expectedMedical: 750, hsaEmployeeContrib: 3_900 }).hsaTaxSaved,
+		).toBeCloseTo(
+			calcHsaVsPpo({
+				grossIncome: 75_000,
+				expectedMedical: 750,
+				hsaEmployeeContrib: 3_900,
+				stateId: "ca",
+			}).hsaTaxSaved,
+			6,
+		);
+		expect(
+			calcMarriageTaxes({ incomeA: 120_000, incomeB: 40_000, sharedMonthlyBills: 3_250 }).leftoverPropA,
+		).toBeCloseTo(
+			calcMarriageTaxes({
+				incomeA: 120_000,
+				incomeB: 40_000,
+				sharedMonthlyBills: 3_250,
+				stateId: "ca",
+			}).leftoverPropA,
+			6,
+		);
 	});
 });

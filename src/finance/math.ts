@@ -120,7 +120,7 @@ interface PaycheckInput {
 /** Breaks down gross pay into federal, state, FICA payroll taxes, 401(k), and take-home pay. */
 export function calcPaycheck({
 	grossAnnual,
-	stateId = "co",
+	stateId = "ca",
 	preTax401kPct = 0,
 	employerMatchPct = 0,
 	status = "single",
@@ -744,7 +744,7 @@ export function calcRothVsTrad({
 	contribPct,
 	matchPct,
 	retireTaxRate,
-	stateId = "co",
+	stateId = "ca",
 	annualReturn = 0.075,
 	years = 30,
 }: {
@@ -860,7 +860,7 @@ export function calcHsaVsPpo({
 	grossIncome,
 	expectedMedical,
 	hsaEmployeeContrib,
-	stateId = "co",
+	stateId = "ca",
 	years = 20,
 	annualReturn = 0.075,
 	employerSeed = 500,
@@ -1061,7 +1061,7 @@ export function calcMarriageTaxes({
 	incomeA,
 	incomeB,
 	sharedMonthlyBills,
-	stateId = "co",
+	stateId = "ca",
 }: {
 	incomeA: number;
 	incomeB: number;

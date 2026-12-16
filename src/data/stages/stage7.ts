@@ -80,19 +80,19 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "hdhp-healthy",
 					label: "HDHP + Max HSA (Typical $750 Care Yr)",
 					summary: "Lower premiums + full $4,400 IRS HSA limit invested tax-free.",
-					defaults: { grossIncome: 75_000, expectedMedical: 750, hsaContrib: 3_900, state: "co" },
+					defaults: { grossIncome: 75_000, expectedMedical: 750, hsaContrib: 3_900, state: "ca" },
 				},
 				{
 					id: "hdhp-surgery",
 					label: "HDHP + Max HSA (Heavy $6,000 Care Yr)",
 					summary: "Tests whether premium savings + HSA tax break still hold in a surgery year.",
-					defaults: { grossIncome: 75_000, expectedMedical: 6_000, hsaContrib: 3_900, state: "co" },
+					defaults: { grossIncome: 75_000, expectedMedical: 6_000, hsaContrib: 3_900, state: "ca" },
 				},
 				{
 					id: "ppo-compare",
 					label: "Traditional Low-Deductible PPO ($0 HSA)",
 					summary: "Higher monthly premiums for predictable low co-pays and no HSA access.",
-					defaults: { grossIncome: 75_000, expectedMedical: 750, hsaContrib: 0, state: "co" },
+					defaults: { grossIncome: 75_000, expectedMedical: 750, hsaContrib: 0, state: "ca" },
 				},
 			],
 			controls: [
@@ -104,10 +104,10 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Work State",
 					options: [
+						{ value: "ca", label: "California (progressive)" },
 						{ value: "tx", label: "Texas (0% state tax)" },
 						{ value: "co", label: "Colorado (4.4% flat)" },
 						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ca", label: "California (progressive)" },
 						{ value: "ny", label: "New York (progressive)" },
 					],
 				},
@@ -116,7 +116,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, 180_000);
 				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, 10_000);
 				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", 3_900), 0, 3_900);
-				const stateId = parseStateId(getStrInput(inputs, "state", "co"));
+				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
 
 				const sim = calcHsaVsPpo({
 					grossIncome,
@@ -478,10 +478,10 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Tax State",
 					options: [
+						{ value: "ca", label: "California (progressive)" },
 						{ value: "tx", label: "Texas (0% state tax)" },
 						{ value: "co", label: "Colorado (4.4% flat)" },
 						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ca", label: "California (progressive)" },
 						{ value: "ny", label: "New York (progressive)" },
 					],
 				},
@@ -636,7 +636,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "unequal-bonus",
 					label: "Unequal Earners ($120k + $40k · Tax Bonus)",
 					summary: "Wider MFJ brackets create a federal tax bonus and proportional splitting protects Partner B.",
-					defaults: { incomeA: 120_000, incomeB: 40_000, sharedBills: 3_250, state: "co" },
+					defaults: { incomeA: 120_000, incomeB: 40_000, sharedBills: 3_250, state: "ca" },
 				},
 				{
 					id: "high-dual-penalty",
@@ -654,10 +654,10 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Residence State",
 					options: [
+						{ value: "ca", label: "California (progressive)" },
 						{ value: "tx", label: "Texas (0% state tax)" },
 						{ value: "co", label: "Colorado (4.4% flat)" },
 						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ca", label: "California (progressive)" },
 						{ value: "ny", label: "New York (progressive)" },
 					],
 				},
@@ -666,7 +666,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, 450_000);
 				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, 450_000);
 				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, 7_000);
-				const stateId = parseStateId(getStrInput(inputs, "state", "co"));
+				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
 
 				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId });
 				const isBonus = sim.marriageDelta > 50;

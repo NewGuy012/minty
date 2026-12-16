@@ -117,7 +117,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					contribPct,
 					matchPct,
 					retireTaxRate: retireTax,
-					stateId: "co",
+					stateId: "ca",
 				});
 				const isRoth = taxType === "roth";
 				const afterTaxNestEgg = isRoth ? plan.rothAfterTax : plan.tradAfterTax;
@@ -137,7 +137,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					verdictBody:
 						contribPct < matchPct
 							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
-							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + 4.4% CO) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
+							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} CA) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
 					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
 					metrics: [
 						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },

@@ -80,37 +80,29 @@ export interface StateProfile {
 }
 
 export const DEFAULT_STATE_PROFILE: StateProfile = {
-	name: "Colorado",
-	kind: "flat",
-	stdDeduction: 16_100,
-	brackets: [[Infinity, 0.044]],
+	name: "California",
+	kind: "progressive",
+	stdDeduction: 5_540,
+	brackets: [
+		[10_756, 0.01],
+		[25_499, 0.02],
+		[40_245, 0.04],
+		[55_866, 0.06],
+		[70_606, 0.08],
+		[360_659, 0.093],
+		[432_787, 0.103],
+		[721_314, 0.113],
+		[Infinity, 0.123],
+	],
 };
 
 // shortcut: simplified single-filer state schedules for side-by-side comparison
 export const STATE_PROFILES = new Map<StateId, StateProfile>([
 	["tx", { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
 	["fl", { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-	["co", DEFAULT_STATE_PROFILE],
+	["co", { name: "Colorado", kind: "flat", stdDeduction: 16_100, brackets: [[Infinity, 0.044]] }],
 	["il", { name: "Illinois", kind: "flat", stdDeduction: 2_850, brackets: [[Infinity, 0.0495]] }],
-	[
-		"ca",
-		{
-			name: "California",
-			kind: "progressive",
-			stdDeduction: 5_540,
-			brackets: [
-				[10_756, 0.01],
-				[25_499, 0.02],
-				[40_245, 0.04],
-				[55_866, 0.06],
-				[70_606, 0.08],
-				[360_659, 0.093],
-				[432_787, 0.103],
-				[721_314, 0.113],
-				[Infinity, 0.123],
-			],
-		},
-	],
+	["ca", DEFAULT_STATE_PROFILE],
 	[
 		"ny",
 		{
@@ -131,7 +123,7 @@ export const STATE_PROFILES = new Map<StateId, StateProfile>([
 	],
 ]);
 
-export function parseStateId(raw: string, fallback: StateId = "co"): StateId {
+export function parseStateId(raw: string, fallback: StateId = "ca"): StateId {
 	return STATE_PROFILES.has(raw as StateId) ? (raw as StateId) : fallback;
 }
 
@@ -141,13 +133,14 @@ interface PropertyTaxProfile {
 }
 
 const DEFAULT_PROPERTY_TAX: PropertyTaxProfile = {
-	name: "US Average (0.99%)",
-	rate: 0.0099,
+	name: "California (0.70%)",
+	rate: 0.007,
 };
 
 const PROPERTY_TAX_STATES = new Map<string, PropertyTaxProfile>([
+	["ca", DEFAULT_PROPERTY_TAX],
 	["co", { name: "Colorado (0.51%)", rate: 0.0051 }],
-	["us", DEFAULT_PROPERTY_TAX],
+	["us", { name: "US Average (0.99%)", rate: 0.0099 }],
 	["tx", { name: "Texas (1.63%)", rate: 0.0163 }],
 	["nj", { name: "New Jersey (2.23%)", rate: 0.0223 }],
 ]);
