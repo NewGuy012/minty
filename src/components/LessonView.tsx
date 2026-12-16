@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { type FocusEvent, type MouseEvent, useEffect, useMemo, useState } from "react";
 import {
 	CORE_LESSONS,
 	EXTRA_LESSONS,
 	formatLessonTag,
 	getCurriculum,
 	isExtraLesson,
+	SPECIAL_STAGE,
 	STAGE_BY_ID,
 	STAGES,
 } from "../data/curriculum.ts";
@@ -18,7 +19,7 @@ import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface LessonViewProps {
-	lesson: Lesson;
+	lesson?: Lesson;
 	progress: ProgressState;
 	onNavigate: (path: string) => void;
 	onMarkComplete: (slug: string) => void;
@@ -321,16 +322,63 @@ function LessonArticle({
 	);
 }
 
+function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
+	const stage = SPECIAL_STAGE;
+	return (
+		<article className="lesson-main">
+			<div className="lesson-breadcrumb">
+				<AppLink to="/" className="link-crumb" onNavigate={onNavigate}>
+					All {CORE_LESSONS.length} Decisions
+				</AppLink>
+				<span aria-hidden="true">/</span>
+				<span>
+					Stage {stage?.number ?? 8} (Special): {stage?.title ?? "Beyond Wealth"}
+				</span>
+			</div>
+
+			<header className="lesson-doc-header">
+				<p className="lesson-doc-meta tnum">
+					<span>Stage {stage?.number ?? 8} · Special</span>
+					<span>· Anytime</span>
+				</p>
+				<h1 className="lesson-title">{stage?.title ?? "Beyond Wealth"}</h1>
+			</header>
+
+			<section id="generosity" className="about-section" aria-labelledby="generosity-title">
+				<h2 id="generosity-title" className="about-title">
+					After you acquire wealth, give and give generously.
+				</h2>
+				<p className="about-copy">
+					Money cannot buy happiness, but giving brings joy.
+				</p>
+				<p className="generosity-verse">
+					“It is more blessed to give than to receive.” — Acts 20:35 (ESV)
+				</p>
+			</section>
+
+			<hr className="md-rule" />
+
+			<footer className="lesson-footer">
+				<AppLink to="/" className="btn-secondary lesson-footer-link" onNavigate={onNavigate}>
+					<span aria-hidden="true">←</span>
+					<span className="lesson-footer-label">Back to Roadmap</span>
+				</AppLink>
+			</footer>
+		</article>
+	);
+}
+
 export function LessonView({
 	lesson,
 	progress,
 	onNavigate,
 	onMarkComplete,
 }: LessonViewProps) {
+	const currentStageId: StageId = lesson ? lesson.stageId : "stage-8";
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [desktopExpanded, setDesktopExpanded] = useState(false);
 	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(
-		() => new Set([lesson.stageId]),
+		() => new Set(lesson ? [lesson.stageId] : []),
 	);
 	const [tooltip, setTooltip] = useState<{
 		label: string;
@@ -345,13 +393,14 @@ export function LessonView({
 	const showFullSidebar = desktopExpanded || drawerOpen;
 
 	useEffect(() => {
+		if (!lesson) return;
 		setExpandedStages((prev) => {
 			if (prev.has(lesson.stageId)) return prev;
 			const next = new Set(prev);
 			next.add(lesson.stageId);
 			return next;
 		});
-	}, [lesson.stageId]);
+	}, [lesson]);
 
 	useEffect(() => {
 		if (!tooltip) return;
@@ -411,7 +460,9 @@ export function LessonView({
 				>
 					{drawerOpen
 						? "Close Curriculum"
-						: `Curriculum (${isExtraLesson(lesson) ? formatLessonTag(lesson) : `${lesson.number}/${CORE_LESSONS.length}`})`}
+						: lesson
+							? `Curriculum (${isExtraLesson(lesson) ? formatLessonTag(lesson) : `${lesson.number}/${CORE_LESSONS.length}`})`
+							: "Curriculum (Stage 8)"}
 				</button>
 			</div>
 
@@ -464,60 +515,93 @@ export function LessonView({
 				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
 					{STAGES.map((stage, idx) => {
 						const items = lessonsByStage.get(stage.id) ?? [];
-						const isOpen = showFullSidebar && expandedStages.has(stage.id);
-						const isCurrentStage = stage.id === lesson.stageId;
+						const isSpecial = stage.special === true;
+						const isOpen = !isSpecial && showFullSidebar && expandedStages.has(stage.id);
+						const isCurrentStage = stage.id === currentStageId;
 						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
-						const allDone = items.length > 0 && doneCount === items.length;
+						const allDone = !isSpecial && items.length > 0 && doneCount === items.length;
 						const listId = `sidebar-stage-${stage.id}`;
-						const stageLabel = stage.optional
-							? `Stage 7 (Optional): ${stage.title}`
-							: `Stage ${stage.number}: ${stage.title}`;
-						return (
-							<div key={stage.id} className="sidebar-group">
-								<button
-									type="button"
-									className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
-									aria-label={showFullSidebar ? undefined : `${stageLabel} (${doneCount}/${items.length})`}
-									aria-expanded={showFullSidebar ? isOpen : undefined}
-									aria-controls={showFullSidebar ? listId : undefined}
-									onClick={() => handleStageClick(stage.id)}
-									onMouseEnter={(e) =>
-										showTooltip(e.currentTarget, stageLabel, `${doneCount}/${items.length}`)
-									}
-									onMouseLeave={() => setTooltip(null)}
-									onFocus={(e) => {
-										if (e.currentTarget.matches(":focus-visible")) {
-											showTooltip(e.currentTarget, stageLabel, `${doneCount}/${items.length}`);
-										}
-									}}
-									onBlur={() => setTooltip(null)}
-								>
-									<span className="sidebar-stage-icon" aria-hidden="true">
-										{STAGE_ICONS[stage.id]}
-									</span>
-									{showFullSidebar ? (
-										<>
-											<span className="sidebar-stage-text">
-												<span className="sidebar-stage-eyebrow">
-													{stage.optional ? "Optional · Stage 7" : `Stage ${stage.number}`}
-												</span>
-												<span className="sidebar-stage-title">{stage.title}</span>
+						const stageLabel = isSpecial
+							? `Stage ${stage.number} (Special): ${stage.title}`
+							: stage.optional
+								? `Stage 7 (Optional): ${stage.title}`
+								: `Stage ${stage.number}: ${stage.title}`;
+						const tooltipMeta = isSpecial ? undefined : `${doneCount}/${items.length}`;
+						const tooltipProps = {
+							onMouseEnter: (e: MouseEvent<HTMLElement>) => showTooltip(e.currentTarget, stageLabel, tooltipMeta),
+							onMouseLeave: () => setTooltip(null),
+							onFocus: (e: FocusEvent<HTMLElement>) => {
+								if (e.currentTarget.matches(":focus-visible")) {
+									showTooltip(e.currentTarget, stageLabel, tooltipMeta);
+								}
+							},
+							onBlur: () => setTooltip(null),
+						};
+						const stageContent = (
+							<>
+								<span className="sidebar-stage-icon" aria-hidden="true">
+									{STAGE_ICONS[stage.id]}
+								</span>
+								{showFullSidebar ? (
+									<>
+										<span className="sidebar-stage-text">
+											<span className="sidebar-stage-eyebrow">
+												{isSpecial
+													? `Special · Stage ${stage.number}`
+													: stage.optional
+														? "Optional · Stage 7"
+														: `Stage ${stage.number}`}
 											</span>
-											<span className="sidebar-stage-meta">
+											<span className="sidebar-stage-title">{stage.title}</span>
+										</span>
+										<span className="sidebar-stage-meta">
+											{!isSpecial ? (
 												<span className="sidebar-stage-count tnum">
 													{doneCount}/{items.length}
 												</span>
-												<span className="sidebar-stage-chevron" aria-hidden="true">
-													{isOpen ? "▾" : "▸"}
-												</span>
+											) : null}
+											<span className="sidebar-stage-chevron" aria-hidden="true">
+												{isSpecial ? "→" : isOpen ? "▾" : "▸"}
 											</span>
-										</>
-									) : null}
-								</button>
+										</span>
+									</>
+								) : null}
+							</>
+						);
+						return (
+							<div key={stage.id} className="sidebar-group">
+								{isSpecial ? (
+									<AppLink
+										to="/stage-8"
+										className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}`}
+										aria-label={showFullSidebar ? undefined : stageLabel}
+										aria-current={isCurrentStage ? "page" : undefined}
+										onClick={() => {
+											setTooltip(null);
+											setDrawerOpen(false);
+										}}
+										onNavigate={onNavigate}
+										{...tooltipProps}
+									>
+										{stageContent}
+									</AppLink>
+								) : (
+									<button
+										type="button"
+										className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
+										aria-label={showFullSidebar ? undefined : `${stageLabel} (${doneCount}/${items.length})`}
+										aria-expanded={showFullSidebar ? isOpen : undefined}
+										aria-controls={showFullSidebar ? listId : undefined}
+										onClick={() => handleStageClick(stage.id)}
+										{...tooltipProps}
+									>
+										{stageContent}
+									</button>
+								)}
 								{isOpen ? (
 									<ul id={listId} className="sidebar-list">
 										{items.map((item) => {
-											const active = item.slug === lesson.slug;
+											const active = lesson?.slug === item.slug;
 											const done = completedSet.has(item.slug);
 											return (
 												<li key={item.slug}>
@@ -538,7 +622,7 @@ export function LessonView({
 										})}
 									</ul>
 								) : null}
-								{!stage.optional && STAGES[idx + 1]?.optional ? (
+								{!stage.optional && !stage.special && STAGES[idx + 1]?.optional ? (
 									<div className="sidebar-divider" aria-hidden="true" />
 								) : null}
 							</div>
@@ -559,12 +643,16 @@ export function LessonView({
 			) : null}
 
 			<div className="lesson-main-wrap">
-				<LessonArticle
-					key={lesson.slug}
-					lesson={lesson}
-					onNavigate={onNavigate}
-					onMarkComplete={onMarkComplete}
-				/>
+				{lesson ? (
+					<LessonArticle
+						key={lesson.slug}
+						lesson={lesson}
+						onNavigate={onNavigate}
+						onMarkComplete={onMarkComplete}
+					/>
+				) : (
+					<Stage8Article onNavigate={onNavigate} />
+				)}
 			</div>
 		</div>
 	);

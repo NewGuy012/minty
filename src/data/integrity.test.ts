@@ -9,6 +9,7 @@ import {
 	LESSONS,
 	LESSONS_BY_STAGE,
 	LESSON_BY_SLUG,
+	SPECIAL_STAGE,
 	STAGES,
 	STAGE_BY_ID,
 } from "./curriculum.ts";
@@ -96,15 +97,17 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("7 stages (6 core + 1 optional), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
-		expect(STAGES).toHaveLength(7);
+	test("8 stages (6 core + 1 optional + 1 special), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
+		expect(STAGES).toHaveLength(8);
 		expect(CORE_STAGES).toHaveLength(6);
 		expect(EXTRA_STAGE?.optional).toBe(true);
+		expect(SPECIAL_STAGE?.special).toBe(true);
 		expect(CORE_LESSONS).toHaveLength(22);
 		expect(EXTRA_LESSONS).toHaveLength(6);
 		expect(LESSONS).toHaveLength(28);
 		expect(LESSON_BY_SLUG.size).toBe(28);
-		expect(LESSONS_BY_STAGE.size).toBe(7);
+		expect(LESSONS_BY_STAGE.size).toBe(8);
+		expect(LESSONS_BY_STAGE.get("stage-8")).toEqual([]);
 
 		for (const year of BENCHMARK_YEARS) {
 			const curriculum = getCurriculum(year);

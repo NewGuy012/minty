@@ -59,10 +59,19 @@ export const STAGES: Stage[] = [
 		optional: true,
 		summary: "Deep dives on HSAs, capital gains, RSUs, joint taxes, childcare/529s, and early retirement math.",
 	},
+	{
+		id: "stage-8",
+		number: 8,
+		title: "Beyond Wealth",
+		ageRange: "Special · Anytime",
+		special: true,
+		summary: "After you acquire wealth, give and give generously.",
+	},
 ];
 
-export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional);
+export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional && !s.special);
 export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
+export const SPECIAL_STAGE: Stage | undefined = STAGES.find((s) => s.special);
 
 interface YearCurriculum {
 	year: BenchmarkYear;

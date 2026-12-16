@@ -2,7 +2,6 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
 import { formatLessonTag, getCurriculum, STAGE_BY_ID } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
-import type { Lesson } from "../data/types.ts";
 import {
 	BENCHMARK_YEARS,
 	type BenchmarkYear,
@@ -14,8 +13,7 @@ import { type FontSize, type ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 interface SiteHeaderProps {
-	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson";
-	continueLesson: Lesson | undefined;
+	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson" | "stage-8";
 	completedCount: number;
 	totalLessons: number;
 	theme: ThemeMode;
@@ -50,9 +48,29 @@ const STATE_OPTIONS: Array<{ id: StateId; label: string }> = STATE_IDS.map((id) 
 	label: STATE_LABELS[id],
 }));
 
+const TOOL_ITEMS = [
+	{
+		nav: "checkup" as const,
+		to: "/checkup",
+		label: "Checkup",
+		sub: "60-second preset financial dashboard",
+	},
+	{
+		nav: "next-dollar" as const,
+		to: "/next-dollar",
+		label: "Next Dollar",
+		sub: "8-step money order of operations",
+	},
+	{
+		nav: "glossary" as const,
+		to: "/glossary",
+		label: "Glossary",
+		sub: "Plain-English terms & examples",
+	},
+];
+
 export function SiteHeader({
 	activeNav,
-	continueLesson,
 	completedCount,
 	totalLessons,
 	theme,
@@ -68,8 +86,12 @@ export function SiteHeader({
 	const [query, setQuery] = useState("");
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [toolsOpen, setToolsOpen] = useState(false);
 	const searchWrapRef = useRef<HTMLDivElement>(null);
 	const settingsWrapRef = useRef<HTMLDivElement>(null);
+	const toolsWrapRef = useRef<HTMLDivElement>(null);
+
+	const isToolActive = TOOL_ITEMS.some((item) => item.nav === activeNav);
 
 	const normalizedQuery = query.trim().toLowerCase();
 
@@ -102,12 +124,13 @@ export function SiteHeader({
 	const showResults = searchOpen && normalizedQuery.length > 0;
 
 	useEffect(() => {
-		if (!searchOpen && !settingsOpen) return;
+		if (!searchOpen && !settingsOpen && !toolsOpen) return;
 
 		const handleKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				setSearchOpen(false);
 				setSettingsOpen(false);
+				setToolsOpen(false);
 			}
 		};
 		const handlePointerDown = (e: PointerEvent) => {
@@ -118,6 +141,9 @@ export function SiteHeader({
 			if (settingsOpen && settingsWrapRef.current && !settingsWrapRef.current.contains(target)) {
 				setSettingsOpen(false);
 			}
+			if (toolsOpen && toolsWrapRef.current && !toolsWrapRef.current.contains(target)) {
+				setToolsOpen(false);
+			}
 		};
 
 		window.addEventListener("keydown", handleKey);
@@ -126,7 +152,7 @@ export function SiteHeader({
 			window.removeEventListener("keydown", handleKey);
 			window.removeEventListener("pointerdown", handlePointerDown);
 		};
-	}, [searchOpen, settingsOpen]);
+	}, [searchOpen, settingsOpen, toolsOpen]);
 
 	const closeAndClearSearch = () => {
 		setSearchOpen(false);
@@ -172,37 +198,43 @@ export function SiteHeader({
 						>
 							Roadmap
 						</AppLink>
-						<AppLink
-							to="/checkup"
-							className={`nav-link${activeNav === "checkup" ? " is-active" : ""}`}
-							onNavigate={onNavigate}
-						>
-							Checkup
-						</AppLink>
-						<AppLink
-							to="/next-dollar"
-							className={`nav-link${activeNav === "next-dollar" ? " is-active" : ""}`}
-							onNavigate={onNavigate}
-						>
-							Next Dollar
-						</AppLink>
-						<AppLink
-							to="/glossary"
-							className={`nav-link${activeNav === "glossary" ? " is-active" : ""}`}
-							onNavigate={onNavigate}
-						>
-							Glossary
-						</AppLink>
-						{continueLesson ? (
-							<AppLink
-								to={`/lesson/${continueLesson.slug}`}
-								className="nav-link"
-								title={`Continue: ${formatLessonTag(continueLesson)} ${continueLesson.title}`}
-								onNavigate={onNavigate}
+						<div className="nav-dropdown-wrap" ref={toolsWrapRef}>
+							<button
+								type="button"
+								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${toolsOpen ? " is-open" : ""}`}
+								aria-expanded={toolsOpen}
+								aria-haspopup="menu"
+								aria-controls={toolsOpen ? "header-tools-menu" : undefined}
+								onClick={() => {
+									setSearchOpen(false);
+									setSettingsOpen(false);
+									setToolsOpen((prev) => !prev);
+								}}
 							>
-								Continue
-							</AppLink>
-						) : null}
+								<span>Tools</span>
+								<span className="nav-dropdown-caret" aria-hidden="true">
+									▾
+								</span>
+							</button>
+
+							{toolsOpen ? (
+								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
+									{TOOL_ITEMS.map((item) => (
+										<AppLink
+											key={item.nav}
+											to={item.to}
+											role="menuitem"
+											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
+											onClick={() => setToolsOpen(false)}
+											onNavigate={onNavigate}
+										>
+											<span className="nav-dropdown-title">{item.label}</span>
+											<span className="nav-dropdown-sub">{item.sub}</span>
+										</AppLink>
+									))}
+								</div>
+							) : null}
+						</div>
 					</nav>
 				</div>
 
@@ -232,6 +264,7 @@ export function SiteHeader({
 									aria-controls={showResults ? "header-search-results" : undefined}
 									onFocus={() => {
 										setSettingsOpen(false);
+										setToolsOpen(false);
 										if (query.trim()) setSearchOpen(true);
 									}}
 									onChange={(e) => {
@@ -239,6 +272,7 @@ export function SiteHeader({
 										setQuery(next);
 										setSearchOpen(next.trim().length > 0);
 										setSettingsOpen(false);
+										setToolsOpen(false);
 									}}
 								/>
 							</label>
@@ -307,6 +341,7 @@ export function SiteHeader({
 							aria-haspopup="dialog"
 							onClick={() => {
 								setSearchOpen(false);
+								setToolsOpen(false);
 								setSettingsOpen((prev) => !prev);
 							}}
 						>

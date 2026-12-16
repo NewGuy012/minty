@@ -73,7 +73,7 @@ export function GlossaryView({
 					>
 						All Stages
 					</button>
-					{STAGES.map((stage) => (
+					{STAGES.filter((stage) => !stage.special).map((stage) => (
 						<button
 							key={stage.id}
 							type="button"

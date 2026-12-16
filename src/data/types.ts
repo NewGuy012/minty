@@ -7,7 +7,8 @@ export type StageId =
 	| "stage-4"
 	| "stage-5"
 	| "stage-6"
-	| "stage-7";
+	| "stage-7"
+	| "stage-8";
 
 export interface GlossaryTerm {
 	id: string;
@@ -25,6 +26,7 @@ export interface Stage {
 	ageRange: string;
 	summary: string;
 	optional?: boolean;
+	special?: boolean;
 }
 
 interface LessonSection {

@@ -6,6 +6,7 @@ import {
 	EXTRA_LESSONS,
 	EXTRA_STAGE,
 	LESSONS_BY_STAGE,
+	SPECIAL_STAGE,
 } from "../data/curriculum.ts";
 import type { StageId } from "../data/types.ts";
 import { STATE_LABELS } from "../finance/benchmarks.ts";
@@ -323,14 +324,21 @@ export function RoadmapView({
 
 			<hr className="md-rule roadmap-rule" />
 
-			<section id="generosity" className="about-section" aria-labelledby="generosity-title">
-				<span className="glance-eyebrow">Beyond Wealth</span>
-				<h2 id="generosity-title" className="about-title">
-					After you acquire wealth, give and give generously.
-				</h2>
-				<p className="about-copy">
-					Money cannot buy happiness, but giving brings joy.
-				</p>
+			<section
+				id="generosity"
+				aria-label={`Stage ${SPECIAL_STAGE?.number ?? 8}: ${SPECIAL_STAGE?.title ?? "Beyond Wealth"}`}
+			>
+				<AppLink to="/stage-8" className="next-dollar-teaser beyond-wealth-btn" onNavigate={onNavigate}>
+					<div>
+						<span className="glance-eyebrow">Stage {SPECIAL_STAGE?.number ?? 8} · Special</span>
+						<strong className="next-dollar-teaser-title">
+							{SPECIAL_STAGE?.title ?? "Beyond Wealth"}
+						</strong>
+					</div>
+					<span className="next-dollar-teaser-cta">
+						Open Stage {SPECIAL_STAGE?.number ?? 8} →
+					</span>
+				</AppLink>
 			</section>
 
 			<hr className="md-rule roadmap-rule" />

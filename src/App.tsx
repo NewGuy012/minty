@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckupView } from "./components/CheckupView.tsx";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
@@ -8,7 +8,7 @@ import { SiteHeader } from "./components/SiteHeader.tsx";
 import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
 import { STATE_LABELS } from "./finance/benchmarks.ts";
 import { DefaultStateContext, TaxYearContext, usePreferences } from "./state/preferences.ts";
-import { getContinueLesson, useProgress } from "./state/progress.ts";
+import { useProgress } from "./state/progress.ts";
 
 export function safeDecodeHash(hash: string): string | null {
 	if (hash.length <= 1) return null;
@@ -28,6 +28,9 @@ export function parseRoute(pathname: string) {
 	}
 	if (pathname === "/checkup" || pathname === "/checkup/") {
 		return { view: "checkup" as const, slug: null };
+	}
+	if (pathname === "/stage-8" || pathname === "/stage-8/") {
+		return { view: "stage-8" as const, slug: null };
 	}
 	const match = /^\/lesson\/([a-z0-9-]+)\/?$/.exec(pathname);
 	if (match?.[1]) {
@@ -58,6 +61,7 @@ export function App() {
 	const curriculum = getCurriculum(taxYear, defaultState);
 	const activeLesson =
 		route.view === "lesson" && route.slug ? curriculum.lessonBySlug.get(route.slug) : undefined;
+	const isStage8 = route.view === "stage-8";
 	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
 	const scrollTarget =
 		route.view === "roadmap" && (location.hash === "#timeline" || location.hash === "#extracurricular")
@@ -69,7 +73,6 @@ export function App() {
 		const item = LESSON_BY_SLUG.get(slug);
 		return item !== undefined && !isExtraLesson(item);
 	}).length;
-	const continueLesson = useMemo(() => getContinueLesson(progress), [progress]);
 
 	useEffect(() => {
 		const handlePop = () =>
@@ -114,7 +117,6 @@ export function App() {
 				<div className="app-shell">
 					<SiteHeader
 						activeNav={activeNav}
-						continueLesson={continueLesson}
 						completedCount={completedCoreCount}
 						totalLessons={CORE_LESSONS.length}
 						theme={theme}
@@ -128,8 +130,8 @@ export function App() {
 						onNavigate={navigate}
 					/>
 
-					<main className={`page-container${activeLesson ? " is-lesson-page" : ""}`}>
-						{activeLesson ? (
+					<main className={`page-container${activeLesson || isStage8 ? " is-lesson-page" : ""}`}>
+						{activeLesson || isStage8 ? (
 							<LessonView
 								lesson={activeLesson}
 								progress={progress}
