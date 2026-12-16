@@ -3,7 +3,7 @@
 
   # Minty
 
-  **Interactive personal finance learning app exploring 20 core money decisions—plus 5 optional advanced extracurriculars—under 2026 US rules.**
+  **Interactive personal finance learning app exploring 22 core money decisions—plus 6 optional advanced extracurriculars, real-world financial stories, and a Next-Dollar Priority Ladder—under 2026 US rules.**
 
   Live App: **[https://minty.juyoung-m-yoo.workers.dev/](https://minty.juyoung-m-yoo.workers.dev/)**
 
@@ -11,21 +11,22 @@
   ![React 19](https://img.shields.io/badge/React-19-0f766e?style=flat-square&logo=react&logoColor=white)
   ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-10b981?style=flat-square&logo=typescript&logoColor=white)
   ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Static%20Assets-f38020?style=flat-square&logo=cloudflare&logoColor=white)
-  ![25 Scenarios](https://img.shields.io/badge/Scenarios-20%20Core%20%2B%205%20Extra-0f766e?style=flat-square)
+  ![28 Scenarios](https://img.shields.io/badge/Scenarios-22%20Core%20%2B%206%20Extra-0f766e?style=flat-square)
   ![2026 US Rules](https://img.shields.io/badge/Benchmarks-2026%20US%20IRS%20%26%20FICA-0284c7?style=flat-square)
 </div>
 
 ---
 
-## What You Explore Across 6 Core Life Stages (+ Optional Stage 7)
+## What You Explore Across 6 Core Life Stages (+ Optional Stage 7 & Next Dollar)
 
-1. **First Job & Everyday Money** — Job offer take-home vs. match, checking vs. HYSA emergency funds, and moving out solo vs. roommates.
-2. **Interest, Credit & College** — Simple vs. compound math, credit cards/BNPL & 0% deferred-interest traps, 5 FICO factors, and college ROI + student loans.
-3. **Taxes & Public Support** — Automatic W-2 withholding vs. April refunds, 2026 marginal brackets & FICA/state taxes, deductions vs. credits, and UI + EITC safety nets.
-4. **Big Purchases: Cars, Insurance & Homes** — 6-year net cost of leases vs. buying used, auto liability limits vs. deductibles, rent-vs-buy horizons, mortgage amortization/PMI, and property tax escrow.
-5. **Investing & Retirement** — 401(k) employer matches & Roth vs. Traditional, index fund fee drag, and why starting at 22 beats playing catch-up at 42.
-6. **High-Risk & Speculation** — Position sizing speculative crypto bets (0% vs. 5% vs. 50%) across bull, flat, and crash regimes.
-7. **Advanced & Extracurricular (Optional · Tracked Separately)** — HDHP + HSA triple tax advantage, 2026 capital gains & tax-loss harvesting, RSUs & 22% withholding gaps, MFJ marriage taxes & splitting bills, and FIRE savings rate / Coast FIRE math.
+1. **First Job & Everyday Money** — Job offer take-home vs. match, checking vs. HYSA emergency funds, moving out solo vs. roommates, and 50/30/20 budgeting + beating lifestyle creep.
+2. **Interest, Credit & College** — Simple vs. compound math, credit cards/BNPL & 0% deferred-interest traps, 5 FICO factors, college ROI + student loans, and multi-debt Avalanche vs. Snowball payoff.
+3. **Taxes & Public Support** — Automatic W-2 withholding vs. April refunds, 2026 marginal bracket buckets & FICA/state taxes, deductions vs. credits, and UI + EITC safety nets.
+4. **Big Purchases: Cars, Insurance & Homes** — 6-year net cost of leases vs. buying used, auto liability limits vs. deductibles, rent-vs-buy horizons (with 2008 crash stress test), mortgage amortization/PMI, and property tax escrow.
+5. **Investing & Retirement** — 401(k) employer matches & Roth vs. Traditional, index fund fee drag (Buffett bet, Dot-Com/Cisco & AI volatility), and why starting at 22 beats playing catch-up at 42.
+6. **High-Risk & Speculation** — Position sizing speculative crypto bets (0% vs. 5% vs. 50%) across bull, flat, and 2022 crash regimes.
+7. **Advanced & Extracurricular (Optional · Tracked Separately)** — Self & Family ($8,750) HDHP + HSA triple tax advantage, 2026 capital gains & tax-loss harvesting, RSUs & 22% withholding gaps, MFJ marriage taxes & splitting bills, having kids (2026 $7,500 DCFSA, $2,200 CTC & 529 compounding), and FIRE savings rate / Coast FIRE math.
+- **Next Dollar Priority Ladder (`/next-dollar`)** — Interactive 8-step Money Order of Operations checklist with Single vs. Newlywed Couple tips and live monthly surplus allocation under 2026 IRS caps.
 
 ## Quick Start (Bun)
 
