@@ -2,6 +2,7 @@ import {
 	type Bracket,
 	DEFAULT_STATE_PROFILE,
 	EITC_2026_SINGLE,
+	FAMILY_TAX_2026,
 	FEDERAL_BRACKETS,
 	FICA,
 	type FilingStatus,
@@ -11,6 +12,7 @@ import {
 	RETIREMENT_LIMITS_2026,
 	STANDARD_DEDUCTION,
 	STATE_PROFILES,
+	STUDENT_LOAN_RATE_2026,
 	SUPPLEMENTAL_WITHHOLDING_RATE,
 	type StateId,
 } from "./benchmarks.ts";
@@ -861,41 +863,58 @@ export function calcHsaVsPpo({
 	expectedMedical,
 	hsaEmployeeContrib,
 	stateId = "ca",
+	coverage = "self",
 	years = 20,
 	annualReturn = 0.075,
-	employerSeed = 500,
+	employerSeed,
 }: {
 	grossIncome: number;
 	expectedMedical: number;
 	hsaEmployeeContrib: number;
 	stateId?: StateId;
+	coverage?: "self" | "family";
 	years?: number;
 	annualReturn?: number;
 	employerSeed?: number;
 }) {
+	const isFamily = coverage === "family";
+	const filingStatus: FilingStatus = isFamily ? "mfj" : "single";
+	const irsLimit = isFamily ? HSA_2026.familyLimit : HSA_2026.selfLimit;
 	const gross = Math.max(0, grossIncome);
-	const seed = Math.max(0, employerSeed);
-	const employeeHsa = clamp(hsaEmployeeContrib, 0, Math.max(0, HSA_2026.selfLimit - seed));
+	const seed = Math.max(0, employerSeed ?? (isFamily ? 1_000 : 500));
+	const employeeHsa = clamp(hsaEmployeeContrib, 0, Math.max(0, irsLimit - seed));
 	const totalHsaContrib = employeeHsa + seed;
 
-	const hdhpPremium = 2_160;
-	const ppoPremium = 4_560;
-	const hdhpOop = calcMedicalOutOfPocket(expectedMedical, 2_000, 0.2, 6_000);
-	const ppoOop = calcMedicalOutOfPocket(expectedMedical, 500, 0.2, 3_500);
+	const hdhpPremium = isFamily ? 4_800 : 2_160;
+	const ppoPremium = isFamily ? 10_200 : 4_560;
+	const hdhpOop = calcMedicalOutOfPocket(
+		expectedMedical,
+		isFamily ? 4_000 : 2_000,
+		0.2,
+		isFamily ? 12_000 : 6_000,
+	);
+	const ppoOop = calcMedicalOutOfPocket(
+		expectedMedical,
+		isFamily ? 1_000 : 500,
+		0.2,
+		isFamily ? 7_000 : 3_500,
+	);
 
 	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
-	const fedBefore = calcMarginalTax(Math.max(0, gross - STANDARD_DEDUCTION.single), "single").totalTax;
-	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - STANDARD_DEDUCTION.single), "single").totalTax;
-	const stateBefore = calcStateTax(Math.max(0, gross - stateProfile.stdDeduction), stateId).tax;
-	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateProfile.stdDeduction), stateId).tax;
+	const fedStdDed = STANDARD_DEDUCTION[filingStatus];
+	const stateStdDed = stateProfile.stdDeduction * (isFamily ? 2 : 1);
+	const fedBefore = calcMarginalTax(Math.max(0, gross - fedStdDed), filingStatus).totalTax;
+	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - fedStdDed), filingStatus).totalTax;
+	const stateBefore = calcStateTax(Math.max(0, gross - stateStdDed), stateId).tax;
+	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId).tax;
 	const ssSaved =
 		Math.max(0, Math.min(gross, FICA.ssWageBase) - Math.min(Math.max(0, gross - employeeHsa), FICA.ssWageBase)) *
 		FICA.ssRate;
+	const addMedThresh = FICA.additionalMedicareThreshold[filingStatus];
 	const medSaved =
-		(gross * FICA.medicareRate +
-			Math.max(0, gross - FICA.additionalMedicareThreshold.single) * FICA.additionalMedicareRate) -
+		(gross * FICA.medicareRate + Math.max(0, gross - addMedThresh) * FICA.additionalMedicareRate) -
 		(Math.max(0, gross - employeeHsa) * FICA.medicareRate +
-			Math.max(0, gross - employeeHsa - FICA.additionalMedicareThreshold.single) * FICA.additionalMedicareRate);
+			Math.max(0, gross - employeeHsa - addMedThresh) * FICA.additionalMedicareRate);
 
 	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + (stateBefore - stateAfter) + ssSaved + medSaved);
 	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
@@ -916,6 +935,8 @@ export function calcHsaVsPpo({
 	const finalPt = series[series.length - 1] ?? { year: 0, hsaBalance: 0, taxableAfterTax: 0 };
 
 	return {
+		coverage,
+		irsLimit,
 		employeeHsa,
 		employerSeed: seed,
 		totalHsaContrib,
@@ -1201,4 +1222,554 @@ export function calcFireTimeline({
 		series,
 		rateBenchmarks,
 	};
+}
+
+/** Models monthly 50/30/20 + sinking funds allocation and 10-year raise compounding vs. lifestyle creep. */
+export function calcBudgetPlan({
+	monthlyTakeHome,
+	fixedNeedsPct,
+	sinkingMonthly,
+	annualRaisePct,
+	saveRaisePct,
+	years = 10,
+	annualReturn = 0.07,
+}: {
+	monthlyTakeHome: number;
+	fixedNeedsPct: number;
+	sinkingMonthly: number;
+	annualRaisePct: number;
+	saveRaisePct: number;
+	years?: number;
+	annualReturn?: number;
+}) {
+	const takeHome = Math.max(0, monthlyTakeHome);
+	const needsPct = clamp(fixedNeedsPct, 25, 85);
+	const needsMonthly = takeHome * (needsPct / 100);
+	const sinkingActual = Math.min(Math.max(0, takeHome - needsMonthly), Math.max(0, sinkingMonthly));
+	const remaining = Math.max(0, takeHome - needsMonthly - sinkingActual);
+	const wantsMonthly = Math.min(remaining, Math.max(takeHome * 0.1, takeHome * 0.3 - sinkingActual));
+	const savingsMonthly = Math.max(0, remaining - wantsMonthly);
+	const savingsRatePct = takeHome > 0 ? (savingsMonthly / takeHome) * 100 : 0;
+
+	const yrs = Math.max(1, Math.round(years));
+	const raiseRate = clamp(annualRaisePct, 0, 12) / 100;
+	const saveRaiseFraction = clamp(saveRaisePct, 0, 100) / 100;
+	const rMonth = Math.max(0, annualReturn) / 12;
+
+	let smartBal = 0;
+	let creepBal = 0;
+	const series: { year: number; smartWealth: number; creepWealth: number }[] = [
+		{ year: 0, smartWealth: 0, creepWealth: 0 },
+	];
+
+	let finalMonthlySmartSave = savingsMonthly;
+	let finalTakeHome = takeHome;
+
+	for (let y = 1; y <= yrs; y++) {
+		const yearTakeHome = takeHome * (1 + raiseRate) ** (y - 1);
+		const raiseGain = Math.max(0, yearTakeHome - takeHome);
+		const monthlySmartSave = savingsMonthly + raiseGain * saveRaiseFraction;
+		for (let m = 0; m < 12; m++) {
+			smartBal = smartBal * (1 + rMonth) + monthlySmartSave;
+			creepBal = creepBal * (1 + rMonth) + savingsMonthly;
+		}
+		finalMonthlySmartSave = monthlySmartSave;
+		finalTakeHome = yearTakeHome;
+		series.push({ year: y, smartWealth: smartBal, creepWealth: creepBal });
+	}
+
+	return {
+		takeHome,
+		needsMonthly,
+		sinkingActual,
+		wantsMonthly,
+		savingsMonthly,
+		savingsRatePct,
+		finalTakeHome,
+		finalMonthlySmartSave,
+		smartEndWealth: smartBal,
+		creepEndWealth: creepBal,
+		creepOpportunityCost: Math.max(0, smartBal - creepBal),
+		series,
+	};
+}
+
+type DebtStrategyMode = "avalanche" | "snowball" | "invest";
+
+interface DebtAccount {
+	id: "card" | "auto" | "student";
+	balance: number;
+	apr: number;
+	minPayment: number;
+}
+
+function runDebtSimulation({
+	debts,
+	extraMonthly,
+	mode,
+	investReturn,
+	maxMonths,
+}: {
+	debts: DebtAccount[];
+	extraMonthly: number;
+	mode: DebtStrategyMode;
+	investReturn: number;
+	maxMonths: number;
+}) {
+	const accounts = debts.map((d) => ({ ...d }));
+	const totalBaseMin = accounts.reduce((sum, d) => sum + d.minPayment, 0);
+	const totalBudget = totalBaseMin + Math.max(0, extraMonthly);
+	const rInvest = Math.max(0, investReturn) / 12;
+
+	let totalInterest = 0;
+	let investedPortfolio = 0;
+	let payoffMonths = accounts.every((d) => d.balance <= 0.01) ? 0 : null as number | null;
+	const yearly: {
+		year: number;
+		cardBalance: number;
+		autoBalance: number;
+		studentBalance: number;
+		totalDebt: number;
+		investedPortfolio: number;
+		netWorth: number;
+	}[] = [
+		{
+			year: 0,
+			cardBalance: accounts.find((d) => d.id === "card")?.balance ?? 0,
+			autoBalance: accounts.find((d) => d.id === "auto")?.balance ?? 0,
+			studentBalance: accounts.find((d) => d.id === "student")?.balance ?? 0,
+			totalDebt: accounts.reduce((s, d) => s + d.balance, 0),
+			investedPortfolio: 0,
+			netWorth: -accounts.reduce((s, d) => s + d.balance, 0),
+		},
+	];
+
+	for (let m = 1; m <= maxMonths; m++) {
+		investedPortfolio *= 1 + rInvest;
+
+		let paidThisMonth = 0;
+		for (const acc of accounts) {
+			if (acc.balance <= 0.01) {
+				acc.balance = 0;
+				continue;
+			}
+			const interest = acc.balance * (acc.apr / 12);
+			totalInterest += interest;
+			const due = acc.balance + interest;
+			const reqPay = Math.min(due, acc.minPayment);
+			acc.balance = Math.max(0, due - reqPay);
+			paidThisMonth += reqPay;
+		}
+
+		let pool = Math.max(0, totalBudget - paidThisMonth);
+		if (mode === "invest") {
+			investedPortfolio += pool;
+		} else if (pool > 0) {
+			const active = accounts
+				.filter((d) => d.balance > 0.01)
+				.sort((a, b) =>
+					mode === "avalanche"
+						? b.apr - a.apr || a.balance - b.balance
+						: a.balance - b.balance || b.apr - a.apr,
+				);
+			for (const target of active) {
+				if (pool <= 0.005) break;
+				const pay = Math.min(target.balance, pool);
+				target.balance = Math.max(0, target.balance - pay);
+				pool -= pay;
+			}
+			if (pool > 0) {
+				investedPortfolio += pool;
+			}
+		}
+
+		const remainingTotal = accounts.reduce((s, d) => s + d.balance, 0);
+		if (payoffMonths === null && remainingTotal <= 0.01) {
+			payoffMonths = m;
+		}
+
+		if (m % 12 === 0) {
+			yearly.push({
+				year: m / 12,
+				cardBalance: accounts.find((d) => d.id === "card")?.balance ?? 0,
+				autoBalance: accounts.find((d) => d.id === "auto")?.balance ?? 0,
+				studentBalance: accounts.find((d) => d.id === "student")?.balance ?? 0,
+				totalDebt: remainingTotal,
+				investedPortfolio,
+				netWorth: investedPortfolio - remainingTotal,
+			});
+		}
+	}
+
+	const finalPt = yearly[yearly.length - 1]!;
+	return {
+		payoffMonths: payoffMonths ?? maxMonths,
+		hitDebtFree: payoffMonths !== null,
+		totalInterest,
+		finalInvested: investedPortfolio,
+		finalRemainingDebt: finalPt.totalDebt,
+		finalNetWorth: finalPt.netWorth,
+		yearly,
+	};
+}
+
+/** Simulates multi-debt Avalanche vs. Snowball vs. Minimums + Invest Extra under equal monthly budget. */
+export function calcDebtPayoffStrategies({
+	cardBalance,
+	autoBalance,
+	studentBalance,
+	extraMonthly,
+	investReturn = 0.08,
+	cardApr = 0.24,
+	autoApr = 0.075,
+	studentApr = STUDENT_LOAN_RATE_2026,
+}: {
+	cardBalance: number;
+	autoBalance: number;
+	studentBalance: number;
+	extraMonthly: number;
+	investReturn?: number;
+	cardApr?: number;
+	autoApr?: number;
+	studentApr?: number;
+}) {
+	const cardStart = Math.max(0, cardBalance);
+	const autoStart = Math.max(0, autoBalance);
+	const studentStart = Math.max(0, studentBalance);
+	const extra = Math.max(0, extraMonthly);
+
+	const baseDebts: DebtAccount[] = [
+		{
+			id: "card",
+			balance: cardStart,
+			apr: cardApr,
+			minPayment: cardStart > 0 ? Math.max(40, cardStart * (cardApr / 12) + cardStart * 0.015) : 0,
+		},
+		{
+			id: "auto",
+			balance: autoStart,
+			apr: autoApr,
+			minPayment: autoStart > 0 ? calcAmortizedLoan({ principal: autoStart, annualRate: autoApr, months: 60 }).monthlyPayment : 0,
+		},
+		{
+			id: "student",
+			balance: studentStart,
+			apr: studentApr,
+			minPayment:
+				studentStart > 0 ? calcAmortizedLoan({ principal: studentStart, annualRate: studentApr, months: 120 }).monthlyPayment : 0,
+		},
+	];
+
+	const horizonMonths = 120;
+	const avalanche = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "avalanche", investReturn, maxMonths: horizonMonths });
+	const snowball = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "snowball", investReturn, maxMonths: horizonMonths });
+	const investExtra = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "invest", investReturn, maxMonths: horizonMonths });
+
+	const totalDebtStart = cardStart + autoStart + studentStart;
+	const totalBaseMin = baseDebts.reduce((s, d) => s + d.minPayment, 0);
+	const plotMaxYear = Math.min(
+		10,
+		Math.max(
+			3,
+			Math.ceil(Math.max(avalanche.payoffMonths, snowball.payoffMonths) / 12) + 1,
+		),
+	);
+	const compareHorizonPt =
+		investExtra.yearly[plotMaxYear] ?? investExtra.yearly[investExtra.yearly.length - 1]!;
+	const avalHorizonPt =
+		avalanche.yearly[plotMaxYear] ?? avalanche.yearly[avalanche.yearly.length - 1]!;
+	const snowHorizonPt =
+		snowball.yearly[plotMaxYear] ?? snowball.yearly[snowball.yearly.length - 1]!;
+
+	return {
+		totalDebtStart,
+		totalBaseMin,
+		totalBudget: totalBaseMin + extra,
+		plotMaxYear,
+		avalancheInterestSavedVsSnowball: Math.max(0, snowball.totalInterest - avalanche.totalInterest),
+		avalancheInterestSavedVsInvest: Math.max(0, investExtra.totalInterest - avalanche.totalInterest),
+		avalancheHorizonNetWorth: avalHorizonPt.netWorth,
+		snowballHorizonNetWorth: snowHorizonPt.netWorth,
+		investHorizonNetWorth: compareHorizonPt.netWorth,
+		avalanche,
+		snowball,
+		investExtra,
+	};
+}
+
+/** Models dual-income childcare net cash flow (2026 DCFSA $7,500 + CTC $2,200) and 18-yr 529 vs. taxable wealth. */
+export function calcChildcareAnd529({
+	partnerAIncome,
+	partnerBIncome,
+	annualChildcare,
+	monthly529,
+	stateId = "ca",
+	years529 = 18,
+}: {
+	partnerAIncome: number;
+	partnerBIncome: number;
+	annualChildcare: number;
+	monthly529: number;
+	stateId?: StateId;
+	years529?: number;
+}) {
+	const incA = Math.max(0, partnerAIncome);
+	const incB = Math.max(0, partnerBIncome);
+	const childcare = Math.max(0, annualChildcare);
+	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+
+	const payAOnly = calcPaycheck({ grossAnnual: incA, stateId, status: "single" });
+	const payBOnly = calcPaycheck({ grossAnnual: incB, stateId, status: "single" });
+
+	const mfjFedOne = calcMarginalTax(Math.max(0, incA - STANDARD_DEDUCTION.mfj), "mfj").totalTax;
+	const mfjFedTwo = calcMarginalTax(Math.max(0, incA + incB - STANDARD_DEDUCTION.mfj), "mfj").totalTax;
+	const fedIncrementalB = Math.max(0, mfjFedTwo - mfjFedOne);
+
+	const mfjStateStd = stateProfile.stdDeduction * 2;
+	const stateOne = calcStateTax(Math.max(0, incA - mfjStateStd), stateId).tax;
+	const stateTwo = calcStateTax(Math.max(0, incA + incB - mfjStateStd), stateId).tax;
+	const stateIncrementalB = Math.max(0, stateTwo - stateOne);
+
+	const combinedAddMed =
+		Math.max(0, incA + incB - FICA.additionalMedicareThreshold.mfj) * FICA.additionalMedicareRate -
+		Math.max(0, incA - FICA.additionalMedicareThreshold.mfj) * FICA.additionalMedicareRate;
+	const ficaIncrementalB =
+		Math.min(incB, FICA.ssWageBase) * FICA.ssRate + incB * FICA.medicareRate + Math.max(0, combinedAddMed);
+
+	const incrementalTaxOnB = fedIncrementalB + stateIncrementalB + ficaIncrementalB;
+
+	// 2026 Child Tax Credit ($2,200 max; phases out $50 per $1,000 above $400k MFJ)
+	const ctcAmount = (agi: number, fedTax: number) => {
+		const excess = Math.max(0, agi - FAMILY_TAX_2026.ctcPhaseout.mfj);
+		const reduction = Math.floor(excess / 1_000) * 50;
+		const grossCtc = Math.max(0, FAMILY_TAX_2026.ctcMax - reduction);
+		return Math.min(grossCtc, Math.max(FAMILY_TAX_2026.ctcRefundableMax, fedTax));
+	};
+
+	const dcfsaUsed = incB > 0 ? Math.min(childcare, incB, FAMILY_TAX_2026.dcfsaLimit) : 0;
+	const mfjFedAfterDcfsa = calcMarginalTax(
+		Math.max(0, incA + incB - dcfsaUsed - STANDARD_DEDUCTION.mfj),
+		"mfj",
+	).totalTax;
+	const dcfsaFedSaved = Math.max(0, mfjFedTwo - mfjFedAfterDcfsa);
+	const dcfsaFicaSaved =
+		Math.max(
+			0,
+			Math.min(incB, FICA.ssWageBase) - Math.min(Math.max(0, incB - dcfsaUsed), FICA.ssWageBase),
+		) *
+			FICA.ssRate +
+		dcfsaUsed * FICA.medicareRate;
+	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaFicaSaved;
+
+	const ctcOne = ctcAmount(incA, mfjFedOne);
+	const ctcTwo = ctcAmount(incA + incB - dcfsaUsed, mfjFedAfterDcfsa);
+	const ctcDelta = ctcTwo - ctcOne;
+
+	const year1NetCashFromWorking = incB - incrementalTaxOnB - childcare + dcfsaTaxSaved + ctcDelta;
+	// 5-year career equity: retained 4% employer 401(k) match + ~3.5%/yr cumulative salary progression compounded
+	const annualMatchSaved = incB * 0.04;
+	const match5Yr = calcCompound({ principal: 0, monthly: annualMatchSaved / 12, annualRate: 0.075, years: 5 }).finalBalance;
+	let wageGrowthGain5Yr = 0;
+	for (let y = 1; y < 5; y++) {
+		wageGrowthGain5Yr += incB * ((1.035 ** y) - 1) * 0.72;
+	}
+	const career5YrValue = match5Yr + wageGrowthGain5Yr;
+
+	// 18-year 529 vs. Taxable Brokerage
+	const plan529 = calcCompound({
+		principal: 0,
+		monthly: Math.max(0, monthly529),
+		annualRate: 0.075,
+		years: years529,
+	});
+	const series529 = plan529.series.map((pt) => {
+		const taxableAfterTax = pt.contributed + Math.max(0, pt.growth) * (1 - 0.15);
+		return {
+			year: pt.year,
+			contributed: pt.contributed,
+			taxFreeGrowth: pt.growth,
+			balance529: pt.balance,
+			taxableAfterTax,
+		};
+	});
+	const final529Pt = series529[series529.length - 1] ?? {
+		year: 0,
+		contributed: 0,
+		taxFreeGrowth: 0,
+		balance529: 0,
+		taxableAfterTax: 0,
+	};
+
+	return {
+		oneIncomeTakeHome: payAOnly.grossAnnual - mfjFedOne - stateOne - payAOnly.socialSecurity - payAOnly.medicare + ctcOne,
+		twoIncomePreChildcare:
+			incA + incB - mfjFedAfterDcfsa - stateTwo - payAOnly.socialSecurity - payAOnly.medicare - ficaIncrementalB + ctcTwo + dcfsaFicaSaved,
+		incrementalTaxOnB,
+		effectiveMarginalRateOnB: incB > 0 ? incrementalTaxOnB / incB : 0,
+		dcfsaUsed,
+		dcfsaTaxSaved,
+		ctcTwo,
+		ctcDelta,
+		year1NetCashFromWorking,
+		annualChildcare: childcare,
+		career5YrValue,
+		fiveYearWorkingNet: year1NetCashFromWorking * 5 + career5YrValue,
+		final529Balance: final529Pt.balance529,
+		final529Contributed: final529Pt.contributed,
+		finalTaxableBalance: final529Pt.taxableAfterTax,
+		taxFree529Advantage: Math.max(0, final529Pt.balance529 - final529Pt.taxableAfterTax),
+		series529,
+		payBStandaloneTakeHome: payBOnly.netAnnual,
+	};
+}
+
+export interface NextDollarAllocationItem {
+	stepId: string;
+	title: string;
+	monthlyAmount: number;
+	sharePct: number;
+	color: string;
+	note: string;
+}
+
+const ORDERED_LADDER_IDS = [
+	"checking-buffer",
+	"starter-emergency",
+	"employer-match",
+	"high-apr-debt",
+	"full-emergency",
+	"tax-advantaged",
+	"near-term-goals",
+	"wealth-acceleration",
+] as const;
+
+/** Computes the active priority rung and monthly surplus waterfall across the 8-step Money Order of Operations. */
+export function calcNextDollarAllocation({
+	completedStepIds,
+	monthlySurplus,
+	household,
+}: {
+	completedStepIds: readonly string[];
+	monthlySurplus: number;
+	household: "single" | "couple";
+}) {
+	const surplus = Math.max(0, Math.round(monthlySurplus));
+	const completed = new Set(completedStepIds);
+	const firstUncheckedIdx = ORDERED_LADDER_IDS.findIndex((id) => !completed.has(id));
+	const activeStepId = firstUncheckedIdx >= 0 ? ORDERED_LADDER_IDS[firstUncheckedIdx]! : null;
+
+	const hsaCapMonthly = Math.round((household === "couple" ? HSA_2026.familyLimit : HSA_2026.selfLimit) / 12);
+	const rothCapMonthly = Math.round((household === "couple" ? RETIREMENT_LIMITS_2026.ira * 2 : RETIREMENT_LIMITS_2026.ira) / 12);
+	const taxAdvCapMonthly = hsaCapMonthly + rothCapMonthly;
+
+	const allocations: NextDollarAllocationItem[] = [];
+
+	if (surplus === 0) {
+		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+	}
+
+	if (firstUncheckedIdx === -1) {
+		allocations.push({
+			stepId: "wealth-acceleration",
+			title: "Wealth Acceleration (401(k) Max / Taxable / Goals)",
+			monthlyAmount: surplus,
+			sharePct: 100,
+			color: "#0f766e",
+			note: "All 8 foundation rungs checked—every spare dollar compounds toward FI.",
+		});
+		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+	}
+
+	if (firstUncheckedIdx < 5) {
+		const gateMeta: Record<string, { title: string; color: string; note: string }> = {
+			"checking-buffer": {
+				title: "Checking Buffer & Zero-Overdraft Base",
+				color: "#0f766e",
+				note: "Build ~1 month of core bills in checking before investing extra cash.",
+			},
+			"starter-emergency": {
+				title: "Starter Emergency Fund ($1k–$2k HYSA)",
+				color: "#0f766e",
+				note: "Stops surprise repairs from landing on 24% APR credit cards.",
+			},
+			"employer-match": {
+				title: "Full Workplace 401(k) Match",
+				color: "#10b981",
+				note: !completed.has("high-apr-debt")
+					? "Capture your 100% payroll match first, then aim remaining cash at Step 4 high-APR debt."
+					: "Instant 50%–100% guaranteed return before any other investing.",
+			},
+			"high-apr-debt": {
+				title: "Crush 8%+ APR Debt (Avalanche)",
+				color: "#d97706",
+				note: "Direct 100% of post-match surplus to highest-APR balances first.",
+			},
+			"full-emergency": {
+				title: "Full 3–6 Month HYSA Reserve",
+				color: "#0284c7",
+				note: household === "couple"
+					? "3 months covers dual-income households; target 6 months on 1 income."
+					: "Target 4–6 months of core living costs in an FDIC-insured HYSA.",
+			},
+		};
+		const meta = gateMeta[activeStepId!]!;
+		allocations.push({
+			stepId: activeStepId!,
+			title: meta.title,
+			monthlyAmount: surplus,
+			sharePct: 100,
+			color: meta.color,
+			note: meta.note,
+		});
+		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+	}
+
+	let remaining = surplus;
+	const needTaxAdv = !completed.has("tax-advantaged");
+	const needNearTerm = !completed.has("near-term-goals");
+	const needAccel = !completed.has("wealth-acceleration");
+
+	if (needTaxAdv && remaining > 0) {
+		const alloc6 = Math.min(remaining, taxAdvCapMonthly);
+		allocations.push({
+			stepId: "tax-advantaged",
+			title: `HSA (${fmtUSD(hsaCapMonthly)}/mo) + Roth IRA (${fmtUSD(rothCapMonthly)}/mo)`,
+			monthlyAmount: alloc6,
+			sharePct: (alloc6 / surplus) * 100,
+			color: "#0f766e",
+			note:
+				alloc6 >= taxAdvCapMonthly
+					? `Hits full 2026 ${household === "couple" ? "couple" : "single"} IRS caps (${fmtUSD(taxAdvCapMonthly)}/mo); overflow cascades forward.`
+					: `Fills ${Math.round((alloc6 / taxAdvCapMonthly) * 100)}% of 2026 HSA + Roth IRA space first.`,
+		});
+		remaining -= alloc6;
+	}
+
+	if (needNearTerm && remaining > 0) {
+		const alloc7 = needAccel ? Math.round(remaining * 0.65) : remaining;
+		if (alloc7 > 0) {
+			allocations.push({
+				stepId: "near-term-goals",
+				title: "Near-Term Goals (Home / Car / Kids / 529)",
+				monthlyAmount: alloc7,
+				sharePct: (alloc7 / surplus) * 100,
+				color: "#0284c7",
+				note: "Keep 1–5 yr down-payment cash safe in HYSA while funding 529 or moderate debt.",
+			});
+			remaining -= alloc7;
+		}
+	}
+
+	if (remaining > 0) {
+		allocations.push({
+			stepId: "wealth-acceleration",
+			title: "Max 401(k), Taxable Index & <=5% Speculation",
+			monthlyAmount: remaining,
+			sharePct: (remaining / surplus) * 100,
+			color: "#10b981",
+			note: "Compounds beyond Roth/HSA caps toward Financial Independence.",
+		});
+	}
+
+	return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
 }

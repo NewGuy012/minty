@@ -9,16 +9,20 @@ import {
 } from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
+	calcBudgetPlan,
 	calcCapitalGains,
+	calcChildcareAnd529,
 	calcCompound,
 	calcCreditCardPayoff,
 	calcCreditScore,
+	calcDebtPayoffStrategies,
 	calcDeductionVsCredit,
 	calcDeferredInterestPayoff,
 	calcFireTimeline,
 	calcHsaVsPpo,
 	calcMarginalTax,
 	calcMarriageTaxes,
+	calcNextDollarAllocation,
 	calcPaycheck,
 	calcRentVsBuy,
 	calcRothVsTrad,
@@ -363,5 +367,117 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 			}).leftoverPropA,
 			6,
 		);
+	});
+});
+
+describe("expanded decision engines & priority ladder", () => {
+	test("calcBudgetPlan conserves monthly take-home and compounds raise savings vs lifestyle creep", () => {
+		const plan = calcBudgetPlan({
+			monthlyTakeHome: 4_800,
+			fixedNeedsPct: 50,
+			sinkingMonthly: 300,
+			annualRaisePct: 4,
+			saveRaisePct: 50,
+			years: 10,
+		});
+		expect(
+			plan.needsMonthly + plan.sinkingActual + plan.wantsMonthly + plan.savingsMonthly,
+		).toBeCloseTo(4_800, 6);
+		expect(plan.savingsRatePct).toBeCloseTo(20, 2);
+		expect(plan.smartEndWealth).toBeGreaterThan(plan.creepEndWealth);
+		expect(plan.creepOpportunityCost).toBeCloseTo(plan.smartEndWealth - plan.creepEndWealth, 6);
+	});
+
+	test("calcDebtPayoffStrategies: Avalanche beats Snowball on interest and handles $0 debt cleanly", () => {
+		const sim = calcDebtPayoffStrategies({
+			cardBalance: 8_500,
+			autoBalance: 5_500,
+			studentBalance: 16_000,
+			extraMonthly: 400,
+			investReturn: 0.08,
+		});
+		expect(sim.avalanche.totalInterest).toBeLessThan(sim.snowball.totalInterest);
+		expect(sim.avalanche.payoffMonths).toBeLessThanOrEqual(sim.snowball.payoffMonths);
+		expect(sim.avalancheHorizonNetWorth).toBeGreaterThan(sim.investHorizonNetWorth);
+
+		const zero = calcDebtPayoffStrategies({
+			cardBalance: 0,
+			autoBalance: 0,
+			studentBalance: 0,
+			extraMonthly: 300,
+		});
+		expect(zero.totalDebtStart).toBe(0);
+		expect(zero.avalanche.totalInterest).toBe(0);
+	});
+
+	test("calcHsaVsPpo supports Family coverage ($8,750 cap) and calcChildcareAnd529 captures 2026 DCFSA/CTC & 529 advantage", () => {
+		const famHsa = calcHsaVsPpo({
+			grossIncome: 150_000,
+			expectedMedical: 2_500,
+			hsaEmployeeContrib: 8_000,
+			coverage: "family",
+		});
+		expect(famHsa.irsLimit).toBe(HSA_2026.familyLimit);
+		expect(famHsa.totalHsaContrib).toBe(HSA_2026.familyLimit);
+		expect(famHsa.hsa20YrBalance).toBeGreaterThan(famHsa.taxable20YrAfterTax);
+
+		const kids = calcChildcareAnd529({
+			partnerAIncome: 115_000,
+			partnerBIncome: 75_000,
+			annualChildcare: 18_000,
+			monthly529: 250,
+		});
+		expect(kids.dcfsaUsed).toBe(7_500);
+		expect(kids.ctcTwo).toBe(2_200);
+		expect(kids.dcfsaTaxSaved).toBeGreaterThan(1_500);
+		expect(kids.final529Balance).toBeGreaterThan(kids.finalTaxableBalance);
+
+		const highAgiKids = calcChildcareAnd529({
+			partnerAIncome: 380_000,
+			partnerBIncome: 100_000,
+			annualChildcare: 24_000,
+			monthly529: 300,
+		});
+		expect(highAgiKids.ctcTwo).toBeLessThan(2_200);
+	});
+
+	test("calcRentVsBuy handles negative home appreciation (2008 housing crash) cleanly", () => {
+		const crash = calcRentVsBuy({
+			homePrice: 400_000,
+			downPaymentPct: 5,
+			mortgageRate: 0.065,
+			annualRent: 28_800,
+			homeAppreciationRate: -0.05,
+			years: 4,
+		});
+		expect(crash.winner).toBe("rent");
+		expect(crash.buyNetWealth).toBeLessThan(0);
+	});
+
+	test("calcNextDollarAllocation routes foundational steps 100% and waterfalls post-emergency surplus across 2026 caps", () => {
+		const early = calcNextDollarAllocation({
+			completedStepIds: ["checking-buffer"],
+			monthlySurplus: 800,
+			household: "single",
+		});
+		expect(early.activeStepId).toBe("starter-emergency");
+		expect(early.allocations).toHaveLength(1);
+		expect(early.allocations[0]?.monthlyAmount).toBe(800);
+
+		const postFoundations = calcNextDollarAllocation({
+			completedStepIds: [
+				"checking-buffer",
+				"starter-emergency",
+				"employer-match",
+				"high-apr-debt",
+				"full-emergency",
+			],
+			monthlySurplus: 2_500,
+			household: "couple",
+		});
+		expect(postFoundations.activeStepId).toBe("tax-advantaged");
+		expect(postFoundations.allocations.length).toBeGreaterThanOrEqual(2);
+		const sum = postFoundations.allocations.reduce((s, a) => s + a.monthlyAmount, 0);
+		expect(sum).toBe(2_500);
 	});
 });

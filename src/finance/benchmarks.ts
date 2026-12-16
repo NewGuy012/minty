@@ -27,6 +27,14 @@ export const HSA_2026 = {
 	hdhpMaxOopSelf: 8_500,
 } as const;
 
+export const FAMILY_TAX_2026 = {
+	ctcMax: 2_200,
+	ctcRefundableMax: 1_700,
+	ctcPhaseout: { single: 200_000, mfj: 400_000 } as Record<FilingStatus, number>,
+	dcfsaLimit: 7_500,
+	roth529RolloverLifetime: 35_000,
+} as const;
+
 export const LTCG_BRACKETS_2026: Record<FilingStatus, readonly Bracket[]> = {
 	single: [
 		[49_450, 0],
