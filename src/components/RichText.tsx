@@ -1,6 +1,8 @@
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { GLOSSARY_BY_ID } from "../data/glossary.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import type { GlossaryTerm } from "../data/types.ts";
+import type { BenchmarkYear } from "../finance/benchmarks.ts";
+import { useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 export type RichTextSegment =
@@ -8,9 +10,10 @@ export type RichTextSegment =
 	| { kind: "term"; label: string; term: GlossaryTerm };
 
 /** Parses inline `[[term-id]]` and `[[Display Text|term-id]]` markers into text and glossary segments. */
-export function parseRichText(text: string): RichTextSegment[] {
+export function parseRichText(text: string, year: BenchmarkYear = 2026): RichTextSegment[] {
 	const segments: RichTextSegment[] = [];
 	const re = /\[\[([^\]]+)\]\]/g;
+	const glossaryById = getGlossaryIndex(year).byId;
 	let cursor = 0;
 
 	for (const match of text.matchAll(re)) {
@@ -22,7 +25,7 @@ export function parseRichText(text: string): RichTextSegment[] {
 		const pipeIdx = raw.indexOf("|");
 		const display = (pipeIdx >= 0 ? raw.slice(0, pipeIdx) : raw).trim();
 		const id = (pipeIdx >= 0 ? raw.slice(pipeIdx + 1) : raw).trim().toLowerCase();
-		const term = GLOSSARY_BY_ID.get(id);
+		const term = glossaryById.get(id);
 		if (term) {
 			segments.push({ kind: "term", label: display || term.term, term });
 		} else {
@@ -142,7 +145,8 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 
 /** Renders prose containing inline `[[term-id]]` or `[[Display Text|term-id]]` glossary markers. */
 export function RichText({ text, onNavigate }: { text: string; onNavigate: (path: string) => void }) {
-	const segments = parseRichText(text);
+	const taxYear = useTaxYear();
+	const segments = parseRichText(text, taxYear);
 
 	return (
 		<>

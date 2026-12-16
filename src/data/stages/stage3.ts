@@ -1,4 +1,11 @@
-import { parseStateId, STANDARD_DEDUCTION } from "../../finance/benchmarks.ts";
+import {
+	type BenchmarkYear,
+	getBenchmarks,
+	getStateSelectOptions,
+	parseStateId,
+	STATE_ABBREV,
+	type StateId,
+} from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
 	calcDeductionVsCredit,
@@ -11,7 +18,32 @@ import {
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
-export const STAGE_3_LESSONS: Lesson[] = [
+export function getStage3Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const singleStd = fmtUSD(b.standardDeduction.single);
+	const mfjStd = fmtUSD(b.standardDeduction.mfj);
+	const ssCap = fmtUSD(b.fica.ssWageBase);
+	const ssCapCompact = `$${(b.fica.ssWageBase / 1_000).toFixed(1)}k`;
+	const fed10Cap = b.federalBrackets.single[0]![0];
+	const fed22Threshold = b.federalBrackets.single[1]![0];
+	const sliceAbove22 = 60_000 - fed22Threshold;
+	const eitc0 = b.eitc.single;
+	const eitc1 = b.eitc.oneChild;
+	const defaultProfile = b.stateProfiles.get(defaultState) ?? b.defaultStateProfile;
+	const defaultAbbr = STATE_ABBREV[defaultState];
+	const defaultKindLabel =
+		defaultProfile.kind === "none"
+			? "0% State Income Tax"
+			: defaultProfile.kind === "flat"
+				? "Flat State Tax"
+				: "Progressive State Tax";
+	const contrastChoiceState: StateId = defaultState === "tx" ? "ca" : "tx";
+	const contrastChoiceProfile = b.stateProfiles.get(contrastChoiceState) ?? b.defaultStateProfile;
+
+	return [
 	{
 		slug: "w2-withholding-tax-returns",
 		number: 10,
@@ -40,7 +72,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				bullets: [
 					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
 					"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
-					"Update your W-4 whenever you start a second job or add 1099 freelance income to avoid an April surprise bill.",
+					"Update your W-4 whenever you start a second job or add [[1099 freelance income|form-1099]] to avoid an April surprise bill.",
 				],
 			},
 		],
@@ -58,7 +90,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				myth: "Side-gig or 1099 freelance cash automatically has taxes taken out just like my W-2 job.",
 				reality:
-					"Clients send 1099s without withholding federal, state, or self-employment taxes—you must set aside ~25%–30% or increase W-4 withholding to avoid an April surprise bill.",
+					"Clients send [[1099s|form-1099]] without withholding federal, state, or self-employment taxes—you must set aside ~25%–30% or increase W-4 withholding to avoid an April surprise bill.",
 			},
 		],
 		faqs: [
@@ -70,7 +102,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				question: "When does working two W-2 jobs cause a surprise tax bill?",
 				answer:
-					"Each employer withholds taxes as if that job is your only income—giving you the $16,100 standard deduction twice unless you check the 'Multiple Jobs' box on [[Form W-4|w4]].",
+					`Each employer withholds taxes as if that job is your only income—giving you the ${singleStd} standard deduction twice unless you check the 'Multiple Jobs' box on [[Form W-4|w4]].`,
 			},
 			{
 				question: "Do I pay a penalty if I owe money in April?",
@@ -119,7 +151,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, 130_000);
 				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, 4_800);
 
-				const pay = calcPaycheck({ grossAnnual: gross, stateId: "ca" });
+				const pay = calcPaycheck({ grossAnnual: gross, stateId: defaultState, year });
 				const actualFedTax = pay.federalTax;
 				const withheldFed = Math.max(0, actualFedTax + delta);
 				const refundOrOwed = withheldFed - actualFedTax;
@@ -224,7 +256,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				heading: "How it works: tax brackets fill up like buckets",
 				body: [
 					"Crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
-					"Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at $184,500 wages in 2026) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York).",
+					`Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at ${ssCap} wages in ${year}) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to ${year === 2027 ? "flat (Illinois 4.95%) or progressive (California, Colorado, New York)" : "flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York)"}.`,
 				],
 			},
 			{
@@ -232,7 +264,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				body: [],
 				bullets: [
 					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
-					"In 2026, a single filer's first $16,100 of wages is shielded completely at 0% by the standard deduction before brackets start.",
+					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction before brackets start.`,
 					"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
 				],
 			},
@@ -246,7 +278,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				myth: "If my marginal tax bracket is 22%, then 22% of my entire paycheck goes to the IRS.",
 				reality:
-					"Because your $16,100 standard deduction is taxed at 0% and lower slices fill the 10% and 12% buckets, your [[Effective Tax Rate|effective-tax-rate]] is much lower than your [[Marginal Tax Rate|marginal-tax-rate]].",
+					`Because your ${singleStd} standard deduction is taxed at 0% and lower slices fill the 10% and 12% buckets, your [[Effective Tax Rate|effective-tax-rate]] is much lower than your [[Marginal Tax Rate|marginal-tax-rate]].`,
 			},
 			{
 				myth: "Moving to a 0% income tax state always lowers my total tax burden automatically.",
@@ -256,14 +288,14 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		],
 		faqs: [
 			{
-				question: "Why does the Social Security tax stop at $184,500 in 2026?",
+				question: `Why does the Social Security tax stop at ${ssCap} in ${year}?`,
 				answer:
-					"By law, the 6.2% Social Security portion of [[FICA Taxes|fica]] applies only up to the annual wage cap ($184,500 in 2026), while 1.45% Medicare applies to all wages (+0.9% above $200,000).",
+					`By law, the 6.2% Social Security portion of [[FICA Taxes|fica]] applies only up to the annual wage cap (${ssCap} in ${year}), while 1.45% Medicare applies to all wages (+0.9% above $200,000).`,
 			},
 			{
 				question: "What does marginal tax rate actually tell me?",
 				answer:
-					"Your [[Marginal Tax Rate|marginal-tax-rate]] tells you the tax rate on your *next* dollar of income—or how many cents you save per dollar contributed to a Traditional 401(k) or HSA.",
+					"Your [[Marginal Tax Rate|marginal-tax-rate]] tells you the tax rate on your *next* dollar of income—or how many cents you save per dollar contributed to a [[Traditional 401(k)|traditional-retirement]] or HSA.",
 			},
 			{
 				question: "Do overtime wages get taxed at a permanently higher rate?",
@@ -286,21 +318,30 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			choices: [
 				{
 					id: "ca-bracket",
-					label: "$78,000 in California (Progressive State Tax)",
-					summary: "Enters the 22% federal bracket alongside progressive CA brackets.",
-					defaults: { gross: 78_000, state: "ca" },
+					label: `$78,000 in ${defaultProfile.name} (${defaultKindLabel})`,
+					summary:
+						defaultProfile.kind === "none"
+							? "Enters the 22% federal bracket with 0% state income tax."
+							: `Enters the 22% federal bracket alongside ${defaultProfile.kind} ${defaultAbbr} brackets.`,
+					defaults: { gross: 78_000, state: defaultState },
 				},
 				{
 					id: "tx-zero",
-					label: "$78,000 in Texas (0% State Income Tax)",
-					summary: "Zero state income tax, identical federal & FICA rules.",
-					defaults: { gross: 78_000, state: "tx" },
+					label: `$78,000 in ${contrastChoiceProfile.name} (${contrastChoiceState === "tx" ? "0% State Income Tax" : "Progressive State Tax"})`,
+					summary:
+						contrastChoiceState === "tx"
+							? "Zero state income tax, identical federal & FICA rules."
+							: "Progressive state brackets compared against 0%-tax states.",
+					defaults: { gross: 78_000, state: contrastChoiceState },
 				},
 				{
 					id: "ca-prog",
-					label: "$195,000 in California (Hits SS Cap + High Bracket)",
-					summary: "Crosses Social Security wage cap ($184.5k) and higher CA brackets.",
-					defaults: { gross: 195_000, state: "ca" },
+					label: `$195,000 in ${defaultProfile.name} (Hits SS Cap + High Bracket)`,
+					summary:
+						defaultProfile.kind === "none"
+							? `Crosses Social Security wage cap (${ssCapCompact}) with 0% state tax.`
+							: `Crosses Social Security wage cap (${ssCapCompact}) and ${defaultAbbr} brackets.`,
+					defaults: { gross: 195_000, state: defaultState },
 				},
 			],
 			controls: [
@@ -309,46 +350,44 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					id: "state",
 					kind: "select",
 					label: "State of Residence",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0%)" },
-						{ value: "fl", label: "Florida (0%)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: getStateSelectOptions(year),
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, 250_000);
-				const state = parseStateId(getStrInput(inputs, "state", "ca"));
+				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
-				const pay = calcPaycheck({ grossAnnual: gross, stateId: state });
-				const fedTaxable = Math.max(0, gross - STANDARD_DEDUCTION.single);
-				const fedDetail = calcMarginalTax(fedTaxable, "single");
-				const activeBuckets = fedDetail.buckets.filter((b) => b.taxableInBucket > 0 || b.rate <= 0.24);
-				const caCompare = calcPaycheck({ grossAnnual: gross, stateId: "ca" });
-				const txCompare = calcPaycheck({ grossAnnual: gross, stateId: "tx" });
+				const pay = calcPaycheck({ grossAnnual: gross, stateId: state, year });
+				const activeProfile = b.stateProfiles.get(state) ?? b.defaultStateProfile;
+				const fedTaxable = Math.max(0, gross - b.standardDeduction.single);
+				const fedDetail = calcMarginalTax(fedTaxable, "single", year);
+				const activeBuckets = fedDetail.buckets.filter((bucket) => bucket.taxableInBucket > 0 || bucket.rate <= 0.24);
+				const compareStateId: StateId = state === "tx" || state === "fl" ? "ca" : "tx";
+				const compareProfile = b.stateProfiles.get(compareStateId) ?? b.defaultStateProfile;
+				const comparePay = calcPaycheck({ grossAnnual: gross, stateId: compareStateId, year });
 
 				return {
 					verdictTitle: `${fmtPct(pay.marginalFederalRate, 0)} marginal bracket -> ${fmtPct(fedDetail.totalTax / gross)} effective federal rate`,
-					verdictBody: `After the $16,100 standard deduction, your taxable income is ${fmtUSD(fedTaxable)}. Only the top dollars hit ${fmtPct(pay.marginalFederalRate, 0)}, while Social Security stops taxing wages above $184,500.`,
+					verdictBody: `After the ${singleStd} standard deduction, your taxable income is ${fmtUSD(fedTaxable)}. Only the top dollars hit ${fmtPct(pay.marginalFederalRate, 0)}, while Social Security stops taxing wages above ${ssCap}.`,
 					verdictTone: "good",
 					metrics: [
 						{ label: "Federal Tax", value: fmtUSD(pay.federalTax), hint: `Marginal ${fmtPct(pay.marginalFederalRate, 0)}` },
 						{ label: "State + FICA", value: fmtUSD(pay.stateTax + pay.socialSecurity + pay.medicare), hint: `State ${fmtUSD(pay.stateTax)} · FICA ${fmtUSD(pay.socialSecurity + pay.medicare)}` },
 						{ label: "Take-Home Pay", value: fmtUSD(pay.netAnnual), hint: `${fmtPct(pay.effectiveTaxRate)} total effective tax` },
 					],
-					comparisonColumns: ["Texas (0%)", "California"],
+					comparisonColumns: [
+						activeProfile.kind === "none" ? `${activeProfile.name} (0%)` : activeProfile.name,
+						compareProfile.kind === "none" ? `${compareProfile.name} (0%)` : compareProfile.name,
+					],
 					comparison: [
-						{ label: "State Income Tax", primaryValue: fmtUSD(txCompare.stateTax), secondaryValue: fmtUSD(caCompare.stateTax) },
-						{ label: "FICA Payroll Tax", primaryValue: fmtUSD(txCompare.socialSecurity + txCompare.medicare), secondaryValue: fmtUSD(caCompare.socialSecurity + caCompare.medicare) },
-						{ label: "Net Take-Home", primaryValue: fmtUSD(txCompare.netAnnual), secondaryValue: fmtUSD(caCompare.netAnnual), highlight: true },
+						{ label: "State Income Tax", primaryValue: fmtUSD(pay.stateTax), secondaryValue: fmtUSD(comparePay.stateTax) },
+						{ label: "FICA Payroll Tax", primaryValue: fmtUSD(pay.socialSecurity + pay.medicare), secondaryValue: fmtUSD(comparePay.socialSecurity + comparePay.medicare) },
+						{ label: "Net Take-Home", primaryValue: fmtUSD(pay.netAnnual), secondaryValue: fmtUSD(comparePay.netAnnual), highlight: true },
 					],
 					chartLabel: "Federal Bracket Buckets",
 					chart: {
 						kind: "buckets",
-						title: "2026 Federal Progressive Brackets Filling Up",
+						title: `${year} Federal Progressive Brackets Filling Up`,
 						subtitle: "Lower buckets stay locked at 10% and 12%—only overflow fills higher buckets",
 						taxableIncome: Math.round(fedTaxable),
 						marginalRate: pay.marginalFederalRate,
@@ -380,10 +419,10 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		},
 		quickCheck: [
 			{
-				question: "In 2026, a single filer has $60,000 of taxable income (into the 22% bracket starting at $50,400). How much is taxed at 22%?",
-				options: ["All $60,000", "Only the $9,600 above $50,400", "Half of $60,000", "$12,400"],
+				question: `In ${year}, a single filer has $60,000 of taxable income (into the 22% bracket starting at ${fmtUSD(fed22Threshold)}). How much is taxed at 22%?`,
+				options: ["All $60,000", `Only the ${fmtUSD(sliceAbove22)} above ${fmtUSD(fed22Threshold)}`, "Half of $60,000", fmtUSD(fed10Cap)],
 				correctIndex: 1,
-				explanation: "Earlier slices stay in the 10% and 12% buckets; only the $9,600 top slice is taxed at 22%.",
+				explanation: `Earlier slices stay in the 10% and 12% buckets; only the ${fmtUSD(sliceAbove22)} top slice is taxed at 22%.`,
 			},
 		],
 	},
@@ -405,7 +444,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: lowering taxable income vs. cutting the bill directly",
 				body: [
-					"Every filer starts with the 2026 [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top $16,100—and even then, each dollar saves only your marginal bracket rate (such as 22¢).",
+					`Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
 					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, child credits, or retirement saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not.",
 				],
 			},
@@ -415,7 +454,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				bullets: [
 					"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves at most $100–$370 (or $0 if under the standard deduction).",
 					"Never spend $1 just to get a 'tax deduction'—paying $1 to save 22¢ still leaves you 78¢ poorer.",
-					"Above-the-line deductions like Traditional 401(k) and HSA contributions lower taxable pay on top of your standard deduction.",
+					"Above-the-line deductions like [[Traditional 401(k)|traditional-retirement]] and HSA contributions lower taxable pay on top of your standard deduction.",
 				],
 			},
 		],
@@ -423,12 +462,12 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				myth: "Spending $2,000 on something 'tax-deductible' means I get $2,000 back on my taxes.",
 				reality:
-					"If you take the $16,100 [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.",
+					`If you take the ${singleStd} [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.`,
 			},
 			{
 				myth: "Donating $300 to charity always reduces my taxes even when I don't itemize.",
 				reality:
-					"Unless total itemized expenses beat the $16,100 [[Standard Deduction|standard-deduction]] (or an explicit above-the-line rule applies), standard-deduction filers get no extra tax break from small itemized receipts.",
+					`Unless total itemized expenses beat the ${singleStd} [[Standard Deduction|standard-deduction]] (or an explicit above-the-line rule applies), standard-deduction filers get no extra tax break from small itemized receipts.`,
 			},
 			{
 				myth: "Tax credits and tax deductions affect my refund in basically the same way.",
@@ -438,9 +477,9 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		],
 		faqs: [
 			{
-				question: "Can I claim both the $16,100 standard deduction and my Traditional 401(k) or HSA contributions?",
+				question: `Can I claim both the ${singleStd} standard deduction and my Traditional 401(k) or HSA contributions?`,
 				answer:
-					"Yes! Pre-tax 401(k), HSA, and traditional IRA/student-loan-interest adjustments lower your adjusted gross income *before* the [[Standard Deduction|standard-deduction]] applies.",
+					"Yes! [[Pre-tax 401(k)|traditional-retirement]], HSA, and traditional IRA/student-loan-interest adjustments lower your [[adjusted gross income|agi]] *before* the [[Standard Deduction|standard-deduction]] applies.",
 			},
 			{
 				question: "What makes a tax credit 'refundable' vs. 'non-refundable'?",
@@ -450,7 +489,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				question: "Do most young adults itemize deductions or take the standard deduction?",
 				answer:
-					"Nearly 90% of filers take the [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married in 2026) because it beats typical rent, student interest, and state taxes combined.",
+					`Nearly 90% of filers take the [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married in ${year}) because it beats typical rent, student interest, and state taxes combined.`,
 			},
 		],
 		scenario: {
@@ -465,12 +504,12 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				{
 					id: "deduction-std",
 					label: "$2,000 Deduction (Using Standard Deduction)",
-					summary: "Below the $16,100 threshold—saves $0!",
+					summary: `Below the ${singleStd} threshold—saves $0!`,
 					defaults: { grossIncome: 70_000, amount: 2_000, alreadyItemizing: "no" },
 				},
 				{
 					id: "deduction-itemized",
-					label: "$2,000 Deduction (Already Itemizing Above $16,100)",
+					label: `$2,000 Deduction (Already Itemizing Above ${singleStd})`,
 					summary: "Saves only your marginal tax bracket percentage.",
 					defaults: { grossIncome: 70_000, amount: 2_000, alreadyItemizing: "yes" },
 				},
@@ -481,10 +520,10 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				{
 					id: "alreadyItemizing",
 					kind: "select",
-					label: "Already Exceeding $16,100 Standard Deduction?",
+					label: `Already Exceeding ${singleStd} Standard Deduction?`,
 					options: [
-						{ value: "no", label: "No (Taking $16,100 Standard Deduction)" },
-						{ value: "yes", label: "Yes (Itemizing Above $16,100)" },
+						{ value: "no", label: `No (Taking ${singleStd} Standard Deduction)` },
+						{ value: "yes", label: `Yes (Itemizing Above ${singleStd})` },
 					],
 				},
 			],
@@ -498,6 +537,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					extraDeduction: amount,
 					taxCredit: amount,
 					alreadyItemizing,
+					year,
 				});
 				const activeSavings = choiceId === "credit" ? res.creditSavings : res.deductionSavings;
 
@@ -508,11 +548,11 @@ export const STAGE_3_LESSONS: Lesson[] = [
 							: `Same ${fmtUSD(amount)} deduction saves only ${fmtUSD(res.deductionSavings)}`,
 					verdictBody: alreadyItemizing
 						? `At a ${fmtPct(res.marginalRate, 0)} marginal bracket, a ${fmtUSD(amount)} deduction trims taxes by ${fmtUSD(res.deductionSavings)}, while the ${fmtUSD(amount)} credit drops your bill by ${fmtUSD(res.creditSavings)}.`
-						: `Because ${fmtUSD(amount)} doesn't clear the $16,100 standard deduction, an itemized deduction saves ${fmtUSD(res.deductionSavings)}—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`,
+						: `Because ${fmtUSD(amount)} doesn't clear the ${singleStd} standard deduction, an itemized deduction saves ${fmtUSD(res.deductionSavings)}—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`,
 					verdictTone: choiceId === "credit" ? "good" : activeSavings === 0 ? "warn" : "caution",
 					metrics: [
 						{ label: "Baseline Federal Tax", value: fmtUSD(res.baselineTax), hint: `${fmtPct(res.marginalRate, 0)} marginal bracket` },
-						{ label: "Deduction Savings", value: fmtUSD(res.deductionSavings), hint: alreadyItemizing ? "Marginal rate x amount" : "Needs > $16,100 to count" },
+						{ label: "Deduction Savings", value: fmtUSD(res.deductionSavings), hint: alreadyItemizing ? "Marginal rate x amount" : `Needs > ${singleStd} to count` },
 						{ label: "Credit Savings", value: fmtUSD(res.creditSavings), hint: "Dollar-for-dollar cut" },
 					],
 					comparisonColumns: ["Tax Credit", "Tax Deduction"],
@@ -535,8 +575,8 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		},
 		quickCheck: [
 			{
-				question: "You're in the 12% tax bracket and claim the $16,100 standard deduction. How much does a $1,000 tax credit save you?",
-				options: ["$120", "$1,000 (assuming you owe at least $1,000 in tax)", "$0", "$161"],
+				question: `You're in the 12% tax bracket and claim the ${singleStd} standard deduction. How much does a $1,000 tax credit save you?`,
+				options: ["$120", "$1,000 (assuming you owe at least $1,000 in tax)", "$0", fmtUSD(Math.round(b.standardDeduction.single / 100))],
 				correctIndex: 1,
 				explanation: "Credits subtract dollar-for-dollar from your tax owed regardless of bracket or standard deduction.",
 			},
@@ -561,7 +601,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				heading: "How it works: the social safety net you fund every payday",
 				body: [
 					"Your federal income and payroll withholdings pool into major national programs rather than sitting in one giant welfare pot. Over half of combined federal and payroll spending funds Social Security (24%) and healthcare via Medicare and Medicaid (28%), alongside defense, debt interest, and economic stabilization.",
-					"When layoffs hit or wages drop, state unemployment insurance (UI) temporarily replaces part of lost paychecks, while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
+					"When layoffs hit or wages drop, state [[unemployment insurance (UI)|unemployment-insurance]] temporarily replaces part of lost paychecks, while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
 				],
 			},
 			{
@@ -583,7 +623,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			{
 				myth: "Unemployment insurance replaces 100% of my salary if I ever get laid off.",
 				reality:
-					"State UI usually covers ~40%–55% of prior wages up to a strict weekly state cap (often $400–$850/wk) and typically runs up to 26 weeks—never full paycheck replacement.",
+					"[[State UI|unemployment-insurance]] usually covers ~40%–55% of prior wages up to a strict weekly state cap (often $400–$850/wk) and typically runs up to 26 weeks—never full paycheck replacement.",
 			},
 			{
 				myth: "Unemployment benefits and refundable tax credits are never taxed or tied to work.",
@@ -615,11 +655,11 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				summary:
 					"In spring 2020, weekly state unemployment offices faced historic claim spikes—and workers discovered standard state UI caps (often $275–$550/week before temporary federal supplements) replaced under half of prior wages for many earners and ran dry after ~26 weeks, while also generating unexpected 1099-G tax bills the next April.",
 				takeaway:
-					"Treat unemployment insurance and credits like the EITC as a partial bridge—not a substitute for your own 3–6 month HYSA reserve.",
+					"Treat [[unemployment insurance|unemployment-insurance]] and credits like the [[EITC|eitc]] as a partial bridge—not a substitute for your own 3–6 month HYSA reserve.",
 			},
 		],
 		scenario: {
-			prompt: "Explore where every tax dollar goes—and test how Unemployment Insurance + 2026 EITC cushion a job loss:",
+			prompt: `Explore where every tax dollar goes—and test how Unemployment Insurance + ${year} EITC cushion a job loss:`,
 			choices: [
 				{
 					id: "layoff-3mo",
@@ -630,7 +670,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				{
 					id: "low-wage-parent",
 					label: "Working Parent Experiencing 4-Month Drop ($36k Base)",
-					summary: "1-child 2026 EITC + UI replaces a much higher share of lost income.",
+					summary: `1-child ${year} EITC + UI replaces a much higher share of lost income.`,
 					defaults: { annualIncome: 36_000, monthsOff: 4, hasChild: "yes" },
 				},
 			],
@@ -642,8 +682,8 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Qualifying Child for EITC?",
 					options: [
-						{ value: "no", label: "No Qualifying Child (Max $664)" },
-						{ value: "yes", label: "1 Qualifying Child (Max ~$4,427)" },
+						{ value: "no", label: `No Qualifying Child (Max ${fmtUSD(eitc0.maxCredit)})` },
+						{ value: "yes", label: `1 Qualifying Child (Max ~${fmtUSD(eitc1.maxCredit)})` },
 					],
 				},
 			],
@@ -652,7 +692,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				const monthsOff = clamp(getNumInput(inputs, "monthsOff", 3), 0, 6);
 				const hasChild = getStrInput(inputs, "hasChild", "no") === "yes";
 
-				const net = calcSafetyNet({ annualIncome, monthsUnemployed: monthsOff, hasChild });
+				const net = calcSafetyNet({ annualIncome, monthsUnemployed: monthsOff, hasChild, year });
 				const withoutAid = net.earnedIncome;
 
 				return {
@@ -666,7 +706,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					metrics: [
 						{ label: "Wages Earned", value: fmtUSD(net.earnedIncome), hint: `${12 - monthsOff} working months` },
 						{ label: "Est. UI Benefit", value: fmtUSD(net.uiBenefit), hint: "Capped state weekly max" },
-						{ label: "2026 EITC Credit", value: fmtUSD(net.eitcCredit), hint: hasChild ? "1-child scale" : "Phases out at $19,540" },
+						{ label: `${year} EITC Credit`, value: fmtUSD(net.eitcCredit), hint: hasChild ? "1-child scale" : `Phases out at ${fmtUSD(eitc0.phaseoutEnd)}` },
 					],
 					comparisonColumns: ["With UI + EITC", "No Support"],
 					comparison: [
@@ -677,7 +717,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					chartLabel: "Income Cushion Comparison",
 					chart: {
 						kind: "bar",
-						title: "Income Cushion: Normal Year vs. Unemployment + 2026 EITC",
+						title: `Income Cushion: Normal Year vs. Unemployment + ${year} EITC`,
 						unit: "$",
 						stacked: true,
 						items: [
@@ -690,7 +730,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 								values: [
 									{ name: "Earned Wages", value: Math.round(net.earnedIncome), color: "#0f766e" },
 									{ name: "UI Benefit", value: Math.round(net.uiBenefit), color: "#10b981" },
-									{ name: "2026 EITC Credit", value: Math.round(net.eitcCredit), color: "#d97706" },
+									{ name: `${year} EITC Credit`, value: Math.round(net.eitcCredit), color: "#d97706" },
 								],
 							},
 						],
@@ -726,4 +766,5 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

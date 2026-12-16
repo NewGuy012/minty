@@ -1,3 +1,4 @@
+import { type BenchmarkYear, getBenchmarks, STATE_ABBREV, type StateId } from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
 	calcRothVsTrad,
@@ -8,7 +9,17 @@ import {
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
-export const STAGE_5_LESSONS: Lesson[] = [
+export function getStage5Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const iraCap = fmtUSD(b.retirement.ira);
+	const rothStartK = `$${Math.round(b.retirement.rothPhaseoutSingleStart / 1_000)}k+`;
+	const stateAbbr = STATE_ABBREV[defaultState];
+
+	return [
 	{
 		slug: "401k-match-roth-ira",
 		number: 19,
@@ -27,8 +38,8 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: grab the match first, then pick Roth vs. Traditional",
 				body: [
-					"If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (2026 employee cap: $24,500).",
-					"Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] ($7,500 limit in 2026). Traditional contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.",
+					`If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
+					`Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}). [[Traditional|traditional-retirement]] contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.`,
 				],
 			},
 			{
@@ -55,14 +66,14 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			{
 				myth: "Opening a 401(k) or Roth IRA automatically invests my cash in the stock market.",
 				reality:
-					"Depositing cash is only step one—you must still select an investment (such as a low-cost target-date or [[Index Fund|index-fund]]) so cash doesn't sit uninvested in a money market sweep.",
+					"Depositing cash is only step one—you must still select an investment (such as a low-cost [[target-date|target-date-fund]] or [[Index Fund|index-fund]]) so cash doesn't sit uninvested in a money market sweep.",
 			},
 		],
 		faqs: [
 			{
 				question: "In what order should I prioritize 401(k) vs. Roth IRA?",
 				answer:
-					"First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] ($7,500 limit in 2026) for low-fee flexibility, then return to boost 401(k) contributions.",
+					`First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}) for low-fee flexibility, then return to boost 401(k) contributions.`,
 			},
 			{
 				question: "What happens to my 401(k) if I switch jobs?",
@@ -72,7 +83,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			{
 				question: "Are there income limits on contributing to a Roth IRA?",
 				answer:
-					"Yes—above ~$150k+ modified adjusted gross income (single in 2026), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.",
+					`Yes—above ~${rothStartK} [[modified adjusted gross income|agi]] (single in ${year}), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.`,
 			},
 		],
 		stories: [
@@ -134,7 +145,8 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					contribPct,
 					matchPct,
 					retireTaxRate: retireTax,
-					stateId: "ca",
+					stateId: defaultState,
+					year,
 				});
 				const isRoth = taxType === "roth";
 				const afterTaxNestEgg = isRoth ? plan.rothAfterTax : plan.tradAfterTax;
@@ -154,7 +166,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					verdictBody:
 						contribPct < matchPct
 							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
-							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} CA) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
+							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
 					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
 					metrics: [
 						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
@@ -258,7 +270,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 				heading: "How it works: own the whole haystack and cut the fee drag",
 				body: [
 					"Betting on one hot stock leaves your savings vulnerable if that single company falters. A broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
-					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index ETF.",
+					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index [[ETF|etf]].",
 				],
 			},
 			{
@@ -302,7 +314,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			{
 				question: "How do I find a fund's expense ratio before buying?",
 				answer:
-					"Every ETF or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page—aim for 0.03%–0.10% for broad equity index funds and avoid 0.75%–1.25%+ actively managed retail funds.",
+					"Every [[ETF|etf]] or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page—aim for 0.03%–0.10% for broad equity index funds and avoid 0.75%–1.25%+ actively managed retail funds.",
 			},
 		],
 		stories: [
@@ -495,7 +507,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			{
 				question: "Does inflation reduce what $1,000,000 buys at age 65?",
 				answer:
-					"Yes—which is why projections using ~7%–7.5% *real* (inflation-adjusted) stock returns already express your ending nest egg in today's purchasing power.",
+					"Yes—[[inflation|inflation]] steadily erodes purchasing power, which is why projections using ~7%–7.5% [[real (inflation-adjusted) returns|real-return]] already express your ending nest egg in today's dollars.",
 			},
 		],
 		stories: [
@@ -608,4 +620,5 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

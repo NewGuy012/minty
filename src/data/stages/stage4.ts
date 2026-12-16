@@ -1,8 +1,17 @@
-import { getPropertyTaxProfile } from "../../finance/benchmarks.ts";
+import {
+	getPropertyTaxProfile,
+	getPropertyTaxSelectOptions,
+	type StateId,
+} from "../../finance/benchmarks.ts";
 import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
-export const STAGE_4_LESSONS: Lesson[] = [
+export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
+	const defaultProp = getPropertyTaxProfile(defaultState);
+	const propContrastKey = defaultState === "tx" ? "ca" : "tx";
+	const propContrast = getPropertyTaxProfile(propContrastKey);
+
+	return [
 	{
 		slug: "cars-lease-vs-buy",
 		number: 14,
@@ -30,7 +39,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				body: [],
 				bullets: [
 					"Compare vehicles on 6-year net cost (down payment + all loan/lease payments minus estimated resale equity).",
-					"Keep auto loan terms to 36–48 months so you never owe more than the car is worth ('upside down').",
+					"Keep auto loan terms to 36–48 months so you never owe more than the car is worth ('[[upside down|negative-equity]]').",
 					"Once your car loan ends, keep paying half of that old payment into an HYSA for your next car in cash.",
 				],
 			},
@@ -74,7 +83,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				era: "2021–2024 Auto Loan Squeeze",
 				title: "Pandemic Dealer Markups + 84-Month Loans Left Buyers Thousands Underwater",
 				summary:
-					"Between 2021 and 2023, tight inventory drove buyers to pay above-MSRP prices financed over 72 to 84 months at rising APRs. When used vehicle prices normalized in 2024, Edmunds data showed nearly 1 in 4 trade-in borrowers carrying negative equity averaging over $6,000—forced to roll old car debt onto their next vehicle.",
+					"Between 2021 and 2023, tight inventory drove buyers to pay above-MSRP prices financed over 72 to 84 months at rising APRs. When used vehicle prices normalized in 2024, Edmunds data showed nearly 1 in 4 trade-in borrowers carrying [[negative equity|negative-equity]] averaging over $6,000—forced to roll old car debt onto their next vehicle.",
 				takeaway:
 					"Buy a 3-year-old car on a 36–48 month loan so equity stays ahead of depreciation from month one.",
 			},
@@ -207,7 +216,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				heading: "How it works: insure catastrophic lawsuits, self-insure scratches",
 				body: [
 					"Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings. If an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
-					"The smart way to cut premiums without risking financial ruin is keeping strong liability limits (100/300/100) while raising your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—backed by your [[Emergency Fund|emergency-fund]].",
+					"The smart way to cut [[premiums|insurance-premium]] without risking financial ruin is keeping strong liability limits (100/300/100) while raising your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—backed by your [[Emergency Fund|emergency-fund]].",
 				],
 			},
 			{
@@ -229,7 +238,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			{
 				myth: "Always picking the lowest $250 deductible saves me money over time.",
 				reality:
-					"Low deductibles carry much higher yearly premiums—if you hold an [[Emergency Fund|emergency-fund]], raising your [[Insurance Deductible|deductible]] to $1,000 usually saves far more in premiums than an occasional claim costs.",
+					"Low deductibles carry much higher yearly [[premiums|insurance-premium]]—if you hold an [[Emergency Fund|emergency-fund]], raising your [[Insurance Deductible|deductible]] to $1,000 usually saves far more in premiums than an occasional claim costs.",
 			},
 			{
 				myth: "Auto insurance follows the driver—so letting a friend borrow my car uses their policy first.",
@@ -495,6 +504,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 					downPaymentPct: downPct,
 					mortgageRate: rate,
 					annualRent: monthlyRent * 12,
+					propertyTaxRate: defaultProp.rate,
 					homeAppreciationRate,
 					years,
 				});
@@ -508,6 +518,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 								downPaymentPct: downPct,
 								mortgageRate: rate,
 								annualRent: monthlyRent * 12,
+								propertyTaxRate: defaultProp.rate,
 								homeAppreciationRate,
 								years: 20,
 							}).series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth)
@@ -590,7 +601,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: where your mortgage payment goes each month",
 				body: [
-					"Under fixed-rate [[Amortization|amortization]], your monthly principal-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
+					"Under fixed-rate [[Amortization|amortization]], your monthly [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
 					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
 				],
 			},
@@ -802,7 +813,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: PITI + maintenance is the true cost of owning",
 				body: [
-					"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay PITI—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
+					"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
 					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
 				],
 			},
@@ -825,7 +836,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			{
 				myth: "With a fixed-rate mortgage, my total monthly escrow payment stays locked forever.",
 				reality:
-					"Only Principal & Interest stay fixed—as county [[Property Tax|property-tax]] assessments and homeowners insurance premiums rise, your monthly [[Escrow Account|escrow]] bill climbs too.",
+					"Only Principal & Interest stay fixed—as county [[Property Tax|property-tax]] assessments and homeowners insurance [[premiums|insurance-premium]] rise, your monthly [[Escrow Account|escrow]] bill climbs too.",
 			},
 			{
 				myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
@@ -865,19 +876,19 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			choices: [
 				{
 					id: "ca-prop",
-					label: "California (~0.70% Property Tax)",
-					summary: "$233/mo effective property tax keeps rate modest under Prop 13.",
-					defaults: { homePrice: 400_000, stateKey: "ca", ratePct: 6.5, downPct: 20 },
+					label: `${defaultProp.name} Property Tax`,
+					summary: `${fmtUSD((400_000 * defaultProp.rate) / 12)}/mo property tax on a $400k home.`,
+					defaults: { homePrice: 400_000, stateKey: defaultState, ratePct: 6.5, downPct: 20 },
 				},
 				{
 					id: "tx-high",
-					label: "Texas (~1.63% Property Tax)",
-					summary: "No state income tax, offset by $543/mo local property tax.",
-					defaults: { homePrice: 400_000, stateKey: "tx", ratePct: 6.5, downPct: 20 },
+					label: `${propContrast.name} Property Tax`,
+					summary: `${fmtUSD((400_000 * propContrast.rate) / 12)}/mo local property tax on a $400k home.`,
+					defaults: { homePrice: 400_000, stateKey: propContrastKey, ratePct: 6.5, downPct: 20 },
 				},
 				{
 					id: "nj-highest",
-					label: "New Jersey (~2.23% Property Tax)",
+					label: "New Jersey (2.23%) Property Tax",
 					summary: "$743/mo in property taxes forever—almost 1/4 of monthly housing cost.",
 					defaults: { homePrice: 400_000, stateKey: "nj", ratePct: 6.5, downPct: 20 },
 				},
@@ -888,21 +899,17 @@ export const STAGE_4_LESSONS: Lesson[] = [
 					id: "stateKey",
 					kind: "select",
 					label: "Property Tax Region",
-					options: [
-						{ value: "ca", label: "California (0.70%)" },
-						{ value: "co", label: "Colorado (0.51%)" },
-						{ value: "us", label: "US Average (0.99%)" },
-						{ value: "tx", label: "Texas (1.63%)" },
-						{ value: "nj", label: "New Jersey (2.23%)" },
-					],
+					options: getPropertyTaxSelectOptions(),
 				},
 				{ id: "ratePct", kind: "range", label: "Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
 				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, step: 5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
 				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 800_000);
-				const stateKey = getStrInput(inputs, "stateKey", "ca");
+				const stateKey = getStrInput(inputs, "stateKey", defaultState);
 				const taxProfile = getPropertyTaxProfile(stateKey);
+				const benchmarkKey = stateKey === "nj" ? "ca" : "nj";
+				const benchmarkProfile = getPropertyTaxProfile(benchmarkKey);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
 				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 30);
 
@@ -913,8 +920,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				const monthlyInsurance = (price * 0.0045) / 12;
 				const monthlyMaint = (price * 0.01) / 12;
 				const totalMonthly = loan.monthlyPayment + monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint;
-				const caTax = (price * getPropertyTaxProfile("ca").rate) / 12;
-				const njTax = (price * getPropertyTaxProfile("nj").rate) / 12;
+				const benchmarkTax = (price * benchmarkProfile.rate) / 12;
 
 				return {
 					verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo property tax${monthlyPmi > 0 ? ` + ${fmtUSD(monthlyPmi)}/mo PMI` : ""})`,
@@ -925,10 +931,10 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Monthly Property Tax", value: fmtUSD(monthlyPropTax), hint: `${fmtUSD(monthlyPropTax * 12)}/yr (${fmtPct(taxProfile.rate, 2)})` },
 						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
 					],
-					comparisonColumns: ["California / Escrow", "New Jersey / P&I"],
+					comparisonColumns: [`${taxProfile.name} / Escrow`, `${benchmarkProfile.name} / P&I`],
 					comparison: [
-						{ label: "Annual Property Tax (CA vs NJ)", primaryValue: fmtUSD(caTax * 12), secondaryValue: fmtUSD(njTax * 12) },
-						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(caTax * 120), secondaryValue: fmtUSD(njTax * 120) },
+						{ label: "Annual Property Tax", primaryValue: fmtUSD(monthlyPropTax * 12), secondaryValue: fmtUSD(benchmarkTax * 12) },
+						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(monthlyPropTax * 120), secondaryValue: fmtUSD(benchmarkTax * 120) },
 						{
 							label: `Escrow + Upkeep${monthlyPmi > 0 ? " + PMI" : ""} vs P&I`,
 							primaryValue: fmtUSD(monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint),
@@ -966,4 +972,5 @@ export const STAGE_4_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

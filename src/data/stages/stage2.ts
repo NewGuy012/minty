@@ -1,4 +1,4 @@
-import { STUDENT_LOAN_RATE_2026 } from "../../finance/benchmarks.ts";
+import { type BenchmarkYear, getBenchmarks } from "../../finance/benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcCompound,
@@ -14,7 +14,11 @@ import {
 } from "../../finance/math.ts";
 import { getNumInput, type Lesson } from "../types.ts";
 
-export const STAGE_2_LESSONS: Lesson[] = [
+export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
+	const b = getBenchmarks(year);
+	const studentRatePct = Number((b.studentLoanRate * 100).toFixed(2));
+
+	return [
 	{
 		slug: "simple-vs-compound-interest",
 		number: 5,
@@ -33,8 +37,8 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: why interest on interest bends the curve",
 				body: [
-					"[[Simple Interest|simple-interest]] pays or charges interest solely on your original principal—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
-					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your net worth dramatically.",
+					"[[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
+					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your [[net worth|net-worth]] dramatically.",
 				],
 			},
 			{
@@ -78,7 +82,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				question: "Do student loans and auto loans use simple or compound interest?",
 				answer:
-					"Most federal student loans and standard auto loans accrue simple daily interest on unpaid principal—whereas unpaid credit card interest capitalizes into the balance and compounds rapidly.",
+					"Most federal student loans and standard auto loans accrue simple daily interest on unpaid [[principal|principal]]—whereas unpaid credit card interest capitalizes into the balance and compounds rapidly.",
 			},
 		],
 		stories: [
@@ -220,7 +224,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: two ways credit cards turn into silent traps",
 				body: [
-					"Credit cards work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while principal barely moves.",
+					"Credit cards work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while [[principal|principal]] barely moves.",
 					"Watch closely for retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
 				],
 			},
@@ -255,7 +259,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				question: "If I pay my statement balance in full every month, do I owe any credit card interest?",
 				answer:
-					"No—paying your full [[Statement Balance|statement-balance]] by the due date preserves your grace period, so you pay $0 interest while keeping fraud protections and rewards.",
+					"No—paying your full [[Statement Balance|statement-balance]] by the due date preserves your [[grace period|grace-period]], so you pay $0 interest while keeping fraud protections and rewards.",
 			},
 			{
 				question: "How can I tell a true 0% intro APR card apart from deferred interest?",
@@ -634,7 +638,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: pricing a degree against starting pay",
 				body: [
-					"A reliable ceiling is keeping total graduation debt below your realistic first-year starting salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (6.52% undergrad rate in 2026) where the government covers interest while you're enrolled.",
+					`A reliable ceiling is keeping total graduation debt below your realistic first-year starting salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (${studentRatePct}% undergrad rate ${year === 2027 ? "for 2026–27" : "in 2026"}) where the government covers interest while you're enrolled.`,
 					"Starting at a community college for two years before transferring to an in-state public university delivers the exact same bachelor's diploma at a fraction of out-of-state or private tuition—while avoiding expensive private student loans.",
 				],
 			},
@@ -652,7 +656,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			{
 				myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
 				reality:
-					"Federal loans include fixed rates, income-driven repayment caps, and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
+					"Federal loans include fixed rates, [[income-driven repayment|idr]] caps, and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
 			},
 			{
 				myth: "Employers care way more about which name-brand private school you attended than your major or skills.",
@@ -723,12 +727,12 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			],
 			evaluate: (_choiceId, inputs) => {
 				const debt = clamp(getNumInput(inputs, "debtAmount", 22_000), 5_000, 140_000);
-				const apr = clamp(getNumInput(inputs, "loanAprPct", STUDENT_LOAN_RATE_2026 * 100), 4, 13) / 100;
+				const apr = clamp(getNumInput(inputs, "loanAprPct", b.studentLoanRate * 100), 4, 13) / 100;
 				const termYears = clamp(getNumInput(inputs, "termYears", 10), 5, 20);
 				const salary = clamp(getNumInput(inputs, "expectedSalary", 56_000), 35_000, 110_000);
 
 				const userLoan = calcAmortizedLoan({ principal: debt, annualRate: apr, months: termYears * 12 });
-				const ccRef = calcAmortizedLoan({ principal: 22_000, annualRate: STUDENT_LOAN_RATE_2026, months: 120 });
+				const ccRef = calcAmortizedLoan({ principal: 22_000, annualRate: b.studentLoanRate, months: 120 });
 				const privRef = calcAmortizedLoan({ principal: 85_000, annualRate: 0.105, months: 120 });
 				const debtToSalary = debt / salary;
 
@@ -915,6 +919,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 					studentBalance,
 					extraMonthly,
 					investReturn,
+					year,
 				});
 				const active =
 					choiceId === "snowball"
@@ -1066,4 +1071,5 @@ export const STAGE_2_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

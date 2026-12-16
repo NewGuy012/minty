@@ -30,7 +30,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 				bullets: [
 					"Treat 0% speculation as a completely valid strategy—broad index funds already compound steadily to wealth.",
 					"Never put emergency cash, rent money, or borrowed margin funds into volatile assets.",
-					"Rebalance back to your cap after big rallies so a lucky run doesn't silently turn into 40% concentration risk.",
+					"[[Rebalance|rebalancing]] back to your cap after big rallies so a lucky run doesn't silently turn into 40% [[concentration risk|concentration-risk]].",
 				],
 			},
 		],
@@ -65,7 +65,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 			{
 				question: "How are crypto gains and trades taxed in the US?",
 				answer:
-					"The IRS taxes crypto like property—selling for cash, swapping one coin for another, or spending appreciated coins triggers taxable capital gains or losses.",
+					"The IRS taxes crypto like property—selling for cash, swapping one coin for another, or spending appreciated coins triggers taxable [[capital gains|capital-gains]] or losses.",
 			},
 		],
 		stories: [

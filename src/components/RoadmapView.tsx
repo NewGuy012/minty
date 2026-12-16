@@ -8,6 +8,8 @@ import {
 	LESSONS_BY_STAGE,
 } from "../data/curriculum.ts";
 import type { StageId } from "../data/types.ts";
+import { STATE_LABELS } from "../finance/benchmarks.ts";
+import { useDefaultState, useTaxYear } from "../state/preferences.ts";
 import { getContinueLesson, type ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
@@ -35,6 +37,8 @@ export function RoadmapView({
 	onResetProgress,
 }: RoadmapViewProps) {
 	const [confirmReset, setConfirmReset] = useState(false);
+	const taxYear = useTaxYear();
+	const defaultState = useDefaultState();
 
 	useEffect(() => {
 		if (!scrollTarget) return;
@@ -78,7 +82,9 @@ export function RoadmapView({
 				<div className="hero-head">
 					<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />
 					<div>
-						<span className="glance-eyebrow">{CORE_LESSONS.length} Real-World Decisions · 2026 US Rules</span>
+						<span className="glance-eyebrow">
+							{CORE_LESSONS.length} Real-World Decisions · {taxYear} US Rules · {STATE_LABELS[defaultState]}
+						</span>
 						<h1 className="hero-title">Money decisions, played out before they cost you.</h1>
 					</div>
 				</div>

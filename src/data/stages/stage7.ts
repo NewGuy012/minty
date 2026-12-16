@@ -1,4 +1,10 @@
-import { FAMILY_TAX_2026, HSA_2026, NIIT_2026, parseStateId } from "../../finance/benchmarks.ts";
+import {
+	type BenchmarkYear,
+	getBenchmarks,
+	getStateSelectOptions,
+	parseStateId,
+	type StateId,
+} from "../../finance/benchmarks.ts";
 import {
 	calcCapitalGains,
 	calcChildcareAnd529,
@@ -13,7 +19,38 @@ import {
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
-export const STAGE_7_LESSONS: Lesson[] = [
+export function getStage7Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const selfHsa = fmtUSD(b.hsa.selfLimit);
+	const famHsa = fmtUSD(b.hsa.familyLimit);
+	const selfPayrollMax = b.hsa.selfLimit - 500;
+	const famPayrollMax = b.hsa.familyLimit - 1_000;
+	const minDedSelf = fmtUSD(b.hsa.hdhpMinDeductibleSelf);
+	const minDedFam = fmtUSD(b.hsa.hdhpMinDeductibleFamily);
+	const maxOopSelf = fmtUSD(b.hsa.hdhpMaxOopSelf);
+	const maxOopFam = fmtUSD(b.hsa.hdhpMaxOopFamily);
+
+	const singleStd = fmtUSD(b.standardDeduction.single);
+	const mfjStd = fmtUSD(b.standardDeduction.mfj);
+	const ltcg0Single = fmtUSD(b.ltcgBrackets.single[0]![0]);
+	const ltcg0Mfj = fmtUSD(b.ltcgBrackets.mfj[0]![0]);
+	const ltcg15Single = fmtUSD(b.ltcgBrackets.single[1]![0]);
+	const ltcg15Mfj = fmtUSD(b.ltcgBrackets.mfj[1]![0]);
+	const grossZeroLtcg = fmtUSD(b.ltcgBrackets.single[0]![0] + b.standardDeduction.single);
+
+	const mfj24Cap = fmtUSD(b.federalBrackets.mfj[3]![0]);
+	const mfj35Cap = fmtUSD(b.federalBrackets.mfj[5]![0]);
+	const single35Cap = fmtUSD(b.federalBrackets.single[5]![0]);
+
+	const dcfsa = fmtUSD(b.familyTax.dcfsaLimit);
+	const ctc = fmtUSD(b.familyTax.ctcMax);
+	const iraCap = fmtUSD(b.retirement.ira);
+	const stateOptions = getStateSelectOptions(year);
+
+	return [
 	{
 		slug: "health-insurance-hsa",
 		number: 1,
@@ -32,8 +69,8 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: total annual cost + the only triple-tax-free account",
 				body: [
-					"Comparing health insurance solely by deductible ignores guaranteed monthly premiums. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] ($8,500 self max in 2026), while unlocking access to a [[Health Savings Account (HSA)|hsa]].",
-					"For 2026, the IRS lets you and your employer contribute up to $4,400 self ($8,750 family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever.",
+					`Comparing health insurance solely by deductible ignores guaranteed monthly [[premiums|insurance-premium]]. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] (${maxOopSelf} self max in ${year}), while unlocking access to a [[Health Savings Account (HSA)|hsa]].`,
+					`For ${year}, the IRS lets you and your employer contribute up to ${selfHsa} self (${famHsa} family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever.`,
 				],
 			},
 			{
@@ -42,7 +79,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				bullets: [
 					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), not just co-pays.",
 					"If cash flow allows, invest your HSA in index funds and save medical receipts—there is no deadline to reimburse yourself.",
-					"HSA dollars never expire at year-end (unlike an FSA), and after age 65 non-medical withdrawals simply pay ordinary income tax like a Traditional IRA.",
+					"HSA dollars never expire at year-end (unlike an [[FSA|fsa]]), and after age 65 non-medical withdrawals simply pay ordinary income tax like a [[Traditional IRA|traditional-retirement]].",
 				],
 			},
 		],
@@ -55,7 +92,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				myth: "Money left in an HSA at the end of December disappears if you didn't spend it.",
 				reality:
-					"That 'use-it-or-lose-it' rule applies to FSAs, never to an [[HSA|hsa]]. Unused HSA balances roll over permanently and can be invested like a retirement account.",
+					"That 'use-it-or-lose-it' rule applies to [[FSAs|fsa]], never to an [[HSA|hsa]]. Unused HSA balances roll over permanently and can be invested like a retirement account.",
 			},
 			{
 				myth: "You have to submit medical receipts in the same year you paid the bill.",
@@ -65,14 +102,14 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		],
 		faqs: [
 			{
-				question: "What makes a health plan legally eligible for an HSA in 2026?",
+				question: `What makes a health plan legally eligible for an HSA in ${year}?`,
 				answer:
-					"Under Rev. Proc. 2025-19, an [[HDHP|hdhp]] must have at least a $1,700 self deductible ($3,400 family) and cap annual out-of-pocket costs at $8,500 self ($17,000 family).",
+					`Under ${b.hsa.revProc}, an [[HDHP|hdhp]] must have at least a ${minDedSelf} self deductible (${minDedFam} family) and cap annual out-of-pocket costs at ${maxOopSelf} self (${maxOopFam} family).`,
 			},
 			{
-				question: "Does the $4,400 IRS limit include my employer's contribution?",
+				question: `Does the ${selfHsa} IRS limit include my employer's contribution?`,
 				answer:
-					"Yes. Your payroll contributions plus any employer seed together cannot exceed $4,400 for self-only coverage (or $8,750 for family coverage) in 2026.",
+					`Yes. Your payroll contributions plus any employer seed together cannot exceed ${selfHsa} for self-only coverage (or ${famHsa} for family coverage) in ${year}.`,
 			},
 			{
 				question: "Should I pick an HDHP if I expect frequent specialist visits and tight cash reserves?",
@@ -82,41 +119,41 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		],
 		stories: [
 			{
-				era: "2004–2026 · Stealth Retirement Account",
+				era: `2004–${year} · Stealth Retirement Account`,
 				title: "How Investing HSA Dollars Turned Medical Accounts Into Six-Figure 'Stealth IRAs'",
 				summary:
-					"Created in 2003, the [[HSA|hsa]] quickly became a favorite among retirement planners once savers realized receipts never expire. By paying routine doctor visits out of regular checking and investing maximum annual HSA limits in index funds, disciplined savers compounded balances completely free of federal, FICA, and withdrawal taxes—including newlyweds stepping up to the $8,750 family cap in 2026.",
+					`Created in 2003, the [[HSA|hsa]] quickly became a favorite among retirement planners once savers realized receipts never expire. By paying routine doctor visits out of regular checking and investing maximum annual HSA limits in index funds, disciplined savers compounded balances completely free of federal, FICA, and withdrawal taxes—including newlyweds stepping up to the ${famHsa} family cap in ${year}.`,
 				takeaway:
 					"If your emergency fund covers the deductible, invest your HSA for long-term growth and save medical receipts digitally for tax-free reimbursement later.",
 			},
 		],
 		scenario: {
-			prompt: "Compare an HDHP + HSA ($4,400 self / $8,750 family in 2026) against a lower-deductible PPO:",
+			prompt: `Compare an HDHP + HSA (${selfHsa} self / ${famHsa} family in ${year}) against a lower-deductible PPO:`,
 			primerChoiceId: "hdhp-healthy",
 			choices: [
 				{
 					id: "hdhp-healthy",
 					label: "Self HDHP + Max HSA (Typical $750 Care Yr)",
-					summary: "Lower premiums + full $4,400 IRS HSA limit invested tax-free.",
-					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: 3_900, state: "ca" },
+					summary: `Lower premiums + full ${selfHsa} IRS HSA limit invested tax-free.`,
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: selfPayrollMax, state: defaultState },
 				},
 				{
 					id: "hdhp-surgery",
 					label: "Self HDHP + Max HSA (Heavy $6,000 Care Yr)",
 					summary: "Tests whether premium savings + HSA tax break still hold in a surgery year.",
-					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 6_000, hsaContrib: 3_900, state: "ca" },
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 6_000, hsaContrib: selfPayrollMax, state: defaultState },
 				},
 				{
 					id: "family-hdhp",
-					label: "Family HDHP + Max $8,750 HSA (Couple / Family)",
-					summary: "Models 2026 family coverage ($1,000 seed + $7,750 payroll HSA).",
-					defaults: { coverage: "family", grossIncome: 145_000, expectedMedical: 2_500, hsaContrib: 7_750, state: "ca" },
+					label: `Family HDHP + Max ${famHsa} HSA (Couple / Family)`,
+					summary: `Models ${year} family coverage ($1,000 seed + ${fmtUSD(famPayrollMax)} payroll HSA).`,
+					defaults: { coverage: "family", grossIncome: 145_000, expectedMedical: 2_500, hsaContrib: famPayrollMax, state: defaultState },
 				},
 				{
 					id: "ppo-compare",
 					label: "Traditional Low-Deductible PPO ($0 HSA)",
 					summary: "Higher monthly premiums for predictable low co-pays and no HSA access.",
-					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: 0, state: "ca" },
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: 0, state: defaultState },
 				},
 			],
 			controls: [
@@ -125,32 +162,26 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Coverage Tier",
 					options: [
-						{ value: "self", label: `Self-Only (2026 Limit $${HSA_2026.selfLimit.toLocaleString()})` },
-						{ value: "family", label: `Family / Couple (2026 Limit $${HSA_2026.familyLimit.toLocaleString()})` },
+						{ value: "self", label: `Self-Only (${year} Limit ${selfHsa})` },
+						{ value: "family", label: `Family / Couple (${year} Limit ${famHsa})` },
 					],
 				},
 				{ id: "grossIncome", kind: "range", label: "Annual Gross Income", min: 40_000, max: 240_000, step: 5_000, unit: "$" },
 				{ id: "expectedMedical", kind: "range", label: "Annual Covered Medical Bills", min: 0, max: 14_000, step: 250, unit: "$" },
-				{ id: "hsaContrib", kind: "range", label: "Your HSA Contribution (incl. seed up to IRS cap)", min: 0, max: 7_750, step: 50, unit: "$" },
+				{ id: "hsaContrib", kind: "range", label: "Your HSA Contribution (incl. seed up to IRS cap)", min: 0, max: famPayrollMax, step: 50, unit: "$" },
 				{
 					id: "state",
 					kind: "select",
 					label: "Work State",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0% state tax)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: stateOptions,
 				},
 			],
 			evaluate: (choiceId, inputs) => {
 				const coverage = getStrInput(inputs, "coverage", "self") === "family" ? "family" : "self";
 				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, 240_000);
 				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, 14_000);
-				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", 3_900), 0, 7_750);
-				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
+				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", selfPayrollMax), 0, famPayrollMax);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcHsaVsPpo({
 					grossIncome,
@@ -158,6 +189,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					hsaEmployeeContrib: hsaContrib,
 					stateId,
 					coverage,
+					year,
 				});
 				const isPpoChoice = choiceId === "ppo-compare";
 				const winnerLabel = sim.annualSavingsVsPpo >= 0 ? "HDHP + HSA wins" : "PPO wins";
@@ -257,8 +289,8 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: stacking capital gains on top of your paycheck",
 				body: [
-					"Once you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original principal. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
-					"Hold for 366 days or longer, and 2026 long-term rates drop sharply: 0% up to $49,450 taxable income ($98,900 joint), 15% up to $545,500 ($613,700 joint), and 20% above—plus a 3.8% Net Investment Income Tax (NIIT) once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.",
+					"Once you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
+					`Hold for 366 days or longer, and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
 				],
 			},
 			{
@@ -267,7 +299,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				bullets: [
 					"Waiting until day 366 before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
 					"If harvested losses exceed your realized gains, you can deduct up to $3,000/yr against ordinary salary and carry extra losses forward forever.",
-					"Watch the 30-day Wash-Sale Rule: wait 31 days—or swap into a non-identical index ETF—when harvesting a loss.",
+					"Watch the 30-day [[Wash-Sale Rule|wash-sale-rule]]: wait 31 days—or swap into a non-identical index [[ETF|etf]]—when harvesting a loss.",
 				],
 			},
 		],
@@ -280,7 +312,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				myth: "Everyone pays 15% or 20% on long-term stock gains regardless of income.",
 				reality:
-					"Under 2026 IRS brackets, single filers with taxable income under $49,450 (roughly $65,550 gross after the $16,100 standard deduction) pay 0% federal tax on [[Long-Term Capital Gains|capital-gains]].",
+					`Under ${year} IRS brackets, single filers with taxable income under ${ltcg0Single} (roughly ${grossZeroLtcg} gross after the ${singleStd} standard deduction) pay 0% federal tax on [[Long-Term Capital Gains|capital-gains]].`,
 			},
 			{
 				myth: "Harvesting an investment loss erases my portfolio forever—it's just locking in failure.",
@@ -292,7 +324,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				question: "How do dividends get taxed in a taxable brokerage account?",
 				answer:
-					"Qualified dividends from US and major international index ETFs receive the same favorable 0%/15%/20% [[Long-Term Capital Gains|capital-gains]] tax brackets as long-term stock sales.",
+					"[[Qualified dividends|qualified-dividends]] from US and major international index [[ETFs|etf]] receive the same favorable 0%/15%/20% [[Long-Term Capital Gains|capital-gains]] tax brackets as long-term stock sales.",
 			},
 			{
 				question: "What happens if I realize $12,000 in losses and only $5,000 in gains this year?",
@@ -302,7 +334,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				question: "Does buying the exact same ETF in my IRA within 30 days trigger a wash sale?",
 				answer:
-					"Yes—the IRS wash-sale rule spans all accounts you (or your spouse) control, including IRAs, permanently disallowing the loss if triggered inside an IRA.",
+					"Yes—the IRS [[wash-sale rule|wash-sale-rule]] spans all accounts you (or your spouse) control, including IRAs, permanently disallowing the loss if triggered inside an IRA.",
 			},
 		],
 		stories: [
@@ -358,7 +390,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				const harvestedLoss = clamp(getNumInput(inputs, "harvestedLoss", 0), 0, 30_000);
 				const status = getStrInput(inputs, "status", "single") === "mfj" ? "mfj" : "single";
 
-				const sim = calcCapitalGains({ ordinaryIncome, realizedGain, harvestedLoss, status });
+				const sim = calcCapitalGains({ ordinaryIncome, realizedGain, harvestedLoss, status, year });
 				const hasHarvest = harvestedLoss > 0;
 
 				return {
@@ -367,8 +399,8 @@ export const STAGE_7_LESSONS: Lesson[] = [
 						: `Holding >1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
 					verdictBody:
 						sim.longTermTotalTax === 0
-							? `Because your taxable ordinary income sits below the 2026 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).`
-							: `Long-term treatment drops your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${sim.ordinaryLossOffset > 0 ? ` Extra harvested losses also trimmed ${fmtUSD(sim.ordinaryLossOffset)} of ordinary wages (up to $${NIIT_2026.capitalLossOrdinaryCap.toLocaleString()} cap).` : ""}`,
+							? `Because your taxable ordinary income sits below the ${year} 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).`
+							: `Long-term treatment drops your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${sim.ordinaryLossOffset > 0 ? ` Extra harvested losses also trimmed ${fmtUSD(sim.ordinaryLossOffset)} of ordinary wages (up to $${b.niit.capitalLossOrdinaryCap.toLocaleString()} cap).` : ""}`,
 					verdictTone: sim.longTermTotalTax === 0 || sim.holdingSavings + sim.harvestingSavings > 1_000 ? "good" : "caution",
 					metrics: [
 						{ label: "Short-Term Tax", value: fmtUSD(sim.shortTermTotalTax), hint: "Sold <= 1 year" },
@@ -477,7 +509,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				bullets: [
 					"Ask yourself: 'If my employer handed me $40,000 cash today, would I immediately spend 100% buying my own company's stock?' If not, sell RSUs at vest and diversify.",
 					"Set aside the April tax gap (your marginal federal rate minus 22%) into an HYSA or pay quarterly estimated taxes whenever you're above the 22% bracket.",
-					"Stock options (ISOs/NSOs) require upfront cash to exercise and carry AMT or ordinary spread risk—never exercise blind without modeling worst-case illiquidity.",
+					"[[Stock options (ISOs/NSOs)|stock-options]] require upfront cash to exercise and carry AMT or ordinary spread risk—never exercise blind without modeling worst-case illiquidity.",
 				],
 			},
 		],
@@ -533,13 +565,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "sell-diversify",
 					label: "Sell at Vest & Diversify into Index Fund",
 					summary: "Covers taxes cleanly and compounds at broad-market returns (~7.5%/yr).",
-					defaults: { baseSalary: 135_000, vestingValue: 40_000, state: "ca" },
+					defaults: { baseSalary: 135_000, vestingValue: 40_000, state: defaultState },
 				},
 				{
 					id: "hold-employer",
 					label: "Hold 100% in Employer Stock (High Earner)",
 					summary: "Faces a larger 22%-vs-32% April tax gap plus single-stock volatility.",
-					defaults: { baseSalary: 185_000, vestingValue: 60_000, state: "ca" },
+					defaults: { baseSalary: 185_000, vestingValue: 60_000, state: defaultState },
 				},
 			],
 			controls: [
@@ -549,21 +581,15 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "state",
 					kind: "select",
 					label: "Tax State",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0% state tax)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: stateOptions,
 				},
 			],
 			evaluate: (choiceId, inputs) => {
 				const baseSalary = clamp(getNumInput(inputs, "baseSalary", 135_000), 70_000, 250_000);
 				const vestingValue = clamp(getNumInput(inputs, "vestingValue", 40_000), 10_000, 160_000);
-				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
-				const sim = calcRsuVesting({ baseSalary, vestingValue, stateId });
+				const sim = calcRsuVesting({ baseSalary, vestingValue, stateId, year });
 				const hasAprilGap = sim.aprilFedGap > 50;
 
 				return {
@@ -656,7 +682,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: MFJ tax brackets and household cash splitting",
 				body: [
-					"Filing [[Married Filing Jointly (MFJ)|mfj]] in 2026 doubles the standard deduction from $16,100 to $32,200 and doubles federal brackets up through the 24% bracket ($403,550 taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.",
+					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 24% bracket (${mfj24Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
 					"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
 				],
 			},
@@ -664,8 +690,8 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				heading: "Key takeaways & watch-outs",
 				body: [],
 				bullets: [
-					"Middle-income equal earners are largely tax-neutral under 2026 MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses $768,700 into the compressed 37% top bracket.",
-					"If either spouse has student loans on Income-Driven Repayment (IDR), compare Married Filing Separately before defaulting to MFJ—joint AGI raises IDR payments.",
+					`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses ${mfj35Cap} into the compressed 37% top bracket.`,
+					"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ—joint [[AGI|agi]] raises IDR payments.",
 					"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
 				],
 			},
@@ -674,7 +700,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				myth: "Getting married automatically triggers a 'marriage tax penalty' for most dual-income couples.",
 				reality:
-					"In 2026, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through $403,550 taxable income—most couples experience zero penalty or a big tax bonus.",
+					`In ${year}, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through ${mfj24Cap} taxable income—most couples experience zero penalty or a big tax bonus.`,
 			},
 			{
 				myth: "Splitting shared bills 50/50 is always the fairest financial arrangement between partners.",
@@ -689,9 +715,9 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		],
 		faqs: [
 			{
-				question: "When does a genuine federal marriage penalty still happen in 2026?",
+				question: `When does a genuine federal marriage penalty still happen in ${year}?`,
 				answer:
-					"A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses $768,700 into the 37% MFJ bracket (while single filers don't hit 37% until $640,600 each).",
+					`A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses ${mfj35Cap} into the 37% MFJ bracket (while single filers don't hit 37% until ${single35Cap} each).`,
 			},
 			{
 				question: "How does an income-proportional bill split actually work each month?",
@@ -701,34 +727,34 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				question: "Does marriage affect Roth IRA income phaseouts or student loan repayment?",
 				answer:
-					"Yes—joint income can push high earners over Roth IRA limits (requiring Backdoor Roth) or raise IDR student loan payments, which is worth checking before choosing MFJ vs. MFS.",
+					"Yes—joint income can push high earners over Roth IRA limits (requiring [[Backdoor Roth|backdoor-roth]]) or raise [[IDR|idr]] student loan payments, which is worth checking before choosing MFJ vs. MFS.",
 			},
 		],
 		stories: [
 			{
-				era: "2018–2026 Joint Bracket Alignment",
+				era: `2018–${year} Joint Bracket Alignment`,
 				title: "Why Most Couples Save Money on Taxes—Even When Household Splits Feel Tight",
 				summary:
-					"Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to $403,550 taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.",
+					`Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to ${mfj24Cap} taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.`,
 				takeaway:
 					"Claim the MFJ tax bonus where it saves money, and adopt an income-proportional shared bill split so neither partner runs a monthly deficit.",
 			},
 		],
 		scenario: {
-			prompt: "Test how combined partner incomes affect 2026 joint taxes (MFJ vs. 2 Single returns) and monthly leftover cash under 50/50 vs. proportional bill splits:",
+			prompt: `Test how combined partner incomes affect ${year} joint taxes (MFJ vs. 2 Single returns) and monthly leftover cash under 50/50 vs. proportional bill splits:`,
 			primerChoiceId: "unequal-bonus",
 			choices: [
 				{
 					id: "unequal-bonus",
 					label: "Unequal Earners ($120k + $40k · Tax Bonus)",
 					summary: "Wider MFJ brackets create a federal tax bonus and proportional splitting protects Partner B.",
-					defaults: { incomeA: 120_000, incomeB: 40_000, sharedBills: 3_250, state: "ca" },
+					defaults: { incomeA: 120_000, incomeB: 40_000, sharedBills: 3_250, state: defaultState },
 				},
 				{
 					id: "high-dual-penalty",
 					label: "Two Top Earners ($450k + $450k · Penalty Zone)",
-					summary: "Combined income crosses $768,700 taxable into the compressed 37% MFJ bracket.",
-					defaults: { incomeA: 450_000, incomeB: 450_000, sharedBills: 4_500, state: "ca" },
+					summary: `Combined income crosses ${mfj35Cap} taxable into the compressed 37% MFJ bracket.`,
+					defaults: { incomeA: 450_000, incomeB: 450_000, sharedBills: 4_500, state: defaultState },
 				},
 			],
 			controls: [
@@ -739,22 +765,16 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "state",
 					kind: "select",
 					label: "Residence State",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0% state tax)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: stateOptions,
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
 				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, 450_000);
 				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, 450_000);
 				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, 7_000);
-				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
-				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId });
+				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId, year });
 				const isBonus = sim.marriageDelta > 50;
 				const isPenalty = sim.marriageDelta < -50;
 				const taxHeadline = isBonus
@@ -825,7 +845,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		},
 		quickCheck: [
 			{
-				question: "Under 2026 federal tax rules, which couple receives the largest MFJ tax bonus compared to filing as two single taxpayers?",
+				question: `Under ${year} federal tax rules, which couple receives the largest MFJ tax bonus compared to filing as two single taxpayers?`,
 				options: [
 					"Two earners making identical $90,000 salaries",
 					"One partner earning $140,000 and the other earning $25,000, because extra income fills unused lower joint brackets",
@@ -842,7 +862,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		number: 5,
 		stageId: "stage-7",
 		title: "Having Kids: Childcare vs. One-Income, Tax Credits & 529s",
-		subtitle: "Run the honest dual-income vs. daycare math—plus 2026 DCFSA, CTC, and tax-free 529 compounding.",
+		subtitle: `Run the honest dual-income vs. daycare math—plus ${year} DCFSA, CTC, and tax-free 529 compounding.`,
 		readMinutes: 4,
 		sections: [
 			{
@@ -855,7 +875,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: why the second paycheck is taxed at the household margin",
 				body: [
-					"When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, Partner B's wages stack on top of Partner A's—getting hit immediately at your household's marginal federal/state rate plus 7.65% FICA. Yet working also unlocks the 2026 [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] ($7,500 pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the 2026 [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to $2,200 directly off your tax bill.",
+					`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, Partner B's wages stack on top of Partner A's—getting hit immediately at your household's marginal federal/state rate plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
 					"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. And under SECURE 2.0 rules, up to $35,000 of unused 529 funds can even roll into the child's Roth IRA after 15 years—removing the old fear of 'trapped' college money.",
 				],
 			},
@@ -865,7 +885,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				bullets: [
 					"Always evaluate childcare over a 5-year career horizon (lost 401(k) match + missed raises), not just Year-1 cash net.",
 					"Don't sacrifice your own retirement savings or emergency fund to overfund a 529—students can borrow for tuition, retirees cannot.",
-					"Use the 2026 $7,500 DCFSA whenever both spouses have earned income and your employer sponsors one.",
+					`Use the ${year} ${dcfsa} DCFSA whenever both spouses have earned income and your employer sponsors one.`,
 				],
 			},
 		],
@@ -883,29 +903,29 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				myth: "Daycare payments come purely out of post-tax dollars—there is no tax shelter for working parents.",
 				reality:
-					"In 2026, a [[Dependent Care FSA|dependent-care-fsa]] lets working couples run up to $7,500 of daycare expenses pre-tax—skipping federal income tax and 7.65% FICA immediately.",
+					`In ${year}, a [[Dependent Care FSA|dependent-care-fsa]] lets working couples run up to ${dcfsa} of daycare expenses pre-tax—skipping federal income tax and 7.65% FICA immediately.`,
 			},
 		],
 		stories: [
 			{
-				era: "2023–2026 Childcare Cost Squeeze",
+				era: `2023–${year} Childcare Cost Squeeze`,
 				title: "When Metro Daycare Rivaled In-State Tuition—and 2026 Raised the DCFSA Cap to $7,500",
 				summary:
-					"Across major US cities in 2023–2025, infant care routinely climbed past $18,000–$28,000/yr—more than public university tuition. Recognizing the squeeze, Congress raised the annual [[Dependent Care FSA|dependent-care-fsa]] limit from $5,000 to $7,500 and boosted the [[Child Tax Credit|child-tax-credit]] to $2,200 starting in 2026—helping working parents offset a meaningful slice of early-years care.",
+					`Across major US cities in 2023–2025, infant care routinely climbed past $18,000–$28,000/yr—more than public university tuition. Recognizing the squeeze, Congress raised the annual [[Dependent Care FSA|dependent-care-fsa]] limit from $5,000 to $7,500 and boosted the [[Child Tax Credit|child-tax-credit]] starting in 2026 (${ctc} in ${year})—helping working parents offset a meaningful slice of early-years care.`,
 				takeaway:
-					"Price childcare against 5-year career compounding, claim the full $7,500 DCFSA + $2,200 CTC, and start modest automatic 529 gifts early.",
+					`Price childcare against 5-year career compounding, claim the full ${dcfsa} DCFSA + ${ctc} CTC, and start modest automatic 529 gifts early.`,
 			},
 		],
 		faqs: [
 			{
-				question: "Can we claim both the $7,500 Dependent Care FSA and the Child Tax Credit?",
+				question: `Can we claim both the ${dcfsa} Dependent Care FSA and the Child Tax Credit?`,
 				answer:
-					"Yes! The $2,200 [[Child Tax Credit|child-tax-credit]] depends on having a qualifying child under 17 and household AGI, while the $7,500 [[Dependent Care FSA|dependent-care-fsa]] specifically offsets work-related childcare costs (you simply cannot double-dip the same $7,500 for the separate Child and Dependent Care Credit).",
+					`Yes! The ${ctc} [[Child Tax Credit|child-tax-credit]] depends on having a qualifying child under 17 and household [[AGI|agi]], while the ${dcfsa} [[Dependent Care FSA|dependent-care-fsa]] specifically offsets work-related childcare costs (you simply cannot double-dip the same ${dcfsa} for the separate Child and Dependent Care Credit).`,
 			},
 			{
 				question: "How does the 529-to-Roth IRA rollover work if funds are left over?",
 				answer:
-					"Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary (subject to annual IRA limits like $7,500 in 2026).",
+					`Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary (subject to annual IRA limits like ${iraCap} in ${year}).`,
 			},
 			{
 				question: "Should new parents fund a 529 before finishing their own retirement match or emergency fund?",
@@ -914,26 +934,26 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			},
 		],
 		scenario: {
-			prompt: "Compare dual-income + daycare (with 2026 $7,500 DCFSA & $2,200 CTC) vs. stepping back—plus 18-year 529 college compounding:",
+			prompt: `Compare dual-income + daycare (with ${year} ${dcfsa} DCFSA & ${ctc} CTC) vs. stepping back—plus 18-year 529 college compounding:`,
 			primerChoiceId: "dual-dcfsa",
 			choices: [
 				{
 					id: "dual-dcfsa",
-					label: "Dual-Income + Daycare + 2026 DCFSA & CTC",
+					label: `Dual-Income + Daycare + ${year} DCFSA & CTC`,
 					summary: "$115k + $75k incomes with $18k daycare and $250/mo 529.",
-					defaults: { partnerAIncome: 115_000, partnerBIncome: 75_000, annualChildcare: 18_000, monthly529: 250, state: "ca" },
+					defaults: { partnerAIncome: 115_000, partnerBIncome: 75_000, annualChildcare: 18_000, monthly529: 250, state: defaultState },
 				},
 				{
 					id: "high-cost-care",
 					label: "High-Cost Metro Daycare ($28k/yr)",
 					summary: "Shows when Year-1 cash feels tight while 5-yr career equity still wins.",
-					defaults: { partnerAIncome: 130_000, partnerBIncome: 55_000, annualChildcare: 28_000, monthly529: 250, state: "ca" },
+					defaults: { partnerAIncome: 130_000, partnerBIncome: 55_000, annualChildcare: 28_000, monthly529: 250, state: defaultState },
 				},
 				{
 					id: "high-earner-529",
 					label: "Higher-Income Couple + $500/mo 529",
 					summary: "$220k + $110k incomes building a ~$226k tax-free 529 fund.",
-					defaults: { partnerAIncome: 220_000, partnerBIncome: 110_000, annualChildcare: 24_000, monthly529: 500, state: "ca" },
+					defaults: { partnerAIncome: 220_000, partnerBIncome: 110_000, annualChildcare: 24_000, monthly529: 500, state: defaultState },
 				},
 			],
 			controls: [
@@ -945,13 +965,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					id: "state",
 					kind: "select",
 					label: "Tax State",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0% state tax)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: stateOptions,
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
@@ -959,7 +973,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				const partnerBIncome = clamp(getNumInput(inputs, "partnerBIncome", 75_000), 25_000, 250_000);
 				const annualChildcare = clamp(getNumInput(inputs, "annualChildcare", 18_000), 6_000, 36_000);
 				const monthly529 = clamp(getNumInput(inputs, "monthly529", 250), 0, 1_000);
-				const stateId = parseStateId(getStrInput(inputs, "state", "ca"));
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcChildcareAnd529({
 					partnerAIncome,
@@ -967,6 +981,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 					annualChildcare,
 					monthly529,
 					stateId,
+					year,
 				});
 				const taxOffsetTotal = sim.dcfsaTaxSaved + sim.ctcDelta;
 
@@ -975,7 +990,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 						sim.year1NetCashFromWorking >= 0
 							? `Working adds +${fmtUSD(sim.year1NetCashFromWorking)}/yr cash after care (+${fmtCompact(sim.fiveYearWorkingNet)} over 5 yrs)`
 							: `Year-1 net cash is -${fmtUSD(-sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${sim.fiveYearWorkingNet >= 0 ? "+" : "-"}${fmtCompact(Math.abs(sim.fiveYearWorkingNet))}`,
-					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running $${FAMILY_TAX_2026.dcfsaLimit.toLocaleString()} through a 2026 DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
+					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${dcfsa} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 					verdictTone:
 						sim.year1NetCashFromWorking >= 10_000
 							? "good"
@@ -1007,7 +1022,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 							secondaryValue: "$0 (no daycare bill)",
 						},
 						{
-							label: "2026 DCFSA + CTC Household Benefit",
+							label: `${year} DCFSA + CTC Household Benefit`,
 							primaryValue: fmtUSD(sim.dcfsaTaxSaved + sim.ctcTwo),
 							secondaryValue: fmtUSD(sim.ctcTwo - sim.ctcDelta),
 						},
@@ -1027,7 +1042,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 							{ label: "Partner B Gross", value: Math.round(partnerBIncome), isTotal: true, color: "#0284c7" },
 							{ label: "Incremental Tax", value: -Math.round(sim.incrementalTaxOnB), color: "#d97706" },
 							{ label: "Annual Childcare", value: -Math.round(sim.annualChildcare), color: "#dc2626" },
-							{ label: "2026 DCFSA + CTC", value: Math.round(taxOffsetTotal), color: "#10b981" },
+							{ label: `${year} DCFSA + CTC`, value: Math.round(taxOffsetTotal), color: "#10b981" },
 							{
 								label: "Year-1 Net Cash",
 								value: Math.round(sim.year1NetCashFromWorking),
@@ -1062,15 +1077,15 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		},
 		quickCheck: [
 			{
-				question: "Under 2026 IRS rules, what happens if you contribute $7,500 to a Dependent Care FSA for qualifying daycare?",
+				question: `Under ${year} IRS rules, what happens if you contribute ${dcfsa} to a Dependent Care FSA for qualifying daycare?`,
 				options: [
 					"You owe a 10% early withdrawal penalty immediately",
-					"That $7,500 escapes federal income tax and 7.65% FICA payroll taxes",
+					`That ${dcfsa} escapes federal income tax and 7.65% FICA payroll taxes`,
 					"You permanently forfeit the Child Tax Credit",
 					"It locks the money until your child turns 18",
 				],
 				correctIndex: 1,
-				explanation: "In 2026, up to $7,500 in a Dependent Care FSA skips federal income and FICA taxes, while still letting qualifying households claim the $2,200 Child Tax Credit.",
+				explanation: `In ${year}, up to ${dcfsa} in a Dependent Care FSA skips federal income and FICA taxes, while still letting qualifying households claim the ${ctc} Child Tax Credit.`,
 			},
 		],
 	},
@@ -1092,7 +1107,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: the double power of your savings rate",
 				body: [
-					"Your [[Savings Rate|savings-rate]] pulls two levers at once: every dollar you save accelerates portfolio growth AND permanently lowers the annual spending your nest egg must cover. Under the 4% rule, Financial Independence (FI) arrives once your investments reach 25x annual living expenses.",
+					"Your [[Savings Rate|savings-rate]] pulls two levers at once: every dollar you save accelerates portfolio growth AND permanently lowers the annual spending your nest egg must cover. Under the 4% rule, [[Financial Independence (FI)|fire]] arrives once your investments reach 25x annual living expenses.",
 					"Because that ratio cancels income size out of the math, someone earning $85,000 and saving 45% hits FI decades sooner than someone earning $200,000 while saving 10%. Even before full FI, hitting [[Coast FIRE|coast-fire]] means your existing investments alone compound past 25x spending by age 65 even if you never save another dollar.",
 				],
 			},
@@ -1101,7 +1116,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				body: [],
 				bullets: [
 					"Boosting savings rate from 15% to 45% shrinks the starting-from-zero timeline from ~40 years to under 20 years.",
-					"Always run long-term FIRE math using real (inflation-adjusted) returns—around 5%–7%—so your target reflects today's purchasing power.",
+					"Always run long-term [[FIRE|fire]] math using [[real (inflation-adjusted) returns|real-return]]—around 5%–7%—so your target reflects today's purchasing power.",
 					"Coast FIRE unlocks massive career flexibility early: once reached, you only need to earn enough to cover current bills—no retirement savings pressure.",
 				],
 			},
@@ -1120,7 +1135,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				myth: "Using 10% nominal stock returns gives a safe early-retirement date.",
 				reality:
-					"Ignoring 2.5%–3% inflation overstates your future buying power by hundreds of thousands—model real returns (6%–7%) and allow margin for sequence-of-returns risk.",
+					"Ignoring 2.5%–3% [[inflation|inflation]] overstates your future buying power by hundreds of thousands—model [[real returns|real-return]] (6%–7%) and allow margin for [[sequence-of-returns risk|sequence-of-returns-risk]].",
 			},
 		],
 		faqs: [
@@ -1285,4 +1300,5 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatLessonTag, LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
-import { GLOSSARY_BY_ID, GLOSSARY_TERMS } from "../data/glossary.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
+import { useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 export function GlossaryView({
@@ -13,8 +14,10 @@ export function GlossaryView({
 }) {
 	const [query, setQuery] = useState("");
 	const [stageFilter, setStageFilter] = useState<StageId | "all">("all");
+	const taxYear = useTaxYear();
+	const glossary = getGlossaryIndex(taxYear);
 
-	const activeTargetId = highlightTermId && GLOSSARY_BY_ID.has(highlightTermId) ? highlightTermId : null;
+	const activeTargetId = highlightTermId && glossary.byId.has(highlightTermId) ? highlightTermId : null;
 
 	useEffect(() => {
 		if (!activeTargetId) return;
@@ -31,7 +34,7 @@ export function GlossaryView({
 
 	const normalized = query.trim().toLowerCase();
 	const filtered = useMemo(() => {
-		return GLOSSARY_TERMS.filter((term) => {
+		return glossary.terms.filter((term) => {
 			if (stageFilter !== "all" && term.stageId !== stageFilter) return false;
 			if (!normalized) return true;
 			return (
@@ -40,12 +43,12 @@ export function GlossaryView({
 				term.example.toLowerCase().includes(normalized)
 			);
 		}).sort((a, b) => a.term.localeCompare(b.term));
-	}, [normalized, stageFilter]);
+	}, [glossary.terms, normalized, stageFilter]);
 
 	return (
 		<div className="glossary-page">
 			<header className="glossary-header">
-				<span className="pill pill-mint">{GLOSSARY_TERMS.length} Plain-English Terms</span>
+				<span className="pill pill-mint">{glossary.terms.length} Plain-English Terms · {taxYear} Rules</span>
 				<h1>Personal Finance Glossary</h1>
 				<p>Every financial acronym and piece of fine print translated into everyday English with real examples.</p>
 			</header>

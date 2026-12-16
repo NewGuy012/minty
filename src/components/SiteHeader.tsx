@@ -1,9 +1,16 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { formatLessonTag, LESSONS, STAGE_BY_ID } from "../data/curriculum.ts";
-import { GLOSSARY_TERMS } from "../data/glossary.ts";
+import { formatLessonTag, getCurriculum, STAGE_BY_ID } from "../data/curriculum.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import type { Lesson } from "../data/types.ts";
-import type { FontSize, ThemeMode } from "../state/preferences.ts";
+import {
+	BENCHMARK_YEARS,
+	type BenchmarkYear,
+	STATE_IDS,
+	STATE_LABELS,
+	type StateId,
+} from "../finance/benchmarks.ts";
+import { type FontSize, type ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 interface SiteHeaderProps {
@@ -13,8 +20,12 @@ interface SiteHeaderProps {
 	totalLessons: number;
 	theme: ThemeMode;
 	fontSize: FontSize;
+	taxYear: BenchmarkYear;
+	defaultState: StateId;
 	onSelectTheme: (theme: ThemeMode) => void;
 	onSelectFontSize: (fontSize: FontSize) => void;
+	onSelectTaxYear: (year: BenchmarkYear) => void;
+	onSelectDefaultState: (stateId: StateId) => void;
 	onNavigate: (path: string) => void;
 }
 
@@ -29,6 +40,16 @@ const THEME_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
 	{ id: "dark", label: "Dark" },
 ];
 
+const TAX_YEAR_OPTIONS: Array<{ id: BenchmarkYear; label: string }> = BENCHMARK_YEARS.map((year) => ({
+	id: year,
+	label: String(year),
+}));
+
+const STATE_OPTIONS: Array<{ id: StateId; label: string }> = STATE_IDS.map((id) => ({
+	id,
+	label: STATE_LABELS[id],
+}));
+
 export function SiteHeader({
 	activeNav,
 	continueLesson,
@@ -36,8 +57,12 @@ export function SiteHeader({
 	totalLessons,
 	theme,
 	fontSize,
+	taxYear,
+	defaultState,
 	onSelectTheme,
 	onSelectFontSize,
+	onSelectTaxYear,
+	onSelectDefaultState,
 	onNavigate,
 }: SiteHeaderProps) {
 	const [query, setQuery] = useState("");
@@ -51,7 +76,10 @@ export function SiteHeader({
 	const { lessonMatches, glossaryMatches } = useMemo(() => {
 		if (!normalizedQuery) return { lessonMatches: [], glossaryMatches: [] };
 
-		const matchedLessons = LESSONS.filter((lesson) => {
+		const lessons = getCurriculum(taxYear, defaultState).lessons;
+		const glossaryTerms = getGlossaryIndex(taxYear).terms;
+
+		const matchedLessons = lessons.filter((lesson) => {
 			const stageTitle = STAGE_BY_ID.get(lesson.stageId)?.title.toLowerCase() ?? "";
 			return (
 				lesson.title.toLowerCase().includes(normalizedQuery) ||
@@ -62,14 +90,14 @@ export function SiteHeader({
 			);
 		}).slice(0, 6);
 
-		const matchedGlossary = GLOSSARY_TERMS.filter(
+		const matchedGlossary = glossaryTerms.filter(
 			(term) =>
 				term.term.toLowerCase().includes(normalizedQuery) ||
 				term.short.toLowerCase().includes(normalizedQuery),
 		).slice(0, 4);
 
 		return { lessonMatches: matchedLessons, glossaryMatches: matchedGlossary };
-	}, [normalizedQuery]);
+	}, [normalizedQuery, taxYear, defaultState]);
 
 	const showResults = searchOpen && normalizedQuery.length > 0;
 
@@ -326,6 +354,41 @@ export function SiteHeader({
 										))}
 									</div>
 								</div>
+
+								<div className="settings-group">
+									<span className="settings-label">Tax benchmarks</span>
+									<div className="segmented-control" role="group" aria-label="Tax benchmarks">
+										{TAX_YEAR_OPTIONS.map((option) => (
+											<button
+												key={option.id}
+												type="button"
+												className={`segment-btn tnum${taxYear === option.id ? " is-active" : ""}`}
+												aria-pressed={taxYear === option.id}
+												onClick={() => onSelectTaxYear(option.id)}
+											>
+												{option.label}
+											</button>
+										))}
+									</div>
+								</div>
+
+								<div className="settings-group">
+									<span className="settings-label">Default state</span>
+									<div className="segmented-control segmented-grid" role="group" aria-label="Default state">
+										{STATE_OPTIONS.map((option) => (
+											<button
+												key={option.id}
+												type="button"
+												className={`segment-btn${defaultState === option.id ? " is-active" : ""}`}
+												aria-pressed={defaultState === option.id}
+												onClick={() => onSelectDefaultState(option.id)}
+											>
+												{option.label}
+											</button>
+										))}
+									</div>
+								</div>
+
 								<div className="settings-progress">
 									<span className="settings-label">Progress</span>
 									<span className="settings-progress-value tnum">

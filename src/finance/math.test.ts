@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	BENCHMARKS_2027,
 	DEFAULT_STATE_PROFILE,
 	FICA,
 	getPropertyTaxProfile,
@@ -479,5 +480,88 @@ describe("expanded decision engines & priority ladder", () => {
 		expect(postFoundations.allocations.length).toBeGreaterThanOrEqual(2);
 		const sum = postFoundations.allocations.reduce((s, a) => s + a.monthlyAmount, 0);
 		expect(sum).toBe(2_500);
+	});
+});
+
+describe("2027 benchmarks & tax parity", () => {
+	test("2027 federal brackets, $16,600 standard deduction, $192,300 SS wage base, and Colorado graduated brackets", () => {
+		// In 2027, single 12% ends at $52,025 taxable ($68,625 gross after $16,600 std deduction).
+		const before = calcPaycheck({ grossAnnual: 68_625, stateId: "tx", year: 2027 });
+		const after = calcPaycheck({ grossAnnual: 78_625, stateId: "tx", year: 2027 });
+		expect(before.marginalFederalRate).toBe(0.12);
+		expect(after.marginalFederalRate).toBe(0.22);
+		expect(after.federalTax - before.federalTax).toBeCloseTo(2_200, 2);
+
+		const atCap = calcPaycheck({ grossAnnual: 192_300, stateId: "tx", year: 2027 });
+		const aboveCap = calcPaycheck({ grossAnnual: 210_000, stateId: "tx", year: 2027 });
+		expect(atCap.socialSecurity).toBeCloseTo(BENCHMARKS_2027.fica.ssWageBase * 0.062, 2);
+		expect(aboveCap.socialSecurity).toBeCloseTo(atCap.socialSecurity, 2);
+
+		// Colorado 2027 Amendment 87 cuts state tax below 4.4% flat for middle incomes ($80k gross -> $63.4k taxable).
+		const co2026 = calcPaycheck({ grossAnnual: 80_000, stateId: "co", year: 2026 });
+		const co2027 = calcPaycheck({ grossAnnual: 80_000, stateId: "co", year: 2027 });
+		expect(co2027.stateTax).toBeLessThan(co2026.stateTax);
+	});
+
+	test("2027 HSA ($4,500/$9,000), 401(k) ($25,500), EITC ($685), LTCG ($51,050), CTC ($2,300), and Next-Dollar caps", () => {
+		const selfHsa = calcHsaVsPpo({
+			grossIncome: 80_000,
+			expectedMedical: 750,
+			hsaEmployeeContrib: 4_500,
+			stateId: "tx",
+			employerSeed: 500,
+			year: 2027,
+		});
+		expect(selfHsa.irsLimit).toBe(4_500);
+		expect(selfHsa.totalHsaContrib).toBe(4_500);
+
+		const famHsa = calcHsaVsPpo({
+			grossIncome: 150_000,
+			expectedMedical: 2_500,
+			hsaEmployeeContrib: 8_000,
+			coverage: "family",
+			year: 2027,
+		});
+		expect(famHsa.irsLimit).toBe(9_000);
+		expect(famHsa.totalHsaContrib).toBe(9_000);
+
+		const max401k = calcPaycheck({ grossAnnual: 100_000, preTax401kPct: 30, stateId: "tx", year: 2027 });
+		expect(max401k.employee401k).toBe(25_500);
+
+		const eitc = calcSafetyNet({ annualIncome: 20_000, monthsUnemployed: 6, hasChild: false, year: 2027 });
+		expect(eitc.eitcCredit).toBe(685);
+
+		const zeroLtcg = calcCapitalGains({ ordinaryIncome: 67_000, realizedGain: 500, status: "single", year: 2027 });
+		expect(zeroLtcg.longTermTotalTax).toBe(0);
+
+		const kids = calcChildcareAnd529({
+			partnerAIncome: 115_000,
+			partnerBIncome: 75_000,
+			annualChildcare: 18_000,
+			monthly529: 250,
+			year: 2027,
+		});
+		expect(kids.dcfsaUsed).toBe(7_500);
+		expect(kids.ctcTwo).toBe(2_300);
+
+		const ladder = calcNextDollarAllocation({
+			completedStepIds: [
+				"checking-buffer",
+				"starter-emergency",
+				"employer-match",
+				"high-apr-debt",
+				"full-emergency",
+			],
+			monthlySurplus: 2_500,
+			household: "couple",
+			year: 2027,
+		});
+		expect(ladder.hsaCapMonthly).toBe(750);
+		expect(ladder.rothCapMonthly).toBe(1_250);
+		expect(ladder.taxAdvCapMonthly).toBe(2_000);
+
+		expect(getPropertyTaxProfile("fl").rate).toBeCloseTo(0.0078, 4);
+		expect(getPropertyTaxProfile("il").rate).toBeCloseTo(0.0201, 4);
+		expect(getPropertyTaxProfile("ny").rate).toBeCloseTo(0.014, 4);
 	});
 });

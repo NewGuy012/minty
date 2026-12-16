@@ -1,3 +1,6 @@
+import { type BenchmarkYear, getBenchmarks } from "../finance/benchmarks.ts";
+import { fmtUSD } from "../finance/math.ts";
+
 export interface NextDollarStep {
 	id: string;
 	number: number;
@@ -9,7 +12,19 @@ export interface NextDollarStep {
 	lessonSlugs: readonly string[];
 }
 
-export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = [
+function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
+	const b = getBenchmarks(year);
+	const selfHsa = fmtUSD(b.hsa.selfLimit);
+	const famHsa = fmtUSD(b.hsa.familyLimit);
+	const iraCap = fmtUSD(b.retirement.ira);
+	const selfHsaMo = fmtUSD(Math.round(b.hsa.selfLimit / 12));
+	const iraMo = fmtUSD(Math.round(b.retirement.ira / 12));
+	const coupleTaxAdvTotal = fmtUSD(b.hsa.familyLimit + b.retirement.ira * 2);
+	const dcfsaCap = fmtUSD(b.familyTax.dcfsaLimit);
+	const ctcMax = fmtUSD(b.familyTax.ctcMax);
+	const k401Cap = fmtUSD(b.retirement.k401Employee);
+
+	return [
 	{
 		id: "checking-buffer",
 		number: 1,
@@ -73,13 +88,13 @@ export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = [
 	{
 		id: "tax-advantaged",
 		number: 6,
-		title: "Max HSA & Roth IRA Under 2026 IRS Caps",
-		targetSummary: "2026 HSA ($4,400 self / $8,750 family) + Roth IRA ($7,500 per person)",
+		title: `Max HSA & Roth IRA Under ${year} IRS Caps`,
+		targetSummary: `${year} HSA (${selfHsa} self / ${famHsa} family) + Roth IRA (${iraCap} per person)`,
 		rule: "Triple-tax-free HSA investing and tax-free Roth compounding shield decades of growth from future capital gains and income tax.",
 		singleTip:
-			"In 2026, maxing a $4,400 self HSA (~$367/mo incl. seed) + $7,500 Roth IRA (~$625/mo) shelters nearly $1,000/mo cleanly.",
+			`In ${year}, maxing a ${selfHsa} self HSA (~${selfHsaMo}/mo incl. seed) + ${iraCap} Roth IRA (~${iraMo}/mo) shelters ${year === 2027 ? "$1,000/mo" : "nearly $1,000/mo"} cleanly.`,
 		coupleTip:
-			"Married couples on a family HDHP can shelter $8,750 HSA + two $7,500 Roth IRAs ($23,750/yr total)—note the spousal IRA rule if one spouse pauses work.",
+			`Married couples on a family HDHP can shelter ${famHsa} HSA + two ${iraCap} Roth IRAs (${coupleTaxAdvTotal}/yr total)—note the spousal IRA rule if one spouse pauses work.`,
 		lessonSlugs: ["health-insurance-hsa", "401k-match-roth-ira"],
 	},
 	{
@@ -91,14 +106,14 @@ export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = [
 		singleTip:
 			"Avoid stretching car loans to 72 months—keep saving half an old payment in cash so your next vehicle avoids high APRs.",
 		coupleTip:
-			"Model 5–7+ year homeownership horizons honestly before buying, claim 2026 $7,500 DCFSA + $2,200 CTC if expecting kids, and start modest 529 gifts.",
+			`Model 5–7+ year homeownership horizons honestly before buying, claim ${year} ${dcfsaCap} DCFSA + ${ctcMax} CTC if expecting kids, and start modest 529 gifts.`,
 		lessonSlugs: ["cars-lease-vs-buy", "rent-vs-buy-home", "mortgages-amortization", "having-kids-childcare-529"],
 	},
 	{
 		id: "wealth-acceleration",
 		number: 8,
 		title: "Max 401(k), Taxable Index & Optional <=5% Speculation",
-		targetSummary: "Fill 2026 401(k) ($24,500 cap), taxable low-fee ETFs, and Coast FIRE / FI math",
+		targetSummary: `Fill ${year} 401(k) (${k401Cap} cap), taxable low-fee ETFs, and Coast FIRE / FI math`,
 		rule: "Once foundation, high-APR debt, and tax-advantaged accounts are covered, direct surplus to low-fee index funds and diversify RSU vests.",
 		singleTip:
 			"Sell vested RSUs at vest to eliminate concentration risk, hold taxable ETFs >366 days for 0%–15% LTCG rates, and cap crypto at 0%–5%.",
@@ -112,6 +127,17 @@ export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = [
 			"crypto-speculation",
 		],
 	},
-];
+	];
+}
 
+const NEXT_DOLLAR_BY_YEAR = new Map<BenchmarkYear, readonly NextDollarStep[]>([
+	[2026, buildNextDollarSteps(2026)],
+	[2027, buildNextDollarSteps(2027)],
+]);
+
+export function getNextDollarSteps(year: BenchmarkYear = 2026): readonly NextDollarStep[] {
+	return NEXT_DOLLAR_BY_YEAR.get(year) ?? NEXT_DOLLAR_BY_YEAR.get(2026)!;
+}
+
+export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = getNextDollarSteps(2026);
 export const NEXT_DOLLAR_STEP_IDS = new Set<string>(NEXT_DOLLAR_STEPS.map((s) => s.id));

@@ -4,9 +4,9 @@ Minty is a static, client-side personal finance learning web application built w
 
 ## Design Principles
 
-- **Static SPA, zero backend:** All content, 2026 US tax/IRS benchmarks, and interactive calculations run locally in the browser; user state persists exclusively in `localStorage`.
+- **Static SPA, zero backend:** All content, 2026 & 2027 US tax/IRS benchmarks, and interactive calculations run locally in the browser; user state persists exclusively in `localStorage`.
 - **Data-driven curriculum:** Lessons, scenarios, myths, FAQs, real-world case studies, glossary terms, and the Next-Dollar ladder are authored as strongly typed TypeScript modules and indexed in memory via `Map` lookups.
-- **Pure calculation core:** Financial math (`src/finance/math.ts`) and 2026 regulatory constants (`src/finance/benchmarks.ts`) are pure functions completely decoupled from React components.
+- **Pure calculation core:** Financial math (`src/finance/math.ts`) and 2026/2027 regulatory constants (`src/finance/benchmarks.ts`) are pure functions completely decoupled from React components.
 - **Declarative UI specifications:** Scenario evaluators return structured `ScenarioResult` objects—including declarative `ScenarioChartSpec` payloads—that `ScenarioPlayer` and `ChartRenderer` render without embedding math inside UI components.
 - **Defensive trust boundaries:** URL routes/hashes, `localStorage` JSON payloads, scenario inputs, and static preview file paths are all validated and clamped before use.
 
@@ -44,7 +44,7 @@ flowchart TB
 
     subgraph Core["Domain, Math & State Layers"]
         Data["Curriculum, Glossary & Next-Dollar Data (src/data/*)"]
-        Finance["2026 Benchmarks & Pure Math Engine (src/finance/*)"]
+        Finance["2026/2027 Benchmarks & Pure Math Engine (src/finance/*)"]
         State["Persistence Hooks (src/state/*)"]
         LS[("Browser localStorage")]
     end
@@ -205,20 +205,20 @@ erDiagram
 | --- | --- | --- |
 | **Core Curriculum** | `src/data/stages/stage1.ts` – `stage6.ts` | 6 chronological life stages, 22 core decisions (`CORE_LESSONS`) tracked in roadmap progress. |
 | **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 6 deep-dive lessons (`EXTRA_LESSONS`: HSA, capital gains, RSUs, marriage taxes, childcare/529, FIRE), tracked independently of core progress. |
-| **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 72 plain-English terms. Prose, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
+| **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
 | **Next-Dollar Ladder** | `src/data/nextDollar.ts`, `src/components/NextDollarView.tsx` | 8-step Money Order of Operations with Single vs. Newlywed/Couple tips, lesson deep links, and live monthly surplus allocation. |
-| **Global Search** | `src/components/SiteHeader.tsx` | In-memory case-insensitive filtering across all 28 lessons (title, subtitle, tag, stage) and 72 glossary terms, returning up to 6 lessons and 4 terms instantaneously. |
+| **Global Search** | `src/components/SiteHeader.tsx` | In-memory case-insensitive filtering across all 28 lessons (title, subtitle, tag, stage) and 97 glossary terms, returning up to 6 lessons and 4 terms instantaneously. |
 
 ---
 
 ## Financial Calculation Engine (`src/finance/`)
 
-- **`benchmarks.ts`** centralizes 2026 US financial parameters: federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions (`$16,100` / `$32,200`), FICA rates & Social Security wage base (`$184,500`), 401(k) (`$24,500`) and IRA (`$7,500`) limits, HSA caps (`$4,400` self / `$8,750` family), Child Tax Credit (`$2,200`) & DCFSA (`$7,500`), NIIT (`3.8%`), supplemental withholding (`22%`), EITC, student loan rate, representative state income tax schedules (`tx`, `fl`, `co`, `il`, `ca`, `ny`, defaulting to `ca`), and property tax profiles.
+- **`benchmarks.ts`** centralizes 2026 & 2027 US financial parameters (`getBenchmarks(year)`): federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions (`$16,100`/`$32,200` in 2026; `$16,600`/`$33,200` in 2027), FICA rates & Social Security wage base (`$184,500` / `$192,300`), 401(k) (`$24,500` / `$25,500`) and IRA (`$7,500`) limits, HSA caps (`$4,400`/`$8,750` vs. `$4,500`/`$9,000`), Child Tax Credit (`$2,200` / `$2,300`) & DCFSA (`$7,500`), NIIT (`3.8%`), supplemental withholding (`22%`), EITC, student loan rate (`6.52%`), representative state income tax schedules (`tx`, `fl`, `co`, `il`, `ca`, `ny`, defaulting to `ca`, including Colorado's 2027 Amendment 87 progressive shift and NY's 2027 rate reductions), and property tax profiles.
 - **`math.ts`** exports formatting utilities (`clamp`, `fmtUSD`, `fmtPct`, `fmtCompact`) and 20 pure financial engines covering:
   - **Taxes & Paychecks:** `calcMarginalTax`, `calcPaycheck`, `calcDeductionVsCredit`, `calcSafetyNet`, `calcCapitalGains`, `calcRsuVesting`, `calcMarriageTaxes`.
   - **Compounding, Debt & Credit:** `calcCompound`, `calcSimpleInterest`, `calcAmortizedLoan`, `calcCreditCardPayoff`, `calcDeferredInterestPayoff`, `calcCreditScore`, `calcDebtPayoffStrategies`.
   - **Housing, Retirement & Life Goals:** `calcRentVsBuy`, `calcRothVsTrad`, `calcHsaVsPpo`, `calcFireTimeline`, `calcBudgetPlan`, `calcChildcareAnd529`.
-  - **Priority Allocation:** `calcNextDollarAllocation` enforces strict sequential gating (100% of surplus to the first unchecked foundational step in Steps 1–5: checking buffer → starter emergency → employer match → 8%+ debt → full emergency fund), then waterfalls surplus across Steps 6–8 using 2026 Single or Couple HSA + Roth IRA monthly caps before splitting overflow between near-term goals (65%) and wealth acceleration (35%).
+  - **Priority Allocation:** `calcNextDollarAllocation` enforces strict sequential gating (100% of surplus to the first unchecked foundational step in Steps 1–5: checking buffer → starter emergency → employer match → 8%+ debt → full emergency fund), then waterfalls surplus across Steps 6–8 using 2026/2027 Single or Couple HSA + Roth IRA monthly caps before splitting overflow between near-term goals (65%) and wealth acceleration (35%).
 
 ---
 
@@ -257,7 +257,7 @@ flowchart LR
 
 - **Progress (`minty_progress_v1`):** Stores `completedSlugs` (marked when answering a lesson's Quick Check correctly or clicking the Next/Finish footer action) and `lastSlug` (updated on lesson visit). `getContinueLesson()` resumes an uncompleted core `lastSlug` or advances to the next uncompleted core lesson, skipping optional Stage 7 lessons.
 - **Next-Dollar (`minty_next_dollar_v1`):** Persists checked step IDs (canonicalized to ladder order), household lens (`single` | `couple`), and `monthlySurplus` (`$100`–`$5,000`).
-- **Preferences (`minty_preferences_v1`):** Persists optional `theme` override (`light` | `dark` | `null` for OS `prefers-color-scheme`) and `fontSize` (`sm` | `md` | `lg`), synced to `document.documentElement.dataset`. `src/styles.css` uses native CSS `color-scheme` and `light-dark()` custom properties to switch light/dark themes without runtime style recomputation.
+- **Preferences (`minty_preferences_v1`):** Persists optional `theme` override (`light` | `dark` | `null` for OS `prefers-color-scheme`), `fontSize` (`sm` | `md` | `lg`), `taxYear` (`2026` | `2027` | `null` for calendar-year default, auto-switching to `2027` starting Jan 1, 2027), and `defaultState` (`ca` | `tx` | `fl` | `co` | `il` | `ny`, defaulting to `ca`), synced to `document.documentElement.dataset`, `TaxYearContext`, and `DefaultStateContext`. `src/styles.css` uses native CSS `color-scheme` and `light-dark()` custom properties to switch light/dark themes without runtime style recomputation.
 
 ---
 
@@ -288,12 +288,12 @@ minty/
     ├── data/
     │   ├── types.ts            # Shared interfaces, chart specs, input normalizer
     │   ├── curriculum.ts       # Stage definitions, core/extra splits, Map indexes
-    │   ├── glossary.ts         # 72 terms + ID/lesson Map indexes
+    │   ├── glossary.ts         # 97 terms + ID/lesson Map indexes
     │   ├── nextDollar.ts       # 8-step ladder metadata
     │   ├── stages/stage1..7.ts # 28 lessons and their ScenarioSpec evaluators
     │   └── integrity.test.ts   # Cross-reference & extreme-input fuzz tests
     ├── finance/
-    │   ├── benchmarks.ts       # 2026 IRS, FICA, state, and property tax constants
+    │   ├── benchmarks.ts       # 2026 & 2027 IRS, FICA, state, and property tax constants
     │   ├── math.ts             # 20 pure financial engines + currency/percent formatters
     │   └── math.test.ts        # Quantitative & edge-case unit tests
     └── state/
@@ -323,6 +323,6 @@ flowchart LR
 - **Production Build & Preview (`bun run preview`):** Bundles `index.html` into `dist/client/` (`--production --public-path=/ --sourcemap=linked`), then serves `dist/client/` on port `4173` via `scripts/serve.ts --prod` with path-traversal protection and SPA fallback to `index.html`.
 - **Verification Gate (`bun run check`):** Chains strict TypeScript checking, zero-warning linting, the full test suite, production bundle build, and a Wrangler dry-run.
 - **Test Coverage (`bun test`):**
-  - `src/finance/math.test.ts` verifies 2026 tax brackets, FICA caps, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
-  - `src/data/integrity.test.ts` guarantees structural integrity across all 7 stages, 28 lessons, 72 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free outputs.
+  - `src/finance/math.test.ts` verifies 2026 & 2027 tax brackets, FICA caps, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
+  - `src/data/integrity.test.ts` guarantees structural integrity across all 7 stages, 28 lessons, 97 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps for both 2026 and 2027, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free outputs.
   - `src/state/progress.test.ts` validates defensive JSON parsing, route/hash decoding, `RichText` tokenization, and scenario input normalization.

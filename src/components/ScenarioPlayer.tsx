@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
 	normalizeScenarioInputs,
 	type ScenarioControl,
@@ -120,11 +120,31 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 		normalizeScenarioInputs(scenario.controls, scenario.choices[0]?.defaults ?? {}),
 	);
 	const [chartView, setChartView] = useState<"primary" | "alternate">("primary");
+	const customControlIdsRef = useRef<Set<string>>(new Set());
+	const prevScenarioRef = useRef(scenario);
 
 	const selectedChoice = useMemo(
 		() => scenario.choices.find((c) => c.id === selectedChoiceId) ?? null,
 		[scenario.choices, selectedChoiceId],
 	);
+
+	useEffect(() => {
+		if (prevScenarioRef.current === scenario) return;
+		prevScenarioRef.current = scenario;
+		const defaults = selectedChoice?.defaults ?? {};
+		setInputs((prev) => {
+			const merged: ScenarioInputs = {};
+			for (const ctrl of scenario.controls) {
+				const candidate = customControlIdsRef.current.has(ctrl.id)
+					? prev[ctrl.id]
+					: (defaults[ctrl.id] ?? prev[ctrl.id]);
+				if (candidate !== undefined) {
+					merged[ctrl.id] = candidate;
+				}
+			}
+			return normalizeScenarioInputs(scenario.controls, merged);
+		});
+	}, [scenario, selectedChoice]);
 
 	const result = useMemo(() => {
 		if (!selectedChoiceId) return null;
@@ -132,15 +152,18 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 	}, [scenario, selectedChoiceId, inputs]);
 
 	const handleSelectChoice = (choiceId: string, defaults: ScenarioInputs) => {
+		customControlIdsRef.current.clear();
 		setSelectedChoiceId(choiceId);
 		setInputs(normalizeScenarioInputs(scenario.controls, defaults));
 	};
 
 	const handleRangeValue = (id: string, nextVal: number) => {
+		customControlIdsRef.current.add(id);
 		setInputs((prev) => ({ ...prev, [id]: nextVal }));
 	};
 
 	const handleSelectChange = (id: string, value: string) => {
+		customControlIdsRef.current.add(id);
 		setInputs((prev) => ({ ...prev, [id]: value }));
 	};
 
@@ -204,9 +227,10 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 									<button
 										type="button"
 										className="btn-ghost"
-										onClick={() =>
-											setInputs(normalizeScenarioInputs(scenario.controls, selectedChoice.defaults))
-										}
+										onClick={() => {
+											customControlIdsRef.current.clear();
+											setInputs(normalizeScenarioInputs(scenario.controls, selectedChoice.defaults));
+										}}
 									>
 										Reset
 									</button>

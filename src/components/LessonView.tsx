@@ -3,13 +3,14 @@ import {
 	CORE_LESSONS,
 	EXTRA_LESSONS,
 	formatLessonTag,
+	getCurriculum,
 	isExtraLesson,
-	LESSONS_BY_STAGE,
 	STAGE_BY_ID,
 	STAGES,
 } from "../data/curriculum.ts";
-import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
+import { useDefaultState, useTaxYear } from "../state/preferences.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { RichText } from "./RichText.tsx";
@@ -33,10 +34,13 @@ function LessonArticle({
 	onMarkComplete: (slug: string) => void;
 }) {
 	const [answers, setAnswers] = useState<Map<number, number>>(() => new Map());
+	const taxYear = useTaxYear();
+	const defaultState = useDefaultState();
+	const curriculum = getCurriculum(taxYear, defaultState);
 	const stage = STAGE_BY_ID.get(lesson.stageId);
 	const isExtra = isExtraLesson(lesson);
-	const trackLessons = isExtra ? EXTRA_LESSONS : CORE_LESSONS;
-	const lessonTerms = GLOSSARY_BY_LESSON.get(lesson.slug) ?? [];
+	const trackLessons = isExtra ? curriculum.extraLessons : curriculum.coreLessons;
+	const lessonTerms = getGlossaryIndex(taxYear).byLesson.get(lesson.slug) ?? [];
 	const currentIndex = trackLessons.findIndex((item) => item.slug === lesson.slug);
 	const prevLesson = currentIndex > 0 ? trackLessons[currentIndex - 1] : undefined;
 	const nextLesson =
@@ -334,6 +338,9 @@ export function LessonView({
 		top: number;
 		left: number;
 	} | null>(null);
+	const taxYear = useTaxYear();
+	const defaultState = useDefaultState();
+	const lessonsByStage = getCurriculum(taxYear, defaultState).lessonsByStage;
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 	const showFullSidebar = desktopExpanded || drawerOpen;
 
@@ -456,7 +463,7 @@ export function LessonView({
 
 				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
 					{STAGES.map((stage, idx) => {
-						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
+						const items = lessonsByStage.get(stage.id) ?? [];
 						const isOpen = showFullSidebar && expandedStages.has(stage.id);
 						const isCurrentStage = stage.id === lesson.stageId;
 						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;

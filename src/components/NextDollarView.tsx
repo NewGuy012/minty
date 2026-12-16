@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { formatLessonTag, LESSON_BY_SLUG } from "../data/curriculum.ts";
-import { NEXT_DOLLAR_STEPS } from "../data/nextDollar.ts";
+import { getNextDollarSteps } from "../data/nextDollar.ts";
 import { calcNextDollarAllocation, fmtUSD } from "../finance/math.ts";
 import { type HouseholdMode, useNextDollar } from "../state/nextDollar.ts";
+import { useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 const HOUSEHOLD_OPTIONS: Array<{ id: HouseholdMode; label: string }> = [
@@ -12,6 +13,8 @@ const HOUSEHOLD_OPTIONS: Array<{ id: HouseholdMode; label: string }> = [
 
 export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => void }) {
 	const { state, toggleStep, setHousehold, setMonthlySurplus, resetLadder } = useNextDollar();
+	const taxYear = useTaxYear();
+	const steps = getNextDollarSteps(taxYear);
 	const completedSet = useMemo(() => new Set(state.completedStepIds), [state.completedStepIds]);
 
 	const plan = useMemo(
@@ -20,13 +23,14 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 				completedStepIds: state.completedStepIds,
 				monthlySurplus: state.monthlySurplus,
 				household: state.household,
+				year: taxYear,
 			}),
-		[state.completedStepIds, state.monthlySurplus, state.household],
+		[state.completedStepIds, state.monthlySurplus, state.household, taxYear],
 	);
 
 	const activeStep = useMemo(
-		() => NEXT_DOLLAR_STEPS.find((s) => s.id === plan.activeStepId) ?? null,
-		[plan.activeStepId],
+		() => steps.find((s) => s.id === plan.activeStepId) ?? null,
+		[steps, plan.activeStepId],
 	);
 
 	const doneCount = state.completedStepIds.length;
@@ -34,7 +38,7 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 	return (
 		<div className="next-dollar-page">
 			<header className="glossary-header">
-				<span className="pill pill-mint">Money Order of Operations · 2026 Rules</span>
+				<span className="pill pill-mint">Money Order of Operations · {taxYear} Rules</span>
 				<h1>Where Does Your Next Dollar Go?</h1>
 				<p>
 					Check off the milestones you already have covered to see your mathematical priority—and simulate where
@@ -85,9 +89,9 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 				<div className="next-dollar-meta-bar">
 					<span className="tnum">
 						<strong>
-							{doneCount}/{NEXT_DOLLAR_STEPS.length}
+							{doneCount}/{steps.length}
 						</strong>{" "}
-						rungs completed · 2026 HSA + Roth space:{" "}
+						rungs completed · {taxYear} HSA + Roth space:{" "}
 						<strong className="tnum">{fmtUSD(plan.taxAdvCapMonthly)}/mo</strong>
 					</span>
 					{doneCount > 0 ? (
@@ -144,7 +148,7 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 					The 8-Step Priority Ladder
 				</h2>
 				<ol className="ladder-list">
-					{NEXT_DOLLAR_STEPS.map((step) => {
+					{steps.map((step) => {
 						const isDone = completedSet.has(step.id);
 						const isActive = plan.activeStepId === step.id;
 						const statusText = isDone ? "Done" : isActive ? "Current Focus" : "Up Next";

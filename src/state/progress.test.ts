@@ -4,7 +4,7 @@ import { parseRichText } from "../components/RichText.tsx";
 import { CORE_LESSONS } from "../data/curriculum.ts";
 import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
 import { parseNextDollarJson } from "./nextDollar.ts";
-import { parsePreferencesJson } from "./preferences.ts";
+import { getDefaultBenchmarkYear, parsePreferencesJson } from "./preferences.ts";
 import { getContinueLesson, parseProgressJson } from "./progress.ts";
 
 describe("progress persistence parser", () => {
@@ -66,17 +66,41 @@ describe("progress persistence parser", () => {
 });
 
 describe("preferences persistence parser", () => {
-	test("handles malformed payloads and clamps invalid theme or fontSize values", () => {
-		expect(parsePreferencesJson(null)).toEqual({ theme: null, fontSize: "md" });
-		expect(parsePreferencesJson("{bad")).toEqual({ theme: null, fontSize: "md" });
-		expect(parsePreferencesJson(JSON.stringify({ theme: "sepia", fontSize: "xl" }))).toEqual({
+	test("handles malformed payloads and clamps invalid theme, fontSize, taxYear, or defaultState values", () => {
+		expect(parsePreferencesJson(null)).toEqual({
 			theme: null,
 			fontSize: "md",
+			taxYear: null,
+			defaultState: "ca",
 		});
-		expect(parsePreferencesJson(JSON.stringify({ theme: "dark", fontSize: "lg" }))).toEqual({
+		expect(parsePreferencesJson("{bad")).toEqual({
+			theme: null,
+			fontSize: "md",
+			taxYear: null,
+			defaultState: "ca",
+		});
+		expect(
+			parsePreferencesJson(
+				JSON.stringify({ theme: "sepia", fontSize: "xl", taxYear: 2025, defaultState: "zz" }),
+			),
+		).toEqual({
+			theme: null,
+			fontSize: "md",
+			taxYear: null,
+			defaultState: "ca",
+		});
+		expect(
+			parsePreferencesJson(
+				JSON.stringify({ theme: "dark", fontSize: "lg", taxYear: 2027, defaultState: "tx" }),
+			),
+		).toEqual({
 			theme: "dark",
 			fontSize: "lg",
+			taxYear: 2027,
+			defaultState: "tx",
 		});
+		expect(getDefaultBenchmarkYear(2026)).toBe(2026);
+		expect(getDefaultBenchmarkYear(2027)).toBe(2027);
 	});
 });
 
@@ -98,6 +122,12 @@ describe("RichText inline glossary parser", () => {
 		expect(segments[4]).toEqual({ kind: "text", value: " and " });
 		expect(segments[5]).toEqual({ kind: "text", value: "Missing Term" });
 		expect(segments[6]).toEqual({ kind: "text", value: " today." });
+
+		const std2027 = parseRichText("Claim [[standard-deduction]].", 2027);
+		expect(std2027[1]).toMatchObject({ kind: "term", term: { id: "standard-deduction" } });
+		if (std2027[1]?.kind === "term") {
+			expect(std2027[1].term.short).toContain("$16,600");
+		}
 	});
 });
 

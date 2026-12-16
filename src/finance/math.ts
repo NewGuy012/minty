@@ -1,19 +1,8 @@
 import {
+	type BenchmarkYear,
 	type Bracket,
-	DEFAULT_STATE_PROFILE,
-	EITC_2026_SINGLE,
-	FAMILY_TAX_2026,
-	FEDERAL_BRACKETS,
-	FICA,
 	type FilingStatus,
-	HSA_2026,
-	LTCG_BRACKETS_2026,
-	NIIT_2026,
-	RETIREMENT_LIMITS_2026,
-	STANDARD_DEDUCTION,
-	STATE_PROFILES,
-	STUDENT_LOAN_RATE_2026,
-	SUPPLEMENTAL_WITHHOLDING_RATE,
+	getBenchmarks,
 	type StateId,
 } from "./benchmarks.ts";
 
@@ -92,14 +81,19 @@ function applyBrackets(taxableIncome: number, brackets: readonly Bracket[]) {
 	};
 }
 
-/** Computes 2026 federal marginal tax buckets and effective rate on taxable income. */
-export function calcMarginalTax(taxableIncome: number, status: FilingStatus = "single") {
-	return applyBrackets(taxableIncome, FEDERAL_BRACKETS[status]);
+/** Computes federal marginal tax buckets and effective rate on taxable income. */
+export function calcMarginalTax(
+	taxableIncome: number,
+	status: FilingStatus = "single",
+	year: BenchmarkYear = 2026,
+) {
+	return applyBrackets(taxableIncome, getBenchmarks(year).federalBrackets[status]);
 }
 
 /** Computes state income tax for representative 0%, flat, and progressive states. */
-function calcStateTax(taxableIncome: number, stateId: StateId) {
-	const profile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+function calcStateTax(taxableIncome: number, stateId: StateId, year: BenchmarkYear = 2026) {
+	const b = getBenchmarks(year);
+	const profile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 	const result = applyBrackets(taxableIncome, profile.brackets);
 	return {
 		stateId,
@@ -117,6 +111,7 @@ interface PaycheckInput {
 	preTax401kPct?: number;
 	employerMatchPct?: number;
 	status?: FilingStatus;
+	year?: BenchmarkYear;
 }
 
 /** Breaks down gross pay into federal, state, FICA payroll taxes, 401(k), and take-home pay. */
@@ -126,23 +121,25 @@ export function calcPaycheck({
 	preTax401kPct = 0,
 	employerMatchPct = 0,
 	status = "single",
+	year = 2026,
 }: PaycheckInput) {
+	const b = getBenchmarks(year);
 	const gross = Math.max(0, grossAnnual);
 	const employee401k = Math.min(
-		RETIREMENT_LIMITS_2026.k401Employee,
+		b.retirement.k401Employee,
 		gross * (clamp(preTax401kPct, 0, 100) / 100),
 	);
 	const employerMatch = Math.min(employee401k, gross * (clamp(employerMatchPct, 0, 100) / 100));
-	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
-	const federal = calcMarginalTax(Math.max(0, gross - employee401k - STANDARD_DEDUCTION[status]), status);
-	const state = calcStateTax(Math.max(0, gross - employee401k - stateProfile.stdDeduction), stateId);
+	const federal = calcMarginalTax(Math.max(0, gross - employee401k - b.standardDeduction[status]), status, year);
+	const state = calcStateTax(Math.max(0, gross - employee401k - stateProfile.stdDeduction), stateId, year);
 
 	// 401(k) deferrals reduce income tax, not FICA payroll taxes.
-	const socialSecurity = Math.min(gross, FICA.ssWageBase) * FICA.ssRate;
-	const addThreshold = FICA.additionalMedicareThreshold[status];
+	const socialSecurity = Math.min(gross, b.fica.ssWageBase) * b.fica.ssRate;
+	const addThreshold = b.fica.additionalMedicareThreshold[status];
 	const medicare =
-		gross * FICA.medicareRate + Math.max(0, gross - addThreshold) * FICA.additionalMedicareRate;
+		gross * b.fica.medicareRate + Math.max(0, gross - addThreshold) * b.fica.additionalMedicareRate;
 
 	const totalTax = federal.totalTax + state.tax + socialSecurity + medicare;
 	const netAnnual = Math.max(0, gross - employee401k - totalTax);
@@ -558,21 +555,23 @@ export function calcDeductionVsCredit({
 	extraDeduction = 0,
 	taxCredit = 0,
 	alreadyItemizing = false,
+	year = 2026,
 }: {
 	grossIncome: number;
 	status?: FilingStatus;
 	extraDeduction?: number;
 	taxCredit?: number;
 	alreadyItemizing?: boolean;
+	year?: BenchmarkYear;
 }) {
-	const stdDed = STANDARD_DEDUCTION[status];
+	const stdDed = getBenchmarks(year).standardDeduction[status];
 	const baseTaxable = Math.max(0, grossIncome - stdDed);
-	const baseline = calcMarginalTax(baseTaxable, status);
+	const baseline = calcMarginalTax(baseTaxable, status, year);
 
 	const afterDeductionTaxable = alreadyItemizing
 		? Math.max(0, baseTaxable - Math.max(0, extraDeduction))
 		: Math.max(0, grossIncome - Math.max(stdDed, extraDeduction));
-	const afterDeduction = calcMarginalTax(afterDeductionTaxable, status);
+	const afterDeduction = calcMarginalTax(afterDeductionTaxable, status, year);
 
 	const deductionSavings = Math.max(0, baseline.totalTax - afterDeduction.totalTax);
 	const creditSavings = Math.min(baseline.totalTax, Math.max(0, taxCredit));
@@ -679,16 +678,19 @@ export function calcRentVsBuy({
 	};
 }
 
-/** Models federal tax-dollar allocation and 2026 UI + EITC support during income drops. */
+/** Models federal tax-dollar allocation and UI + EITC support during income drops. */
 export function calcSafetyNet({
 	annualIncome,
 	monthsUnemployed = 0,
 	hasChild = false,
+	year = 2026,
 }: {
 	annualIncome: number;
 	monthsUnemployed?: number;
 	hasChild?: boolean;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const fullIncome = Math.max(0, annualIncome);
 	const monthsOff = clamp(monthsUnemployed, 0, 6);
 	const earnedIncome = fullIncome * ((12 - monthsOff) / 12);
@@ -697,15 +699,7 @@ export function calcSafetyNet({
 	const weeksOff = Math.min(26, monthsOff * 4.33);
 	const uiBenefit = weeksOff * Math.min(550, weeklyWage * 0.45);
 
-	// 2026 EITC: childless single max $664 / $19,540 phaseout; 1-child scaled reference
-	const eitcRule = hasChild
-		? { maxCredit: 4_427, phaseInEnd: 12_730, plateauEnd: 23_350, phaseoutEnd: 51_593 }
-		: {
-				maxCredit: EITC_2026_SINGLE.maxCredit,
-				phaseInEnd: 8_750,
-				plateauEnd: 10_620,
-				phaseoutEnd: EITC_2026_SINGLE.phaseoutEnd,
-			};
+	const eitcRule = hasChild ? b.eitc.oneChild : b.eitc.single;
 
 	let eitcCredit = 0;
 	if (earnedIncome > 0 && earnedIncome < eitcRule.phaseoutEnd) {
@@ -749,6 +743,7 @@ export function calcRothVsTrad({
 	stateId = "ca",
 	annualReturn = 0.075,
 	years = 30,
+	year = 2026,
 }: {
 	grossAnnual: number;
 	contribPct: number;
@@ -757,25 +752,28 @@ export function calcRothVsTrad({
 	stateId?: StateId;
 	annualReturn?: number;
 	years?: number;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const salary = Math.max(0, grossAnnual);
-	const effectivePct = salary > 0 ? Math.min(contribPct, (RETIREMENT_LIMITS_2026.k401Employee / salary) * 100) : 0;
+	const effectivePct = salary > 0 ? Math.min(contribPct, (b.retirement.k401Employee / salary) * 100) : 0;
 	const effectiveMatchPct = Math.min(effectivePct, matchPct);
 
-	const pay0 = calcPaycheck({ grossAnnual: salary, stateId, preTax401kPct: 0 });
+	const pay0 = calcPaycheck({ grossAnnual: salary, stateId, preTax401kPct: 0, year });
 	const payTrad = calcPaycheck({
 		grossAnnual: salary,
 		stateId,
 		preTax401kPct: effectivePct,
 		employerMatchPct: effectiveMatchPct,
+		year,
 	});
 
 	const employeeAnnual = payTrad.employee401k;
 	const matchAnnual = payTrad.employerMatch;
 	const taxSavedNow = Math.max(0, payTrad.netAnnual + employeeAnnual - pay0.netAnnual);
 
-	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
-	const stateMarginal = calcStateTax(Math.max(0, salary - stateProfile.stdDeduction), stateId).marginalRate;
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
+	const stateMarginal = calcStateTax(Math.max(0, salary - stateProfile.stdDeduction), stateId, year).marginalRate;
 	const marginalCombinedNow =
 		employeeAnnual > 0 ? taxSavedNow / employeeAnnual : pay0.marginalFederalRate + stateMarginal;
 
@@ -786,12 +784,13 @@ export function calcRothVsTrad({
 		years,
 	});
 
-	const fullEffectivePct = salary > 0 ? Math.min(matchPct, (RETIREMENT_LIMITS_2026.k401Employee / salary) * 100) : 0;
+	const fullEffectivePct = salary > 0 ? Math.min(matchPct, (b.retirement.k401Employee / salary) * 100) : 0;
 	const fullMatchPay = calcPaycheck({
 		grossAnnual: salary,
 		stateId,
 		preTax401kPct: fullEffectivePct,
 		employerMatchPct: fullEffectivePct,
+		year,
 	});
 	const fullEmployeeAnnual = fullMatchPay.employee401k;
 	const fullMatchAnnual = fullMatchPay.employerMatch;
@@ -867,6 +866,7 @@ export function calcHsaVsPpo({
 	years = 20,
 	annualReturn = 0.075,
 	employerSeed,
+	year = 2026,
 }: {
 	grossIncome: number;
 	expectedMedical: number;
@@ -876,10 +876,12 @@ export function calcHsaVsPpo({
 	years?: number;
 	annualReturn?: number;
 	employerSeed?: number;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const isFamily = coverage === "family";
 	const filingStatus: FilingStatus = isFamily ? "mfj" : "single";
-	const irsLimit = isFamily ? HSA_2026.familyLimit : HSA_2026.selfLimit;
+	const irsLimit = isFamily ? b.hsa.familyLimit : b.hsa.selfLimit;
 	const gross = Math.max(0, grossIncome);
 	const seed = Math.max(0, employerSeed ?? (isFamily ? 1_000 : 500));
 	const employeeHsa = clamp(hsaEmployeeContrib, 0, Math.max(0, irsLimit - seed));
@@ -900,21 +902,21 @@ export function calcHsaVsPpo({
 		isFamily ? 7_000 : 3_500,
 	);
 
-	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
-	const fedStdDed = STANDARD_DEDUCTION[filingStatus];
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
+	const fedStdDed = b.standardDeduction[filingStatus];
 	const stateStdDed = stateProfile.stdDeduction * (isFamily ? 2 : 1);
-	const fedBefore = calcMarginalTax(Math.max(0, gross - fedStdDed), filingStatus).totalTax;
-	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - fedStdDed), filingStatus).totalTax;
-	const stateBefore = calcStateTax(Math.max(0, gross - stateStdDed), stateId).tax;
-	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId).tax;
+	const fedBefore = calcMarginalTax(Math.max(0, gross - fedStdDed), filingStatus, year).totalTax;
+	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - fedStdDed), filingStatus, year).totalTax;
+	const stateBefore = calcStateTax(Math.max(0, gross - stateStdDed), stateId, year).tax;
+	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId, year).tax;
 	const ssSaved =
-		Math.max(0, Math.min(gross, FICA.ssWageBase) - Math.min(Math.max(0, gross - employeeHsa), FICA.ssWageBase)) *
-		FICA.ssRate;
-	const addMedThresh = FICA.additionalMedicareThreshold[filingStatus];
+		Math.max(0, Math.min(gross, b.fica.ssWageBase) - Math.min(Math.max(0, gross - employeeHsa), b.fica.ssWageBase)) *
+		b.fica.ssRate;
+	const addMedThresh = b.fica.additionalMedicareThreshold[filingStatus];
 	const medSaved =
-		(gross * FICA.medicareRate + Math.max(0, gross - addMedThresh) * FICA.additionalMedicareRate) -
-		(Math.max(0, gross - employeeHsa) * FICA.medicareRate +
-			Math.max(0, gross - employeeHsa - addMedThresh) * FICA.additionalMedicareRate);
+		(gross * b.fica.medicareRate + Math.max(0, gross - addMedThresh) * b.fica.additionalMedicareRate) -
+		(Math.max(0, gross - employeeHsa) * b.fica.medicareRate +
+			Math.max(0, gross - employeeHsa - addMedThresh) * b.fica.additionalMedicareRate);
 
 	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + (stateBefore - stateAfter) + ssSaved + medSaved);
 	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
@@ -954,12 +956,17 @@ export function calcHsaVsPpo({
 	};
 }
 
-function calcStackedLtcgTax(ordinaryTaxable: number, gain: number, status: FilingStatus): number {
+function calcStackedLtcgTax(
+	ordinaryTaxable: number,
+	gain: number,
+	status: FilingStatus,
+	year: BenchmarkYear = 2026,
+): number {
 	const g = Math.max(0, gain);
 	if (g === 0) return 0;
 	let prev = 0;
 	let tax = 0;
-	for (const [cap, rate] of LTCG_BRACKETS_2026[status]) {
+	for (const [cap, rate] of getBenchmarks(year).ltcgBrackets[status]) {
 		const slice = Math.max(0, Math.min(ordinaryTaxable + g, cap) - Math.max(ordinaryTaxable, prev));
 		tax += slice * rate;
 		prev = cap;
@@ -967,33 +974,36 @@ function calcStackedLtcgTax(ordinaryTaxable: number, gain: number, status: Filin
 	return tax;
 }
 
-/** Computes stacked 2026 LTCG brackets, 3.8% NIIT, short-term vs long-term tax, and loss harvesting savings. */
+/** Computes stacked LTCG brackets, 3.8% NIIT, short-term vs long-term tax, and loss harvesting savings. */
 export function calcCapitalGains({
 	ordinaryIncome,
 	realizedGain,
 	harvestedLoss = 0,
 	status = "single",
+	year = 2026,
 }: {
 	ordinaryIncome: number;
 	realizedGain: number;
 	harvestedLoss?: number;
 	status?: FilingStatus;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const income = Math.max(0, ordinaryIncome);
 	const gain = Math.max(0, realizedGain);
 	const loss = Math.max(0, harvestedLoss);
-	const ordinaryTaxable = Math.max(0, income - STANDARD_DEDUCTION[status]);
-	const niitThresh = NIIT_2026.threshold[status];
+	const ordinaryTaxable = Math.max(0, income - b.standardDeduction[status]);
+	const niitThresh = b.niit.threshold[status];
 
 	const niitForGain = (g: number) =>
-		g > 0 ? NIIT_2026.rate * Math.min(g, Math.max(0, income + g - niitThresh)) : 0;
+		g > 0 ? b.niit.rate * Math.min(g, Math.max(0, income + g - niitThresh)) : 0;
 
-	const baseOrdTax = calcMarginalTax(ordinaryTaxable, status).totalTax;
-	const shortTermFedTax = calcMarginalTax(ordinaryTaxable + gain, status).totalTax - baseOrdTax;
+	const baseOrdTax = calcMarginalTax(ordinaryTaxable, status, year).totalTax;
+	const shortTermFedTax = calcMarginalTax(ordinaryTaxable + gain, status, year).totalTax - baseOrdTax;
 	const shortTermNiit = niitForGain(gain);
 	const shortTermTotalTax = shortTermFedTax + shortTermNiit;
 
-	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, gain, status);
+	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, gain, status, year);
 	const longTermNiit = niitForGain(gain);
 	const longTermTotalTax = longTermFedTax + longTermNiit;
 
@@ -1001,10 +1011,10 @@ export function calcCapitalGains({
 	let harvestedTax: number;
 	let ordinaryLossOffset = 0;
 	if (netAfterLoss >= 0) {
-		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, netAfterLoss, status) + niitForGain(netAfterLoss);
+		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, netAfterLoss, status, year) + niitForGain(netAfterLoss);
 	} else {
-		ordinaryLossOffset = Math.min(NIIT_2026.capitalLossOrdinaryCap, -netAfterLoss);
-		const reducedOrdTax = calcMarginalTax(Math.max(0, ordinaryTaxable - ordinaryLossOffset), status).totalTax;
+		ordinaryLossOffset = Math.min(b.niit.capitalLossOrdinaryCap, -netAfterLoss);
+		const reducedOrdTax = calcMarginalTax(Math.max(0, ordinaryTaxable - ordinaryLossOffset), status, year).totalTax;
 		harvestedTax = -(baseOrdTax - reducedOrdTax);
 	}
 
@@ -1030,16 +1040,19 @@ export function calcRsuVesting({
 	vestingValue,
 	stateId = "ca",
 	status = "single",
+	year = 2026,
 }: {
 	baseSalary: number;
 	vestingValue: number;
 	stateId?: StateId;
 	status?: FilingStatus;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const salary = Math.max(0, baseSalary);
 	const vest = Math.max(0, vestingValue);
-	const basePay = calcPaycheck({ grossAnnual: salary, stateId, status });
-	const combinedPay = calcPaycheck({ grossAnnual: salary + vest, stateId, status });
+	const basePay = calcPaycheck({ grossAnnual: salary, stateId, status, year });
+	const combinedPay = calcPaycheck({ grossAnnual: salary + vest, stateId, status, year });
 
 	const actualFedTax = Math.max(0, combinedPay.federalTax - basePay.federalTax);
 	const actualStateTax = Math.max(0, combinedPay.stateTax - basePay.stateTax);
@@ -1049,7 +1062,7 @@ export function calcRsuVesting({
 	);
 	const totalTax = actualFedTax + actualStateTax + actualFicaTax;
 
-	const withheldFed = vest * SUPPLEMENTAL_WITHHOLDING_RATE;
+	const withheldFed = vest * b.supplementalWithholdingRate;
 	const aprilFedGap = actualFedTax - withheldFed;
 	const netAfterTax = Math.max(0, vest - totalTax);
 
@@ -1077,28 +1090,31 @@ export function calcRsuVesting({
 	};
 }
 
-/** Computes 2026 MFJ marriage tax bonus/penalty vs 2 single filers and compares 50/50 vs proportional bill splits. */
+/** Computes MFJ marriage tax bonus/penalty vs 2 single filers and compares 50/50 vs proportional bill splits. */
 export function calcMarriageTaxes({
 	incomeA,
 	incomeB,
 	sharedMonthlyBills,
 	stateId = "ca",
+	year = 2026,
 }: {
 	incomeA: number;
 	incomeB: number;
 	sharedMonthlyBills: number;
 	stateId?: StateId;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const incA = Math.max(0, incomeA);
 	const incB = Math.max(0, incomeB);
 	const bills = Math.max(0, sharedMonthlyBills);
 
-	const payA = calcPaycheck({ grossAnnual: incA, stateId, status: "single" });
-	const payB = calcPaycheck({ grossAnnual: incB, stateId, status: "single" });
+	const payA = calcPaycheck({ grossAnnual: incA, stateId, status: "single", year });
+	const payB = calcPaycheck({ grossAnnual: incB, stateId, status: "single", year });
 	const combinedSingleFedTax = payA.federalTax + payB.federalTax;
 
-	const mfjTaxable = Math.max(0, incA + incB - STANDARD_DEDUCTION.mfj);
-	const mfjFedTax = calcMarginalTax(mfjTaxable, "mfj").totalTax;
+	const mfjTaxable = Math.max(0, incA + incB - b.standardDeduction.mfj);
+	const mfjFedTax = calcMarginalTax(mfjTaxable, "mfj", year).totalTax;
 	const marriageDelta = combinedSingleFedTax - mfjFedTax;
 
 	// Allocate joint federal tax across partners cleanly so total household net cash matches.
@@ -1422,7 +1438,8 @@ export function calcDebtPayoffStrategies({
 	investReturn = 0.08,
 	cardApr = 0.24,
 	autoApr = 0.075,
-	studentApr = STUDENT_LOAN_RATE_2026,
+	year = 2026,
+	studentApr = getBenchmarks(year).studentLoanRate,
 }: {
 	cardBalance: number;
 	autoBalance: number;
@@ -1432,6 +1449,7 @@ export function calcDebtPayoffStrategies({
 	cardApr?: number;
 	autoApr?: number;
 	studentApr?: number;
+	year?: BenchmarkYear;
 }) {
 	const cardStart = Math.max(0, cardBalance);
 	const autoStart = Math.max(0, autoBalance);
@@ -1497,7 +1515,7 @@ export function calcDebtPayoffStrategies({
 	};
 }
 
-/** Models dual-income childcare net cash flow (2026 DCFSA $7,500 + CTC $2,200) and 18-yr 529 vs. taxable wealth. */
+/** Models dual-income childcare net cash flow (DCFSA + CTC) and 18-yr 529 vs. taxable wealth. */
 export function calcChildcareAnd529({
 	partnerAIncome,
 	partnerBIncome,
@@ -1505,6 +1523,7 @@ export function calcChildcareAnd529({
 	monthly529,
 	stateId = "ca",
 	years529 = 18,
+	year = 2026,
 }: {
 	partnerAIncome: number;
 	partnerBIncome: number;
@@ -1512,53 +1531,55 @@ export function calcChildcareAnd529({
 	monthly529: number;
 	stateId?: StateId;
 	years529?: number;
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const incA = Math.max(0, partnerAIncome);
 	const incB = Math.max(0, partnerBIncome);
 	const childcare = Math.max(0, annualChildcare);
-	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
-	const payAOnly = calcPaycheck({ grossAnnual: incA, stateId, status: "single" });
-	const payBOnly = calcPaycheck({ grossAnnual: incB, stateId, status: "single" });
+	const payAOnly = calcPaycheck({ grossAnnual: incA, stateId, status: "single", year });
+	const payBOnly = calcPaycheck({ grossAnnual: incB, stateId, status: "single", year });
 
-	const mfjFedOne = calcMarginalTax(Math.max(0, incA - STANDARD_DEDUCTION.mfj), "mfj").totalTax;
-	const mfjFedTwo = calcMarginalTax(Math.max(0, incA + incB - STANDARD_DEDUCTION.mfj), "mfj").totalTax;
+	const mfjFedOne = calcMarginalTax(Math.max(0, incA - b.standardDeduction.mfj), "mfj", year).totalTax;
+	const mfjFedTwo = calcMarginalTax(Math.max(0, incA + incB - b.standardDeduction.mfj), "mfj", year).totalTax;
 	const fedIncrementalB = Math.max(0, mfjFedTwo - mfjFedOne);
 
 	const mfjStateStd = stateProfile.stdDeduction * 2;
-	const stateOne = calcStateTax(Math.max(0, incA - mfjStateStd), stateId).tax;
-	const stateTwo = calcStateTax(Math.max(0, incA + incB - mfjStateStd), stateId).tax;
+	const stateOne = calcStateTax(Math.max(0, incA - mfjStateStd), stateId, year).tax;
+	const stateTwo = calcStateTax(Math.max(0, incA + incB - mfjStateStd), stateId, year).tax;
 	const stateIncrementalB = Math.max(0, stateTwo - stateOne);
 
 	const combinedAddMed =
-		Math.max(0, incA + incB - FICA.additionalMedicareThreshold.mfj) * FICA.additionalMedicareRate -
-		Math.max(0, incA - FICA.additionalMedicareThreshold.mfj) * FICA.additionalMedicareRate;
+		Math.max(0, incA + incB - b.fica.additionalMedicareThreshold.mfj) * b.fica.additionalMedicareRate -
+		Math.max(0, incA - b.fica.additionalMedicareThreshold.mfj) * b.fica.additionalMedicareRate;
 	const ficaIncrementalB =
-		Math.min(incB, FICA.ssWageBase) * FICA.ssRate + incB * FICA.medicareRate + Math.max(0, combinedAddMed);
+		Math.min(incB, b.fica.ssWageBase) * b.fica.ssRate + incB * b.fica.medicareRate + Math.max(0, combinedAddMed);
 
 	const incrementalTaxOnB = fedIncrementalB + stateIncrementalB + ficaIncrementalB;
 
-	// 2026 Child Tax Credit ($2,200 max; phases out $50 per $1,000 above $400k MFJ)
 	const ctcAmount = (agi: number, fedTax: number) => {
-		const excess = Math.max(0, agi - FAMILY_TAX_2026.ctcPhaseout.mfj);
+		const excess = Math.max(0, agi - b.familyTax.ctcPhaseout.mfj);
 		const reduction = Math.floor(excess / 1_000) * 50;
-		const grossCtc = Math.max(0, FAMILY_TAX_2026.ctcMax - reduction);
-		return Math.min(grossCtc, Math.max(FAMILY_TAX_2026.ctcRefundableMax, fedTax));
+		const grossCtc = Math.max(0, b.familyTax.ctcMax - reduction);
+		return Math.min(grossCtc, Math.max(b.familyTax.ctcRefundableMax, fedTax));
 	};
 
-	const dcfsaUsed = incB > 0 ? Math.min(childcare, incB, FAMILY_TAX_2026.dcfsaLimit) : 0;
+	const dcfsaUsed = incB > 0 ? Math.min(childcare, incB, b.familyTax.dcfsaLimit) : 0;
 	const mfjFedAfterDcfsa = calcMarginalTax(
-		Math.max(0, incA + incB - dcfsaUsed - STANDARD_DEDUCTION.mfj),
+		Math.max(0, incA + incB - dcfsaUsed - b.standardDeduction.mfj),
 		"mfj",
+		year,
 	).totalTax;
 	const dcfsaFedSaved = Math.max(0, mfjFedTwo - mfjFedAfterDcfsa);
 	const dcfsaFicaSaved =
 		Math.max(
 			0,
-			Math.min(incB, FICA.ssWageBase) - Math.min(Math.max(0, incB - dcfsaUsed), FICA.ssWageBase),
+			Math.min(incB, b.fica.ssWageBase) - Math.min(Math.max(0, incB - dcfsaUsed), b.fica.ssWageBase),
 		) *
-			FICA.ssRate +
-		dcfsaUsed * FICA.medicareRate;
+			b.fica.ssRate +
+		dcfsaUsed * b.fica.medicareRate;
 	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaFicaSaved;
 
 	const ctcOne = ctcAmount(incA, mfjFedOne);
@@ -1648,18 +1669,21 @@ export function calcNextDollarAllocation({
 	completedStepIds,
 	monthlySurplus,
 	household,
+	year = 2026,
 }: {
 	completedStepIds: readonly string[];
 	monthlySurplus: number;
 	household: "single" | "couple";
+	year?: BenchmarkYear;
 }) {
+	const b = getBenchmarks(year);
 	const surplus = Math.max(0, Math.round(monthlySurplus));
 	const completed = new Set(completedStepIds);
 	const firstUncheckedIdx = ORDERED_LADDER_IDS.findIndex((id) => !completed.has(id));
 	const activeStepId = firstUncheckedIdx >= 0 ? ORDERED_LADDER_IDS[firstUncheckedIdx]! : null;
 
-	const hsaCapMonthly = Math.round((household === "couple" ? HSA_2026.familyLimit : HSA_2026.selfLimit) / 12);
-	const rothCapMonthly = Math.round((household === "couple" ? RETIREMENT_LIMITS_2026.ira * 2 : RETIREMENT_LIMITS_2026.ira) / 12);
+	const hsaCapMonthly = Math.round((household === "couple" ? b.hsa.familyLimit : b.hsa.selfLimit) / 12);
+	const rothCapMonthly = Math.round((household === "couple" ? b.retirement.ira * 2 : b.retirement.ira) / 12);
 	const taxAdvCapMonthly = hsaCapMonthly + rothCapMonthly;
 
 	const allocations: NextDollarAllocationItem[] = [];
@@ -1739,8 +1763,8 @@ export function calcNextDollarAllocation({
 			color: "#0f766e",
 			note:
 				alloc6 >= taxAdvCapMonthly
-					? `Hits full 2026 ${household === "couple" ? "couple" : "single"} IRS caps (${fmtUSD(taxAdvCapMonthly)}/mo); overflow cascades forward.`
-					: `Fills ${Math.round((alloc6 / taxAdvCapMonthly) * 100)}% of 2026 HSA + Roth IRA space first.`,
+					? `Hits full ${year} ${household === "couple" ? "couple" : "single"} IRS caps (${fmtUSD(taxAdvCapMonthly)}/mo); overflow cascades forward.`
+					: `Fills ${Math.round((alloc6 / taxAdvCapMonthly) * 100)}% of ${year} HSA + Roth IRA space first.`,
 		});
 		remaining -= alloc6;
 	}

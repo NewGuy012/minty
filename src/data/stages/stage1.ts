@@ -1,4 +1,11 @@
-import { parseStateId } from "../../finance/benchmarks.ts";
+import {
+	type BenchmarkYear,
+	getBenchmarks,
+	getStateSelectOptions,
+	parseStateId,
+	STATE_ABBREV,
+	type StateId,
+} from "../../finance/benchmarks.ts";
 import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
@@ -61,7 +68,24 @@ function simulateEmergencyCashPlan({
 	};
 }
 
-export const STAGE_1_LESSONS: Lesson[] = [
+export function getStage1Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const ssCap = fmtUSD(b.fica.ssWageBase);
+	const stdDed = fmtUSD(b.standardDeduction.single);
+	const stateProfile = b.stateProfiles.get(defaultState) ?? b.defaultStateProfile;
+	const stateName = stateProfile.name;
+	const stateAbbr = STATE_ABBREV[defaultState];
+	const stateTaxDesc =
+		stateProfile.kind === "none"
+			? "0% state tax"
+			: stateProfile.kind === "flat"
+				? `Flat ${stateAbbr} tax`
+				: `Progressive ${stateAbbr} tax`;
+
+	return [
 	{
 		slug: "first-job-paycheck",
 		number: 1,
@@ -80,7 +104,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			{
 				heading: "How it works: why your first paycheck feels smaller than expected",
 				body: [
-					"If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to $184,500 plus 1.45% Medicare).",
+					`If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to ${ssCap} plus 1.45% Medicare).`,
 					"What actually lands in your bank account is your [[Net Pay|net-pay]]. Meanwhile, a slightly lower salary with a 401(k) [[employer match|employer-match]] or lower state taxes often builds more first-year wealth than a flashier headline number.",
 				],
 			},
@@ -89,7 +113,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				body: [],
 				bullets: [
 					"Compare total compensation (net pay + employee 401(k) + employer match), not base salary alone.",
-					"FICA deducts 7.65% from every dollar of gross wages—even dollars deferred into a traditional 401(k).",
+					"FICA deducts 7.65% from every dollar of gross wages—even dollars deferred into a [[traditional 401(k)|traditional-retirement]].",
 					"High-tax states reduce every paycheck immediately; leaving an employer match unclaimed forfeits an instant 100% return.",
 				],
 			},
@@ -108,7 +132,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			{
 				myth: "Every job offer's hourly or monthly value equals annual salary divided by 12.",
 				reality:
-					"Most salaried workers get paid 26 biweekly paychecks per year—so two months have 3 paydays—and health premiums, parking, and state taxes all subtract from [[Gross Pay|gross-pay]].",
+					"Most salaried workers get paid 26 biweekly paychecks per year—so two months have 3 paydays—and health [[premiums|insurance-premium]], parking, and state taxes all subtract from [[Gross Pay|gross-pay]].",
 			},
 		],
 		faqs: [
@@ -120,7 +144,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			{
 				question: "Why does FICA look smaller on my paycheck than federal income tax—or vice versa?",
 				answer:
-					"[[FICA Taxes|fica]] is a flat 7.65% from dollar one up to $184,500, whereas federal income tax starts at 0% on your first $16,100 standard deduction and climbs gradually.",
+					`[[FICA Taxes|fica]] is a flat 7.65% from dollar one up to ${ssCap}, whereas federal income tax starts at 0% on your first ${stdDed} standard deduction and climbs gradually.`,
 			},
 			{
 				question: "What if my employer match has a vesting schedule?",
@@ -143,15 +167,15 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			choices: [
 				{
 					id: "offer-a",
-					label: "Offer A: $58,000 in California + 4% Match",
-					summary: "Progressive CA tax plus $2,320/yr free retirement match.",
-					defaults: { gross: 58_000, state: "ca", k401Pct: 4, matchPct: 4 },
+					label: `Offer A: $58,000 in ${stateName} + 4% Match`,
+					summary: `${stateTaxDesc} plus $2,320/yr free retirement match.`,
+					defaults: { gross: 58_000, state: defaultState, k401Pct: 4, matchPct: 4 },
 				},
 				{
 					id: "offer-b",
-					label: "Offer B: $62,000 in California + 0% Match",
-					summary: "$4,000 higher base salary in CA, zero employer match.",
-					defaults: { gross: 62_000, state: "ca", k401Pct: 4, matchPct: 0 },
+					label: `Offer B: $62,000 in ${stateName} + 0% Match`,
+					summary: `$4,000 higher base salary in ${stateAbbr}, zero employer match.`,
+					defaults: { gross: 62_000, state: defaultState, k401Pct: 4, matchPct: 0 },
 				},
 			],
 			controls: [
@@ -160,20 +184,14 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					id: "state",
 					kind: "select",
 					label: "Work State",
-					options: [
-						{ value: "ca", label: "California (progressive)" },
-						{ value: "tx", label: "Texas (0% state tax)" },
-						{ value: "co", label: "Colorado (4.4% flat)" },
-						{ value: "il", label: "Illinois (4.95% flat)" },
-						{ value: "ny", label: "New York (progressive)" },
-					],
+					options: getStateSelectOptions(year),
 				},
 				{ id: "k401Pct", kind: "range", label: "Your 401(k) Contribution", min: 0, max: 15, step: 1, unit: "%" },
 				{ id: "matchPct", kind: "range", label: "Employer Match", min: 0, max: 6, step: 1, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, 120_000);
-				const state = parseStateId(getStrInput(inputs, "state", "ca"));
+				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 15);
 				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 6);
 
@@ -182,12 +200,13 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					stateId: state,
 					preTax401kPct: k401Pct,
 					employerMatchPct: matchPct,
+					year,
 				});
 				const bench =
 					choiceId === "offer-b"
-						? calcPaycheck({ grossAnnual: 58_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 4 })
-						: calcPaycheck({ grossAnnual: 62_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 0 });
-				const benchLabel = choiceId === "offer-b" ? "Offer A ($58k CA)" : "Offer B ($62k CA)";
+						? calcPaycheck({ grossAnnual: 58_000, stateId: defaultState, preTax401kPct: 4, employerMatchPct: 4, year })
+						: calcPaycheck({ grossAnnual: 62_000, stateId: defaultState, preTax401kPct: 4, employerMatchPct: 0, year });
+				const benchLabel = choiceId === "offer-b" ? `Offer A ($58k ${stateAbbr})` : `Offer B ($62k ${stateAbbr})`;
 				const activeTotalWealth = active.netAnnual + active.employee401k + active.employerMatch;
 				const benchTotalWealth = bench.netAnnual + bench.employee401k + bench.employerMatch;
 				const wealthDiff = activeTotalWealth - benchTotalWealth;
@@ -285,7 +304,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				heading: "How it works: checking is for bills; HYSA is for backup cash",
 				body: [
 					"Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for daily bills—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
-					"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same FDIC protection—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
+					"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same [[FDIC protection|fdic-insurance]]—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
 				],
 			},
 			{
@@ -302,7 +321,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			{
 				myth: "Leaving $6,000 in my regular checking account is safest and doesn't cost me anything.",
 				reality:
-					"At 0.01%, $6,000 earns $0.60 a year while inflation erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
+					"At 0.01%, $6,000 earns $0.60 a year while [[inflation|inflation]] erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
 			},
 			{
 				myth: "If I need emergency cash from an online HYSA, I'll have to wait weeks to access it.",
@@ -324,7 +343,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			{
 				question: "Are high-yield online savings accounts actually safe?",
 				answer:
-					"Yes—as long as the bank is FDIC-insured (or NCUA-insured for credit unions), deposits up to $250,000 per depositor carry the exact same federal backing as brick-and-mortar banks.",
+					"Yes—as long as the bank is [[FDIC-insured (or NCUA-insured for credit unions)|fdic-insurance]], deposits up to $250,000 per depositor carry the exact same federal backing as brick-and-mortar banks.",
 			},
 			{
 				question: "Should I pay off 24% credit card debt before building a full 6-month HYSA?",
@@ -337,7 +356,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				era: "2022–2024 Rate Surge & SVB",
 				title: "0.01% Big-Bank Inertia & The $250,000 FDIC Limit Lesson",
 				summary:
-					"As the Federal Reserve hiked interest rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while major brick-and-mortar banks kept savings accounts at 0.01%—costing idle savers $400+ a year per $10,000. Meanwhile, Silicon Valley Bank's March 2023 collapse reminded savers that keeping cash inside FDIC-insured banks under $250,000 per depositor protects principal through bank failures.",
+					"As the Federal Reserve hiked interest rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while major brick-and-mortar banks kept savings accounts at 0.01%—costing idle savers $400+ a year per $10,000. Meanwhile, Silicon Valley Bank's March 2023 collapse reminded savers that keeping cash inside [[FDIC-insured|fdic-insurance]] banks under $250,000 per depositor protects [[principal|principal]] through bank failures.",
 				takeaway:
 					"Move emergency reserves out of 0.01% big-bank accounts into an FDIC-insured 4%+ HYSA, and never leave uninsured deposits sitting in one place.",
 			},
@@ -684,7 +703,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				summary:
 					"Former NBA All-Star Antoine Walker earned over $108 million during his career, yet luxury cars, oversized housing, and unbridled [[Lifestyle Creep|lifestyle-creep]] drove him into Chapter 7 bankruptcy just two years after retiring. In contrast, Vermont gas-station attendant and janitor Ronald Read quietly saved a high share of modest wages into diversified blue-chip stocks for decades—leaving behind an $8 million estate upon his passing in 2014.",
 				takeaway:
-					"Wealth isn't how much enters your checking account—it is the gap between what you earn and what lifestyle creep quietly consumes.",
+					"[[Net Worth|net-worth]] isn't how much enters your checking account—it is the gap between what you earn and what lifestyle creep quietly consumes.",
 			},
 		],
 		faqs: [
@@ -820,4 +839,5 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

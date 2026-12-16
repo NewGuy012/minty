@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { type BenchmarkYear, parseStateId, type StateId } from "../finance/benchmarks.ts";
 
 const STORAGE_KEY = "minty_preferences_v1";
 
@@ -8,12 +9,32 @@ export type FontSize = "sm" | "md" | "lg";
 interface PreferencesState {
 	theme: ThemeMode | null;
 	fontSize: FontSize;
+	taxYear: BenchmarkYear | null;
+	defaultState: StateId;
 }
 
 const DEFAULT_PREFERENCES: PreferencesState = {
 	theme: null,
 	fontSize: "md",
+	taxYear: null,
+	defaultState: "ca",
 };
+
+export function getDefaultBenchmarkYear(calendarYear = new Date().getFullYear()): BenchmarkYear {
+	return calendarYear >= 2027 ? 2027 : 2026;
+}
+
+export const TaxYearContext = createContext<BenchmarkYear>(2026);
+
+export function useTaxYear(): BenchmarkYear {
+	return useContext(TaxYearContext);
+}
+
+export const DefaultStateContext = createContext<StateId>("ca");
+
+export function useDefaultState(): StateId {
+	return useContext(DefaultStateContext);
+}
 
 export function parsePreferencesJson(raw: string | null): PreferencesState {
 	try {
@@ -27,8 +48,12 @@ export function parsePreferencesJson(raw: string | null): PreferencesState {
 			record.fontSize === "sm" || record.fontSize === "md" || record.fontSize === "lg"
 				? record.fontSize
 				: "md";
+		const taxYear: BenchmarkYear | null =
+			record.taxYear === 2026 || record.taxYear === 2027 ? record.taxYear : null;
+		const defaultState: StateId =
+			typeof record.defaultState === "string" ? parseStateId(record.defaultState) : "ca";
 
-		return { theme, fontSize };
+		return { theme, fontSize, taxYear, defaultState };
 	} catch {
 		return DEFAULT_PREFERENCES;
 	}
@@ -91,12 +116,25 @@ export function usePreferences() {
 		setPreferences((prev) => (prev.fontSize === fontSize ? prev : { ...prev, fontSize }));
 	}, []);
 
+	const setTaxYear = useCallback((taxYear: BenchmarkYear) => {
+		setPreferences((prev) => (prev.taxYear === taxYear ? prev : { ...prev, taxYear }));
+	}, []);
+
+	const setDefaultState = useCallback((defaultState: StateId) => {
+		setPreferences((prev) => (prev.defaultState === defaultState ? prev : { ...prev, defaultState }));
+	}, []);
+
 	const effectiveTheme: ThemeMode = preferences.theme ?? systemTheme;
+	const effectiveTaxYear: BenchmarkYear = preferences.taxYear ?? getDefaultBenchmarkYear();
 
 	return {
 		theme: effectiveTheme,
 		fontSize: preferences.fontSize,
+		taxYear: effectiveTaxYear,
+		defaultState: preferences.defaultState,
 		setTheme,
 		setFontSize,
+		setTaxYear,
+		setDefaultState,
 	};
 }

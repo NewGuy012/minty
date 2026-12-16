@@ -1,17 +1,19 @@
 import { describe, expect, test } from "bun:test";
+import { BENCHMARK_YEARS, STATE_IDS } from "../finance/benchmarks.ts";
 import {
 	CORE_LESSONS,
 	CORE_STAGES,
 	EXTRA_LESSONS,
 	EXTRA_STAGE,
+	getCurriculum,
 	LESSONS,
 	LESSONS_BY_STAGE,
 	LESSON_BY_SLUG,
 	STAGES,
 	STAGE_BY_ID,
 } from "./curriculum.ts";
-import { GLOSSARY_BY_ID, GLOSSARY_BY_LESSON, GLOSSARY_TERMS } from "./glossary.ts";
-import { NEXT_DOLLAR_STEPS } from "./nextDollar.ts";
+import { getGlossaryIndex } from "./glossary.ts";
+import { getNextDollarSteps } from "./nextDollar.ts";
 import type { ScenarioChartSpec, ScenarioInputs, ScenarioResult } from "./types.ts";
 
 function extractGlossaryIds(text: string): string[] {
@@ -94,7 +96,7 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("7 stages (6 core + 1 optional), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms", () => {
+	test("7 stages (6 core + 1 optional), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
 		expect(STAGES).toHaveLength(7);
 		expect(CORE_STAGES).toHaveLength(6);
 		expect(EXTRA_STAGE?.optional).toBe(true);
@@ -104,95 +106,108 @@ describe("curriculum & scenario integrity", () => {
 		expect(LESSON_BY_SLUG.size).toBe(28);
 		expect(LESSONS_BY_STAGE.size).toBe(7);
 
-		const referencedTerms = new Set<string>();
+		for (const year of BENCHMARK_YEARS) {
+			const curriculum = getCurriculum(year);
+			const glossary = getGlossaryIndex(year);
+			const referencedTerms = new Set<string>();
 
-		for (const [idx, lesson] of CORE_LESSONS.entries()) {
-			expect(lesson.number).toBe(idx + 1);
-		}
-		for (const [idx, lesson] of EXTRA_LESSONS.entries()) {
-			expect(lesson.number).toBe(idx + 1);
-		}
+			expect(curriculum.coreLessons).toHaveLength(22);
+			expect(curriculum.extraLessons).toHaveLength(6);
+			expect(curriculum.lessons).toHaveLength(28);
+			expect(curriculum.lessonBySlug.size).toBe(28);
 
-		for (const lesson of LESSONS) {
-			expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
-			expect(lesson.sections).toHaveLength(3);
-			expect(lesson.sections[0]?.heading.startsWith("What & why:")).toBe(true);
-			expect(lesson.sections[1]?.heading.startsWith("How it works:")).toBe(true);
-			expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
-			expect((GLOSSARY_BY_LESSON.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
-			expect(lesson.myths.length).toBeGreaterThanOrEqual(2);
-			expect(lesson.faqs.length).toBeGreaterThanOrEqual(2);
-			expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
-
-			for (const story of lesson.stories ?? []) {
-				expect(story.era.length).toBeGreaterThan(0);
-				expect(story.title.length).toBeGreaterThan(0);
-				expect(story.summary.length).toBeGreaterThan(0);
-				expect(story.takeaway.length).toBeGreaterThan(0);
+			for (const [idx, lesson] of curriculum.coreLessons.entries()) {
+				expect(lesson.number).toBe(idx + 1);
+			}
+			for (const [idx, lesson] of curriculum.extraLessons.entries()) {
+				expect(lesson.number).toBe(idx + 1);
 			}
 
-			const allCopy = [
-				...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
-				...lesson.myths.map((m) => m.reality),
-				...lesson.faqs.map((f) => f.answer),
-				...(lesson.stories ?? []).flatMap((s) => [s.summary, s.takeaway]),
-			];
-			for (const text of allCopy) {
-				for (const termId of extractGlossaryIds(text)) {
-					expect(GLOSSARY_BY_ID.has(termId)).toBe(true);
-					referencedTerms.add(termId);
+			for (const lesson of curriculum.lessons) {
+				expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
+				expect(lesson.sections).toHaveLength(3);
+				expect(lesson.sections[0]?.heading.startsWith("What & why:")).toBe(true);
+				expect(lesson.sections[1]?.heading.startsWith("How it works:")).toBe(true);
+				expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
+				expect((glossary.byLesson.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
+				expect(lesson.myths.length).toBeGreaterThanOrEqual(2);
+				expect(lesson.faqs.length).toBeGreaterThanOrEqual(2);
+				expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
+
+				for (const story of lesson.stories ?? []) {
+					expect(story.era.length).toBeGreaterThan(0);
+					expect(story.title.length).toBeGreaterThan(0);
+					expect(story.summary.length).toBeGreaterThan(0);
+					expect(story.takeaway.length).toBeGreaterThan(0);
+				}
+
+				const allCopy = [
+					...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
+					...lesson.myths.map((m) => m.reality),
+					...lesson.faqs.map((f) => f.answer),
+					...(lesson.stories ?? []).flatMap((s) => [s.summary, s.takeaway]),
+				];
+				for (const text of allCopy) {
+					for (const termId of extractGlossaryIds(text)) {
+						expect(glossary.byId.has(termId)).toBe(true);
+						referencedTerms.add(termId);
+					}
 				}
 			}
-		}
 
-		for (const term of GLOSSARY_TERMS) {
-			expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
-			expect(LESSON_BY_SLUG.has(term.lessonSlug)).toBe(true);
-			expect(referencedTerms.has(term.id)).toBe(true);
+			for (const term of glossary.terms) {
+				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
+				expect(curriculum.lessonBySlug.has(term.lessonSlug)).toBe(true);
+				expect(referencedTerms.has(term.id)).toBe(true);
+			}
 		}
 	});
 
-	test("all 28 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
-		for (const lesson of LESSONS) {
-			expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
-			if (lesson.scenario.primerChoiceId) {
-				expect(lesson.scenario.choices.some((c) => c.id === lesson.scenario.primerChoiceId)).toBe(true);
-			}
-			const controlIds = new Set(lesson.scenario.controls.map((c) => c.id));
+	test("all 28 scenario defaults match control schemas and evaluate cleanly across extremes for all years & default states", () => {
+		for (const year of BENCHMARK_YEARS) {
+			for (const defaultState of STATE_IDS) {
+				for (const lesson of getCurriculum(year, defaultState).lessons) {
+					expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
+					if (lesson.scenario.primerChoiceId) {
+						expect(lesson.scenario.choices.some((c) => c.id === lesson.scenario.primerChoiceId)).toBe(true);
+					}
+					const controlIds = new Set(lesson.scenario.controls.map((c) => c.id));
 
-			for (const choice of lesson.scenario.choices) {
-				expect(Object.keys(choice.defaults).length).toBe(controlIds.size);
-				for (const ctrl of lesson.scenario.controls) {
-					const val = choice.defaults[ctrl.id];
-					expect(val).toBeDefined();
-					if (ctrl.kind === "range") {
-						expect(typeof val).toBe("number");
-						expect(Number.isFinite(val as number)).toBe(true);
-						expect(val as number).toBeGreaterThanOrEqual(ctrl.min);
-						expect(val as number).toBeLessThanOrEqual(ctrl.max);
-						const steps = (ctrl.max - ctrl.min) / ctrl.step;
-						expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
-					} else {
-						expect(typeof val).toBe("string");
-						expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
+					for (const choice of lesson.scenario.choices) {
+						expect(Object.keys(choice.defaults).length).toBe(controlIds.size);
+						for (const ctrl of lesson.scenario.controls) {
+							const val = choice.defaults[ctrl.id];
+							expect(val).toBeDefined();
+							if (ctrl.kind === "range") {
+								expect(typeof val).toBe("number");
+								expect(Number.isFinite(val as number)).toBe(true);
+								expect(val as number).toBeGreaterThanOrEqual(ctrl.min);
+								expect(val as number).toBeLessThanOrEqual(ctrl.max);
+								const steps = (ctrl.max - ctrl.min) / ctrl.step;
+								expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
+							} else {
+								expect(typeof val).toBe("string");
+								expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
+							}
+						}
+
+						assertFiniteResult(lesson.scenario.evaluate(choice.id, choice.defaults));
+
+						const minInputs: ScenarioInputs = { ...choice.defaults };
+						const maxInputs: ScenarioInputs = { ...choice.defaults };
+						for (const ctrl of lesson.scenario.controls) {
+							if (ctrl.kind === "range") {
+								minInputs[ctrl.id] = ctrl.min;
+								maxInputs[ctrl.id] = ctrl.max;
+							} else if (ctrl.options.length > 0) {
+								minInputs[ctrl.id] = ctrl.options[0]!.value;
+								maxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
+							}
+						}
+						assertFiniteResult(lesson.scenario.evaluate(choice.id, minInputs));
+						assertFiniteResult(lesson.scenario.evaluate(choice.id, maxInputs));
 					}
 				}
-
-				assertFiniteResult(lesson.scenario.evaluate(choice.id, choice.defaults));
-
-				const minInputs: ScenarioInputs = { ...choice.defaults };
-				const maxInputs: ScenarioInputs = { ...choice.defaults };
-				for (const ctrl of lesson.scenario.controls) {
-					if (ctrl.kind === "range") {
-						minInputs[ctrl.id] = ctrl.min;
-						maxInputs[ctrl.id] = ctrl.max;
-					} else if (ctrl.options.length > 0) {
-						minInputs[ctrl.id] = ctrl.options[0]!.value;
-						maxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
-					}
-				}
-				assertFiniteResult(lesson.scenario.evaluate(choice.id, minInputs));
-				assertFiniteResult(lesson.scenario.evaluate(choice.id, maxInputs));
 			}
 		}
 	});
@@ -218,16 +233,19 @@ describe("curriculum & scenario integrity", () => {
 		expect(promoCliff.verdictTitle).toContain("back-interest");
 	});
 
-	test("all Next-Dollar priority steps have unique IDs and valid lesson links", () => {
-		expect(NEXT_DOLLAR_STEPS).toHaveLength(8);
-		const seen = new Set<string>();
-		for (const [idx, step] of NEXT_DOLLAR_STEPS.entries()) {
-			expect(step.number).toBe(idx + 1);
-			expect(seen.has(step.id)).toBe(false);
-			seen.add(step.id);
-			expect(step.lessonSlugs.length).toBeGreaterThanOrEqual(1);
-			for (const slug of step.lessonSlugs) {
-				expect(LESSON_BY_SLUG.has(slug)).toBe(true);
+	test("all Next-Dollar priority steps have unique IDs and valid lesson links for 2026 & 2027", () => {
+		for (const year of BENCHMARK_YEARS) {
+			const steps = getNextDollarSteps(year);
+			expect(steps).toHaveLength(8);
+			const seen = new Set<string>();
+			for (const [idx, step] of steps.entries()) {
+				expect(step.number).toBe(idx + 1);
+				expect(seen.has(step.id)).toBe(false);
+				seen.add(step.id);
+				expect(step.lessonSlugs.length).toBeGreaterThanOrEqual(1);
+				for (const slug of step.lessonSlugs) {
+					expect(LESSON_BY_SLUG.has(slug)).toBe(true);
+				}
 			}
 		}
 	});

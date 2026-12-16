@@ -4,8 +4,9 @@ import { LessonView } from "./components/LessonView.tsx";
 import { NextDollarView } from "./components/NextDollarView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
-import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
-import { usePreferences } from "./state/preferences.ts";
+import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
+import { STATE_LABELS } from "./finance/benchmarks.ts";
+import { DefaultStateContext, TaxYearContext, usePreferences } from "./state/preferences.ts";
 import { getContinueLesson, useProgress } from "./state/progress.ts";
 
 export function safeDecodeHash(hash: string): string | null {
@@ -47,10 +48,12 @@ export function App() {
 		hash: window.location.hash,
 	}));
 	const { progress, markCompleted, setLastVisited, resetProgress } = useProgress();
-	const { theme, fontSize, setTheme, setFontSize } = usePreferences();
+	const { theme, fontSize, taxYear, defaultState, setTheme, setFontSize, setTaxYear, setDefaultState } = usePreferences();
 
 	const route = parseRoute(location.pathname);
-	const activeLesson = route.view === "lesson" && route.slug ? LESSON_BY_SLUG.get(route.slug) : undefined;
+	const curriculum = getCurriculum(taxYear, defaultState);
+	const activeLesson =
+		route.view === "lesson" && route.slug ? curriculum.lessonBySlug.get(route.slug) : undefined;
 	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
 	const scrollTarget =
 		route.view === "roadmap" && (location.hash === "#timeline" || location.hash === "#extracurricular")
@@ -102,52 +105,60 @@ export function App() {
 	}, []);
 
 	return (
-		<div className="app-shell">
-			<SiteHeader
-				activeNav={activeNav}
-				continueLesson={continueLesson}
-				completedCount={completedCoreCount}
-				totalLessons={CORE_LESSONS.length}
-				theme={theme}
-				fontSize={fontSize}
-				onSelectTheme={setTheme}
-				onSelectFontSize={setFontSize}
-				onNavigate={navigate}
-			/>
-
-			<main className={`page-container${activeLesson ? " is-lesson-page" : ""}`}>
-				{activeLesson ? (
-					<LessonView
-						lesson={activeLesson}
-						progress={progress}
+		<TaxYearContext.Provider value={taxYear}>
+			<DefaultStateContext.Provider value={defaultState}>
+				<div className="app-shell">
+					<SiteHeader
+						activeNav={activeNav}
+						continueLesson={continueLesson}
+						completedCount={completedCoreCount}
+						totalLessons={CORE_LESSONS.length}
+						theme={theme}
+						fontSize={fontSize}
+						taxYear={taxYear}
+						defaultState={defaultState}
+						onSelectTheme={setTheme}
+						onSelectFontSize={setFontSize}
+						onSelectTaxYear={setTaxYear}
+						onSelectDefaultState={setDefaultState}
 						onNavigate={navigate}
-						onMarkComplete={markCompleted}
 					/>
-				) : route.view === "glossary" ? (
-					<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
-				) : route.view === "next-dollar" ? (
-					<NextDollarView onNavigate={navigate} />
-				) : (
-					<RoadmapView
-						progress={progress}
-						scrollTarget={scrollTarget}
-						onNavigate={navigate}
-						onResetProgress={resetProgress}
-					/>
-				)}
-			</main>
 
-			<footer className="site-footer">
-				<div className="footer-inner">
-					<span>Minty · Interactive Personal Finance</span>
-					<span>
-						2026 US tax & rate benchmarks for educational simulation only — not individualized tax, legal, or investment advice.
-					</span>
-					<p className="footer-verse">
-						“Wealth gained hastily will dwindle, but whoever gathers little by little will increase it.” — Proverbs 13:11 (ESV)
-					</p>
+					<main className={`page-container${activeLesson ? " is-lesson-page" : ""}`}>
+						{activeLesson ? (
+							<LessonView
+								lesson={activeLesson}
+								progress={progress}
+								onNavigate={navigate}
+								onMarkComplete={markCompleted}
+							/>
+						) : route.view === "glossary" ? (
+							<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
+						) : route.view === "next-dollar" ? (
+							<NextDollarView onNavigate={navigate} />
+						) : (
+							<RoadmapView
+								progress={progress}
+								scrollTarget={scrollTarget}
+								onNavigate={navigate}
+								onResetProgress={resetProgress}
+							/>
+						)}
+					</main>
+
+					<footer className="site-footer">
+						<div className="footer-inner">
+							<span>Minty · Interactive Personal Finance</span>
+							<span>
+								{taxYear} US tax & rate benchmarks ({STATE_LABELS[defaultState]} default) for educational simulation only — not individualized tax, legal, or investment advice.
+							</span>
+							<p className="footer-verse">
+								“Wealth gained hastily will dwindle, but whoever gathers little by little will increase it.” — Proverbs 13:11 (ESV)
+							</p>
+						</div>
+					</footer>
 				</div>
-			</footer>
-		</div>
+			</DefaultStateContext.Provider>
+		</TaxYearContext.Provider>
 	);
 }

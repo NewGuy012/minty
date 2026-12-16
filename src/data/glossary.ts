@@ -1,6 +1,27 @@
+import { type BenchmarkYear, getBenchmarks } from "../finance/benchmarks.ts";
+import { fmtUSD } from "../finance/math.ts";
 import type { GlossaryTerm } from "./types.ts";
 
-export const GLOSSARY_TERMS: GlossaryTerm[] = [
+function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
+	const b = getBenchmarks(year);
+	const ssCap = fmtUSD(b.fica.ssWageBase);
+	const singleStd = fmtUSD(b.standardDeduction.single);
+	const mfjStd = fmtUSD(b.standardDeduction.mfj);
+	const eitcMax = fmtUSD(b.eitc.single.maxCredit);
+	const eitc1Approx = year === 2027 ? "$4,500+" : "$4,400+";
+	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const iraCap = fmtUSD(b.retirement.ira);
+	const rothPhaseoutSingle = fmtUSD(b.retirement.rothPhaseoutSingleStart);
+	const minDedSelf = fmtUSD(b.hsa.hdhpMinDeductibleSelf);
+	const selfHsa = fmtUSD(b.hsa.selfLimit);
+	const famHsa = fmtUSD(b.hsa.familyLimit);
+	const selfPayroll = fmtUSD(b.hsa.selfLimit - 500);
+	const ctcMax = fmtUSD(b.familyTax.ctcMax);
+	const dcfsaCap = fmtUSD(b.familyTax.dcfsaLimit);
+	const niitSingle = fmtUSD(b.niit.threshold.single);
+	const niitMfj = fmtUSD(b.niit.threshold.mfj);
+
+	return [
 	// Stage 1
 	{
 		id: "gross-pay",
@@ -21,7 +42,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 	{
 		id: "fica",
 		term: "FICA Taxes",
-		short: "Federal payroll taxes that fund Social Security (6.2% up to $184,500 in 2026) and Medicare (1.45%+).",
+		short: `Federal payroll taxes that fund Social Security (6.2% up to ${ssCap} in ${year}) and Medicare (1.45%+).`,
 		example: "On $60,000 wages, you pay $3,720 to Social Security and $870 to Medicare.",
 		stageId: "stage-1",
 		lessonSlug: "first-job-paycheck",
@@ -55,6 +76,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Emergency Fund",
 		short: "Liquid cash reserved solely for unexpected shocks like car repairs, medical bills, or job loss.",
 		example: "Holding 3–6 months of core bills keeps a car repair off a 24% APR credit card.",
+		stageId: "stage-1",
+		lessonSlug: "debit-checking-emergency-fund",
+	},
+	{
+		id: "fdic-insurance",
+		term: "FDIC / NCUA Insurance",
+		short: "Federal deposit coverage protecting cash up to $250,000 per depositor, per insured bank (FDIC) or credit union (NCUA), if an institution fails.",
+		example: "Keeping $25,000 in an FDIC-insured online HYSA carries the exact same federal backing as a major branch bank.",
 		stageId: "stage-1",
 		lessonSlug: "debit-checking-emergency-fund",
 	},
@@ -98,6 +127,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-1",
 		lessonSlug: "budgeting-lifestyle-creep",
 	},
+	{
+		id: "net-worth",
+		term: "Net Worth",
+		short: "Everything you own (cash, investments, home value) minus everything you owe (credit cards, student loans, mortgage)—the true scorecard of financial progress.",
+		example: "Holding $45,000 in savings and 401(k)s with $15,000 in student loans gives you a +$30,000 net worth.",
+		stageId: "stage-1",
+		lessonSlug: "budgeting-lifestyle-creep",
+	},
 
 	// Stage 2
 	{
@@ -133,6 +170,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "simple-vs-compound-interest",
 	},
 	{
+		id: "principal",
+		term: "Principal",
+		short: "The original dollar amount you borrow on a loan or invest upfront—separate from any interest or gains accrued on top.",
+		example: "On a $300,000 mortgage, $300,000 is your starting principal; extra principal payments shrink future interest directly.",
+		stageId: "stage-2",
+		lessonSlug: "simple-vs-compound-interest",
+	},
+	{
 		id: "statement-balance",
 		term: "Statement Balance",
 		short: "The total owed on a billing cycle; paying it in full by the due date avoids all credit card interest.",
@@ -161,6 +206,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Buy Now, Pay Later (BNPL)",
 		short: "Short-term installment checkout loans that are easy to stack and can charge late fees or 20–36% APR.",
 		example: "Four separate '4 easy payments of $75' plans silently become $300 due every two weeks.",
+		stageId: "stage-2",
+		lessonSlug: "credit-cards-bnpl",
+	},
+	{
+		id: "grace-period",
+		term: "Grace Period",
+		short: "The ~21–25 day window between a credit card statement closing and its due date when paying in full keeps interest at $0.",
+		example: "Carry even $10 past the due date and you lose your grace period, causing new purchases to accrue daily APR immediately.",
 		stageId: "stage-2",
 		lessonSlug: "credit-cards-bnpl",
 	},
@@ -201,6 +254,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Subsidized Federal Loan",
 		short: "A need-based federal student loan where the government pays the interest while you're in school.",
 		example: "Borrowing $4,500 subsidized freshman year means you still owe $4,500 at graduation.",
+		stageId: "stage-2",
+		lessonSlug: "college-roi-student-loans",
+	},
+	{
+		id: "idr",
+		term: "Income-Driven Repayment (IDR)",
+		short: "Federal student loan plans that cap monthly payments at a percentage of your discretionary income instead of a fixed 10-year schedule.",
+		example: "During a low-income residency or layoff year, an IDR plan can drop federal student loan bills dramatically while private loans stay rigid.",
 		stageId: "stage-2",
 		lessonSlug: "college-roi-student-loans",
 	},
@@ -255,6 +316,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "w2-withholding-tax-returns",
 	},
 	{
+		id: "form-1099",
+		term: "Form 1099 & Self-Employment Tax",
+		short: "Tax forms reporting freelance, gig, or investment income with $0 automatically withheld—meaning independent workers owe both income tax and 15.3% self-employment tax.",
+		example: "Earning $10,000 on a side gig means setting aside ~25%–30% yourself for federal, state, and self-employment taxes.",
+		stageId: "stage-3",
+		lessonSlug: "w2-withholding-tax-returns",
+	},
+	{
 		id: "marginal-tax-rate",
 		term: "Marginal Tax Rate",
 		short: "The tax rate applied only to your next dollar of taxable income inside the highest bracket you reach.",
@@ -273,7 +342,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 	{
 		id: "standard-deduction",
 		term: "Standard Deduction",
-		short: "A flat tax-free income shield ($16,100 single / $32,200 joint in 2026) everyone can claim.",
+		short: `A flat tax-free income shield (${singleStd} single / ${mfjStd} joint in ${year}) everyone can claim.`,
 		example: "If you earn $50,000 single, only $33,900 is federal taxable income.",
 		stageId: "stage-3",
 		lessonSlug: "deductions-vs-credits",
@@ -295,10 +364,26 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "deductions-vs-credits",
 	},
 	{
+		id: "agi",
+		term: "Adjusted Gross Income (AGI / MAGI)",
+		short: "Your gross income minus above-the-line adjustments (like Traditional 401(k), HSA, or student-loan interest); Modified AGI (MAGI) sets eligibility for credits and Roth IRAs.",
+		example: "Contributing $10,000 to a Traditional 401(k) lowers your AGI by $10,000 before the standard deduction even applies.",
+		stageId: "stage-3",
+		lessonSlug: "deductions-vs-credits",
+	},
+	{
 		id: "eitc",
 		term: "Earned Income Tax Credit (EITC)",
 		short: "A refundable federal credit boosting low-to-moderate wage earners—paying out even if you owe $0.",
-		example: "In 2026, a childless worker earning ~$10k can receive up to $664; parents can receive $4,400+.",
+		example: `In ${year}, a childless worker earning ~$10k can receive up to ${eitcMax}; parents can receive ${eitc1Approx}.`,
+		stageId: "stage-3",
+		lessonSlug: "government-assistance-taxes",
+	},
+	{
+		id: "unemployment-insurance",
+		term: "Unemployment Insurance (UI)",
+		short: "A state-run safety net replacing ~40%–55% of lost wages (up to a weekly state cap, typically up to 26 weeks) after an involuntary layoff.",
+		example: "If a $1,200/wk earner is laid off in a state capped at $550/wk, UI bridges part of rent while an HYSA covers the rest.",
 		stageId: "stage-3",
 		lessonSlug: "government-assistance-taxes",
 	},
@@ -321,6 +406,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "cars-lease-vs-buy",
 	},
 	{
+		id: "negative-equity",
+		term: 'Negative Equity ("Upside Down")',
+		short: "Owing more on a car loan or mortgage than the asset is currently worth—requiring cash out of pocket just to sell or trade it in.",
+		example: "Financing a $34,000 car over 84 months with $0 down can leave you owing $26,000 on a car worth $20,000 (-$6,000 equity).",
+		stageId: "stage-4",
+		lessonSlug: "cars-lease-vs-buy",
+	},
+	{
 		id: "liability-insurance",
 		term: "Liability Coverage",
 		short: "Insurance paying for injuries and property damage you cause to others—your wages can be garnished if too low.",
@@ -333,6 +426,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Insurance Deductible",
 		short: "The upfront amount you pay out of pocket on a claim before your insurer covers the rest.",
 		example: "Raising a collision deductible from $500 to $1,000 lowers premiums if you have emergency cash.",
+		stageId: "stage-4",
+		lessonSlug: "auto-insurance",
+	},
+	{
+		id: "insurance-premium",
+		term: "Insurance Premium",
+		short: "The recurring monthly or annual fee you pay to keep an auto, health, renters, or homeowners insurance policy active—even in claim-free years.",
+		example: "Raising your collision deductible from $500 to $1,000 lowers your annual premium while keeping strong liability protection.",
 		stageId: "stage-4",
 		lessonSlug: "auto-insurance",
 	},
@@ -384,12 +485,20 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-4",
 		lessonSlug: "property-tax",
 	},
+	{
+		id: "piti",
+		term: "PITI",
+		short: "The four core parts of a monthly homeownership bill: Principal, Interest, Property Taxes, and Homeowners Insurance (before PMI, HOA fees, and upkeep).",
+		example: "A $2,020/mo Principal & Interest loan can easily become $2,750/mo PITI once county taxes and home insurance are added.",
+		stageId: "stage-4",
+		lessonSlug: "property-tax",
+	},
 
 	// Stage 5
 	{
 		id: "401k",
 		term: "401(k) Plan",
-		short: "A workplace retirement account letting you invest directly from paychecks, up to $24,500 in 2026.",
+		short: `A workplace retirement account letting you invest directly from paychecks, up to ${k401Cap} in ${year}.`,
 		example: "Contributing 5% on $60,000 puts $3,000 into investments—and lowers taxable pay if Traditional.",
 		stageId: "stage-5",
 		lessonSlug: "401k-match-roth-ira",
@@ -405,8 +514,24 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 	{
 		id: "roth-ira",
 		term: "Roth IRA",
-		short: "A personal retirement account ($7,500 limit in 2026) funded with after-tax cash that grows tax-free forever.",
+		short: `A personal retirement account (${iraCap} limit in ${year}) funded with after-tax cash that grows tax-free forever.`,
 		example: "Invest $5,000 in a Roth at 23 and decades of growth come out 100% tax-free in retirement.",
+		stageId: "stage-5",
+		lessonSlug: "401k-match-roth-ira",
+	},
+	{
+		id: "traditional-retirement",
+		term: "Traditional IRA / Pre-Tax 401(k)",
+		short: `Tax-deferred retirement accounts (${k401Cap} 401(k) / ${iraCap} IRA limits in ${year}) that lower taxable income today and tax withdrawals as ordinary income in retirement.`,
+		example: "Putting $6,000 into a pre-tax 401(k) in the 22% federal bracket cuts your tax bill by $1,320 right away.",
+		stageId: "stage-5",
+		lessonSlug: "401k-match-roth-ira",
+	},
+	{
+		id: "target-date-fund",
+		term: "Target-Date Fund",
+		short: "An all-in-one diversified index fund (like a 2060 Fund) that holds US stocks, international stocks, and bonds and automatically turns more conservative as retirement nears.",
+		example: "A 25-year-old picking a low-fee Target-Date 2065 index fund gets instant global diversification with zero manual rebalancing.",
 		stageId: "stage-5",
 		lessonSlug: "401k-match-roth-ira",
 	},
@@ -415,6 +540,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Index Fund",
 		short: "A single low-cost fund holding hundreds or thousands of companies automatically tracking the market.",
 		example: "An S&P 500 or total-market ETF gives instant diversification for ~0.03%–0.05% per year.",
+		stageId: "stage-5",
+		lessonSlug: "investing-stocks-index-funds",
+	},
+	{
+		id: "etf",
+		term: "ETF (Exchange-Traded Fund)",
+		short: "A low-cost investment fund that trades on stock exchanges all day like a single share while holding a diversified basket of hundreds or thousands of stocks or bonds.",
+		example: "Buying one share of a total-market index ETF gives you instant ownership across 3,500+ US companies for ~0.03%/yr.",
 		stageId: "stage-5",
 		lessonSlug: "investing-stocks-index-funds",
 	},
@@ -442,6 +575,22 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-5",
 		lessonSlug: "retirement-starting-early",
 	},
+	{
+		id: "inflation",
+		term: "Inflation",
+		short: "The gradual rise in prices over time that erodes what each dollar of idle cash can buy—averaging roughly 2.5%–3% per year long-term in the US.",
+		example: "At 3% annual inflation, $10,000 left earning 0.01% in checking loses nearly half its purchasing power over 24 years.",
+		stageId: "stage-5",
+		lessonSlug: "retirement-starting-early",
+	},
+	{
+		id: "real-return",
+		term: "Real (Inflation-Adjusted) Return",
+		short: "Your investment growth rate after subtracting inflation—showing how fast your actual purchasing power grows in today's dollars.",
+		example: "A 10% nominal stock return during a 3% inflation period equals roughly a 7% real return.",
+		stageId: "stage-5",
+		lessonSlug: "retirement-starting-early",
+	},
 
 	// Stage 6
 	{
@@ -460,12 +609,20 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-6",
 		lessonSlug: "crypto-speculation",
 	},
+	{
+		id: "rebalancing",
+		term: "Rebalancing",
+		short: "Periodically trimming assets that surged past their target share and adding to underweight holdings so your portfolio risk stays aligned with your plan.",
+		example: "If a crypto rally grows a 5% speculative slice to 15% of your portfolio, rebalancing trims it back to 5% and locks gains into core index funds.",
+		stageId: "stage-6",
+		lessonSlug: "crypto-speculation",
+	},
 
 	// Stage 7 (Extracurricular)
 	{
 		id: "hdhp",
 		term: "High-Deductible Health Plan (HDHP)",
-		short: "A health plan with lower monthly premiums and a higher deductible ($1,700+ self in 2026) that unlocks HSA eligibility.",
+		short: `A health plan with lower monthly premiums and a higher deductible (${minDedSelf}+ self in ${year}) that unlocks HSA eligibility.`,
 		example: "Paying $180/mo instead of $380/mo for a PPO saves $2,400/yr in premiums upfront.",
 		stageId: "stage-7",
 		lessonSlug: "health-insurance-hsa",
@@ -473,8 +630,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 	{
 		id: "hsa",
 		term: "Health Savings Account (HSA)",
-		short: "A triple-tax-advantaged medical investment account ($4,400 self / $8,750 family in 2026): tax-free in, growth, and medical withdrawals.",
-		example: "Maxing $3,900 through payroll plus a $500 employer seed skips federal, state, and 7.65% FICA tax.",
+		short: `A triple-tax-advantaged medical investment account (${selfHsa} self / ${famHsa} family in ${year}): tax-free in, growth, and medical withdrawals.`,
+		example: `Maxing ${selfPayroll} through payroll plus a $500 employer seed skips federal, state, and 7.65% FICA tax.`,
 		stageId: "stage-7",
 		lessonSlug: "health-insurance-hsa",
 	},
@@ -483,6 +640,14 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		term: "Out-of-Pocket Maximum",
 		short: "The hard yearly ceiling on what you pay for covered in-network care—insurers pay 100% beyond it.",
 		example: "With a $6,000 out-of-pocket max, a $90,000 hospital bill still caps your share at $6,000.",
+		stageId: "stage-7",
+		lessonSlug: "health-insurance-hsa",
+	},
+	{
+		id: "fsa",
+		term: "Flexible Spending Account (FSA)",
+		short: "A pre-tax employer healthcare account that skips federal and FICA taxes on medical bills—but generally follows 'use-it-or-lose-it' rules at year-end and can't be invested like an HSA.",
+		example: "Funding a healthcare FSA with $1,200 for planned dental or vision care saves taxes, but unused funds beyond small rollover caps expire.",
 		stageId: "stage-7",
 		lessonSlug: "health-insurance-hsa",
 	},
@@ -511,6 +676,30 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "capital-gains-taxable-brokerage",
 	},
 	{
+		id: "qualified-dividends",
+		term: "Qualified Dividends",
+		short: "Corporate profit payouts from US and eligible international stocks or ETFs held past IRS holding rules—taxed at lower 0%/15%/20% LTCG rates instead of ordinary brackets.",
+		example: "Earning $2,000 in qualified dividends from an S&P 500 ETF in a taxable brokerage gets taxed at 0%–15% rather than 22%–32%.",
+		stageId: "stage-7",
+		lessonSlug: "capital-gains-taxable-brokerage",
+	},
+	{
+		id: "wash-sale-rule",
+		term: "Wash-Sale Rule",
+		short: "An IRS rule disallowing a tax-loss deduction if you (or your spouse) buy back the same or a 'substantially identical' security within 30 days before or after the sale.",
+		example: "Selling an S&P 500 ETF at a loss and buying a Total US Market ETF the same day avoids a wash sale while staying invested.",
+		stageId: "stage-7",
+		lessonSlug: "capital-gains-taxable-brokerage",
+	},
+	{
+		id: "niit",
+		term: "Net Investment Income Tax (NIIT)",
+		short: `An extra 3.8% federal surtax on capital gains, dividends, and interest once Modified AGI exceeds ${niitSingle} Single or ${niitMfj} Married Filing Jointly.`,
+		example: `A single earner with $230,000 MAGI and $30,000 in long-term gains owes 15% LTCG plus 3.8% NIIT (18.8% total federal) on the gain above ${niitSingle}.`,
+		stageId: "stage-7",
+		lessonSlug: "capital-gains-taxable-brokerage",
+	},
+	{
 		id: "rsu",
 		term: "Restricted Stock Units (RSUs)",
 		short: "Employer shares that vest over time and count as ordinary W-2 wage income at market value on the day they vest.",
@@ -535,9 +724,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "equity-comp-rsus-options",
 	},
 	{
+		id: "stock-options",
+		term: "Stock Options (ISOs & NSOs)",
+		short: "Employer equity grants giving you the right to buy company shares at a fixed strike price; unlike RSUs, exercising requires cash and can trigger ordinary tax (NSOs) or AMT (ISOs).",
+		example: "Exercising 1,000 options with a $10 strike when shares trade at $35 creates a $25,000 spread—with potential tax owed even if private shares can't be sold yet.",
+		stageId: "stage-7",
+		lessonSlug: "equity-comp-rsus-options",
+	},
+	{
 		id: "mfj",
 		term: "Married Filing Jointly (MFJ)",
-		short: "The joint tax status doubling the standard deduction ($32,200 in 2026) and widening most tax brackets compared to single.",
+		short: `The joint tax status doubling the standard deduction (${mfjStd} in ${year}) and widening most tax brackets compared to single.`,
 		example: "One $130,000 earner marrying a $30,000 earner pulls $100k+ of income down into lower joint brackets.",
 		stageId: "stage-7",
 		lessonSlug: "marriage-joint-taxes-finances",
@@ -551,18 +748,26 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		lessonSlug: "marriage-joint-taxes-finances",
 	},
 	{
+		id: "backdoor-roth",
+		term: "Backdoor Roth IRA",
+		short: `A legal two-step strategy for earners above direct Roth IRA income limits (${rothPhaseoutSingle}+ single in ${year}): make a non-deductible Traditional IRA contribution (${iraCap}), then convert it to Roth.`,
+		example: `High-earning spouses over the MFJ Roth phaseout contribute ${iraCap} each to empty Traditional IRAs and convert immediately to Roth.`,
+		stageId: "stage-7",
+		lessonSlug: "marriage-joint-taxes-finances",
+	},
+	{
 		id: "child-tax-credit",
 		term: "Child Tax Credit (CTC)",
-		short: "A dollar-for-dollar federal credit ($2,200 per qualifying child under 17 in 2026) phasing out above $400,000 MFJ / $200,000 Single.",
-		example: "Two parents earning $190,000 combined shave $2,200 straight off their federal tax bill for one child.",
+		short: `A dollar-for-dollar federal credit (${ctcMax} per qualifying child under 17 in ${year}) phasing out above $400,000 MFJ / $200,000 Single.`,
+		example: `Two parents earning $190,000 combined shave ${ctcMax} straight off their federal tax bill for one child.`,
 		stageId: "stage-7",
 		lessonSlug: "having-kids-childcare-529",
 	},
 	{
 		id: "dependent-care-fsa",
 		term: "Dependent Care FSA (DCFSA)",
-		short: "A pre-tax workplace account ($7,500 household cap in 2026) covering eligible daycare or after-school care free of federal and FICA tax.",
-		example: "Running $7,500 of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~$2,224 in taxes.",
+		short: `A pre-tax workplace account (${dcfsaCap} household cap in ${year}) covering eligible daycare or after-school care free of federal and FICA tax.`,
+		example: `Running ${dcfsaCap} of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~$2,224 in taxes.`,
 		stageId: "stage-7",
 		lessonSlug: "having-kids-childcare-529",
 	},
@@ -590,18 +795,56 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-7",
 		lessonSlug: "fire-savings-rate",
 	},
-];
-
-export const GLOSSARY_BY_ID = new Map<string, GlossaryTerm>(
-	GLOSSARY_TERMS.map((item) => [item.id, item]),
-);
-
-export const GLOSSARY_BY_LESSON = new Map<string, GlossaryTerm[]>();
-for (const term of GLOSSARY_TERMS) {
-	const list = GLOSSARY_BY_LESSON.get(term.lessonSlug);
-	if (list) {
-		list.push(term);
-	} else {
-		GLOSSARY_BY_LESSON.set(term.lessonSlug, [term]);
-	}
+	{
+		id: "fire",
+		term: "FIRE (Financial Independence, Retire Early)",
+		short: "A financial milestone where invested assets reach ~25x annual expenses (4% rule), letting portfolio withdrawals cover living costs so paid work becomes optional.",
+		example: "A household spending $48,000/year reaches full FIRE at ~$1,200,000 invested (25 × $48,000).",
+		stageId: "stage-7",
+		lessonSlug: "fire-savings-rate",
+	},
+	{
+		id: "sequence-of-returns-risk",
+		term: "Sequence-of-Returns Risk",
+		short: "The danger that a steep market crash right before or in the first years of retirement forces you to sell shares at depressed prices—permanently shrinking portfolio longevity.",
+		example: "Two retirees averaging 7% returns over 30 years can face vastly different outcomes if one suffers a -30% bear market in Year 1 instead of Year 20.",
+		stageId: "stage-7",
+		lessonSlug: "fire-savings-rate",
+	},
+	];
 }
+
+export interface GlossaryIndex {
+	terms: GlossaryTerm[];
+	byId: Map<string, GlossaryTerm>;
+	byLesson: Map<string, GlossaryTerm[]>;
+}
+
+function buildGlossaryIndex(year: BenchmarkYear): GlossaryIndex {
+	const terms = buildGlossaryTerms(year);
+	const byId = new Map<string, GlossaryTerm>(terms.map((item) => [item.id, item]));
+	const byLesson = new Map<string, GlossaryTerm[]>();
+	for (const term of terms) {
+		const list = byLesson.get(term.lessonSlug);
+		if (list) {
+			list.push(term);
+		} else {
+			byLesson.set(term.lessonSlug, [term]);
+		}
+	}
+	return { terms, byId, byLesson };
+}
+
+const GLOSSARY_INDEX_BY_YEAR = new Map<BenchmarkYear, GlossaryIndex>([
+	[2026, buildGlossaryIndex(2026)],
+	[2027, buildGlossaryIndex(2027)],
+]);
+
+export function getGlossaryIndex(year: BenchmarkYear = 2026): GlossaryIndex {
+	return GLOSSARY_INDEX_BY_YEAR.get(year) ?? GLOSSARY_INDEX_BY_YEAR.get(2026)!;
+}
+
+const DEFAULT_GLOSSARY = getGlossaryIndex(2026);
+export const GLOSSARY_TERMS = DEFAULT_GLOSSARY.terms;
+export const GLOSSARY_BY_ID = DEFAULT_GLOSSARY.byId;
+export const GLOSSARY_BY_LESSON = DEFAULT_GLOSSARY.byLesson;

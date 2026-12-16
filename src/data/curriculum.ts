@@ -1,10 +1,11 @@
-import { STAGE_1_LESSONS } from "./stages/stage1.ts";
-import { STAGE_2_LESSONS } from "./stages/stage2.ts";
-import { STAGE_3_LESSONS } from "./stages/stage3.ts";
-import { STAGE_4_LESSONS } from "./stages/stage4.ts";
-import { STAGE_5_LESSONS } from "./stages/stage5.ts";
+import type { BenchmarkYear, StateId } from "../finance/benchmarks.ts";
+import { getStage1Lessons } from "./stages/stage1.ts";
+import { getStage2Lessons } from "./stages/stage2.ts";
+import { getStage3Lessons } from "./stages/stage3.ts";
+import { getStage4Lessons } from "./stages/stage4.ts";
+import { getStage5Lessons } from "./stages/stage5.ts";
 import { STAGE_6_LESSONS } from "./stages/stage6.ts";
-import { STAGE_7_LESSONS } from "./stages/stage7.ts";
+import { getStage7Lessons } from "./stages/stage7.ts";
 import type { Lesson, Stage, StageId } from "./types.ts";
 
 export const STAGES: Stage[] = [
@@ -63,24 +64,54 @@ export const STAGES: Stage[] = [
 export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional);
 export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
 
-export const CORE_LESSONS: Lesson[] = [
-	...STAGE_1_LESSONS,
-	...STAGE_2_LESSONS,
-	...STAGE_3_LESSONS,
-	...STAGE_4_LESSONS,
-	...STAGE_5_LESSONS,
-	...STAGE_6_LESSONS,
-];
+export interface YearCurriculum {
+	year: BenchmarkYear;
+	defaultState: StateId;
+	coreLessons: Lesson[];
+	extraLessons: Lesson[];
+	lessons: Lesson[];
+	lessonBySlug: Map<string, Lesson>;
+	lessonsByStage: Map<StageId, Lesson[]>;
+}
 
-export const EXTRA_LESSONS: Lesson[] = [...STAGE_7_LESSONS];
+function buildYearCurriculum(year: BenchmarkYear, defaultState: StateId): YearCurriculum {
+	const coreLessons: Lesson[] = [
+		...getStage1Lessons(year, defaultState),
+		...getStage2Lessons(year),
+		...getStage3Lessons(year, defaultState),
+		...getStage4Lessons(defaultState),
+		...getStage5Lessons(year, defaultState),
+		...STAGE_6_LESSONS,
+	];
+	const extraLessons: Lesson[] = [...getStage7Lessons(year, defaultState)];
+	const lessons: Lesson[] = [...coreLessons, ...extraLessons];
+	const lessonBySlug = new Map<string, Lesson>(lessons.map((l) => [l.slug, l]));
+	const lessonsByStage = new Map<StageId, Lesson[]>(
+		STAGES.map((s) => [s.id, lessons.filter((l) => l.stageId === s.id)]),
+	);
+	return { year, defaultState, coreLessons, extraLessons, lessons, lessonBySlug, lessonsByStage };
+}
 
-export const LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];
+const CURRICULUM_CACHE = new Map<string, YearCurriculum>();
+
+export function getCurriculum(year: BenchmarkYear = 2026, defaultState: StateId = "ca"): YearCurriculum {
+	const key = `${year}:${defaultState}`;
+	let cached = CURRICULUM_CACHE.get(key);
+	if (!cached) {
+		cached = buildYearCurriculum(year, defaultState);
+		CURRICULUM_CACHE.set(key, cached);
+	}
+	return cached;
+}
+
+const DEFAULT_CURRICULUM = getCurriculum(2026);
+export const CORE_LESSONS: Lesson[] = DEFAULT_CURRICULUM.coreLessons;
+export const EXTRA_LESSONS: Lesson[] = DEFAULT_CURRICULUM.extraLessons;
+export const LESSONS: Lesson[] = DEFAULT_CURRICULUM.lessons;
 
 export const STAGE_BY_ID = new Map<StageId, Stage>(STAGES.map((s) => [s.id, s]));
-export const LESSON_BY_SLUG = new Map<string, Lesson>(LESSONS.map((l) => [l.slug, l]));
-export const LESSONS_BY_STAGE = new Map<StageId, Lesson[]>(
-	STAGES.map((s) => [s.id, LESSONS.filter((l) => l.stageId === s.id)]),
-);
+export const LESSON_BY_SLUG = DEFAULT_CURRICULUM.lessonBySlug;
+export const LESSONS_BY_STAGE = DEFAULT_CURRICULUM.lessonsByStage;
 
 export function isExtraLesson(lesson: Lesson): boolean {
 	return STAGE_BY_ID.get(lesson.stageId)?.optional === true;
