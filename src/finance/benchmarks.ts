@@ -1,5 +1,3 @@
-export const TAX_YEAR = 2026;
-
 export type FilingStatus = "single" | "mfj";
 export type StateId = "tx" | "fl" | "co" | "il" | "ca" | "ny";
 export type Bracket = readonly [cap: number, rate: number];
@@ -109,7 +107,7 @@ export function parseStateId(raw: string, fallback: StateId = "co"): StateId {
 	return STATE_PROFILES.has(raw as StateId) ? (raw as StateId) : fallback;
 }
 
-export interface PropertyTaxProfile {
+interface PropertyTaxProfile {
 	name: string;
 	rate: number;
 }
@@ -119,7 +117,7 @@ const DEFAULT_PROPERTY_TAX: PropertyTaxProfile = {
 	rate: 0.0099,
 };
 
-export const PROPERTY_TAX_STATES = new Map<string, PropertyTaxProfile>([
+const PROPERTY_TAX_STATES = new Map<string, PropertyTaxProfile>([
 	["co", { name: "Colorado (0.51%)", rate: 0.0051 }],
 	["us", DEFAULT_PROPERTY_TAX],
 	["tx", { name: "Texas (1.63%)", rate: 0.0163 }],

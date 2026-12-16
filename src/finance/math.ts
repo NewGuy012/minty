@@ -5,35 +5,11 @@ import {
 	FEDERAL_BRACKETS,
 	FICA,
 	type FilingStatus,
-	getPropertyTaxProfile,
-	parseStateId,
-	PROPERTY_TAX_STATES,
 	RETIREMENT_LIMITS_2026,
 	STANDARD_DEDUCTION,
 	STATE_PROFILES,
 	type StateId,
-	type StateProfile,
-	STUDENT_LOAN_RATE_2026,
-	TAX_YEAR,
 } from "./benchmarks.ts";
-
-export {
-	type Bracket,
-	EITC_2026_SINGLE,
-	FEDERAL_BRACKETS,
-	FICA,
-	type FilingStatus,
-	getPropertyTaxProfile,
-	parseStateId,
-	PROPERTY_TAX_STATES,
-	RETIREMENT_LIMITS_2026,
-	STANDARD_DEDUCTION,
-	STATE_PROFILES,
-	type StateId,
-	type StateProfile,
-	STUDENT_LOAN_RATE_2026,
-	TAX_YEAR,
-};
 
 export const clamp = (value: number, min: number, max: number): number =>
 	Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
@@ -70,7 +46,7 @@ export function fmtCompact(value: number): string {
 	return compactUsd.format(safe);
 }
 
-export interface TaxBucket {
+interface TaxBucket {
 	label: string;
 	min: number;
 	max: number;
@@ -116,7 +92,7 @@ export function calcMarginalTax(taxableIncome: number, status: FilingStatus = "s
 }
 
 /** Computes state income tax for representative 0%, flat, and progressive states. */
-export function calcStateTax(taxableIncome: number, stateId: StateId) {
+function calcStateTax(taxableIncome: number, stateId: StateId) {
 	const profile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
 	const result = applyBrackets(taxableIncome, profile.brackets);
 	return {
@@ -129,7 +105,7 @@ export function calcStateTax(taxableIncome: number, stateId: StateId) {
 	};
 }
 
-export interface PaycheckInput {
+interface PaycheckInput {
 	grossAnnual: number;
 	stateId?: StateId;
 	preTax401kPct?: number;
@@ -182,7 +158,7 @@ export function calcPaycheck({
 	};
 }
 
-export interface CompoundInput {
+interface CompoundInput {
 	principal: number;
 	monthly: number;
 	annualRate: number;
@@ -190,7 +166,7 @@ export interface CompoundInput {
 	feeRate?: number;
 }
 
-export interface CompoundPoint {
+interface CompoundPoint {
 	year: number;
 	balance: number;
 	contributed: number;
@@ -270,14 +246,14 @@ export function calcSimpleInterest({
 	};
 }
 
-export interface LoanInput {
+interface LoanInput {
 	principal: number;
 	annualRate: number;
 	months: number;
 	extraMonthly?: number;
 }
 
-export interface LoanYearPoint {
+interface LoanYearPoint {
 	year: number;
 	remainingBalance: number;
 	interestPaidYear: number;
@@ -350,7 +326,7 @@ export function calcAmortizedLoan({ principal, annualRate, months, extraMonthly 
 	};
 }
 
-export interface PayoffPoint {
+interface PayoffPoint {
 	month: number;
 	balance: number;
 	cumulativeInterest: number;
@@ -604,7 +580,7 @@ export function calcDeductionVsCredit({
 	};
 }
 
-export interface RentVsBuyInput {
+interface RentVsBuyInput {
 	homePrice: number;
 	downPaymentPct: number;
 	mortgageRate: number;
@@ -797,21 +773,9 @@ export function calcRothVsTrad({
 	const marginalCombinedNow =
 		employeeAnnual > 0 ? taxSavedNow / employeeAnnual : pay0.marginalFederalRate + stateMarginal;
 
-	const userCurve = calcCompound({
+	const unitCurve = calcCompound({
 		principal: 0,
-		monthly: (employeeAnnual + matchAnnual) / 12,
-		annualRate: annualReturn,
-		years,
-	});
-	const empCurve = calcCompound({
-		principal: 0,
-		monthly: employeeAnnual / 12,
-		annualRate: annualReturn,
-		years,
-	});
-	const taxBreakCurve = calcCompound({
-		principal: 0,
-		monthly: taxSavedNow / 12,
+		monthly: 1 / 12,
 		annualRate: annualReturn,
 		years,
 	});
@@ -827,41 +791,22 @@ export function calcRothVsTrad({
 	const fullMatchAnnual = fullMatchPay.employerMatch;
 	const fullTaxSavedNow = Math.max(0, fullMatchPay.netAnnual + fullEmployeeAnnual - pay0.netAnnual);
 
-	const fullUserCurve = calcCompound({
-		principal: 0,
-		monthly: (fullEmployeeAnnual + fullMatchAnnual) / 12,
-		annualRate: annualReturn,
-		years,
-	});
-	const fullEmpCurve = calcCompound({
-		principal: 0,
-		monthly: fullEmployeeAnnual / 12,
-		annualRate: annualReturn,
-		years,
-	});
-	const fullTaxBreakCurve = calcCompound({
-		principal: 0,
-		monthly: fullTaxSavedNow / 12,
-		annualRate: annualReturn,
-		years,
-	});
-
-	const series = userCurve.series.map((pt, idx) => {
-		const empBal = empCurve.series[idx]?.balance ?? 0;
-		const matchBal = pt.balance - empBal;
-		const taxBreakBal = taxBreakCurve.series[idx]?.balance ?? 0;
-
-		const fullEmpBal = fullEmpCurve.series[idx]?.balance ?? 0;
-		const fullTotalBal = fullUserCurve.series[idx]?.balance ?? 0;
-		const fullMatchBal = fullTotalBal - fullEmpBal;
-		const fullTaxBreakBal = fullTaxBreakCurve.series[idx]?.balance ?? 0;
+	const series = unitCurve.series.map(({ year, balance: perDollar }) => {
+		const grossBalance = (employeeAnnual + matchAnnual) * perDollar;
+		const empBal = employeeAnnual * perDollar;
+		const matchBal = matchAnnual * perDollar;
+		const reinvestedTaxBreak = taxSavedNow * perDollar;
+		const fullTotalBal = (fullEmployeeAnnual + fullMatchAnnual) * perDollar;
+		const fullEmpBal = fullEmployeeAnnual * perDollar;
+		const fullMatchBal = fullMatchAnnual * perDollar;
+		const fullTaxBreakBal = fullTaxSavedNow * perDollar;
 
 		return {
-			year: pt.year,
-			grossBalance: pt.balance,
-			reinvestedTaxBreak: taxBreakBal,
+			year,
+			grossBalance,
+			reinvestedTaxBreak,
 			rothAfterTax: empBal + matchBal * (1 - retireTaxRate),
-			tradAfterTax: pt.balance * (1 - retireTaxRate) + taxBreakBal,
+			tradAfterTax: grossBalance * (1 - retireTaxRate) + reinvestedTaxBreak,
 			fullMatchRothAfterTax: fullEmpBal + fullMatchBal * (1 - retireTaxRate),
 			fullMatchTradAfterTax: fullTotalBal * (1 - retireTaxRate) + fullTaxBreakBal,
 		};
@@ -888,7 +833,7 @@ export function calcRothVsTrad({
 		reinvestedTaxBreak: finalPt.reinvestedTaxBreak,
 		rothAfterTax: finalPt.rothAfterTax,
 		tradAfterTax: finalPt.tradAfterTax,
-		fullMatchGrossBalance: fullUserCurve.finalBalance,
+		fullMatchGrossBalance: (fullEmployeeAnnual + fullMatchAnnual) * unitCurve.finalBalance,
 		fullMatchRothAfterTax: finalPt.fullMatchRothAfterTax,
 		fullMatchTradAfterTax: finalPt.fullMatchTradAfterTax,
 		series,

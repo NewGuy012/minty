@@ -1,9 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { LESSONS, LESSONS_BY_STAGE, STAGES } from "../data/curriculum.ts";
+import { LESSON_BY_SLUG, LESSONS, LESSONS_BY_STAGE, STAGES } from "../data/curriculum.ts";
 import type { StageId } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
+import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface RoadmapViewProps {
 	progress: ProgressState;
@@ -19,46 +20,6 @@ const STAGE_SHORT_LABELS: Record<StageId, string> = {
 	"stage-4": "Big Purchases",
 	"stage-5": "Investing",
 	"stage-6": "Speculation",
-};
-
-export const STAGE_ICONS: Record<StageId, ReactNode> = {
-	"stage-1": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<rect x={3} y={7} width={18} height={13} rx={2} />
-			<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-		</svg>
-	),
-	"stage-2": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<rect x={2} y={5} width={20} height={14} rx={2} />
-			<line x1={2} y1={10} x2={22} y2={10} />
-			<line x1={6} y1={15} x2={10} y2={15} />
-		</svg>
-	),
-	"stage-3": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<path d="M6 3h9l4 4v14H6z" />
-			<path d="M15 3v4h4" />
-			<line x1={9} y1={12} x2={16} y2={12} />
-			<line x1={9} y1={16} x2={14} y2={16} />
-		</svg>
-	),
-	"stage-4": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-		</svg>
-	),
-	"stage-5": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<polyline points="3 17 9 11 13 15 21 7" />
-			<polyline points="16 7 21 7 21 12" />
-		</svg>
-	),
-	"stage-6": (
-		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<polyline points="2 12 6 12 9 4 15 20 18 12 22 12" />
-		</svg>
-	),
 };
 
 export function RoadmapView({
@@ -85,7 +46,7 @@ export function RoadmapView({
 
 	const nextLesson = useMemo(() => {
 		if (progress.lastSlug) {
-			const last = LESSONS.find((l) => l.slug === progress.lastSlug);
+			const last = LESSON_BY_SLUG.get(progress.lastSlug);
 			if (last && !completedSet.has(last.slug)) return last;
 		}
 		return LESSONS.find((l) => !completedSet.has(l.slug)) ?? LESSONS[0];
@@ -238,7 +199,8 @@ export function RoadmapView({
 									<AppLink
 										to={`/lesson/${targetLesson.slug}`}
 										className="timeline-node"
-										aria-label={`Stage ${stage.number}: ${stage.title}`}
+										tabIndex={-1}
+										aria-hidden="true"
 										onNavigate={onNavigate}
 									>
 										{STAGE_ICONS[stage.id]}

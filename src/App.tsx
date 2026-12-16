@@ -67,7 +67,6 @@ export function App() {
 		if (activeLesson) {
 			setLastVisited(activeLesson.slug);
 		}
-		document.title = "Minty";
 	}, [activeLesson, setLastVisited]);
 
 	const navigate = useCallback((nextPath: string) => {

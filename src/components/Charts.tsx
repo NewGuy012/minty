@@ -46,7 +46,7 @@ type BarSpec = Extract<ScenarioChartSpec, { kind: "bar" }>;
 type LineSpec = Extract<ScenarioChartSpec, { kind: "line" }>;
 type BreakdownSpec = Extract<ScenarioChartSpec, { kind: "breakdown" }>;
 
-export function BarChart({ spec }: { spec: BarSpec }) {
+function BarChart({ spec }: { spec: BarSpec }) {
 	const width = 620;
 	const height = 282;
 	const pad = { top: 22, right: 20, bottom: 58, left: 62 };
@@ -145,63 +145,13 @@ export function BarChart({ spec }: { spec: BarSpec }) {
 					const totalH = (v: number) => (Math.max(0, v) / maxVal) * innerH;
 					const lines = wrapLabelLines(item.label, groupCount >= 4 ? 13 : 16);
 					const isDimmed = activeIdx !== null && activeIdx !== idx;
-
-					if (spec.stacked) {
-						const barW = Math.min(64, slotW * 0.56);
-						let runningY = pad.top + innerH;
-						const totalVal = item.values.reduce((acc, v) => acc + Math.max(0, v.value), 0);
-						return (
-							<g
-								key={item.label}
-								className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
-								tabIndex={0}
-								onMouseEnter={() => setActiveIdx(idx)}
-								onMouseLeave={() => setActiveIdx(null)}
-								onFocus={() => setActiveIdx(idx)}
-								onBlur={() => setActiveIdx(null)}
-								onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
-							>
-								<rect
-									x={pad.left + slotW * idx}
-									y={pad.top}
-									width={slotW}
-									height={innerH}
-									fill="transparent"
-								/>
-								{item.values.map((seg, sIdx) => {
-									const h = totalH(seg.value);
-									runningY -= h;
-									const fill = seg.color ?? PALETTE[sIdx % PALETTE.length] ?? "#0f766e";
-									return (
-										<rect
-											key={seg.name}
-											className="chart-bar-rect"
-											x={groupCenter - barW / 2}
-											y={runningY}
-											width={barW}
-											height={Math.max(0, h)}
-											rx={sIdx === item.values.length - 1 ? 5 : 0}
-											fill={fill}
-										/>
-									);
-								})}
-								<text x={groupCenter} y={Math.max(14, runningY - 6)} textAnchor="middle" className="chart-val-text">
-									{formatMetric(totalVal, spec.unit)}
-								</text>
-								<text x={groupCenter} y={height - 34} textAnchor="middle" className="chart-x-text">
-									{lines.map((line, lIdx) => (
-										<tspan key={`${item.label}-l-${lIdx}`} x={groupCenter} dy={lIdx === 0 ? 0 : 13}>
-											{line}
-										</tspan>
-									))}
-								</text>
-							</g>
-						);
-					}
-
 					const subCount = Math.max(1, item.values.length);
-					const barW = Math.min(66, (slotW * 0.66) / subCount);
+					const barW = spec.stacked
+						? Math.min(64, slotW * 0.56)
+						: Math.min(66, (slotW * 0.66) / subCount);
 					const totalGroupW = barW * subCount + (subCount - 1) * 6;
+					let runningY = pad.top + innerH;
+					const totalVal = item.values.reduce((acc, v) => acc + Math.max(0, v.value), 0);
 
 					return (
 						<g
@@ -221,28 +171,53 @@ export function BarChart({ spec }: { spec: BarSpec }) {
 								height={innerH}
 								fill="transparent"
 							/>
-							{item.values.map((bar, bIdx) => {
-								const h = totalH(bar.value);
-								const x = groupCenter - totalGroupW / 2 + bIdx * (barW + 6);
-								const y = pad.top + innerH - h;
-								const fill = bar.color ?? PALETTE[bIdx % PALETTE.length] ?? "#0f766e";
-								return (
-									<g key={bar.name}>
-										<rect
-											className="chart-bar-rect"
-											x={x}
-											y={y}
-											width={barW}
-											height={Math.max(0, h)}
-											rx={6}
-											fill={fill}
-										/>
-										<text x={x + barW / 2} y={Math.max(14, y - 6)} textAnchor="middle" className="chart-val-text">
-											{formatMetric(bar.value, spec.unit)}
-										</text>
-									</g>
-								);
-							})}
+							{spec.stacked ? (
+								<>
+									{item.values.map((seg, sIdx) => {
+										const h = totalH(seg.value);
+										runningY -= h;
+										const fill = seg.color ?? PALETTE[sIdx % PALETTE.length] ?? "#0f766e";
+										return (
+											<rect
+												key={seg.name}
+												className="chart-bar-rect"
+												x={groupCenter - barW / 2}
+												y={runningY}
+												width={barW}
+												height={Math.max(0, h)}
+												rx={sIdx === item.values.length - 1 ? 5 : 0}
+												fill={fill}
+											/>
+										);
+									})}
+									<text x={groupCenter} y={Math.max(14, runningY - 6)} textAnchor="middle" className="chart-val-text">
+										{formatMetric(totalVal, spec.unit)}
+									</text>
+								</>
+							) : (
+								item.values.map((bar, bIdx) => {
+									const h = totalH(bar.value);
+									const x = groupCenter - totalGroupW / 2 + bIdx * (barW + 6);
+									const y = pad.top + innerH - h;
+									const fill = bar.color ?? PALETTE[bIdx % PALETTE.length] ?? "#0f766e";
+									return (
+										<g key={bar.name}>
+											<rect
+												className="chart-bar-rect"
+												x={x}
+												y={y}
+												width={barW}
+												height={Math.max(0, h)}
+												rx={6}
+												fill={fill}
+											/>
+											<text x={x + barW / 2} y={Math.max(14, y - 6)} textAnchor="middle" className="chart-val-text">
+												{formatMetric(bar.value, spec.unit)}
+											</text>
+										</g>
+									);
+								})
+							)}
 							<text x={groupCenter} y={height - 34} textAnchor="middle" className="chart-x-text">
 								{lines.map((line, lIdx) => (
 									<tspan key={`${item.label}-l-${lIdx}`} x={groupCenter} dy={lIdx === 0 ? 0 : 13}>
@@ -276,7 +251,7 @@ export function BarChart({ spec }: { spec: BarSpec }) {
 	);
 }
 
-export function LineChart({ spec }: { spec: LineSpec }) {
+function LineChart({ spec }: { spec: LineSpec }) {
 	const width = 620;
 	const height = 278;
 	const pad = { top: 28, right: 24, bottom: 44, left: 64 };
@@ -289,10 +264,12 @@ export function LineChart({ spec }: { spec: LineSpec }) {
 	const [dragging, setDragging] = useState(false);
 
 	const allPoints = spec.series.flatMap((s) => s.points);
-	const xMin = Math.min(...allPoints.map((p) => p.x));
-	const xMax = Math.max(...allPoints.map((p) => p.x));
-	const yMinRaw = Math.min(0, ...allPoints.map((p) => p.y));
-	const yMaxRaw = Math.max(1, ...allPoints.map((p) => p.y));
+	const xs = allPoints.map((p) => p.x);
+	const ys = allPoints.map((p) => p.y);
+	const xMin = xs.length > 0 ? Math.min(...xs) : 0;
+	const xMax = xs.length > 0 ? Math.max(...xs) : 1;
+	const yMinRaw = ys.length > 0 ? Math.min(0, ...ys) : 0;
+	const yMaxRaw = ys.length > 0 ? Math.max(1, ...ys) : 1;
 	const yRange = Math.max(1, yMaxRaw * 1.15 - yMinRaw);
 	const xRange = Math.max(1, xMax - xMin);
 
@@ -529,7 +506,7 @@ export function LineChart({ spec }: { spec: LineSpec }) {
 	);
 }
 
-export function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
+function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 	const [activeIdx, setActiveIdx] = useState<number | null>(null);
 	const total = Math.max(1, spec.items.reduce((sum, item) => sum + Math.max(0, item.value), 0));
 	const size = 196;
@@ -596,6 +573,7 @@ export function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 								transform={`rotate(-90 ${cx} ${cy})`}
 								onMouseEnter={() => setActiveIdx(idx)}
 								onMouseLeave={() => setActiveIdx(null)}
+								onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
 							/>
 						);
 					})}
@@ -625,6 +603,7 @@ export function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 							onMouseLeave={() => setActiveIdx(null)}
 							onFocus={() => setActiveIdx(idx)}
 							onBlur={() => setActiveIdx(null)}
+							onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
 						>
 							<span className="breakdown-label">
 								<span className="legend-dot" style={{ backgroundColor: seg.color }} />

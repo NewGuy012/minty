@@ -1,11 +1,5 @@
-import {
-	calcCompound,
-	calcPaycheck,
-	clamp,
-	fmtPct,
-	fmtUSD,
-	parseStateId,
-} from "../../finance/math.ts";
+import { parseStateId } from "../../finance/benchmarks.ts";
+import { calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
 interface CashPlanSim {

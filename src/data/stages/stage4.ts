@@ -1,4 +1,5 @@
-import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD, getPropertyTaxProfile } from "../../finance/math.ts";
+import { getPropertyTaxProfile } from "../../finance/benchmarks.ts";
+import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
 export const STAGE_4_LESSONS: Lesson[] = [

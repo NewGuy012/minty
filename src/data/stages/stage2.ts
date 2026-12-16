@@ -1,3 +1,4 @@
+import { STUDENT_LOAN_RATE_2026 } from "../../finance/benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcCompound,
@@ -9,7 +10,6 @@ import {
 	fmtCompact,
 	fmtPct,
 	fmtUSD,
-	STUDENT_LOAN_RATE_2026,
 } from "../../finance/math.ts";
 import { getNumInput, type Lesson } from "../types.ts";
 
@@ -490,13 +490,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 						title: "Your Live FICO Factor Scores (0–100% Strength)",
 						subtitle: `Weighted into your ${profile.score} (${profile.tier}) FICO score`,
 						unit: "%",
-						items: profile.factors.map((f, idx) => ({
+						items: profile.factors.map((f) => ({
 							label: f.label,
 							values: [
 								{
 									name: "Factor Strength",
 									value: f.scorePct,
-									color: f.scorePct >= 80 ? "#0f766e" : f.scorePct >= 55 ? "#d97706" : idx === 3 ? "#0284c7" : "#dc2626",
+									color: f.scorePct >= 80 ? "#0f766e" : f.scorePct >= 55 ? "#d97706" : "#dc2626",
 								},
 							],
 						})),

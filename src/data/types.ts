@@ -25,13 +25,13 @@ export interface Stage {
 	summary: string;
 }
 
-export interface LessonSection {
+interface LessonSection {
 	heading: string;
 	body: string[];
 	bullets?: string[];
 }
 
-export type ScenarioInputValue = number | string;
+type ScenarioInputValue = number | string;
 export type ScenarioInputs = Record<string, ScenarioInputValue>;
 
 export type ScenarioControl =
@@ -51,14 +51,14 @@ export type ScenarioControl =
 			options: { value: string; label: string }[];
 	  };
 
-export interface ScenarioChoice {
+interface ScenarioChoice {
 	id: string;
 	label: string;
 	summary: string;
 	defaults: ScenarioInputs;
 }
 
-export interface ChartAnnotation {
+interface ChartAnnotation {
 	x: number;
 	y: number;
 	label: string;
@@ -130,19 +130,19 @@ export interface ScenarioSpec {
 	evaluate: (choiceId: string, inputs: ScenarioInputs) => ScenarioResult;
 }
 
-export interface QuickCheckQuestion {
+interface QuickCheckQuestion {
 	question: string;
 	options: string[];
 	correctIndex: number;
 	explanation: string;
 }
 
-export interface MythItem {
+interface MythItem {
 	myth: string;
 	reality: string;
 }
 
-export interface FaqItem {
+interface FaqItem {
 	question: string;
 	answer: string;
 }

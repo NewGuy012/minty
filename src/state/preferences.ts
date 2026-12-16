@@ -5,7 +5,7 @@ const STORAGE_KEY = "minty_preferences_v1";
 export type ThemeMode = "light" | "dark";
 export type FontSize = "sm" | "md" | "lg";
 
-export interface PreferencesState {
+interface PreferencesState {
 	theme: ThemeMode | null;
 	fontSize: FontSize;
 }
@@ -42,7 +42,7 @@ function loadPreferences(): PreferencesState {
 	}
 }
 
-export function getSystemTheme(): ThemeMode {
+function getSystemTheme(): ThemeMode {
 	try {
 		return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light";
 	} catch {

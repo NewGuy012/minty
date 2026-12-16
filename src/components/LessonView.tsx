@@ -6,8 +6,8 @@ import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { ChartRenderer } from "./Charts.tsx";
 import { RichText } from "./RichText.tsx";
-import { STAGE_ICONS } from "./RoadmapView.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
+import { STAGE_ICONS } from "./stageIcons.tsx";
 
 const STAGE_DIVIDER_AFTER = new Set<StageId>(["stage-3", "stage-5"]);
 

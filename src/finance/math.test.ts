@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { FICA } from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcCompound,
@@ -12,7 +13,6 @@ import {
 	calcRothVsTrad,
 	calcSafetyNet,
 	calcSimpleInterest,
-	FICA,
 } from "./math.ts";
 
 describe("2026 taxes & paycheck math", () => {

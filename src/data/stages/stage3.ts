@@ -1,3 +1,4 @@
+import { parseStateId, STANDARD_DEDUCTION } from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
 	calcDeductionVsCredit,
@@ -7,8 +8,6 @@ import {
 	clamp,
 	fmtPct,
 	fmtUSD,
-	parseStateId,
-	STANDARD_DEDUCTION,
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
@@ -606,7 +605,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 							totalLabel: "$1.00",
 							unit: "%",
 							items: net.taxDollarSplit.map((item, idx) => ({
-								label: `${item.label} (${item.pct}%)`,
+								label: item.label,
 								value: item.pct,
 								color: ["#0f766e", "#10b981", "#0284c7", "#64748b", "#d97706"][idx] ?? "#0f766e",
 							})),
