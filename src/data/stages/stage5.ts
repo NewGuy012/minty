@@ -386,7 +386,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						yFormat: "$",
 						highlightSpread: true,
 						annotations:
-							userFund.feeDrag > 500
+							feePct > 0.001 && userFund.feeDrag > 500
 								? [
 										{
 											x: years,
