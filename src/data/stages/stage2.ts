@@ -935,16 +935,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							: sim.avalancheHorizonNetWorth;
 				const plottedYearly = active.yearly.slice(0, sim.plotMaxYear + 1);
 				const snowGap = active.totalInterest - sim.avalanche.totalInterest;
+				const investGap = sim.avalancheHorizonNetWorth - sim.investHorizonNetWorth;
+				const fmtPayoff = (s: { hitDebtFree: boolean; payoffMonths: number }) =>
+					s.hitDebtFree ? `${s.payoffMonths} mo` : "> 120 mo";
 
 				return {
 					verdictTitle:
 						sim.totalDebtStart === 0
 							? "Debt-free! Every spare dollar can compound toward wealth"
 							: choiceId === "avalanche"
-								? `Avalanche clears ${fmtUSD(sim.totalDebtStart)} in ${sim.avalanche.payoffMonths} mo (saves ${fmtUSD(sim.avalancheInterestSavedVsSnowball)} vs. Snowball)`
+								? sim.avalanche.hitDebtFree
+									? `Avalanche clears ${fmtUSD(sim.totalDebtStart)} in ${sim.avalanche.payoffMonths} mo (saves ${fmtUSD(sim.avalancheInterestSavedVsSnowball)} vs. Snowball)`
+									: `Avalanche cuts ${fmtUSD(sim.avalancheInterestSavedVsSnowball)} in interest vs. Snowball over 10 yrs`
 								: choiceId === "snowball"
 									? `Snowball pays ${fmtUSD(snowGap)} extra interest vs. Avalanche`
-									: `Paying minimums + investing leaves ${fmtUSD(sim.investExtra.totalInterest)} total interest (${fmtUSD(sim.avalancheHorizonNetWorth - sim.investHorizonNetWorth)} behind Avalanche)`,
+									: `Paying minimums + investing leaves ${fmtUSD(sim.investExtra.totalInterest)} total interest (${fmtUSD(Math.abs(investGap))} ${investGap >= 0 ? "behind" : "ahead of"} Avalanche)`,
 					verdictBody:
 						sim.totalDebtStart === 0
 							? "With $0 consumer debt remaining, all monthly cash flow compounds unobstructed."
@@ -958,8 +963,8 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					metrics: [
 						{
 							label: "Debt-Free Timeline",
-							value: active.hitDebtFree ? `${active.payoffMonths} mo` : "> 120 mo",
-							hint: `${(active.payoffMonths / 12).toFixed(1)} yrs`,
+							value: fmtPayoff(active),
+							hint: active.hitDebtFree ? `${(active.payoffMonths / 12).toFixed(1)} yrs` : "> 10 yrs",
 						},
 						{
 							label: "Total Interest Paid",
@@ -983,11 +988,8 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					comparison: [
 						{
 							label: "Months to Zero Debt",
-							primaryValue: active.hitDebtFree ? `${active.payoffMonths} mo` : "> 120 mo",
-							secondaryValue:
-								choiceId === "avalanche"
-									? `${sim.snowball.payoffMonths} mo`
-									: `${sim.avalanche.payoffMonths} mo`,
+							primaryValue: fmtPayoff(active),
+							secondaryValue: fmtPayoff(choiceId === "avalanche" ? sim.snowball : sim.avalanche),
 						},
 						{
 							label: "Total Interest Paid",

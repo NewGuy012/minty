@@ -372,7 +372,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const formatLineVal = (y: number) => (spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100));
 
 	const yTicks = [0, 0.25, 0.5, 0.75, 1];
-	const xTicks = [xMin, Math.round((xMin + xMax) / 2), xMax];
+	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const primarySeries = spec.series[0];
 	const secondSeries = spec.series[1];
@@ -455,7 +455,6 @@ function LineChart({ spec }: { spec: LineSpec }) {
 				role="img"
 				tabIndex={0}
 				aria-label={`${spec.title}. Use left or right arrow keys or drag to scrub values. ${valueSummary}`}
-				aria-valuetext={valueSummary}
 			>
 				<desc>{valueSummary}</desc>
 				<defs>
@@ -977,7 +976,7 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 	const mapX = (x: number) => pad.left + ((x - xMin) / xRange) * innerW;
 	const mapY = (y: number) => pad.top + innerH - (y / yMax) * innerH;
 	const yTicks = [0, 0.25, 0.5, 0.75, 1];
-	const xTicks = [xMin, Math.round((xMin + xMax) / 2), xMax];
+	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const activeIdxInUnique = Math.max(0, uniqueXs.indexOf(activeX));
 	const activeTotal = runningTotals[activeIdxInUnique] ?? 0;
@@ -1015,7 +1014,6 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 				role="img"
 				tabIndex={0}
 				aria-label={`${spec.title}. Use left or right arrow keys or drag to scrub values. ${valueSummary}`}
-				aria-valuetext={valueSummary}
 			>
 				<desc>{valueSummary}</desc>
 

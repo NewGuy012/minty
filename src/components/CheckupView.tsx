@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useMemo, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import {
 	CHECKUP_STEPS,
 	type CheckupAnswers,
@@ -30,6 +30,7 @@ export function CheckupView() {
 	const [editingFromResults, setEditingFromResults] = useState(false);
 	const [cashFlowTab, setCashFlowTab] = useState<CashFlowTab>("benchmark");
 	const [actionFilter, setActionFilter] = useState<ActionFilter>("all");
+	const preEditAnswersRef = useRef<CheckupAnswers | null>(null);
 
 	const currentStep = CHECKUP_STEPS[stepIndex] ?? CHECKUP_STEPS[0]!;
 	const currentOptions = useMemo(() => getStepOptions(currentStep.id, answers), [currentStep.id, answers]);
@@ -84,6 +85,7 @@ export function CheckupView() {
 	const handleContinue = () => {
 		if (!isStepValid) return;
 		if (editingFromResults || stepIndex >= CHECKUP_STEPS.length - 1) {
+			preEditAnswersRef.current = null;
 			setEditingFromResults(false);
 			setViewMode("results");
 			scrollToTop();
@@ -95,6 +97,10 @@ export function CheckupView() {
 
 	const handleBack = () => {
 		if (editingFromResults) {
+			if (preEditAnswersRef.current) {
+				setAnswers(preEditAnswersRef.current);
+				preEditAnswersRef.current = null;
+			}
 			setEditingFromResults(false);
 			setViewMode("results");
 			scrollToTop();
@@ -111,6 +117,7 @@ export function CheckupView() {
 			setAnswers((prev) => ({ ...prev, leaks: [] }));
 		}
 		if (editingFromResults) {
+			preEditAnswersRef.current = null;
 			setEditingFromResults(false);
 			setViewMode("results");
 		} else {
@@ -122,6 +129,7 @@ export function CheckupView() {
 	const handleEditStep = (targetStepId: CheckupStepId) => {
 		const idx = CHECKUP_STEPS.findIndex((s) => s.id === targetStepId);
 		if (idx < 0) return;
+		preEditAnswersRef.current = answers;
 		setStepIndex(idx);
 		setEditingFromResults(true);
 		setViewMode("wizard");
@@ -129,6 +137,7 @@ export function CheckupView() {
 	};
 
 	const handleClearAll = () => {
+		preEditAnswersRef.current = null;
 		setAnswers(INITIAL_CHECKUP_ANSWERS);
 		setStepIndex(0);
 		setEditingFromResults(false);
@@ -141,7 +150,10 @@ export function CheckupView() {
 	const handleCardKeyDown = (e: KeyboardEvent<HTMLElement>) => {
 		if (e.key !== "Enter" || !isStepValid) return;
 		const target = e.target as HTMLElement;
-		if (target.closest("button") && !target.closest(".checkup-option.is-selected")) {
+		if (
+			target.closest("button") &&
+			(currentStep.kind !== "single" || !target.closest(".checkup-option.is-selected"))
+		) {
 			return;
 		}
 		e.preventDefault();
@@ -355,13 +367,23 @@ export function CheckupView() {
 
 					{visibleSuggestions.length === 0 ? (
 						<div className="dash-panel dash-empty-filter">
-							<p>
-								No urgent spending cuts flagged in this filter — your essentials and wants look well balanced. Switch back to{" "}
-								<button type="button" className="btn-reset-link" onClick={() => setActionFilter("all")}>
-									All suggestions
-								</button>{" "}
-								to review planning optimizations.
-							</p>
+							{actionFilter === "planning" ? (
+								<p>
+									Your top priorities right now focus on immediate cash-flow and spending wins. Switch back to{" "}
+									<button type="button" className="btn-reset-link" onClick={() => setActionFilter("all")}>
+										All suggestions
+									</button>{" "}
+									to review them.
+								</p>
+							) : (
+								<p>
+									No urgent spending cuts flagged in this filter — your essentials and wants look well balanced. Switch back to{" "}
+									<button type="button" className="btn-reset-link" onClick={() => setActionFilter("all")}>
+										All suggestions
+									</button>{" "}
+									to review planning optimizations.
+								</p>
+							)}
 						</div>
 					) : (
 						<ol className="dash-actions-list">

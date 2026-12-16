@@ -36,6 +36,8 @@ function RangeControlField({
 }) {
 	const [editing, setEditing] = useState(false);
 	const [draft, setDraft] = useState("");
+	const initialValRef = useRef(value);
+	const skipBlurRef = useRef(false);
 
 	const commitDraft = () => {
 		const cleaned = draft.replace(/[$,%\s]/g, "");
@@ -73,17 +75,28 @@ function RangeControlField({
 						style={{ width: `${maxChars + 1.2}ch` }}
 						value={editing ? draft : formatNumDisplay(value)}
 						onFocus={(e) => {
+							initialValRef.current = value;
+							skipBlurRef.current = false;
 							setEditing(true);
 							setDraft(String(Number(value.toFixed(4))));
 							e.currentTarget.select();
 						}}
 						onChange={(e) => handleTextChange(e.target.value)}
-						onBlur={commitDraft}
+						onBlur={() => {
+							if (skipBlurRef.current) {
+								skipBlurRef.current = false;
+								return;
+							}
+							commitDraft();
+						}}
 						onKeyDown={(e) => {
 							if (e.key === "Enter") {
+								skipBlurRef.current = true;
 								commitDraft();
 								e.currentTarget.blur();
 							} else if (e.key === "Escape") {
+								skipBlurRef.current = true;
+								onChange(initialValRef.current);
 								setEditing(false);
 								e.currentTarget.blur();
 							}

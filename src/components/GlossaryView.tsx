@@ -68,6 +68,7 @@ export function GlossaryView({
 					<button
 						type="button"
 						className={`filter-pill${stageFilter === "all" ? " is-active" : ""}`}
+						aria-pressed={stageFilter === "all"}
 						onClick={() => setStageFilter("all")}
 					>
 						All Stages
@@ -77,6 +78,7 @@ export function GlossaryView({
 							key={stage.id}
 							type="button"
 							className={`filter-pill${stageFilter === stage.id ? " is-active" : ""}`}
+							aria-pressed={stageFilter === stage.id}
 							onClick={() => setStageFilter(stage.id)}
 						>
 							{stage.optional ? "Extra" : `Stage ${stage.number}`}

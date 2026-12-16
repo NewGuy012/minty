@@ -216,7 +216,7 @@ export function getStage1Lessons(
 						choiceId === "offer-a"
 							? `Your Offer builds ${fmtUSD(activeTotalWealth)}/yr in cash + retirement`
 							: `Your Offer pays ${fmtUSD(active.netBiweekly)} biweekly (${fmtPct(active.effectiveTaxRate)} effective tax)`,
-					verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${wealthDiff >= 0 ? "+" : ""}${fmtUSD(wealthDiff)}/yr ahead in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
+					verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${wealthDiff === 0 ? "even" : `${fmtUSD(Math.abs(wealthDiff))}/yr ${wealthDiff > 0 ? "ahead" : "behind"}`} in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
 					verdictTone: active.employerMatch > 0 ? "good" : "caution",
 					metrics: [
 						{ label: "Biweekly Take-Home", value: fmtUSD(active.netBiweekly), hint: "26 paychecks / year" },
@@ -445,10 +445,10 @@ export function getStage1Lessons(
 						title: "5-Year Net Cash Worth (Equal $120/mo Cash Flow)",
 						unit: "$",
 						items: [
-							{ label: "HYSA Cash Plan", values: [{ name: "5-Yr Net Worth", value: Math.max(0, Math.round(hysaPlan.netWorth)), color: "#0f766e" }] },
+							{ label: "HYSA Cash Plan", values: [{ name: "5-Yr Net Worth", value: Math.round(hysaPlan.netWorth), color: "#0f766e" }] },
 							{
 								label: "0.01% + Card Plan",
-								values: [{ name: "5-Yr Net Worth", value: Math.max(0, Math.round(cardPlan.netWorth)), color: "#d97706" }],
+								values: [{ name: "5-Yr Net Worth", value: Math.round(cardPlan.netWorth), color: "#d97706" }],
 							},
 						],
 					},

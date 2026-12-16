@@ -990,7 +990,7 @@ export function getStage7Lessons(
 						sim.year1NetCashFromWorking >= 0
 							? `Working adds +${fmtUSD(sim.year1NetCashFromWorking)}/yr cash after care (+${fmtCompact(sim.fiveYearWorkingNet)} over 5 yrs)`
 							: `Year-1 net cash is -${fmtUSD(-sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${sim.fiveYearWorkingNet >= 0 ? "+" : "-"}${fmtCompact(Math.abs(sim.fiveYearWorkingNet))}`,
-					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${dcfsa} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
+					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 					verdictTone:
 						sim.year1NetCashFromWorking >= 10_000
 							? "good"
