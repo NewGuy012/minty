@@ -18,6 +18,13 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: retirement accounts and free employer matches",
+				body: [
+					"A 401(k) is a retirement investing account offered through your job, and an IRA is one you open yourself. Both give you special tax breaks that regular brokerage accounts don't, and many employers add free matching money when you contribute.",
+					"Using these accounts matters because they supercharge your savings in two ways: free employer money boosts your balance immediately, and sheltering investments from taxes lets you keep far more of your growth over decades.",
+				],
+			},
+			{
 				heading: "How it works: grab the match first, then pick Roth vs. Traditional",
 				body: [
 					"If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (2026 employee cap: $24,500).",
@@ -241,6 +248,13 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: stocks and index funds",
+				body: [
+					"Buying a stock means owning a tiny slice of a single company—when the business grows and earns profits, your share can become more valuable. An index fund is a ready-made bundle that lets you own small pieces of hundreds or thousands of companies all at once.",
+					"Investing in broad, low-fee funds matters because cash in a savings account barely outpaces rising prices over the long run. Owning a wide slice of the whole market lets everyday people build long-term wealth without having to guess which individual company will win.",
+				],
+			},
+			{
 				heading: "How it works: own the whole haystack and cut the fee drag",
 				body: [
 					"Betting on one hot stock leaves your savings vulnerable if that single company falters. A broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
@@ -426,6 +440,13 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		subtitle: "How $300/month at age 22 crushes $1,000/month started at age 42—and the 4% rule.",
 		readMinutes: 3,
 		sections: [
+			{
+				heading: "What & why: starting retirement savings early",
+				body: [
+					"Saving for retirement means gradually building an investment nest egg so that one day your money can cover your living expenses when you stop working. The earlier you put money in, the more decades it gets to grow on top of its own growth.",
+					"Starting early matters because time does more heavy lifting than a huge paycheck. Small, steady contributions in your twenties can grow into more money than much larger contributions started in your forties—making future retirement far easier to afford.",
+				],
+			},
 			{
 				heading: "How it works: why time in the market beats monthly dollar size",
 				body: [

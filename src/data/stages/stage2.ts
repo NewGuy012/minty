@@ -24,6 +24,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: interest that grows on itself",
+				body: [
+					"Interest is the fee charged for borrowing money—or the reward paid to you for saving and investing it. Simple interest is calculated only on your starting amount, while compound interest adds past interest onto your balance so the growth snowballs over time.",
+					"Understanding this matters because compounding is the strongest force in personal finance. When you save early, it quietly builds wealth for you; when you carry unpaid debt, that same snowball works against you.",
+				],
+			},
+			{
 				heading: "How it works: why interest on interest bends the curve",
 				body: [
 					"[[Simple Interest|simple-interest]] pays or charges interest solely on your original principal—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
@@ -203,6 +210,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		subtitle: "Minimum payments, BNPL stacks, and the 0% deferred-interest catch.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: credit cards and buy-now-pay-later plans",
+				body: [
+					"A credit card lets you borrow money for everyday purchases and pay it back once a month. Buy Now, Pay Later (BNPL) apps split a single checkout into smaller payments over a few weeks or months.",
+					"Using them carefully matters because borrowing feels painless at the register, yet unpaid balances can snowball with steep interest or surprise fees. Paid on time and in full, a credit card is a helpful tool—carried month to month, it becomes one of the costliest debts you can hold.",
+				],
+			},
 			{
 				heading: "How it works: two ways credit cards turn into silent traps",
 				body: [
@@ -421,6 +435,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: your credit score",
+				body: [
+					"A credit score is a three-digit report card—usually from 300 to 850—that tells lenders how reliably you pay back borrowed money. Banks, landlords, and even some insurers check it before deciding whether to approve you and what rate to charge.",
+					"Building a strong score matters because it acts like a lifelong discount pass. A higher score can save you tens of thousands of dollars in lower interest on future car loans and mortgages, and makes renting an apartment much easier.",
+				],
+			},
+			{
 				heading: "How it works: what drives your 300–850 FICO score",
 				body: [
 					"Your [[Credit Score (FICO)|credit-score]] boils down to five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
@@ -604,6 +625,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: weighing college cost and student loans",
+				body: [
+					"Student loans let you borrow money to pay for college tuition and living costs, then pay it back with interest after you leave school. Federal loans come from the government with built-in protections, while private loans come from banks with fewer safety nets.",
+					"Comparing your options upfront matters because the price of the exact same career path can vary by tens of thousands of dollars depending on where you enroll. Keeping debt realistic compared to your expected pay lets you graduate with freedom instead of decades of heavy monthly payments.",
+				],
+			},
+			{
 				heading: "How it works: pricing a degree against starting pay",
 				body: [
 					"A reliable ceiling is keeping total graduation debt below your realistic first-year starting salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (6.52% undergrad rate in 2026) where the government covers interest while you're enrolled.",
@@ -776,6 +804,13 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		subtitle: "When juggling credit cards, auto loans, and student debt—which balance gets every extra dollar first?",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: choosing which debt to pay off first",
+				body: [
+					"When you owe money on more than one account—like a credit card, a car loan, and a student loan—you still pay the minimum on each, then aim any extra cash at one target debt at a time.",
+					"Having a clear payoff order matters because spreading extra money randomly—or putting off high-interest debt—drains thousands in avoidable interest. Picking a strategy that fits both the math and your motivation gets you debt-free faster and shows you when to start investing too.",
+				],
+			},
 			{
 				heading: "How it works: mathematically optimal vs. behavioral momentum",
 				body: [

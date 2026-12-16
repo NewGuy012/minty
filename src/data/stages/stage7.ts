@@ -23,6 +23,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: health plans and Health Savings Accounts (HSAs)",
+				body: [
+					"Health insurance protects you from huge medical bills: you pay a fixed monthly fee (a premium), and share costs up to a yearly limit if you need care. Some lower-premium plans let you open a Health Savings Account (HSA)—a personal account for medical expenses that you own forever and can even invest.",
+					"Understanding how they pair matters because the plan with the lowest doctor co-pay isn't always the cheapest overall. When it fits your health needs, an HSA saves you taxes going in, while growing, and coming out for medical bills—making it one of the most powerful accounts in US finance.",
+				],
+			},
+			{
 				heading: "How it works: total annual cost + the only triple-tax-free account",
 				body: [
 					"Comparing health insurance solely by deductible ignores guaranteed monthly premiums. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] ($8,500 self max in 2026), while unlocking access to a [[Health Savings Account (HSA)|hsa]].",
@@ -241,6 +248,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: taxable brokerage accounts and capital gains",
+				body: [
+					"A taxable brokerage account is a regular investing account with no yearly contribution limit and no age restriction on taking your money out. When you sell an investment for more than you paid, the profit is called a capital gain and gets taxed.",
+					"Learning the rules matters because simple timing—like waiting just over a year before selling—can dramatically cut the tax rate on your profits. Knowing how dividends, holding periods, and market losses work lets you keep more of what you invest outside retirement accounts.",
+				],
+			},
+			{
 				heading: "How it works: stacking capital gains on top of your paycheck",
 				body: [
 					"Once you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original principal. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
@@ -444,6 +458,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: company stock pay (RSUs and options)",
+				body: [
+					"Some companies pay part of your compensation in company stock instead of cash. RSUs (Restricted Stock Units) are shares granted to you on a schedule as you stay at the job, while stock options give you the right to buy shares later at a preset price.",
+					"Managing equity pay carefully matters for two big reasons: taxes can sneak up on you if too little is withheld, and keeping too much of your wealth in the same company that pays your paycheck puts both your job and your savings at risk if the company stumbles.",
+				],
+			},
+			{
 				heading: "How it works: vesting creates W-2 income (often under-withheld at 22%)",
 				body: [
 					"[[Restricted Stock Units (RSUs)|rsu]] aren't tax-free gifts waiting for a capital gain—each slice on your [[Vesting Schedule|vesting-schedule]] is taxed as ordinary W-2 wages on the day shares land in your account. Your cost basis resets to that vesting-day market price, so selling immediately owes $0 extra capital gains tax.",
@@ -625,6 +646,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		subtitle: "When filing jointly delivers a multi-thousand-dollar tax bonus—and why proportional bill splitting beats 50/50 when incomes differ.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: married taxes and sharing household bills",
+				body: [
+					"Getting married lets two people file one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets. It also means deciding how to split rent, groceries, and savings goals as a team.",
+					"Talking through both matters because marriage can change your tax bill by thousands of dollars, and money habits are one of the biggest sources of relationship stress. A clear, fair plan for taxes and shared expenses keeps both partners secure and on the same page.",
+				],
+			},
 			{
 				heading: "How it works: MFJ tax brackets and household cash splitting",
 				body: [
@@ -817,6 +845,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		subtitle: "Run the honest dual-income vs. daycare math—plus 2026 DCFSA, CTC, and tax-free 529 compounding.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: childcare costs, family tax breaks, and 529 plans",
+				body: [
+					"Having a child brings major new expenses—especially full-time childcare—alongside helpful tax breaks and 529 plans, which are special investment accounts where money for education grows tax-free.",
+					"Looking at the full picture matters because comparing daycare costs to a second paycheck isn't as simple as it looks once taxes, retirement matches, and future career growth are counted. Planning early for both childcare and college takes the guesswork out of big family decisions.",
+				],
+			},
 			{
 				heading: "How it works: why the second paycheck is taxed at the household margin",
 				body: [
@@ -1047,6 +1082,13 @@ export const STAGE_7_LESSONS: Lesson[] = [
 		subtitle: "Why your savings rate—not just your salary—controls how many years remain until work becomes optional.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: early retirement (FIRE) and your savings rate",
+				body: [
+					"FIRE stands for Financial Independence, Retire Early—the point where your investments generate enough income to cover your living costs so working becomes optional. Your savings rate is simply the percentage of your take-home pay that you save and invest each year.",
+					"Focusing on your savings rate matters because how much you keep—not just how big your salary is—decides how quickly you gain financial freedom. Even if you never want to retire at 40, saving a higher share buys you security, flexibility, and control over your time.",
+				],
+			},
 			{
 				heading: "How it works: the double power of your savings rate",
 				body: [

@@ -94,7 +94,7 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("7 stages (6 core + 1 optional), 28 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
+	test("7 stages (6 core + 1 optional), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms", () => {
 		expect(STAGES).toHaveLength(7);
 		expect(CORE_STAGES).toHaveLength(6);
 		expect(EXTRA_STAGE?.optional).toBe(true);
@@ -115,7 +115,9 @@ describe("curriculum & scenario integrity", () => {
 
 		for (const lesson of LESSONS) {
 			expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
-			expect(lesson.sections).toHaveLength(2);
+			expect(lesson.sections).toHaveLength(3);
+			expect(lesson.sections[0]?.heading.startsWith("What & why:")).toBe(true);
+			expect(lesson.sections[1]?.heading.startsWith("How it works:")).toBe(true);
 			expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
 			expect((GLOSSARY_BY_LESSON.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
 			expect(lesson.myths.length).toBeGreaterThanOrEqual(2);

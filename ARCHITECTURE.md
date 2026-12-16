@@ -106,7 +106,7 @@ flowchart LR
 
 Every lesson embeds a declarative `ScenarioSpec` (`src/data/types.ts`) containing a prompt, preset decision choices (`choices`), interactive inputs (`controls`: `range` sliders with inline editable numbers, or `select` dropdowns), and a pure `evaluate(choiceId, inputs)` function.
 
-1. **At-a-Glance Primer:** When `LessonArticle` mounts, it evaluates `primerChoiceId` (or the first choice) with normalized defaults to render the summary card above the prose.
+1. **At-a-Glance Primer:** When `LessonArticle` mounts, it evaluates `primerChoiceId` (or the first choice) with normalized defaults to render the summary card directly above the interactive lab.
 2. **Live Recalculation:** Inside `ScenarioPlayer`, selecting a choice tab loads and clamps its `defaults` via `normalizeScenarioInputs()`. Dragging sliders, typing exact figures, or changing dropdowns updates local component state and synchronously recomputes `ScenarioResult` inside `useMemo`.
 3. **Math Delegation:** Each stage file's `evaluate()` calls pure calculators in `src/finance/math.ts` (backed by `src/finance/benchmarks.ts`) and returns verdict metadata, KPI metrics, a side-by-side comparison table, a primary `ScenarioChartSpec`, and an optional `alternateChart` tab.
 4. **Accessible SVG Rendering:** `ChartRenderer` (`src/components/Charts.tsx`) dispatches `spec.kind` to one of 7 bespoke SVG chart components:
@@ -278,7 +278,7 @@ minty/
     │   ├── AppLink.tsx         # Semantic SPA anchor wrapper
     │   ├── SiteHeader.tsx      # Top nav, global topic/glossary search, settings popover
     │   ├── RoadmapView.tsx     # Hero, core progress bar, 6-stage timeline, Stage 7 list
-    │   ├── LessonView.tsx      # Collapsible curriculum sidebar + LessonArticle (primer, prose, myths, stories, lab, FAQ, quiz)
+    │   ├── LessonView.tsx      # Collapsible curriculum sidebar + LessonArticle (prose, myths, stories, primer, lab, FAQ, quiz)
     │   ├── ScenarioPlayer.tsx  # Decision tabs, range/numeric & select controls, verdict, metrics, comparison table
     │   ├── Charts.tsx          # 7 custom interactive/accessible SVG charts + scrub hook
     │   ├── NextDollarView.tsx  # Interactive 8-step priority ladder & allocation bar

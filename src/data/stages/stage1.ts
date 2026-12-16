@@ -71,6 +71,13 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: your salary vs. your paycheck",
+				body: [
+					"A job offer usually quotes your yearly salary—the total pay before anything is taken out. Your paycheck is what is left after taxes and job benefits are automatically subtracted.",
+					"Knowing the difference matters because you pay rent and groceries with what lands in your bank account, not the big number on your offer letter. Comparing total take-home pay and benefits helps you pick the job that actually leaves you better off.",
+				],
+			},
+			{
 				heading: "How it works: why your first paycheck feels smaller than expected",
 				body: [
 					"If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to $184,500 plus 1.45% Medicare).",
@@ -268,6 +275,13 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: everyday checking vs. an emergency fund",
+				body: [
+					"A checking account is your everyday spending hub for paychecks, bills, and debit card purchases. An emergency fund is a separate pile of safe cash set aside strictly for real surprises like a car repair, medical bill, or sudden job loss.",
+					"Separating the two matters because backup cash sitting in regular checking earns almost nothing and is too easy to accidentally spend. Keeping an emergency cushion in a high-yield savings account lets your cash earn real interest while protecting you from expensive debt when life happens.",
+				],
+			},
+			{
 				heading: "How it works: checking is for bills; HYSA is for backup cash",
 				body: [
 					"Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for daily bills—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
@@ -445,6 +459,13 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: choosing how you rent",
+				body: [
+					"When you move out, you sign a lease agreeing to pay monthly rent plus shared living costs like electricity, internet, and upfront move-in fees. Choosing whether to live alone or split a place with roommates is the biggest decision in that budget.",
+					"This choice matters because rent is a locked-in bill you owe every single month, good month or bad. Keeping housing affordable gives you room to save, enjoy life, and handle surprises without feeling stretched thin.",
+				],
+			},
+			{
 				heading: "How it works: housing sets the ceiling on everything else",
 				body: [
 					"Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
@@ -615,6 +636,13 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		subtitle: "How the 50/30/20 framework and banking half of every raise prevent earning more while saving $0.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: budgeting and guarding against lifestyle creep",
+				body: [
+					"A budget is simply a rough plan for where your money goes each month—covering bills, fun, upcoming irregular costs, and savings. Lifestyle creep is the slow habit of spending more every time your paycheck grows.",
+					"Having a simple plan matters because without one, extra income quietly vanishes into upgrades and subscriptions. A light framework lets you enjoy your money guilt-free while still moving closer to your goals.",
+				],
+			},
 			{
 				heading: "How it works: give every paycheck dollar a job before it leaks",
 				body: [

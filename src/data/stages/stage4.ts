@@ -12,6 +12,13 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: leasing vs. buying a car",
+				body: [
+					"Leasing a car is basically a long-term rental: you pay to drive a new vehicle for a few years, then hand the keys back. Buying with a car loan costs more upfront or per month, but once the loan is paid off, you own the car outright and the monthly payments stop.",
+					"Looking beyond the monthly payment matters because cars lose value quickly and are one of the easiest ways to lock away hundreds of dollars a month. Comparing the full multi-year cost can easily save you $10,000 or more.",
+				],
+			},
+			{
 				heading: "How it works: focus on 6-year net cost, not monthly payments",
 				body: [
 					"Dealers stretch car loans to 72 or 84 months—or pitch an [[Auto Lease|auto-lease]]—to shrink the monthly payment while hiding total cost. Back-to-back leases leave you with $0 equity after six years of payments, while brand-new cars absorb the steepest [[Depreciation|depreciation]] drop during years 1–3.",
@@ -190,6 +197,13 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: car insurance coverage and deductibles",
+				body: [
+					"Auto insurance protects you financially if you cause a crash or your car is damaged. Liability coverage pays for injuries and property damage you cause to others, while a deductible is the amount you agree to pay out of pocket before insurance covers repairs to your own car.",
+					"Setting these numbers wisely matters because a major accident can cost far more than most people earn in a year. Strong liability limits shield your paycheck and savings from lawsuits, while picking the right deductible keeps your monthly bill reasonable.",
+				],
+			},
+			{
 				heading: "How it works: insure catastrophic lawsuits, self-insure scratches",
 				body: [
 					"Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings. If an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
@@ -359,6 +373,13 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		subtitle: "Why buying isn't automatically better—especially if you move within 5 years.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: deciding whether to rent or buy a home",
+				body: [
+					"Renting means paying a landlord for a place to live with flexibility to move and no repair bills. Buying means taking ownership—usually with a down payment and a home loan—so you build equity over time while taking on taxes, upkeep, and selling costs.",
+					"Running the real numbers matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
+				],
+			},
 			{
 				heading: "How it works: unrecoverable costs exist on both sides",
 				body: [
@@ -559,6 +580,13 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		subtitle: "How 20% down avoids PMI, why 15-year loans slash interest, and the power of extra principal.",
 		readMinutes: 4,
 		sections: [
+			{
+				heading: "What & why: mortgages and how home loans get paid off",
+				body: [
+					"A mortgage is a long-term loan—usually 15 or 30 years—used to buy a house, where the home itself serves as security for the lender. Amortization is simply the schedule showing how each monthly payment splits between paying interest to the bank and shrinking what you actually owe.",
+					"Understanding this matters because a home loan is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
+				],
+			},
 			{
 				heading: "How it works: where your mortgage payment goes each month",
 				body: [
@@ -764,6 +792,13 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		subtitle: "Why a paid-off house still costs hundreds a month—and why location changes PITI wildly.",
 		readMinutes: 3,
 		sections: [
+			{
+				heading: "What & why: property taxes and the ongoing costs of owning",
+				body: [
+					"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the real cost of owning a house beyond the loan itself.",
+					"Budgeting for these costs matters because a house payment is never just the loan—and property taxes, insurance, and upkeep never go away, even after the mortgage is paid off. Knowing the full monthly total keeps you from buying a home that stretches your budget too far.",
+				],
+			},
 			{
 				heading: "How it works: PITI + maintenance is the true cost of owning",
 				body: [

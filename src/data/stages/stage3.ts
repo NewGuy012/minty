@@ -21,6 +21,13 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: paycheck tax withholding and tax returns",
+				body: [
+					"Instead of asking workers for one giant tax bill every April, employers hold back an estimated slice of each paycheck and send it to the government throughout the year. Filing a tax return is simply your yearly check-in to settle up the exact amount you owed.",
+					"Understanding this matters so you don't treat a big refund like bonus cash—or get blindsided by an unexpected bill. Setting your withholding accurately keeps more of your own money in your pocket all year without owing a surprise lump sum in April.",
+				],
+			},
+			{
 				heading: "How it works: withholding vs. your actual April tax return",
 				body: [
 					"When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
@@ -207,6 +214,13 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
+				heading: "What & why: tax brackets and federal vs. state taxes",
+				body: [
+					"In the US, income taxes work in layers called brackets—meaning higher tax rates apply only to the top portion of your income, not every dollar you earned. On top of federal income tax, workers also pay payroll taxes for Social Security and Medicare, plus state income tax in most states.",
+					"Knowing how brackets work matters because a raise never makes you take home less money. It also helps you compare job offers in different states honestly, since where you live can change your take-home pay by thousands a year.",
+				],
+			},
+			{
 				heading: "How it works: tax brackets fill up like buckets",
 				body: [
 					"Crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
@@ -382,6 +396,13 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: tax deductions vs. tax credits",
+				body: [
+					"Tax deductions and tax credits are the two main ways the tax code lowers what you owe—but they work very differently. A deduction shrinks the portion of your income that gets taxed, while a credit shrinks your actual tax bill dollar for dollar.",
+					"Knowing the difference matters because two breaks with the exact same dollar label can have wildly different values. Spotting real credits—and knowing when the automatic standard deduction already beats itemizing—keeps you from overpaying or chasing bad tax tips.",
+				],
+			},
+			{
 				heading: "How it works: lowering taxable income vs. cutting the bill directly",
 				body: [
 					"Every filer starts with the 2026 [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top $16,100—and even then, each dollar saves only your marginal bracket rate (such as 22¢).",
@@ -529,6 +550,13 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		subtitle: "Where federal & payroll dollars actually go—and how the safety net cushions income shocks.",
 		readMinutes: 3,
 		sections: [
+			{
+				heading: "What & why: where your tax dollars go and public safety nets",
+				body: [
+					"Every payday, a share of your paycheck helps fund public services and safety-net programs—like retirement benefits, healthcare coverage, unemployment pay after a layoff, and tax credits for lower-wage workers.",
+					"Knowing what these programs are matters because you already pay into them every week. If you ever face a layoff or a lean income year, understanding what support exists can help you bridge the gap without draining retirement savings or taking on high-interest debt.",
+				],
+			},
 			{
 				heading: "How it works: the social safety net you fund every payday",
 				body: [

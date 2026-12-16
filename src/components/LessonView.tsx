@@ -99,32 +99,6 @@ function LessonArticle({
 				</p>
 			</header>
 
-			{primerResult ? (
-				<section className="lesson-glance" aria-labelledby="lesson-primer-heading">
-					<div className="glance-head">
-						<div>
-							<span className="glance-eyebrow">At a Glance</span>
-							<h2 id="lesson-primer-heading" className="glance-title">
-								{primerResult.verdictTitle}
-							</h2>
-						</div>
-						<a href="#scenario-lab" className="glance-jump">
-							Interactive Lab ↓
-						</a>
-					</div>
-					<div className="glance-metrics">
-						{primerResult.metrics.map((metric) => (
-							<div key={metric.label} className="glance-stat">
-								<span className="glance-stat-label">{metric.label}</span>
-								<strong className="glance-stat-value tnum">{metric.value}</strong>
-								{metric.hint ? <span className="glance-stat-hint">{metric.hint}</span> : null}
-							</div>
-						))}
-					</div>
-					<p className="glance-summary">{primerResult.verdictBody}</p>
-				</section>
-			) : null}
-
 			<div className="lesson-prose">
 				{lesson.sections.map((section) => (
 					<section key={section.heading} className="guide-section">
@@ -221,6 +195,32 @@ function LessonArticle({
 			) : null}
 
 			<hr className="md-rule" />
+
+			{primerResult ? (
+				<section className="lesson-glance" aria-labelledby="lesson-primer-heading">
+					<div className="glance-head">
+						<div>
+							<span className="glance-eyebrow">At a Glance</span>
+							<h2 id="lesson-primer-heading" className="glance-title">
+								{primerResult.verdictTitle}
+							</h2>
+						</div>
+						<a href="#scenario-lab" className="glance-jump">
+							Interactive Lab ↓
+						</a>
+					</div>
+					<div className="glance-metrics">
+						{primerResult.metrics.map((metric) => (
+							<div key={metric.label} className="glance-stat">
+								<span className="glance-stat-label">{metric.label}</span>
+								<strong className="glance-stat-value tnum">{metric.value}</strong>
+								{metric.hint ? <span className="glance-stat-hint">{metric.hint}</span> : null}
+							</div>
+						))}
+					</div>
+					<p className="glance-summary">{primerResult.verdictBody}</p>
+				</section>
+			) : null}
 
 			<ScenarioPlayer key={lesson.slug} scenario={lesson.scenario} />
 

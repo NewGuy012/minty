@@ -11,6 +11,13 @@ export const STAGE_6_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
+				heading: "What & why: cryptocurrency and high-risk bets",
+				body: [
+					"Cryptocurrency is digital money or a digital asset that runs on a shared network of computers—called a blockchain—rather than a bank or government. People buy coins like Bitcoin, Ethereum, or smaller tokens through apps and digital wallets, without FDIC bank protection or a way to reverse mistaken transfers.",
+					"Knowing what you're buying matters because crypto prices can double or plunge dramatically in a short time. Treating it as a high-risk side bet—never money you need for bills or core savings—lets you explore it safely or skip it altogether without risking your future.",
+				],
+			},
+			{
 				heading: "How it works: size high-volatility bets so crashes can't break your plan",
 				body: [
 					"Unlike productive businesses inside a broad [[Index Fund|index-fund]], speculative crypto tokens, meme stocks, and leveraged trades produce no earnings or cash flows—their price moves purely on buyer sentiment, causing extreme [[Volatility|volatility]].",
