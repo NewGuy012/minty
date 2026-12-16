@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
+import { NextDollarView } from "./components/NextDollarView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
 import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
@@ -19,6 +20,9 @@ export function safeDecodeHash(hash: string): string | null {
 export function parseRoute(pathname: string) {
 	if (pathname === "/glossary" || pathname === "/glossary/") {
 		return { view: "glossary" as const, slug: null };
+	}
+	if (pathname === "/next-dollar" || pathname === "/next-dollar/") {
+		return { view: "next-dollar" as const, slug: null };
 	}
 	const match = /^\/lesson\/([a-z0-9-]+)\/?$/.exec(pathname);
 	if (match?.[1]) {
@@ -121,6 +125,8 @@ export function App() {
 					/>
 				) : route.view === "glossary" ? (
 					<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
+				) : route.view === "next-dollar" ? (
+					<NextDollarView onNavigate={navigate} />
 				) : (
 					<RoadmapView
 						progress={progress}

@@ -7,7 +7,7 @@ import type { FontSize, ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 interface SiteHeaderProps {
-	activeNav: "home" | "roadmap" | "glossary" | "lesson";
+	activeNav: "home" | "roadmap" | "next-dollar" | "glossary" | "lesson";
 	continueLesson: Lesson | undefined;
 	completedCount: number;
 	totalLessons: number;
@@ -143,6 +143,13 @@ export function SiteHeader({
 							onNavigate={onNavigate}
 						>
 							Roadmap
+						</AppLink>
+						<AppLink
+							to="/next-dollar"
+							className={`nav-link${activeNav === "next-dollar" ? " is-active" : ""}`}
+							onNavigate={onNavigate}
+						>
+							Next Dollar
 						</AppLink>
 						<AppLink
 							to="/glossary"

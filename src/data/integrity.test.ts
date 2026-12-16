@@ -11,6 +11,7 @@ import {
 	STAGE_BY_ID,
 } from "./curriculum.ts";
 import { GLOSSARY_BY_ID, GLOSSARY_BY_LESSON, GLOSSARY_TERMS } from "./glossary.ts";
+import { NEXT_DOLLAR_STEPS } from "./nextDollar.ts";
 import type { ScenarioChartSpec, ScenarioInputs, ScenarioResult } from "./types.ts";
 
 function extractGlossaryIds(text: string): string[] {
@@ -213,5 +214,19 @@ describe("curriculum & scenario integrity", () => {
 			monthlyPay: 200,
 		});
 		expect(promoCliff.verdictTitle).toContain("back-interest");
+	});
+
+	test("all Next-Dollar priority steps have unique IDs and valid lesson links", () => {
+		expect(NEXT_DOLLAR_STEPS).toHaveLength(8);
+		const seen = new Set<string>();
+		for (const [idx, step] of NEXT_DOLLAR_STEPS.entries()) {
+			expect(step.number).toBe(idx + 1);
+			expect(seen.has(step.id)).toBe(false);
+			seen.add(step.id);
+			expect(step.lessonSlugs.length).toBeGreaterThanOrEqual(1);
+			for (const slug of step.lessonSlugs) {
+				expect(LESSON_BY_SLUG.has(slug)).toBe(true);
+			}
+		}
 	});
 });

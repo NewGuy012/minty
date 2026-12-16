@@ -78,7 +78,7 @@ export function RoadmapView({
 				<div className="hero-head">
 					<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />
 					<div>
-						<span className="glance-eyebrow">20 Real-World Decisions · 2026 US Rules</span>
+						<span className="glance-eyebrow">{CORE_LESSONS.length} Real-World Decisions · 2026 US Rules</span>
 						<h1 className="hero-title">Money decisions, played out before they cost you.</h1>
 					</div>
 				</div>
@@ -164,6 +164,16 @@ export function RoadmapView({
 						)}
 					</div>
 				</div>
+
+				<AppLink to="/next-dollar" className="next-dollar-teaser" onNavigate={onNavigate}>
+					<div>
+						<span className="glance-eyebrow">Money Order of Operations</span>
+						<strong className="next-dollar-teaser-title">
+							Not sure what to fund next? Check off your 8-step Next-Dollar Priority Ladder
+						</strong>
+					</div>
+					<span className="next-dollar-teaser-cta">Open Next Dollar →</span>
+				</AppLink>
 			</section>
 
 			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
@@ -262,7 +272,7 @@ export function RoadmapView({
 					{EXTRA_STAGE?.title ?? "Advanced & Extracurricular"}
 				</h2>
 				<p className="extra-sub">
-					Deep-dive topics you can explore in any order—tracked separately from the core 20-decision roadmap.
+					Deep-dive topics you can explore in any order—tracked separately from the core {CORE_LESSONS.length}-decision roadmap.
 				</p>
 
 				<div className="extra-list">

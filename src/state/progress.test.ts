@@ -3,6 +3,7 @@ import { parseRoute, safeDecodeHash } from "../App.tsx";
 import { parseRichText } from "../components/RichText.tsx";
 import { CORE_LESSONS } from "../data/curriculum.ts";
 import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
+import { parseNextDollarJson } from "./nextDollar.ts";
 import { parsePreferencesJson } from "./preferences.ts";
 import { getContinueLesson, parseProgressJson } from "./progress.ts";
 
@@ -104,6 +105,8 @@ describe("routing & scenario input trust boundaries", () => {
 	test("parseRoute and safeDecodeHash handle trailing slashes and malformed hashes safely", () => {
 		expect(parseRoute("/glossary")).toEqual({ view: "glossary", slug: null });
 		expect(parseRoute("/glossary/")).toEqual({ view: "glossary", slug: null });
+		expect(parseRoute("/next-dollar")).toEqual({ view: "next-dollar", slug: null });
+		expect(parseRoute("/next-dollar/")).toEqual({ view: "next-dollar", slug: null });
 		expect(parseRoute("/lesson/first-job-paycheck")).toEqual({
 			view: "lesson",
 			slug: "first-job-paycheck",
@@ -145,6 +148,32 @@ describe("routing & scenario input trust boundaries", () => {
 		expect(normalizeScenarioInputs(controls, { amount: "nan" })).toEqual({
 			amount: 100,
 			state: "co",
+		});
+	});
+
+	test("parseNextDollarJson validates step IDs, household lens, and monthly surplus bounds", () => {
+		expect(parseNextDollarJson(null)).toEqual({
+			completedStepIds: [],
+			household: "single",
+			monthlySurplus: 800,
+		});
+		expect(parseNextDollarJson("{bad")).toEqual({
+			completedStepIds: [],
+			household: "single",
+			monthlySurplus: 800,
+		});
+		expect(
+			parseNextDollarJson(
+				JSON.stringify({
+					completedStepIds: ["employer-match", "unknown-step", "checking-buffer", "employer-match"],
+					household: "couple",
+					monthlySurplus: 99_999,
+				}),
+			),
+		).toEqual({
+			completedStepIds: ["checking-buffer", "employer-match"],
+			household: "couple",
+			monthlySurplus: 5_000,
 		});
 	});
 });
