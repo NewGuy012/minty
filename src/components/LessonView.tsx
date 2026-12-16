@@ -12,7 +12,6 @@ import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
 import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
-import { ChartRenderer } from "./Charts.tsx";
 import { RichText } from "./RichText.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
@@ -112,7 +111,16 @@ function LessonArticle({
 							Interactive Lab ↓
 						</a>
 					</div>
-					<ChartRenderer spec={primerResult.chart} />
+					<div className="glance-metrics">
+						{primerResult.metrics.map((metric) => (
+							<div key={metric.label} className="glance-stat">
+								<span className="glance-stat-label">{metric.label}</span>
+								<strong className="glance-stat-value tnum">{metric.value}</strong>
+								{metric.hint ? <span className="glance-stat-hint">{metric.hint}</span> : null}
+							</div>
+						))}
+					</div>
+					<p className="glance-summary">{primerResult.verdictBody}</p>
 				</section>
 			) : null}
 
@@ -185,6 +193,31 @@ function LessonArticle({
 					))}
 				</div>
 			</section>
+
+			{lesson.stories && lesson.stories.length > 0 ? (
+				<section className="lesson-section-block" aria-labelledby="real-world-stories-title">
+					<h2 id="real-world-stories-title" className="md-h2">
+						In the Real World
+					</h2>
+					<div className="story-list">
+						{lesson.stories.map((story) => (
+							<article key={`${story.era}-${story.title}`} className="story-card">
+								<div className="story-head">
+									<span className="story-era-pill">{story.era}</span>
+									<h3 className="story-title">{story.title}</h3>
+								</div>
+								<p className="story-summary">
+									<RichText text={story.summary} onNavigate={onNavigate} />
+								</p>
+								<p className="story-takeaway">
+									<strong>Lesson Learned:</strong>{" "}
+									<RichText text={story.takeaway} onNavigate={onNavigate} />
+								</p>
+							</article>
+						))}
+					</div>
+				</section>
+			) : null}
 
 			<hr className="md-rule" />
 

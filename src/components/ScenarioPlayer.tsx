@@ -289,9 +289,13 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 								<thead>
 									<tr>
 										<th scope="col">Metric</th>
-										<th scope="col" className="tnum">Active Plan</th>
+										<th scope="col" className="tnum">
+											{result.comparisonColumns?.[0] ?? "Active Plan"}
+										</th>
 										{hasSecondary ? (
-											<th scope="col" className="tnum">Baseline</th>
+											<th scope="col" className="tnum">
+												{result.comparisonColumns?.[1] ?? "Baseline"}
+											</th>
 										) : null}
 									</tr>
 								</thead>
