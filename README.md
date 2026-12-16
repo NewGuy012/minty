@@ -5,6 +5,8 @@
 
   **Interactive personal finance learning app exploring 20 major money decisions from your first paycheck to buying a home.**
 
+  Live App: **[https://minty.juyoung-m-yoo.workers.dev/](https://minty.juyoung-m-yoo.workers.dev/)**
+
   ![Bun](https://img.shields.io/badge/Bun-1.4%2B-000000?style=flat-square&logo=bun&logoColor=white)
   ![React 19](https://img.shields.io/badge/React-19-0f766e?style=flat-square&logo=react&logoColor=white)
   ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-10b981?style=flat-square&logo=typescript&logoColor=white)

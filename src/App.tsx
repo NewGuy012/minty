@@ -58,13 +58,9 @@ export function App() {
 	useEffect(() => {
 		if (activeLesson) {
 			setLastVisited(activeLesson.slug);
-			document.title = `${activeLesson.title} — Minty`;
-		} else if (route.view === "glossary") {
-			document.title = "Glossary — Minty";
-		} else {
-			document.title = "Minty — Personal Finance Simulator";
 		}
-	}, [activeLesson, route.view, setLastVisited]);
+		document.title = "Minty";
+	}, [activeLesson, setLastVisited]);
 
 	const navigate = useCallback((nextPath: string) => {
 		const { pathname, hash } = splitPathAndHash(nextPath);
