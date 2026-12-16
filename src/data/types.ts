@@ -1,3 +1,5 @@
+import { clamp } from "../finance/math.ts";
+
 export type StageId =
 	| "stage-1"
 	| "stage-2"
@@ -40,7 +42,7 @@ export type ScenarioControl =
 			min: number;
 			max: number;
 			step: number;
-			unit?: "$" | "%" | "yrs" | "mo" | "pts";
+			unit?: "$" | "%" | "yrs" | "mo";
 	  }
 	| {
 			id: string;
@@ -54,6 +56,13 @@ export interface ScenarioChoice {
 	label: string;
 	summary: string;
 	defaults: ScenarioInputs;
+}
+
+export interface ChartAnnotation {
+	x: number;
+	y: number;
+	label: string;
+	color?: string;
 }
 
 export type ScenarioChartSpec =
@@ -74,6 +83,7 @@ export type ScenarioChartSpec =
 			subtitle?: string;
 			xLabel?: string;
 			yFormat: "$" | "%";
+			annotations?: ChartAnnotation[];
 			series: {
 				name: string;
 				color?: string;
@@ -105,6 +115,11 @@ export interface ScenarioResult {
 		highlight?: boolean;
 	}[];
 	chart: ScenarioChartSpec;
+	chartLabel?: string;
+	alternateChart?: {
+		label: string;
+		chart: ScenarioChartSpec;
+	};
 }
 
 export interface ScenarioSpec {
@@ -145,4 +160,26 @@ export function getNumInput(inputs: ScenarioInputs, key: string, fallback: numbe
 export function getStrInput(inputs: ScenarioInputs, key: string, fallback: string): string {
 	const raw = inputs[key];
 	return typeof raw === "string" ? raw : fallback;
+}
+
+/** Coerces and clamps scenario inputs against each control's declared bounds or options. */
+export function normalizeScenarioInputs(controls: ScenarioControl[], raw: ScenarioInputs): ScenarioInputs {
+	const normalized: ScenarioInputs = {};
+	for (const ctrl of controls) {
+		const value = raw[ctrl.id];
+		if (ctrl.kind === "range") {
+			const parsed =
+				typeof value === "number"
+					? value
+					: typeof value === "string" && value.trim() !== ""
+						? Number(value)
+						: ctrl.min;
+			normalized[ctrl.id] = clamp(Number.isFinite(parsed) ? parsed : ctrl.min, ctrl.min, ctrl.max);
+		} else {
+			const candidate = value !== undefined ? String(value) : "";
+			const valid = ctrl.options.some((opt) => opt.value === candidate);
+			normalized[ctrl.id] = valid ? candidate : (ctrl.options[0]?.value ?? "");
+		}
+	}
+	return normalized;
 }

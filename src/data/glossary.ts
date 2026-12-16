@@ -417,3 +417,13 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 export const GLOSSARY_BY_ID = new Map<string, GlossaryTerm>(
 	GLOSSARY_TERMS.map((item) => [item.id, item]),
 );
+
+export const GLOSSARY_BY_LESSON = new Map<string, GlossaryTerm[]>();
+for (const term of GLOSSARY_TERMS) {
+	const list = GLOSSARY_BY_LESSON.get(term.lessonSlug);
+	if (list) {
+		list.push(term);
+	} else {
+		GLOSSARY_BY_LESSON.set(term.lessonSlug, [term]);
+	}
+}

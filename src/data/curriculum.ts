@@ -62,3 +62,6 @@ export const LESSONS: Lesson[] = [
 
 export const STAGE_BY_ID = new Map<StageId, Stage>(STAGES.map((s) => [s.id, s]));
 export const LESSON_BY_SLUG = new Map<string, Lesson>(LESSONS.map((l) => [l.slug, l]));
+export const LESSONS_BY_STAGE = new Map<StageId, Lesson[]>(
+	STAGES.map((s) => [s.id, LESSONS.filter((l) => l.stageId === s.id)]),
+);
