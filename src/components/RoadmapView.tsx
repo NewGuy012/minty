@@ -192,7 +192,7 @@ export function RoadmapView({
 								className="btn-primary"
 								onNavigate={onNavigate}
 							>
-								Continue #{nextLesson.number}: {nextLesson.title}
+								Continue
 							</AppLink>
 						</div>
 					) : null}
