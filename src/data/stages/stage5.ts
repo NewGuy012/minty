@@ -306,13 +306,13 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					id: "stay-4yr",
 					label: "Move After 4 Years (Short Stay)",
 					summary: "Transaction fees & early mortgage interest dominate.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_100, years: 4 },
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 4 },
 				},
 				{
 					id: "stay-12yr",
 					label: "Stay 12 Years (Long-Term Settled)",
 					summary: "Rent inflates while fixed mortgage P&I stays flat and equity compounds.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_100, years: 12 },
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 12 },
 				},
 			],
 			controls: [
@@ -326,7 +326,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 220_000, 750_000);
 				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 25);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
-				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_100), 1_200, 4_500);
+				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, 4_500);
 				const years = clamp(getNumInput(inputs, "years", 4), 2, 20);
 
 				const sim = calcRentVsBuy({
