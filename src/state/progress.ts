@@ -10,12 +10,11 @@ export interface ProgressState {
 
 const EMPTY_PROGRESS: ProgressState = { completedSlugs: [], lastSlug: null };
 
-function loadProgress(): ProgressState {
+export function parseProgressJson(raw: string | null): ProgressState {
 	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
 		if (!raw) return EMPTY_PROGRESS;
 		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object") return EMPTY_PROGRESS;
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return EMPTY_PROGRESS;
 
 		const record = parsed as Record<string, unknown>;
 		const rawList = Array.isArray(record.completedSlugs) ? record.completedSlugs : [];
@@ -28,6 +27,14 @@ function loadProgress(): ProgressState {
 				: null;
 
 		return { completedSlugs: validSlugs, lastSlug };
+	} catch {
+		return EMPTY_PROGRESS;
+	}
+}
+
+function loadProgress(): ProgressState {
+	try {
+		return parseProgressJson(window.localStorage.getItem(STORAGE_KEY));
 	} catch {
 		return EMPTY_PROGRESS;
 	}
