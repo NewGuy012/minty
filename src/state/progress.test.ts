@@ -137,6 +137,8 @@ describe("routing & scenario input trust boundaries", () => {
 		expect(parseRoute("/glossary/")).toEqual({ view: "glossary", slug: null });
 		expect(parseRoute("/next-dollar")).toEqual({ view: "next-dollar", slug: null });
 		expect(parseRoute("/next-dollar/")).toEqual({ view: "next-dollar", slug: null });
+		expect(parseRoute("/checkup")).toEqual({ view: "checkup", slug: null });
+		expect(parseRoute("/checkup/")).toEqual({ view: "checkup", slug: null });
 		expect(parseRoute("/lesson/first-job-paycheck")).toEqual({
 			view: "lesson",
 			slug: "first-job-paycheck",

@@ -805,8 +805,8 @@ export function evaluateCheckup(
 		});
 	}
 
-	if (candidates.length < 3) {
-		pushCandidate({
+	const fallbackSuggestions: CheckupSuggestion[] = [
+		{
 			id: "check-fire-fees",
 			category: "planning",
 			title: "Audit Index Fund Fees & Model Your Savings-Rate Timeline",
@@ -818,7 +818,37 @@ export function evaluateCheckup(
 			priority: 55,
 			annualUpside: 500,
 			monthlyCashLift: roundTo50(monthlyIncome * 0.03),
-		});
+		},
+		{
+			id: "guard-lifestyle-creep",
+			category: "spending",
+			title: "Automate Raise Splits to Guard Against Future Lifestyle Creep",
+			impactBadge: "Lock in your margin",
+			why: "Even healthy budgets drift upward over time unless raises and bonuses are routed automatically before hitting checking.",
+			nextMove: "Pre-commit 50%–75% of your next raise directly into savings or investments on payday.",
+			lessonSlugs: ["budgeting-lifestyle-creep", "simple-vs-compound-interest"],
+			priority: 50,
+			annualUpside: roundTo50(monthlyIncome * 0.025) * 12,
+			monthlyCashLift: roundTo50(monthlyIncome * 0.025),
+		},
+		{
+			id: "verify-tax-strategy",
+			category: "planning",
+			title: `Verify ${year} W-2 Withholding & Marginal Tax Opportunities`,
+			impactBadge: "Tax efficiency check",
+			why: "Big tax refunds are interest-free loans to the IRS, while small pre-tax or credit tweaks keep more of every paycheck working year-round.",
+			nextMove: "Check your last paystub withholding against your marginal bracket and confirm eligible credits or pre-tax accounts.",
+			lessonSlugs: ["w2-withholding-tax-returns", "tax-brackets-and-states", "deductions-vs-credits"],
+			priority: 45,
+			annualUpside: 300,
+			monthlyCashLift: 0,
+		},
+	];
+	for (const fallback of fallbackSuggestions) {
+		if (candidates.length >= 3) break;
+		if (!candidates.some((c) => c.id === fallback.id)) {
+			candidates.push(fallback);
+		}
 	}
 
 	candidates.sort((a, b) => b.priority - a.priority);

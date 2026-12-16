@@ -4,7 +4,7 @@ Minty is a static, client-side personal finance learning web application built w
 
 ## Design Principles
 
-- **Static SPA, zero backend:** All content, 2026 & 2027 US tax/IRS benchmarks, and interactive calculations run locally in the browser; user state persists exclusively in `localStorage`.
+- **Static SPA, zero backend:** All content, 2026 & 2027 US tax/IRS benchmarks, and interactive calculations run locally in the browser; user learning/preference state persists in `localStorage`, while the `/checkup` diagnostic runs strictly in ephemeral React component memory with zero persistence.
 - **Data-driven curriculum:** Lessons, scenarios, myths, FAQs, real-world case studies, glossary terms, and the Next-Dollar ladder are authored as strongly typed TypeScript modules and indexed in memory via `Map` lookups.
 - **Pure calculation core:** Financial math (`src/finance/math.ts`) and 2026/2027 regulatory constants (`src/finance/benchmarks.ts`) are pure functions completely decoupled from React components.
 - **Declarative UI specifications:** Scenario evaluators return structured `ScenarioResult` objects—including declarative `ScenarioChartSpec` payloads—that `ScenarioPlayer` and `ChartRenderer` render without embedding math inside UI components.
@@ -32,6 +32,7 @@ flowchart TB
         Roadmap["RoadmapView (/)"]
         Lesson["LessonView (/lesson/:slug)"]
         NextDollar["NextDollarView (/next-dollar)"]
+        Checkup["CheckupView (/checkup · Zero Storage)"]
         Glossary["GlossaryView (/glossary)"]
     end
 
@@ -57,11 +58,13 @@ flowchart TB
     App --> Roadmap
     App --> Lesson
     App --> NextDollar
+    App --> Checkup
     App --> Glossary
 
     Lesson --> Player
     Lesson --> RichText
     Player --> Charts
+    Checkup --> Charts
     Header --> Link
     Roadmap --> Link
     Lesson --> Link
@@ -85,7 +88,7 @@ flowchart TB
 Minty uses a custom History API router in `src/App.tsx` instead of a third-party routing library.
 
 - **Server-side SPA fallback:** Both Cloudflare (`wrangler.json` with `"not_found_handling": "single-page-application"`) and `scripts/serve.ts` serve `index.html` for non-asset routes so deep links work on reload.
-- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of four views, validating `/lesson/:slug` against `LESSON_BY_SLUG` and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding.
+- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of five views, validating `/lesson/:slug` against `LESSON_BY_SLUG` and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding.
 - **Link interception:** `AppLink` (`src/components/AppLink.tsx`) renders standard `<a href>` tags and only intercepts unmodified primary-button clicks (`pushState` + React state update), preserving Cmd/Ctrl-click, middle-click, and URL previews.
 - **Browser history sync:** `App` listens to `popstate` and `hashchange` to stay synchronized with browser back/forward navigation and fragment links.
 
@@ -97,7 +100,8 @@ flowchart LR
     Parse -->|"Home, /#timeline, /#extracurricular, or fallback"| V1["RoadmapView"]
     Parse -->|"/lesson/:slug (in LESSON_BY_SLUG)"| V2["LessonView"]
     Parse -->|"/next-dollar"| V3["NextDollarView"]
-    Parse -->|"/glossary (#termId)"| V4["GlossaryView"]
+    Parse -->|"/checkup"| V4["CheckupView (In-Memory Only)"]
+    Parse -->|"/glossary (#termId)"| V5["GlossaryView"]
 ```
 
 ---
@@ -207,6 +211,7 @@ erDiagram
 | **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 6 deep-dive lessons (`EXTRA_LESSONS`: HSA, capital gains, RSUs, marriage taxes, childcare/529, FIRE), tracked independently of core progress. |
 | **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
 | **Next-Dollar Ladder** | `src/data/nextDollar.ts`, `src/components/NextDollarView.tsx` | 8-step Money Order of Operations with Single vs. Newlywed/Couple tips, lesson deep links, and live monthly surplus allocation. |
+| **Financial Checkup** | `src/data/checkup.ts`, `src/components/CheckupView.tsx` | Ephemeral 9-step preset-range checkup (zero storage) evaluating cash flow, emergency runway, debt, and 401(k) match into a 5-pillar Bento dashboard with charts and ranked action cards. |
 | **Global Search** | `src/components/SiteHeader.tsx` | In-memory case-insensitive filtering across all 28 lessons (title, subtitle, tag, stage) and 97 glossary terms, returning up to 6 lessons and 4 terms instantaneously. |
 
 ---
@@ -258,6 +263,7 @@ flowchart LR
 - **Progress (`minty_progress_v1`):** Stores `completedSlugs` (marked when answering a lesson's Quick Check correctly or clicking the Next/Finish footer action) and `lastSlug` (updated on lesson visit). `getContinueLesson()` resumes an uncompleted core `lastSlug` or advances to the next uncompleted core lesson, skipping optional Stage 7 lessons.
 - **Next-Dollar (`minty_next_dollar_v1`):** Persists checked step IDs (canonicalized to ladder order), household lens (`single` | `couple`), and `monthlySurplus` (`$100`–`$5,000`).
 - **Preferences (`minty_preferences_v1`):** Persists optional `theme` override (`light` | `dark` | `null` for OS `prefers-color-scheme`), `fontSize` (`sm` | `md` | `lg`), `taxYear` (`2026` | `2027` | `null` for calendar-year default, auto-switching to `2027` starting Jan 1, 2027), and `defaultState` (`ca` | `tx` | `fl` | `co` | `il` | `ny`, defaulting to `ca`), synced to `document.documentElement.dataset`, `TaxYearContext`, and `DefaultStateContext`. `src/styles.css` uses native CSS `color-scheme` and `light-dark()` custom properties to switch light/dark themes without runtime style recomputation.
+- **Checkup (`CheckupView`):** Strictly ephemeral in-memory `useState` only—never reads or writes `localStorage`, `sessionStorage`, cookies, or URL params; answers clear on refresh, navigation away, or **Clear & Start Over**.
 
 ---
 
@@ -282,6 +288,7 @@ minty/
     │   ├── ScenarioPlayer.tsx  # Decision tabs, range/numeric & select controls, verdict, metrics, comparison table
     │   ├── Charts.tsx          # 7 custom interactive/accessible SVG charts + scrub hook
     │   ├── NextDollarView.tsx  # Interactive 8-step priority ladder & allocation bar
+    │   ├── CheckupView.tsx     # Ephemeral 9-step preset wizard & Bento dashboard (zero storage)
     │   ├── GlossaryView.tsx    # Searchable, stage-filterable glossary table with hash highlight
     │   ├── RichText.tsx        # [[term-id]] / [[Display|term-id]] parser & inline popover
     │   └── stageIcons.tsx      # Inline SVG icons per stage
@@ -290,6 +297,8 @@ minty/
     │   ├── curriculum.ts       # Stage definitions, core/extra splits, Map indexes
     │   ├── glossary.ts         # 97 terms + ID/lesson Map indexes
     │   ├── nextDollar.ts       # 8-step ladder metadata
+    │   ├── checkup.ts          # Guided checkup ranges & pure dashboard evaluator
+    │   ├── checkup.test.ts     # Checkup range scaling, scoring, chart & zero-storage tests
     │   ├── stages/stage1..7.ts # 28 lessons and their ScenarioSpec evaluators
     │   └── integrity.test.ts   # Cross-reference & extreme-input fuzz tests
     ├── finance/
@@ -313,7 +322,7 @@ All tooling runs natively through **Bun** (`package.json`), with Cloudflare Wran
 flowchart LR
     Src["src/ + index.html"] --> TC["bun run typecheck (strict TS)"]
     TC --> Lint["bun run lint (--max-warnings=0)"]
-    Lint --> Test["bun test (3 suites)"]
+    Lint --> Test["bun test (4 suites)"]
     Test --> Build["bun build index.html -> dist/client/"]
     Build --> DryRun["wrangler deploy --dry-run"]
     DryRun --> Deploy["bun run deploy -> Cloudflare Workers Static Assets"]
@@ -325,4 +334,5 @@ flowchart LR
 - **Test Coverage (`bun test`):**
   - `src/finance/math.test.ts` verifies 2026 & 2027 tax brackets, FICA caps, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
   - `src/data/integrity.test.ts` guarantees structural integrity across all 7 stages, 28 lessons, 97 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps for both 2026 and 2027, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free outputs.
+  - `src/data/checkup.test.ts` verifies income-scaled ranges, finite dashboard metrics/charts across all benchmark years, valid lesson slug references, and strict zero-storage compliance.
   - `src/state/progress.test.ts` validates defensive JSON parsing, route/hash decoding, `RichText` tokenization, and scenario input normalization.
