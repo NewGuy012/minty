@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "../data/curriculum.ts";
 import type { Lesson } from "../data/types.ts";
+import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_progress_v1";
 
@@ -12,33 +13,19 @@ export interface ProgressState {
 const EMPTY_PROGRESS: ProgressState = { completedSlugs: [], lastSlug: null };
 
 export function parseProgressJson(raw: string | null): ProgressState {
-	try {
-		if (!raw) return EMPTY_PROGRESS;
-		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return EMPTY_PROGRESS;
+	const record = parseJsonRecord(raw);
+	if (!record) return EMPTY_PROGRESS;
 
-		const record = parsed as Record<string, unknown>;
-		const rawList = Array.isArray(record.completedSlugs) ? record.completedSlugs : [];
-		const validSlugs = Array.from(
-			new Set(rawList.filter((s): s is string => typeof s === "string" && LESSON_BY_SLUG.has(s))),
-		);
-		const lastSlug =
-			typeof record.lastSlug === "string" && LESSON_BY_SLUG.has(record.lastSlug)
-				? record.lastSlug
-				: null;
+	const rawList = Array.isArray(record.completedSlugs) ? record.completedSlugs : [];
+	const validSlugs = Array.from(
+		new Set(rawList.filter((s): s is string => typeof s === "string" && LESSON_BY_SLUG.has(s))),
+	);
+	const lastSlug =
+		typeof record.lastSlug === "string" && LESSON_BY_SLUG.has(record.lastSlug)
+			? record.lastSlug
+			: null;
 
-		return { completedSlugs: validSlugs, lastSlug };
-	} catch {
-		return EMPTY_PROGRESS;
-	}
-}
-
-function loadProgress(): ProgressState {
-	try {
-		return parseProgressJson(window.localStorage.getItem(STORAGE_KEY));
-	} catch {
-		return EMPTY_PROGRESS;
-	}
+	return { completedSlugs: validSlugs, lastSlug };
 }
 
 export function getContinueLesson(
@@ -53,14 +40,12 @@ export function getContinueLesson(
 }
 
 export function useProgress() {
-	const [progress, setProgress] = useState<ProgressState>(loadProgress);
+	const [progress, setProgress] = useState<ProgressState>(() =>
+		readStorage(STORAGE_KEY, parseProgressJson, EMPTY_PROGRESS),
+	);
 
 	useEffect(() => {
-		try {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-		} catch {
-			// Ignore storage quota or private-mode restrictions.
-		}
+		writeStorage(STORAGE_KEY, progress);
 	}, [progress]);
 
 	const markCompleted = useCallback((slug: string) => {

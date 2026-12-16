@@ -233,7 +233,7 @@ export function CheckupView() {
 
 						<div className="dash-kpi-grid">
 							{evaluation.kpis.map((kpi) => (
-								<div key={kpi.label} className={`dash-kpi-card tone-${kpi.tone}`}>
+								<div key={kpi.label} className="dash-kpi-card">
 									<div className="dash-kpi-top">
 										<span className={`dash-kpi-dot tone-${kpi.tone}`} aria-hidden="true" />
 										<span className="dash-kpi-label">{kpi.label}</span>
@@ -246,16 +246,14 @@ export function CheckupView() {
 					</div>
 				</section>
 
-				<section className="dash-panel dash-scorecard" aria-labelledby="scorecard-heading">
-					<div className="dash-panel-head">
-						<div>
-							<h2 id="scorecard-heading" className="dash-section-title">
-								5-Pillar Financial Health Scorecard
-							</h2>
-							<p className="dash-panel-sub">
-								Each pillar carries 20 points toward your 100-point snapshot score.
-							</p>
-						</div>
+				<section className="dash-panel" aria-labelledby="scorecard-heading">
+					<div>
+						<h2 id="scorecard-heading" className="dash-section-title">
+							5-Pillar Financial Health Scorecard
+						</h2>
+						<p className="dash-panel-sub">
+							Each pillar carries 20 points toward your 100-point snapshot score.
+						</p>
 					</div>
 
 					<div className="dash-pillar-grid">
@@ -539,7 +537,7 @@ export function CheckupView() {
 
 						<button
 							type="button"
-							className="btn-primary checkup-continue-btn"
+							className="btn-primary"
 							disabled={!isStepValid}
 							onClick={handleContinue}
 						>

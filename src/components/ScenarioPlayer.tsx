@@ -187,7 +187,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 
 	return (
 		<section id="scenario-lab" className="scenario-lab" aria-labelledby="scenario-heading">
-			<div className="scenario-top">
+			<div>
 				<span className="lab-eyebrow">Interactive Decision Lab</span>
 				<h2 id="scenario-heading" className="md-h2 scenario-prompt">
 					{scenario.prompt}

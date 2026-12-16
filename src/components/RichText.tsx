@@ -125,7 +125,7 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 					style={shiftX !== 0 ? { transform: `translateX(${shiftX}px)` } : undefined}
 				>
 					<span className="term-popover-title">{term.term}</span>
-					<span className="term-popover-body">{term.short}</span>
+					<span>{term.short}</span>
 					<span className="term-popover-example">Example: {term.example}</span>
 					<AppLink
 						to={`/glossary#${term.id}`}

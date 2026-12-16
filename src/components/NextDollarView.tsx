@@ -103,17 +103,15 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 			</section>
 
 			<section className="next-dollar-plan" aria-live="polite" aria-labelledby="next-dollar-plan-title">
-				<div className="next-dollar-plan-head">
-					<div>
-						<span className="glance-eyebrow">
-							{activeStep ? `Step ${activeStep.number} of 8 · Current Focus` : "All 8 Foundation Rungs Complete"}
-						</span>
-						<h2 id="next-dollar-plan-title" className="next-dollar-plan-title">
-							{activeStep
-								? `Next ${fmtUSD(state.monthlySurplus)}/mo Plan -> ${activeStep.title}`
-								: `Full ${fmtUSD(state.monthlySurplus)}/mo Surplus -> Wealth Acceleration`}
-						</h2>
-					</div>
+				<div>
+					<span className="glance-eyebrow">
+						{activeStep ? `Step ${activeStep.number} of 8 · Current Focus` : "All 8 Foundation Rungs Complete"}
+					</span>
+					<h2 id="next-dollar-plan-title" className="next-dollar-plan-title">
+						{activeStep
+							? `Next ${fmtUSD(state.monthlySurplus)}/mo Plan -> ${activeStep.title}`
+							: `Full ${fmtUSD(state.monthlySurplus)}/mo Surplus -> Wealth Acceleration`}
+					</h2>
 				</div>
 
 				<div className="alloc-bar" role="img" aria-label="Monthly surplus allocation bar">
@@ -167,7 +165,7 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 										className={`ladder-check${isDone ? " is-done" : ""}`}
 										onClick={() => toggleStep(step.id)}
 									>
-										<span className="ladder-check-mark tnum">{isDone ? "✓" : step.number}</span>
+										<span className="tnum">{isDone ? "✓" : step.number}</span>
 									</button>
 
 									<div className="ladder-card-title-wrap">

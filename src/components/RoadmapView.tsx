@@ -77,7 +77,7 @@ export function RoadmapView({
 	);
 
 	return (
-		<div className="roadmap-page">
+		<div>
 			<section className="hero-section">
 				<div className="hero-head">
 					<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />

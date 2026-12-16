@@ -46,7 +46,7 @@ export function GlossaryView({
 	}, [glossary.terms, normalized, stageFilter]);
 
 	return (
-		<div className="glossary-page">
+		<div>
 			<header className="glossary-header">
 				<span className="pill pill-mint">{glossary.terms.length} Plain-English Terms · {taxYear} Rules</span>
 				<h1>Personal Finance Glossary</h1>
@@ -119,7 +119,7 @@ export function GlossaryView({
 												{stage?.optional ? "Extra" : `Stage ${stage?.number}`}
 											</span>
 										</td>
-										<td className="glossary-cell-def">
+										<td>
 											<p className="glossary-short">{term.short}</p>
 											<p className="glossary-example">
 												<strong>Example:</strong> {term.example}

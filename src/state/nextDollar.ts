@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { NEXT_DOLLAR_STEP_IDS, NEXT_DOLLAR_STEPS } from "../data/nextDollar.ts";
 import { clamp } from "../finance/math.ts";
+import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_next_dollar_v1";
 
@@ -19,44 +20,31 @@ const DEFAULT_NEXT_DOLLAR: NextDollarState = {
 };
 
 export function parseNextDollarJson(raw: string | null): NextDollarState {
-	try {
-		if (!raw) return DEFAULT_NEXT_DOLLAR;
-		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return DEFAULT_NEXT_DOLLAR;
+	const record = parseJsonRecord(raw);
+	if (!record) return DEFAULT_NEXT_DOLLAR;
 
-		const record = parsed as Record<string, unknown>;
-		const rawIds = Array.isArray(record.completedStepIds) ? record.completedStepIds : [];
-		const validIds = Array.from(
-			new Set(rawIds.filter((id): id is string => typeof id === "string" && NEXT_DOLLAR_STEP_IDS.has(id))),
-		);
-		const orderedIds = NEXT_DOLLAR_STEPS.filter((s) => validIds.includes(s.id)).map((s) => s.id);
-		const household: HouseholdMode = record.household === "couple" ? "couple" : "single";
-		const rawSurplus = typeof record.monthlySurplus === "number" ? record.monthlySurplus : DEFAULT_NEXT_DOLLAR.monthlySurplus;
-		const monthlySurplus = Math.round(clamp(rawSurplus, 100, 5_000));
+	const rawIds = Array.isArray(record.completedStepIds) ? record.completedStepIds : [];
+	const validSet = new Set(
+		rawIds.filter((id): id is string => typeof id === "string" && NEXT_DOLLAR_STEP_IDS.has(id)),
+	);
+	const orderedIds = NEXT_DOLLAR_STEPS.filter((s) => validSet.has(s.id)).map((s) => s.id);
+	const household: HouseholdMode = record.household === "couple" ? "couple" : "single";
+	const rawSurplus =
+		typeof record.monthlySurplus === "number"
+			? record.monthlySurplus
+			: DEFAULT_NEXT_DOLLAR.monthlySurplus;
+	const monthlySurplus = Math.round(clamp(rawSurplus, 100, 5_000));
 
-		return { completedStepIds: orderedIds, household, monthlySurplus };
-	} catch {
-		return DEFAULT_NEXT_DOLLAR;
-	}
-}
-
-function loadNextDollar(): NextDollarState {
-	try {
-		return parseNextDollarJson(window.localStorage.getItem(STORAGE_KEY));
-	} catch {
-		return DEFAULT_NEXT_DOLLAR;
-	}
+	return { completedStepIds: orderedIds, household, monthlySurplus };
 }
 
 export function useNextDollar() {
-	const [state, setState] = useState<NextDollarState>(loadNextDollar);
+	const [state, setState] = useState<NextDollarState>(() =>
+		readStorage(STORAGE_KEY, parseNextDollarJson, DEFAULT_NEXT_DOLLAR),
+	);
 
 	useEffect(() => {
-		try {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-		} catch {
-			// Ignore storage quota or private-mode restrictions.
-		}
+		writeStorage(STORAGE_KEY, state);
 	}, [state]);
 
 	const toggleStep = useCallback((stepId: string) => {

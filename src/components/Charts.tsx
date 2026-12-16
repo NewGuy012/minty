@@ -1,8 +1,52 @@
-import { useId, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
 import type { ScenarioChartSpec } from "../data/types.ts";
 import { clamp, fmtCompact, fmtPct, fmtUSD } from "../finance/math.ts";
 
 const PALETTE = ["#0f766e", "#10b981", "#0284c7", "#d97706", "#64748b", "#dc2626"];
+const Y_TICKS = [0, 0.25, 0.5, 0.75, 1] as const;
+
+function interactiveHandlers(idx: number, setActiveIdx: Dispatch<SetStateAction<number | null>>) {
+	return {
+		onMouseEnter: () => setActiveIdx(idx),
+		onMouseLeave: () => setActiveIdx(null),
+		onFocus: () => setActiveIdx(idx),
+		onBlur: () => setActiveIdx(null),
+		onClick: () => setActiveIdx((prev) => (prev === idx ? null : idx)),
+	};
+}
+
+function ChartYGrid({
+	min,
+	range,
+	mapY,
+	x1,
+	x2,
+	formatLabel,
+}: {
+	min: number;
+	range: number;
+	mapY: (v: number) => number;
+	x1: number;
+	x2: number;
+	formatLabel: (v: number) => string;
+}) {
+	return (
+		<>
+			{Y_TICKS.map((t) => {
+				const val = min + range * t;
+				const y = mapY(val);
+				return (
+					<g key={t}>
+						<line x1={x1} x2={x2} y1={y} y2={y} className="chart-grid" />
+						<text x={x1 - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
+							{formatLabel(val)}
+						</text>
+					</g>
+				);
+			})}
+		</>
+	);
+}
 
 function formatMetric(value: number, unit: "$" | "%" | "mo" | "yrs"): string {
 	if (unit === "$") return fmtUSD(value);
@@ -157,7 +201,6 @@ function BarChart({ spec }: { spec: BarSpec }) {
 
 	const groupCount = Math.max(1, spec.items.length);
 	const slotW = innerW / groupCount;
-	const ticks = [0, 0.25, 0.5, 0.75, 1];
 
 	const legendItems = new Map<string, string>();
 	for (const item of spec.items) {
@@ -220,18 +263,14 @@ function BarChart({ spec }: { spec: BarSpec }) {
 						.join("; ")}
 				</desc>
 
-				{ticks.map((t) => {
-					const val = minVal + valRange * t;
-					const y = mapY(val);
-					return (
-						<g key={t}>
-							<line x1={pad.left} x2={width - pad.right} y1={y} y2={y} className="chart-grid" />
-							<text x={pad.left - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
-								{formatAxis(val, spec.unit)}
-							</text>
-						</g>
-					);
-				})}
+				<ChartYGrid
+					min={minVal}
+					range={valRange}
+					mapY={mapY}
+					x1={pad.left}
+					x2={width - pad.right}
+					formatLabel={(val) => formatAxis(val, spec.unit)}
+				/>
 
 				{minVal < 0 ? (
 					<line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} className="chart-zero-line" />
@@ -255,11 +294,7 @@ function BarChart({ spec }: { spec: BarSpec }) {
 							key={item.label}
 							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							onMouseEnter={() => setActiveIdx(idx)}
-							onMouseLeave={() => setActiveIdx(null)}
-							onFocus={() => setActiveIdx(idx)}
-							onBlur={() => setActiveIdx(null)}
-							onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+							{...interactiveHandlers(idx, setActiveIdx)}
 						>
 							<rect
 								x={pad.left + slotW * idx}
@@ -371,7 +406,6 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const mapY = (y: number) => pad.top + innerH - ((y - yMinRaw) / yRange) * innerH;
 	const formatLineVal = (y: number) => (spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100));
 
-	const yTicks = [0, 0.25, 0.5, 0.75, 1];
 	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const primarySeries = spec.series[0];
@@ -464,18 +498,14 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					</linearGradient>
 				</defs>
 
-				{yTicks.map((t) => {
-					const val = yMinRaw + yRange * t;
-					const y = mapY(val);
-					return (
-						<g key={t}>
-							<line x1={pad.left} x2={width - pad.right} y1={y} y2={y} className="chart-grid" />
-							<text x={pad.left - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
-								{spec.yFormat === "$" ? fmtCompact(val) : `${Math.round(val)}%`}
-							</text>
-						</g>
-					);
-				})}
+				<ChartYGrid
+					min={yMinRaw}
+					range={yRange}
+					mapY={mapY}
+					x1={pad.left}
+					x2={width - pad.right}
+					formatLabel={(val) => (spec.yFormat === "$" ? fmtCompact(val) : `${Math.round(val)}%`)}
+				/>
 
 				{yMinRaw < 0 ? (
 					<line x1={pad.left} x2={width - pad.right} y1={mapY(0)} y2={mapY(0)} className="chart-zero-line" />
@@ -513,7 +543,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					const pillX = clamp(ax - pillW / 2, pad.left + 2, width - pad.right - pillW - 2);
 					const pillY = ay - pillH - 10 >= 4 ? ay - pillH - 10 : ay + 10;
 					return (
-						<g key={`${ann.x}-${ann.label}`} className="chart-annotation">
+						<g key={`${ann.x}-${ann.label}`}>
 							<circle cx={ax} cy={ay} r={8} fill="none" stroke={aColor} strokeWidth={2} opacity={0.35} />
 							<circle cx={ax} cy={ay} r={4.5} fill={aColor} className="chart-dot-ring" strokeWidth={2} />
 							<rect x={pillX} y={pillY} width={pillW} height={pillH} rx={6} fill={aColor} />
@@ -645,17 +675,13 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 							key={seg.label}
 							className={`breakdown-row${activeIdx === idx ? " is-active" : ""}`}
 							tabIndex={0}
-							onMouseEnter={() => setActiveIdx(idx)}
-							onMouseLeave={() => setActiveIdx(null)}
-							onFocus={() => setActiveIdx(idx)}
-							onBlur={() => setActiveIdx(null)}
-							onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+							{...interactiveHandlers(idx, setActiveIdx)}
 						>
 							<span className="breakdown-label">
 								<span className="legend-dot" style={{ backgroundColor: seg.color }} />
 								{seg.label}
 							</span>
-							<span className="breakdown-val tnum">
+							<span className="tnum">
 								{spec.unit === "$" ? fmtUSD(seg.safeVal) : `${seg.pct.toFixed(0)}%`}
 								{spec.unit === "$" ? <span className="breakdown-pct"> ({seg.pct.toFixed(0)}%)</span> : null}
 							</span>
@@ -712,7 +738,6 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 	const stepCount = Math.max(1, boxes.length);
 	const slotW = innerW / stepCount;
 	const barW = Math.min(54, slotW * 0.62);
-	const ticks = [0, 0.25, 0.5, 0.75, 1];
 	const inspected = boxes[activeIdx !== null && activeIdx < boxes.length ? activeIdx : 0];
 
 	return (
@@ -742,18 +767,14 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 					{boxes.map((b) => `${b.label}: ${fmtUSD(b.value)}`).join("; ")}
 				</desc>
 
-				{ticks.map((t) => {
-					const val = minVal + range * t;
-					const y = mapY(val);
-					return (
-						<g key={t}>
-							<line x1={pad.left} x2={width - pad.right} y1={y} y2={y} className="chart-grid" />
-							<text x={pad.left - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
-								{fmtCompact(val)}
-							</text>
-						</g>
-					);
-				})}
+				<ChartYGrid
+					min={minVal}
+					range={range}
+					mapY={mapY}
+					x1={pad.left}
+					x2={width - pad.right}
+					formatLabel={fmtCompact}
+				/>
 
 				{minVal < 0 ? (
 					<line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} className="chart-zero-line" />
@@ -778,11 +799,7 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 							key={`${box.label}-${idx}`}
 							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							onMouseEnter={() => setActiveIdx(idx)}
-							onMouseLeave={() => setActiveIdx(null)}
-							onFocus={() => setActiveIdx(idx)}
-							onBlur={() => setActiveIdx(null)}
-							onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+							{...interactiveHandlers(idx, setActiveIdx)}
 						>
 							<rect x={pad.left + slotW * idx} y={pad.top} width={slotW} height={innerH} fill="transparent" />
 							{next ? (
@@ -975,7 +992,6 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 	const yMax = yMaxRaw * 1.15;
 	const mapX = (x: number) => pad.left + ((x - xMin) / xRange) * innerW;
 	const mapY = (y: number) => pad.top + innerH - (y / yMax) * innerH;
-	const yTicks = [0, 0.25, 0.5, 0.75, 1];
 	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const activeIdxInUnique = Math.max(0, uniqueXs.indexOf(activeX));
@@ -1017,18 +1033,14 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 			>
 				<desc>{valueSummary}</desc>
 
-				{yTicks.map((t) => {
-					const val = yMax * t;
-					const y = mapY(val);
-					return (
-						<g key={t}>
-							<line x1={pad.left} x2={width - pad.right} y1={y} y2={y} className="chart-grid" />
-							<text x={pad.left - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
-								{fmtCompact(val)}
-							</text>
-						</g>
-					);
-				})}
+				<ChartYGrid
+					min={0}
+					range={yMax}
+					mapY={mapY}
+					x1={pad.left}
+					x2={width - pad.right}
+					formatLabel={fmtCompact}
+				/>
 
 				{xTicks.map((xVal, i) => (
 					<text key={`${xVal}-${i}`} x={mapX(xVal)} y={height - 12} textAnchor="middle" className="chart-x-text">
@@ -1144,11 +1156,7 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 							key={bucket.label}
 							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							onMouseEnter={() => setActiveIdx(idx)}
-							onMouseLeave={() => setActiveIdx(null)}
-							onFocus={() => setActiveIdx(idx)}
-							onBlur={() => setActiveIdx(null)}
-							onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+							{...interactiveHandlers(idx, setActiveIdx)}
 						>
 							<rect x={x} y={pad.top} width={boxW} height={bucketH} rx={8} className="bucket-shell" />
 							{fillH > 0 ? (

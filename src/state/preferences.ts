@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { type BenchmarkYear, parseStateId, type StateId } from "../finance/benchmarks.ts";
+import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_preferences_v1";
 
@@ -37,34 +38,20 @@ export function useDefaultState(): StateId {
 }
 
 export function parsePreferencesJson(raw: string | null): PreferencesState {
-	try {
-		if (!raw) return DEFAULT_PREFERENCES;
-		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return DEFAULT_PREFERENCES;
+	const record = parseJsonRecord(raw);
+	if (!record) return DEFAULT_PREFERENCES;
 
-		const record = parsed as Record<string, unknown>;
-		const theme = record.theme === "light" || record.theme === "dark" ? record.theme : null;
-		const fontSize =
-			record.fontSize === "sm" || record.fontSize === "md" || record.fontSize === "lg"
-				? record.fontSize
-				: "md";
-		const taxYear: BenchmarkYear | null =
-			record.taxYear === 2026 || record.taxYear === 2027 ? record.taxYear : null;
-		const defaultState: StateId =
-			typeof record.defaultState === "string" ? parseStateId(record.defaultState) : "ca";
+	const theme = record.theme === "light" || record.theme === "dark" ? record.theme : null;
+	const fontSize =
+		record.fontSize === "sm" || record.fontSize === "md" || record.fontSize === "lg"
+			? record.fontSize
+			: "md";
+	const taxYear: BenchmarkYear | null =
+		record.taxYear === 2026 || record.taxYear === 2027 ? record.taxYear : null;
+	const defaultState: StateId =
+		typeof record.defaultState === "string" ? parseStateId(record.defaultState) : "ca";
 
-		return { theme, fontSize, taxYear, defaultState };
-	} catch {
-		return DEFAULT_PREFERENCES;
-	}
-}
-
-function loadPreferences(): PreferencesState {
-	try {
-		return parsePreferencesJson(window.localStorage.getItem(STORAGE_KEY));
-	} catch {
-		return DEFAULT_PREFERENCES;
-	}
+	return { theme, fontSize, taxYear, defaultState };
 }
 
 function getSystemTheme(): ThemeMode {
@@ -76,7 +63,9 @@ function getSystemTheme(): ThemeMode {
 }
 
 export function usePreferences() {
-	const [preferences, setPreferences] = useState<PreferencesState>(loadPreferences);
+	const [preferences, setPreferences] = useState<PreferencesState>(() =>
+		readStorage(STORAGE_KEY, parsePreferencesJson, DEFAULT_PREFERENCES),
+	);
 	const [systemTheme, setSystemTheme] = useState<ThemeMode>(getSystemTheme);
 
 	useEffect(() => {
@@ -101,11 +90,7 @@ export function usePreferences() {
 			root.dataset.fontSize = preferences.fontSize;
 		}
 
-		try {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-		} catch {
-			// Ignore storage quota or private-mode restrictions.
-		}
+		writeStorage(STORAGE_KEY, preferences);
 	}, [preferences]);
 
 	const setTheme = useCallback((theme: ThemeMode) => {

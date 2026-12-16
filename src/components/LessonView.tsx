@@ -263,7 +263,7 @@ function LessonArticle({
 						const isAnswered = picked !== undefined;
 						const isCorrect = picked === q.correctIndex;
 						return (
-							<div key={q.question} className="quiz-item">
+							<div key={q.question}>
 								<p className="quiz-question">{q.question}</p>
 								<div className="quiz-options">
 									{q.options.map((opt, optIdx) => {
@@ -298,7 +298,7 @@ function LessonArticle({
 			<footer className="lesson-footer">
 				<AppLink
 					to={prevLesson ? `/lesson/${prevLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
-					className="btn-secondary lesson-footer-link lesson-footer-prev"
+					className="btn-secondary lesson-footer-link"
 					title={prevLesson ? `Back: ${formatLessonTag(prevLesson)} ${prevLesson.title}` : startLabel}
 					onNavigate={onNavigate}
 				>
