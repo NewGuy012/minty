@@ -1,9 +1,16 @@
 import { useId, useMemo, useState } from "react";
-import type { ScenarioControl, ScenarioInputs, ScenarioSpec } from "../data/types.ts";
+import {
+	normalizeScenarioInputs,
+	type ScenarioControl,
+	type ScenarioInputs,
+	type ScenarioSpec,
+} from "../data/types.ts";
 import { clamp, fmtUSD } from "../finance/math.ts";
 import { ChartRenderer } from "./Charts.tsx";
 
-function formatControlValue(ctrl: Extract<ScenarioControl, { kind: "range" }>, val: number): string {
+type RangeControl = Extract<ScenarioControl, { kind: "range" }>;
+
+function formatControlBound(ctrl: RangeControl, val: number): string {
 	if (ctrl.unit === "$") return fmtUSD(val);
 	if (ctrl.unit === "%") return `${val}%`;
 	if (ctrl.unit === "yrs") return `${val} yr${val === 1 ? "" : "s"}`;
@@ -11,12 +18,108 @@ function formatControlValue(ctrl: Extract<ScenarioControl, { kind: "range" }>, v
 	return String(val);
 }
 
+function formatNumDisplay(val: number): string {
+	const clean = Number(val.toFixed(4));
+	return clean.toLocaleString("en-US", { maximumFractionDigits: 4 });
+}
+
+function RangeControlField({
+	inputId,
+	ctrl,
+	value,
+	onChange,
+}: {
+	inputId: string;
+	ctrl: RangeControl;
+	value: number;
+	onChange: (nextVal: number) => void;
+}) {
+	const [editing, setEditing] = useState(false);
+	const [draft, setDraft] = useState("");
+
+	const commitDraft = () => {
+		const cleaned = draft.replace(/[$,%\s]/g, "");
+		const parsed = Number(cleaned);
+		if (cleaned !== "" && Number.isFinite(parsed)) {
+			onChange(clamp(parsed, ctrl.min, ctrl.max));
+		}
+		setEditing(false);
+	};
+
+	const handleTextChange = (raw: string) => {
+		setDraft(raw);
+		const cleaned = raw.replace(/[$,%\s]/g, "");
+		if (/^-?\d+(\.\d+)?$/.test(cleaned)) {
+			const parsed = Number(cleaned);
+			if (Number.isFinite(parsed) && parsed >= ctrl.min && parsed <= ctrl.max) {
+				onChange(parsed);
+			}
+		}
+	};
+
+	const maxChars = Math.max(4, formatNumDisplay(ctrl.max).length + (ctrl.min < 0 ? 1 : 0));
+
+	return (
+		<div className="control-field">
+			<div className="control-top">
+				<label htmlFor={inputId}>{ctrl.label}</label>
+				<span className="control-num-wrap">
+					{ctrl.unit === "$" ? <span className="control-unit">$</span> : null}
+					<input
+						type="text"
+						inputMode="decimal"
+						className="control-num-input tnum"
+						aria-label={`${ctrl.label} numeric value`}
+						style={{ width: `${maxChars + 1.2}ch` }}
+						value={editing ? draft : formatNumDisplay(value)}
+						onFocus={(e) => {
+							setEditing(true);
+							setDraft(String(Number(value.toFixed(4))));
+							e.currentTarget.select();
+						}}
+						onChange={(e) => handleTextChange(e.target.value)}
+						onBlur={commitDraft}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								commitDraft();
+								e.currentTarget.blur();
+							} else if (e.key === "Escape") {
+								setEditing(false);
+								e.currentTarget.blur();
+							}
+						}}
+					/>
+					{ctrl.unit && ctrl.unit !== "$" ? (
+						<span className="control-unit">{ctrl.unit}</span>
+					) : null}
+				</span>
+			</div>
+			<input
+				id={inputId}
+				type="range"
+				min={ctrl.min}
+				max={ctrl.max}
+				step={ctrl.step}
+				value={value}
+				onChange={(e) => onChange(clamp(Number(e.target.value), ctrl.min, ctrl.max))}
+			/>
+			<span className="control-bounds tnum">
+				<span>{formatControlBound(ctrl, ctrl.min)}</span>
+				<span>{formatControlBound(ctrl, ctrl.max)}</span>
+			</span>
+		</div>
+	);
+}
+
 export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 	const baseId = useId();
-	const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
-	const [inputs, setInputs] = useState<ScenarioInputs>(() => ({
-		...(scenario.choices[0]?.defaults ?? {}),
-	}));
+	const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(
+		() => scenario.choices[0]?.id ?? null,
+	);
+	const [inputs, setInputs] = useState<ScenarioInputs>(() =>
+		normalizeScenarioInputs(scenario.controls, scenario.choices[0]?.defaults ?? {}),
+	);
+	const [chartView, setChartView] = useState<"primary" | "alternate">("primary");
 
 	const selectedChoice = useMemo(
 		() => scenario.choices.find((c) => c.id === selectedChoiceId) ?? null,
@@ -30,18 +133,20 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 
 	const handleSelectChoice = (choiceId: string, defaults: ScenarioInputs) => {
 		setSelectedChoiceId(choiceId);
-		setInputs({ ...defaults });
+		setInputs(normalizeScenarioInputs(scenario.controls, defaults));
 	};
 
-	const handleRangeChange = (ctrl: Extract<ScenarioControl, { kind: "range" }>, raw: string) => {
-		const parsed = Number(raw);
-		const safe = clamp(Number.isFinite(parsed) ? parsed : ctrl.min, ctrl.min, ctrl.max);
-		setInputs((prev) => ({ ...prev, [ctrl.id]: safe }));
+	const handleRangeValue = (id: string, nextVal: number) => {
+		setInputs((prev) => ({ ...prev, [id]: nextVal }));
 	};
 
 	const handleSelectChange = (id: string, value: string) => {
 		setInputs((prev) => ({ ...prev, [id]: value }));
 	};
+
+	const showingAlt = chartView === "alternate" && Boolean(result?.alternateChart);
+	const displayedChart =
+		showingAlt && result?.alternateChart ? result.alternateChart.chart : result?.chart;
 
 	return (
 		<section className="scenario-box" aria-labelledby="scenario-heading">
@@ -65,17 +170,13 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 						>
 							<span className="choice-label">{choice.label}</span>
 							<span className="choice-summary">{choice.summary}</span>
-							<span className="choice-cta">{active ? "Active choice" : "Test this choice ->"}</span>
+							<span className="choice-cta">{active ? "Active choice" : "Test this choice →"}</span>
 						</button>
 					);
 				})}
 			</div>
 
-			{!result ? (
-				<div className="scenario-empty">
-					Pick an option above to reveal the financial breakdown, interactive chart, and live sliders.
-				</div>
-			) : (
+			{!result || !displayedChart ? null : (
 				<div className="scenario-output">
 					<div className={`verdict-banner tone-${result.verdictTone}`}>
 						<h3 className="verdict-title">{result.verdictTitle}</h3>
@@ -92,7 +193,94 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 						))}
 					</div>
 
-					<ChartRenderer spec={result.chart} />
+					<div className="scenario-workbench">
+						<div className="controls-card">
+							<div className="controls-header">
+								<div>
+									<h4 className="controls-title">Tweak the numbers</h4>
+									<p className="controls-sub">Drag sliders or type exact values.</p>
+								</div>
+								{selectedChoice ? (
+									<button
+										type="button"
+										className="btn-ghost"
+										onClick={() =>
+											setInputs(normalizeScenarioInputs(scenario.controls, selectedChoice.defaults))
+										}
+									>
+										Reset
+									</button>
+								) : null}
+							</div>
+
+							<div className="controls-grid">
+								{scenario.controls.map((ctrl) => {
+									const inputId = `${baseId}-${ctrl.id}`;
+									if (ctrl.kind === "range") {
+										const raw = inputs[ctrl.id];
+										const num = clamp(typeof raw === "number" ? raw : ctrl.min, ctrl.min, ctrl.max);
+										return (
+											<RangeControlField
+												key={ctrl.id}
+												inputId={inputId}
+												ctrl={ctrl}
+												value={num}
+												onChange={(nextVal) => handleRangeValue(ctrl.id, nextVal)}
+											/>
+										);
+									}
+
+									const val =
+										typeof inputs[ctrl.id] === "string"
+											? String(inputs[ctrl.id])
+											: (ctrl.options[0]?.value ?? "");
+									return (
+										<div key={ctrl.id} className="control-field">
+											<div className="control-top">
+												<label htmlFor={inputId}>{ctrl.label}</label>
+											</div>
+											<select
+												id={inputId}
+												className="control-select"
+												value={val}
+												onChange={(e) => handleSelectChange(ctrl.id, e.target.value)}
+											>
+												{ctrl.options.map((opt) => (
+													<option key={opt.value} value={opt.value}>
+														{opt.label}
+													</option>
+												))}
+											</select>
+										</div>
+									);
+								})}
+							</div>
+						</div>
+
+						<div className="chart-panel">
+							{result.alternateChart ? (
+								<div className="chart-tabs" role="group" aria-label="Chart views">
+									<button
+										type="button"
+										className={`chart-tab${!showingAlt ? " is-active" : ""}`}
+										aria-pressed={!showingAlt}
+										onClick={() => setChartView("primary")}
+									>
+										{result.chartLabel ?? "Primary View"}
+									</button>
+									<button
+										type="button"
+										className={`chart-tab${showingAlt ? " is-active" : ""}`}
+										aria-pressed={showingAlt}
+										onClick={() => setChartView("alternate")}
+									>
+										{result.alternateChart.label}
+									</button>
+								</div>
+							) : null}
+							<ChartRenderer spec={displayedChart} />
+						</div>
+					</div>
 
 					<div className="comparison-card">
 						<h4 className="comparison-heading">Side-by-Side Comparison</h4>
@@ -106,76 +294,6 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 									</span>
 								</div>
 							))}
-						</div>
-					</div>
-
-					<div className="controls-card">
-						<div className="controls-header">
-							<div>
-								<h4 className="controls-title">Tweak the numbers yourself</h4>
-								<p className="controls-sub">Slide any assumption to see how outcomes shift in real time.</p>
-							</div>
-							{selectedChoice ? (
-								<button
-									type="button"
-									className="btn-ghost"
-									onClick={() => setInputs({ ...selectedChoice.defaults })}
-								>
-									Reset defaults
-								</button>
-							) : null}
-						</div>
-
-						<div className="controls-grid">
-							{scenario.controls.map((ctrl) => {
-								const inputId = `${baseId}-${ctrl.id}`;
-								if (ctrl.kind === "range") {
-									const raw = inputs[ctrl.id];
-									const num = clamp(typeof raw === "number" ? raw : ctrl.min, ctrl.min, ctrl.max);
-									return (
-										<div key={ctrl.id} className="control-field">
-											<div className="control-top">
-												<label htmlFor={inputId}>{ctrl.label}</label>
-												<strong className="control-val tnum">{formatControlValue(ctrl, num)}</strong>
-											</div>
-											<input
-												id={inputId}
-												type="range"
-												min={ctrl.min}
-												max={ctrl.max}
-												step={ctrl.step}
-												value={num}
-												onChange={(e) => handleRangeChange(ctrl, e.target.value)}
-											/>
-											<span className="control-bounds tnum">
-												<span>{formatControlValue(ctrl, ctrl.min)}</span>
-												<span>{formatControlValue(ctrl, ctrl.max)}</span>
-											</span>
-										</div>
-									);
-								}
-
-								const val = typeof inputs[ctrl.id] === "string" ? String(inputs[ctrl.id]) : (ctrl.options[0]?.value ?? "");
-								return (
-									<div key={ctrl.id} className="control-field">
-										<div className="control-top">
-											<label htmlFor={inputId}>{ctrl.label}</label>
-										</div>
-										<select
-											id={inputId}
-											className="control-select"
-											value={val}
-											onChange={(e) => handleSelectChange(ctrl.id, e.target.value)}
-										>
-											{ctrl.options.map((opt) => (
-												<option key={opt.value} value={opt.value}>
-													{opt.label}
-												</option>
-											))}
-										</select>
-									</div>
-								);
-							})}
 						</div>
 					</div>
 				</div>

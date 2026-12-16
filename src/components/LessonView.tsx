@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { LESSONS, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import { LESSONS, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
 import type { Lesson } from "../data/types.ts";
 import type { ProgressState } from "../state/progress.ts";
+import { AppLink } from "./AppLink.tsx";
 import { RichText } from "./RichText.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 
@@ -28,6 +30,7 @@ function LessonArticle({
 }) {
 	const [answers, setAnswers] = useState<Map<number, number>>(() => new Map());
 	const stage = STAGE_BY_ID.get(lesson.stageId);
+	const lessonTerms = GLOSSARY_BY_LESSON.get(lesson.slug) ?? [];
 	const currentIndex = LESSONS.findIndex((item) => item.slug === lesson.slug);
 	const prevLesson = currentIndex > 0 ? LESSONS[currentIndex - 1] : undefined;
 	const nextLesson = currentIndex >= 0 && currentIndex < LESSONS.length - 1 ? LESSONS[currentIndex + 1] : undefined;
@@ -46,9 +49,9 @@ function LessonArticle({
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
-				<button type="button" className="link-crumb" onClick={() => onNavigate("/")}>
+				<AppLink to="/" className="link-crumb" onNavigate={onNavigate}>
 					All 20 Decisions
-				</button>
+				</AppLink>
 				<span aria-hidden="true">/</span>
 				<span>
 					Stage {stage?.number}: {stage?.title}
@@ -76,14 +79,14 @@ function LessonArticle({
 						<h2>{section.heading}</h2>
 						{section.body.map((paragraph, pIdx) => (
 							<p key={`${section.heading}-p-${pIdx}`}>
-								<RichText text={paragraph} />
+								<RichText text={paragraph} onNavigate={onNavigate} />
 							</p>
 						))}
 						{section.bullets && section.bullets.length > 0 ? (
 							<ul className="guide-bullets">
 								{section.bullets.map((bullet, bIdx) => (
 									<li key={`${section.heading}-b-${bIdx}`}>
-										<RichText text={bullet} />
+										<RichText text={bullet} onNavigate={onNavigate} />
 									</li>
 								))}
 							</ul>
@@ -92,11 +95,42 @@ function LessonArticle({
 				))}
 			</div>
 
+			{lessonTerms.length > 0 ? (
+				<section className="concepts-card" aria-labelledby="key-concepts-title">
+					<div className="concepts-header">
+						<span className="pill pill-mint">Glossary Preview</span>
+						<h2 id="key-concepts-title" className="concepts-heading">
+							Key Concepts in This Lesson
+						</h2>
+					</div>
+					<div className="concepts-grid">
+						{lessonTerms.map((term) => (
+							<div key={term.id} className="concept-item">
+								<div className="concept-top">
+									<strong className="concept-name">{term.term}</strong>
+									<AppLink
+										to={`/glossary#${term.id}`}
+										className="concept-link"
+										onNavigate={onNavigate}
+									>
+										Glossary →
+									</AppLink>
+								</div>
+								<p className="concept-short">{term.short}</p>
+								<p className="concept-example">
+									<strong>Example:</strong> {term.example}
+								</p>
+							</div>
+						))}
+					</div>
+				</section>
+			) : null}
+
 			<aside className="myth-card" aria-label="Common money myth">
 				<span className="myth-label">Myth vs. Reality</span>
 				<p className="myth-claim">"{lesson.myth.myth}"</p>
 				<p className="myth-reality">
-					<RichText text={lesson.myth.reality} />
+					<RichText text={lesson.myth.reality} onNavigate={onNavigate} />
 				</p>
 			</aside>
 
@@ -154,22 +188,30 @@ function LessonArticle({
 
 				<div className="lesson-pager">
 					{prevLesson ? (
-						<button type="button" className="btn-secondary" onClick={() => onNavigate(`/lesson/${prevLesson.slug}`)}>
-							&lt;- #{prevLesson.number} {prevLesson.title}
-						</button>
+						<AppLink
+							to={`/lesson/${prevLesson.slug}`}
+							className="btn-secondary"
+							onNavigate={onNavigate}
+						>
+							← #{prevLesson.number} {prevLesson.title}
+						</AppLink>
 					) : (
-						<button type="button" className="btn-secondary" onClick={() => onNavigate("/")}>
-							&lt;- Back to Roadmap
-						</button>
+						<AppLink to="/" className="btn-secondary" onNavigate={onNavigate}>
+							← Back to Roadmap
+						</AppLink>
 					)}
 					{nextLesson ? (
-						<button type="button" className="btn-primary" onClick={() => onNavigate(`/lesson/${nextLesson.slug}`)}>
-							Next: #{nextLesson.number} {nextLesson.title} -&gt;
-						</button>
+						<AppLink
+							to={`/lesson/${nextLesson.slug}`}
+							className="btn-primary"
+							onNavigate={onNavigate}
+						>
+							Next: #{nextLesson.number} {nextLesson.title} →
+						</AppLink>
 					) : (
-						<button type="button" className="btn-primary" onClick={() => onNavigate("/")}>
-							Finish Roadmap -&gt;
-						</button>
+						<AppLink to="/" className="btn-primary" onNavigate={onNavigate}>
+							Finish Roadmap →
+						</AppLink>
 					)}
 				</div>
 			</footer>
@@ -187,11 +229,6 @@ export function LessonView({
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 
-	const handleSelectLesson = (slug: string) => {
-		setDrawerOpen(false);
-		onNavigate(`/lesson/${slug}`);
-	};
-
 	return (
 		<div className="lesson-layout">
 			<div className="mobile-rail-bar">
@@ -208,7 +245,7 @@ export function LessonView({
 			<aside className={`lesson-sidebar${drawerOpen ? " is-open" : ""}`} aria-label="Curriculum navigation">
 				<div className="sidebar-inner">
 					{STAGES.map((stage) => {
-						const items = LESSONS.filter((l) => l.stageId === stage.id);
+						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
 						return (
 							<div key={stage.id} className="sidebar-group">
 								<div className="sidebar-stage-title">
@@ -220,15 +257,16 @@ export function LessonView({
 										const done = completedSet.has(item.slug);
 										return (
 											<li key={item.slug}>
-												<button
-													type="button"
+												<AppLink
+													to={`/lesson/${item.slug}`}
 													className={`sidebar-link${active ? " is-active" : ""}${done ? " is-done" : ""}`}
 													aria-current={active ? "page" : undefined}
-													onClick={() => handleSelectLesson(item.slug)}
+													onClick={() => setDrawerOpen(false)}
+													onNavigate={onNavigate}
 												>
 													<span className="sidebar-num tnum">{done ? "✓" : item.number}</span>
 													<span>{item.title}</span>
-												</button>
+												</AppLink>
 											</li>
 										);
 									})}

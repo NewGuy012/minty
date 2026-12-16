@@ -1,60 +1,15 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { GLOSSARY_BY_ID } from "../data/glossary.ts";
 import type { GlossaryTerm } from "../data/types.ts";
+import { AppLink } from "./AppLink.tsx";
 
-interface InlineGlossaryTermProps {
-	label: string;
-	term: GlossaryTerm;
-}
+export type RichTextSegment =
+	| { kind: "text"; value: string }
+	| { kind: "term"; label: string; term: GlossaryTerm };
 
-function InlineGlossaryTerm({ label, term }: InlineGlossaryTermProps) {
-	const [open, setOpen] = useState(false);
-	const wrapRef = useRef<HTMLSpanElement>(null);
-	const tooltipId = useId();
-
-	useEffect(() => {
-		if (!open) return;
-		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") setOpen(false);
-		};
-		const handleClickOutside = (e: PointerEvent) => {
-			if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-				setOpen(false);
-			}
-		};
-		window.addEventListener("keydown", handleKey);
-		window.addEventListener("pointerdown", handleClickOutside);
-		return () => {
-			window.removeEventListener("keydown", handleKey);
-			window.removeEventListener("pointerdown", handleClickOutside);
-		};
-	}, [open]);
-
-	return (
-		<span className="term-wrap" ref={wrapRef}>
-			<button
-				type="button"
-				className={`term-trigger${open ? " is-open" : ""}`}
-				aria-expanded={open}
-				aria-describedby={open ? tooltipId : undefined}
-				onClick={() => setOpen((prev) => !prev)}
-			>
-				{label}
-			</button>
-			{open ? (
-				<span role="tooltip" id={tooltipId} className="term-popover">
-					<span className="term-popover-title">{term.term}</span>
-					<span className="term-popover-body">{term.short}</span>
-					<span className="term-popover-example">Example: {term.example}</span>
-				</span>
-			) : null}
-		</span>
-	);
-}
-
-/** Renders prose containing inline `[[term-id]]` or `[[Display Text|term-id]]` glossary markers. */
-export function RichText({ text }: { text: string }) {
-	const segments: ({ kind: "text"; value: string } | { kind: "term"; label: string; term: GlossaryTerm })[] = [];
+/** Parses inline `[[term-id]]` and `[[Display Text|term-id]]` markers into text and glossary segments. */
+export function parseRichText(text: string): RichTextSegment[] {
+	const segments: RichTextSegment[] = [];
 	const re = /\[\[([^\]]+)\]\]/g;
 	let cursor = 0;
 
@@ -80,13 +35,135 @@ export function RichText({ text }: { text: string }) {
 		segments.push({ kind: "text", value: text.slice(cursor) });
 	}
 
+	return segments;
+}
+
+interface InlineGlossaryTermProps {
+	label: string;
+	term: GlossaryTerm;
+	onNavigate?: (path: string) => void;
+}
+
+function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps) {
+	const [open, setOpen] = useState(false);
+	const [shiftX, setShiftX] = useState(0);
+	const wrapRef = useRef<HTMLSpanElement>(null);
+	const popoverRef = useRef<HTMLSpanElement>(null);
+	const tooltipId = useId();
+
+	useLayoutEffect(() => {
+		if (!open || !popoverRef.current) return;
+		const rect = popoverRef.current.getBoundingClientRect();
+		const vw = document.documentElement.clientWidth || window.innerWidth;
+		const margin = 12;
+		let delta = 0;
+		if (rect.right > vw - margin) {
+			delta = vw - margin - rect.right;
+		}
+		if (rect.left + delta < margin) {
+			delta += margin - (rect.left + delta);
+		}
+		if (delta !== 0) {
+			setShiftX(Math.round(delta));
+		}
+	}, [open]);
+
+	useEffect(() => {
+		if (!open) return;
+		const handleKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") {
+				setOpen(false);
+				setShiftX(0);
+			}
+		};
+		const handleClickOutside = (e: PointerEvent) => {
+			if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+				setOpen(false);
+				setShiftX(0);
+			}
+		};
+		window.addEventListener("keydown", handleKey);
+		window.addEventListener("pointerdown", handleClickOutside);
+		return () => {
+			window.removeEventListener("keydown", handleKey);
+			window.removeEventListener("pointerdown", handleClickOutside);
+		};
+	}, [open]);
+
+	const closePopover = () => {
+		setOpen(false);
+		setShiftX(0);
+	};
+
+	const togglePopover = () => {
+		if (open) {
+			closePopover();
+		} else {
+			setShiftX(0);
+			setOpen(true);
+		}
+	};
+
+	return (
+		<span className="term-wrap" ref={wrapRef}>
+			<button
+				type="button"
+				className={`term-trigger${open ? " is-open" : ""}`}
+				aria-expanded={open}
+				aria-describedby={open ? tooltipId : undefined}
+				onClick={togglePopover}
+			>
+				{label}
+			</button>
+			{open ? (
+				<span
+					ref={popoverRef}
+					role="tooltip"
+					id={tooltipId}
+					className="term-popover"
+					style={shiftX !== 0 ? { transform: `translateX(${shiftX}px)` } : undefined}
+				>
+					<span className="term-popover-title">{term.term}</span>
+					<span className="term-popover-body">{term.short}</span>
+					<span className="term-popover-example">Example: {term.example}</span>
+					{onNavigate ? (
+						<AppLink
+							to={`/glossary#${term.id}`}
+							className="term-popover-link"
+							onNavigate={(path) => {
+								closePopover();
+								onNavigate(path);
+							}}
+						>
+							View in Glossary →
+						</AppLink>
+					) : (
+						<a href={`/glossary#${term.id}`} className="term-popover-link" onClick={closePopover}>
+							View in Glossary →
+						</a>
+					)}
+				</span>
+			) : null}
+		</span>
+	);
+}
+
+/** Renders prose containing inline `[[term-id]]` or `[[Display Text|term-id]]` glossary markers. */
+export function RichText({ text, onNavigate }: { text: string; onNavigate?: (path: string) => void }) {
+	const segments = parseRichText(text);
+
 	return (
 		<>
 			{segments.map((seg, i) =>
 				seg.kind === "text" ? (
 					<span key={`txt-${i}`}>{seg.value}</span>
 				) : (
-					<InlineGlossaryTerm key={`term-${seg.term.id}-${i}`} label={seg.label} term={seg.term} />
+					<InlineGlossaryTerm
+						key={`term-${seg.term.id}-${i}`}
+						label={seg.label}
+						term={seg.term}
+						onNavigate={onNavigate}
+					/>
 				),
 			)}
 		</>

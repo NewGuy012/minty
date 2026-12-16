@@ -1,15 +1,18 @@
 import { useMemo, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { LESSONS, STAGES } from "../data/curriculum.ts";
+import { LESSONS, LESSONS_BY_STAGE, STAGES } from "../data/curriculum.ts";
 import type { ProgressState } from "../state/progress.ts";
+import { AppLink } from "./AppLink.tsx";
 
 interface RoadmapViewProps {
 	progress: ProgressState;
 	onNavigate: (path: string) => void;
+	onResetProgress: () => void;
 }
 
-export function RoadmapView({ progress, onNavigate }: RoadmapViewProps) {
+export function RoadmapView({ progress, onNavigate, onResetProgress }: RoadmapViewProps) {
 	const [query, setQuery] = useState("");
+	const [confirmReset, setConfirmReset] = useState(false);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 	const completedCount = completedSet.size;
 	const pct = Math.round((completedCount / LESSONS.length) * 100);
@@ -26,18 +29,18 @@ export function RoadmapView({ progress, onNavigate }: RoadmapViewProps) {
 
 	const filteredStages = useMemo(() => {
 		return STAGES.map((stage) => {
+			const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
 			const stageMatches =
 				!normalizedQuery ||
 				stage.title.toLowerCase().includes(normalizedQuery) ||
 				stage.summary.toLowerCase().includes(normalizedQuery);
-			const lessons = LESSONS.filter((lesson) => {
-				if (lesson.stageId !== stage.id) return false;
-				if (stageMatches) return true;
-				return (
-					lesson.title.toLowerCase().includes(normalizedQuery) ||
-					lesson.subtitle.toLowerCase().includes(normalizedQuery)
-				);
-			});
+			const lessons = stageMatches
+				? stageLessons
+				: stageLessons.filter(
+						(lesson) =>
+							lesson.title.toLowerCase().includes(normalizedQuery) ||
+							lesson.subtitle.toLowerCase().includes(normalizedQuery),
+					);
 			return { stage, lessons };
 		}).filter((group) => group.lessons.length > 0);
 	}, [normalizedQuery]);
@@ -59,25 +62,59 @@ export function RoadmapView({ progress, onNavigate }: RoadmapViewProps) {
 
 				<div className="hero-actions">
 					{nextLesson ? (
-						<button
-							type="button"
+						<AppLink
+							to={`/lesson/${nextLesson.slug}`}
 							className="btn-primary"
-							onClick={() => onNavigate(`/lesson/${nextLesson.slug}`)}
+							onNavigate={onNavigate}
 						>
 							{completedCount > 0 ? `Continue #${nextLesson.number}: ${nextLesson.title}` : `Start #1: ${nextLesson.title}`}
-						</button>
+						</AppLink>
 					) : null}
-					<button type="button" className="btn-secondary" onClick={() => onNavigate("/glossary")}>
+					<AppLink to="/glossary" className="btn-secondary" onNavigate={onNavigate}>
 						Browse Jargon Glossary
-					</button>
+					</AppLink>
 				</div>
 
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
 						<span>Roadmap Progress</span>
-						<strong className="tnum">
-							{completedCount} / {LESSONS.length} explored ({pct}%)
-						</strong>
+						<div className="progress-meta-right">
+							<strong className="tnum">
+								{completedCount} / {LESSONS.length} explored ({pct}%)
+							</strong>
+							{completedCount > 0 ? (
+								confirmReset ? (
+									<span className="progress-reset-row">
+										<span>Reset all?</span>
+										<button
+											type="button"
+											className="btn-reset-confirm"
+											onClick={() => {
+												onResetProgress();
+												setConfirmReset(false);
+											}}
+										>
+											Confirm
+										</button>
+										<button
+											type="button"
+											className="btn-reset-cancel"
+											onClick={() => setConfirmReset(false)}
+										>
+											Cancel
+										</button>
+									</span>
+								) : (
+									<button
+										type="button"
+										className="btn-reset-link"
+										onClick={() => setConfirmReset(true)}
+									>
+										Reset progress
+									</button>
+								)
+							) : null}
+						</div>
 					</div>
 					<div className="progress-track">
 						<div className="progress-fill" style={{ width: `${pct}%` }} />
@@ -122,11 +159,11 @@ export function RoadmapView({ progress, onNavigate }: RoadmapViewProps) {
 								{lessons.map((lesson) => {
 									const done = completedSet.has(lesson.slug);
 									return (
-										<button
+										<AppLink
 											key={lesson.slug}
-											type="button"
+											to={`/lesson/${lesson.slug}`}
 											className={`lesson-card${done ? " is-done" : ""}`}
-											onClick={() => onNavigate(`/lesson/${lesson.slug}`)}
+											onNavigate={onNavigate}
 										>
 											<span className="lesson-card-top">
 												<span className="lesson-num tnum">#{lesson.number}</span>
@@ -136,7 +173,7 @@ export function RoadmapView({ progress, onNavigate }: RoadmapViewProps) {
 											</span>
 											<span className="lesson-card-title">{lesson.title}</span>
 											<span className="lesson-card-sub">{lesson.subtitle}</span>
-										</button>
+										</AppLink>
 									);
 								})}
 							</div>

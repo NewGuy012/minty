@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import mintyLogo from "./assets/minty-logo.svg";
+import { AppLink } from "./components/AppLink.tsx";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
@@ -16,17 +17,38 @@ function parseRoute(pathname: string) {
 	return { view: "roadmap" as const, slug: null };
 }
 
-export function App() {
-	const [pathname, setPathname] = useState(() => window.location.pathname);
-	const { progress, toggleCompleted, markCompleted, setLastVisited } = useProgress();
+function splitPathAndHash(target: string): { pathname: string; hash: string } {
+	const hashIdx = target.indexOf("#");
+	if (hashIdx < 0) return { pathname: target || "/", hash: "" };
+	return {
+		pathname: target.slice(0, hashIdx) || "/",
+		hash: target.slice(hashIdx),
+	};
+}
 
-	const route = parseRoute(pathname);
+export function App() {
+	const [location, setLocation] = useState(() => ({
+		pathname: window.location.pathname,
+		hash: window.location.hash,
+	}));
+	const { progress, toggleCompleted, markCompleted, setLastVisited, resetProgress } = useProgress();
+
+	const route = parseRoute(location.pathname);
 	const activeLesson = route.view === "lesson" && route.slug ? LESSON_BY_SLUG.get(route.slug) : undefined;
+	const highlightTermId =
+		route.view === "glossary" && location.hash.length > 1
+			? decodeURIComponent(location.hash.slice(1))
+			: null;
 
 	useEffect(() => {
-		const handlePop = () => setPathname(window.location.pathname);
+		const handlePop = () =>
+			setLocation({ pathname: window.location.pathname, hash: window.location.hash });
 		window.addEventListener("popstate", handlePop);
-		return () => window.removeEventListener("popstate", handlePop);
+		window.addEventListener("hashchange", handlePop);
+		return () => {
+			window.removeEventListener("popstate", handlePop);
+			window.removeEventListener("hashchange", handlePop);
+		};
 	}, []);
 
 	useEffect(() => {
@@ -41,37 +63,42 @@ export function App() {
 	}, [activeLesson, route.view, setLastVisited]);
 
 	const navigate = useCallback((nextPath: string) => {
-		if (nextPath !== window.location.pathname) {
-			window.history.pushState(null, "", nextPath);
-			setPathname(nextPath);
+		const { pathname, hash } = splitPathAndHash(nextPath);
+		const nextFull = `${pathname}${hash}`;
+		const currFull = `${window.location.pathname}${window.location.hash}`;
+		if (nextFull !== currFull) {
+			window.history.pushState(null, "", nextFull);
+			setLocation({ pathname, hash });
 		}
-		window.scrollTo({ top: 0, behavior: "smooth" });
+		if (!hash) {
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		}
 	}, []);
 
 	return (
 		<div className="app-shell">
 			<header className="site-header">
 				<div className="header-inner">
-					<button type="button" className="brand-btn" onClick={() => navigate("/")}>
+					<AppLink to="/" className="brand-btn" onNavigate={navigate}>
 						<img src={mintyLogo} alt="" width={32} height={32} />
 						<span className="brand-name">Minty</span>
-					</button>
+					</AppLink>
 
 					<nav className="top-nav" aria-label="Primary navigation">
-						<button
-							type="button"
+						<AppLink
+							to="/"
 							className={`nav-link${route.view === "roadmap" ? " is-active" : ""}`}
-							onClick={() => navigate("/")}
+							onNavigate={navigate}
 						>
 							Roadmap
-						</button>
-						<button
-							type="button"
+						</AppLink>
+						<AppLink
+							to="/glossary"
 							className={`nav-link${route.view === "glossary" ? " is-active" : ""}`}
-							onClick={() => navigate("/glossary")}
+							onNavigate={navigate}
 						>
 							Glossary
-						</button>
+						</AppLink>
 						<span className="nav-progress tnum">
 							{progress.completedSlugs.length}/{LESSONS.length} done
 						</span>
@@ -89,9 +116,9 @@ export function App() {
 						onMarkComplete={markCompleted}
 					/>
 				) : route.view === "glossary" ? (
-					<GlossaryView onNavigate={navigate} />
+					<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
 				) : (
-					<RoadmapView progress={progress} onNavigate={navigate} />
+					<RoadmapView progress={progress} onNavigate={navigate} onResetProgress={resetProgress} />
 				)}
 			</main>
 

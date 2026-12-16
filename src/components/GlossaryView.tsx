@@ -1,11 +1,33 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
-import { GLOSSARY_TERMS } from "../data/glossary.ts";
+import { GLOSSARY_BY_ID, GLOSSARY_TERMS } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
+import { AppLink } from "./AppLink.tsx";
 
-export function GlossaryView({ onNavigate }: { onNavigate: (path: string) => void }) {
+export function GlossaryView({
+	highlightTermId,
+	onNavigate,
+}: {
+	highlightTermId?: string | null;
+	onNavigate: (path: string) => void;
+}) {
 	const [query, setQuery] = useState("");
 	const [stageFilter, setStageFilter] = useState<StageId | "all">("all");
+
+	const activeTargetId = highlightTermId && GLOSSARY_BY_ID.has(highlightTermId) ? highlightTermId : null;
+
+	useEffect(() => {
+		if (!activeTargetId) return;
+		setStageFilter("all");
+		setQuery("");
+		const raf = requestAnimationFrame(() => {
+			document.getElementById(`term-${activeTargetId}`)?.scrollIntoView({
+				behavior: "smooth",
+				block: "center",
+			});
+		});
+		return () => cancelAnimationFrame(raf);
+	}, [activeTargetId]);
 
 	const normalized = query.trim().toLowerCase();
 	const filtered = useMemo(() => {
@@ -67,8 +89,13 @@ export function GlossaryView({ onNavigate }: { onNavigate: (path: string) => voi
 					{filtered.map((term) => {
 						const stage = STAGE_BY_ID.get(term.stageId);
 						const lesson = LESSON_BY_SLUG.get(term.lessonSlug);
+						const isHighlighted = term.id === activeTargetId;
 						return (
-							<article key={term.id} className="glossary-card">
+							<article
+								key={term.id}
+								id={`term-${term.id}`}
+								className={`glossary-card${isHighlighted ? " is-highlighted" : ""}`}
+							>
 								<div className="glossary-card-top">
 									<h2 className="glossary-term">{term.term}</h2>
 									<span className="pill pill-neutral">Stage {stage?.number}</span>
@@ -78,13 +105,13 @@ export function GlossaryView({ onNavigate }: { onNavigate: (path: string) => voi
 									<strong>Example:</strong> {term.example}
 								</p>
 								{lesson ? (
-									<button
-										type="button"
+									<AppLink
+										to={`/lesson/${lesson.slug}`}
 										className="glossary-jump"
-										onClick={() => onNavigate(`/lesson/${lesson.slug}`)}
+										onNavigate={onNavigate}
 									>
-										Explore in #{lesson.number}: {lesson.title} -&gt;
-									</button>
+										Explore in #{lesson.number}: {lesson.title} →
+									</AppLink>
 								) : null}
 							</article>
 						);
