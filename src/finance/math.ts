@@ -1,110 +1,39 @@
-export const TAX_YEAR = 2026;
+import {
+	type Bracket,
+	DEFAULT_STATE_PROFILE,
+	EITC_2026_SINGLE,
+	FEDERAL_BRACKETS,
+	FICA,
+	type FilingStatus,
+	getPropertyTaxProfile,
+	parseStateId,
+	PROPERTY_TAX_STATES,
+	RETIREMENT_LIMITS_2026,
+	STANDARD_DEDUCTION,
+	STATE_PROFILES,
+	type StateId,
+	type StateProfile,
+	STUDENT_LOAN_RATE_2026,
+	TAX_YEAR,
+} from "./benchmarks.ts";
 
-export type FilingStatus = "single" | "mfj";
-export type StateId = "tx" | "fl" | "co" | "il" | "ca" | "ny";
-
-export const STANDARD_DEDUCTION: Record<FilingStatus, number> = {
-	single: 16_100,
-	mfj: 32_200,
+export {
+	type Bracket,
+	EITC_2026_SINGLE,
+	FEDERAL_BRACKETS,
+	FICA,
+	type FilingStatus,
+	getPropertyTaxProfile,
+	parseStateId,
+	PROPERTY_TAX_STATES,
+	RETIREMENT_LIMITS_2026,
+	STANDARD_DEDUCTION,
+	STATE_PROFILES,
+	type StateId,
+	type StateProfile,
+	STUDENT_LOAN_RATE_2026,
+	TAX_YEAR,
 };
-
-export const FICA = {
-	ssRate: 0.062,
-	ssWageBase: 184_500,
-	medicareRate: 0.0145,
-	additionalMedicareRate: 0.009,
-	additionalMedicareThreshold: { single: 200_000, mfj: 250_000 } as Record<FilingStatus, number>,
-} as const;
-
-export const RETIREMENT_LIMITS_2026 = {
-	k401Employee: 24_500,
-	ira: 7_500,
-} as const;
-
-export const STUDENT_LOAN_RATE_2026 = 0.0652;
-export const EITC_2026_SINGLE = { maxCredit: 664, phaseoutEnd: 19_540 } as const;
-
-type Bracket = readonly [cap: number, rate: number];
-
-const FEDERAL_BRACKETS: Record<FilingStatus, readonly Bracket[]> = {
-	single: [
-		[12_400, 0.1],
-		[50_400, 0.12],
-		[105_700, 0.22],
-		[201_775, 0.24],
-		[256_225, 0.32],
-		[640_600, 0.35],
-		[Infinity, 0.37],
-	],
-	mfj: [
-		[24_800, 0.1],
-		[100_800, 0.12],
-		[211_400, 0.22],
-		[403_550, 0.24],
-		[512_450, 0.32],
-		[768_700, 0.35],
-		[Infinity, 0.37],
-	],
-};
-
-interface StateProfile {
-	name: string;
-	kind: "none" | "flat" | "progressive";
-	stdDeduction: number;
-	brackets: readonly Bracket[];
-}
-
-const DEFAULT_STATE_PROFILE: StateProfile = {
-	name: "Colorado",
-	kind: "flat",
-	stdDeduction: 16_100,
-	brackets: [[Infinity, 0.044]],
-};
-
-// shortcut: simplified single-filer state schedules for side-by-side comparison
-const STATE_PROFILES = new Map<StateId, StateProfile>([
-	["tx", { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-	["fl", { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-	["co", DEFAULT_STATE_PROFILE],
-	["il", { name: "Illinois", kind: "flat", stdDeduction: 2_850, brackets: [[Infinity, 0.0495]] }],
-	[
-		"ca",
-		{
-			name: "California",
-			kind: "progressive",
-			stdDeduction: 5_540,
-			brackets: [
-				[10_756, 0.01],
-				[25_499, 0.02],
-				[40_245, 0.04],
-				[55_866, 0.06],
-				[70_606, 0.08],
-				[360_659, 0.093],
-				[432_787, 0.103],
-				[721_314, 0.113],
-				[Infinity, 0.123],
-			],
-		},
-	],
-	[
-		"ny",
-		{
-			name: "New York",
-			kind: "progressive",
-			stdDeduction: 8_000,
-			brackets: [
-				[8_500, 0.04],
-				[11_700, 0.045],
-				[13_900, 0.0525],
-				[80_650, 0.055],
-				[215_400, 0.06],
-				[1_077_550, 0.0685],
-				[5_000_000, 0.0965],
-				[Infinity, 0.109],
-			],
-		},
-	],
-]);
 
 export const clamp = (value: number, min: number, max: number): number =>
 	Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
@@ -304,6 +233,43 @@ export function calcCompound({ principal, monthly, annualRate, years, feeRate = 
 	};
 }
 
+/** Projects simple interest with end-of-month contributions matching calcCompound timing. */
+export function calcSimpleInterest({
+	principal,
+	monthly,
+	annualRate,
+	years,
+}: Omit<CompoundInput, "feeRate">) {
+	const yrs = Math.max(0, Math.round(years));
+	const p0 = Math.max(0, principal);
+	const m0 = Math.max(0, monthly);
+	const rMonth = Math.max(0, annualRate) / 12;
+
+	let contributed = p0;
+	let interest = 0;
+	const series: CompoundPoint[] = [{ year: 0, balance: p0, contributed: p0, growth: 0 }];
+
+	for (let y = 1; y <= yrs; y++) {
+		for (let m = 0; m < 12; m++) {
+			interest += contributed * rMonth;
+			contributed += m0;
+		}
+		series.push({
+			year: y,
+			balance: contributed + interest,
+			contributed,
+			growth: interest,
+		});
+	}
+
+	return {
+		finalBalance: contributed + interest,
+		totalContributed: contributed,
+		totalGrowth: interest,
+		series,
+	};
+}
+
 export interface LoanInput {
 	principal: number;
 	annualRate: number;
@@ -384,43 +350,43 @@ export function calcAmortizedLoan({ principal, annualRate, months, extraMonthly 
 	};
 }
 
-/** Simulates revolving credit card payoff and flags negative amortization traps. */
-export function calcCreditCardPayoff({
-	balance,
-	apr,
-	monthlyPayment,
-}: {
+export interface PayoffPoint {
+	month: number;
 	balance: number;
-	apr: number;
+	cumulativeInterest: number;
+}
+
+function simulateRevolvingPayoff({
+	startBalance,
+	monthlyRate,
+	monthlyPayment,
+	startMonth = 0,
+	initialInterest = 0,
+	initialPaid = 0,
+	initialSeries,
+}: {
+	startBalance: number;
+	monthlyRate: number;
 	monthlyPayment: number;
+	startMonth?: number;
+	initialInterest?: number;
+	initialPaid?: number;
+	initialSeries?: PayoffPoint[];
 }) {
-	const b0 = Math.max(0, balance);
-	const r = Math.max(0, apr) / 12;
-	const pmt = Math.max(0, monthlyPayment);
-	const firstMonthInterest = b0 * r;
+	const firstMonthInterest = startBalance * monthlyRate;
+	const neverPaysOff = startBalance > 0.01 && monthlyPayment <= firstMonthInterest + 1e-6;
+	let current = startBalance;
+	let totalInterest = initialInterest;
+	let totalPaid = initialPaid;
+	const maxMonths = startMonth + (neverPaysOff ? 60 : 600);
+	const series: PayoffPoint[] = initialSeries
+		? [...initialSeries]
+		: [{ month: startMonth, balance: startBalance, cumulativeInterest: initialInterest }];
+	let months = startMonth;
 
-	if (b0 === 0) {
-		return {
-			neverPaysOff: false,
-			payoffMonths: 0 as number | null,
-			totalInterest: 0,
-			totalPaid: 0,
-			firstMonthInterest: 0,
-			series: [{ month: 0, balance: 0, cumulativeInterest: 0 }],
-		};
-	}
-
-	const neverPaysOff = pmt <= firstMonthInterest + 1e-6;
-	let current = b0;
-	let totalInterest = 0;
-	let totalPaid = 0;
-	const maxMonths = neverPaysOff ? 60 : 600;
-	const series = [{ month: 0, balance: b0, cumulativeInterest: 0 }];
-	let months = 0;
-
-	for (let m = 1; m <= maxMonths && current > 0.01; m++) {
-		const interest = current * r;
-		const payment = neverPaysOff ? pmt : Math.min(current + interest, pmt);
+	for (let m = startMonth + 1; m <= maxMonths && current > 0.01; m++) {
+		const interest = current * monthlyRate;
+		const payment = neverPaysOff ? monthlyPayment : Math.min(current + interest, monthlyPayment);
 		current = Math.max(0, current + interest - payment);
 		totalInterest += interest;
 		totalPaid += payment;
@@ -437,6 +403,122 @@ export function calcCreditCardPayoff({
 		totalPaid,
 		firstMonthInterest,
 		series,
+	};
+}
+
+/** Simulates revolving credit card payoff and flags negative amortization traps. */
+export function calcCreditCardPayoff({
+	balance,
+	apr,
+	monthlyPayment,
+}: {
+	balance: number;
+	apr: number;
+	monthlyPayment: number;
+}) {
+	const b0 = Math.max(0, balance);
+	const r = Math.max(0, apr) / 12;
+	const pmt = Math.max(0, monthlyPayment);
+
+	if (b0 <= 0.01) {
+		return {
+			neverPaysOff: false,
+			payoffMonths: 0 as number | null,
+			totalInterest: 0,
+			totalPaid: 0,
+			firstMonthInterest: 0,
+			series: [{ month: 0, balance: 0, cumulativeInterest: 0 }],
+		};
+	}
+
+	return simulateRevolvingPayoff({ startBalance: b0, monthlyRate: r, monthlyPayment: pmt });
+}
+
+/** Simulates a 0% deferred-interest promo that bills retroactive interest if any balance remains at month promoMonths. */
+export function calcDeferredInterestPayoff({
+	balance,
+	apr,
+	monthlyPayment,
+	promoMonths = 12,
+}: {
+	balance: number;
+	apr: number;
+	monthlyPayment: number;
+	promoMonths?: number;
+}) {
+	const b0 = Math.max(0, balance);
+	const r = Math.max(0, apr) / 12;
+	const pmt = Math.max(0, monthlyPayment);
+	const promo = Math.max(1, Math.round(promoMonths));
+
+	if (b0 <= 0.01) {
+		return {
+			neverPaysOff: false,
+			payoffMonths: 0 as number | null,
+			totalInterest: 0,
+			totalPaid: 0,
+			firstMonthInterest: 0,
+			retroactiveHit: 0,
+			triggeredDeferred: false,
+			cliffBalance: 0,
+			series: [{ month: 0, balance: 0, cumulativeInterest: 0 }],
+		};
+	}
+
+	let current = b0;
+	let deferredAccrued = 0;
+	let totalPaid = 0;
+	let months = 0;
+	const series: PayoffPoint[] = [{ month: 0, balance: b0, cumulativeInterest: 0 }];
+
+	for (let m = 1; m <= promo && current > 0.01; m++) {
+		deferredAccrued += current * r;
+		const payment = Math.min(current, pmt);
+		current = Math.max(0, current - payment);
+		totalPaid += payment;
+		months = m;
+		if (current <= 0.01) {
+			series.push({ month: m, balance: 0, cumulativeInterest: 0 });
+			break;
+		}
+		if (m < promo && (m % 3 === 0 || m === promo - 1)) {
+			series.push({ month: m, balance: current, cumulativeInterest: 0 });
+		}
+	}
+
+	if (current <= 0.01) {
+		return {
+			neverPaysOff: false,
+			payoffMonths: months,
+			totalInterest: 0,
+			totalPaid,
+			firstMonthInterest: 0,
+			retroactiveHit: 0,
+			triggeredDeferred: false,
+			cliffBalance: 0,
+			series,
+		};
+	}
+
+	const retroactiveHit = deferredAccrued;
+	const postCliffBalance = current + retroactiveHit;
+	series.push({ month: promo, balance: postCliffBalance, cumulativeInterest: retroactiveHit });
+
+	const rest = simulateRevolvingPayoff({
+		startBalance: postCliffBalance,
+		monthlyRate: r,
+		monthlyPayment: pmt,
+		startMonth: promo,
+		initialInterest: retroactiveHit,
+		initialPaid: totalPaid,
+		initialSeries: series,
+	});
+
+	return {
+		...rest,
+		retroactiveHit,
+		triggeredDeferred: true,
+		cliffBalance: postCliffBalance,
 	};
 }
 
@@ -673,5 +755,142 @@ export function calcSafetyNet({
 		totalResources,
 		replacementPct: fullIncome > 0 ? totalResources / fullIncome : 0,
 		taxDollarSplit,
+	};
+}
+
+/** Compares Roth vs. Traditional 401(k) after-tax wealth at equal take-home paycheck cost. */
+export function calcRothVsTrad({
+	grossAnnual,
+	contribPct,
+	matchPct,
+	retireTaxRate,
+	stateId = "co",
+	annualReturn = 0.075,
+	years = 30,
+}: {
+	grossAnnual: number;
+	contribPct: number;
+	matchPct: number;
+	retireTaxRate: number;
+	stateId?: StateId;
+	annualReturn?: number;
+	years?: number;
+}) {
+	const salary = Math.max(0, grossAnnual);
+	const effectivePct = salary > 0 ? Math.min(contribPct, (RETIREMENT_LIMITS_2026.k401Employee / salary) * 100) : 0;
+	const effectiveMatchPct = Math.min(effectivePct, matchPct);
+
+	const pay0 = calcPaycheck({ grossAnnual: salary, stateId, preTax401kPct: 0 });
+	const payTrad = calcPaycheck({
+		grossAnnual: salary,
+		stateId,
+		preTax401kPct: effectivePct,
+		employerMatchPct: effectiveMatchPct,
+	});
+
+	const employeeAnnual = payTrad.employee401k;
+	const matchAnnual = payTrad.employerMatch;
+	const taxSavedNow = Math.max(0, payTrad.netAnnual + employeeAnnual - pay0.netAnnual);
+
+	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
+	const stateMarginal = calcStateTax(Math.max(0, salary - stateProfile.stdDeduction), stateId).marginalRate;
+	const marginalCombinedNow =
+		employeeAnnual > 0 ? taxSavedNow / employeeAnnual : pay0.marginalFederalRate + stateMarginal;
+
+	const userCurve = calcCompound({
+		principal: 0,
+		monthly: (employeeAnnual + matchAnnual) / 12,
+		annualRate: annualReturn,
+		years,
+	});
+	const empCurve = calcCompound({
+		principal: 0,
+		monthly: employeeAnnual / 12,
+		annualRate: annualReturn,
+		years,
+	});
+	const taxBreakCurve = calcCompound({
+		principal: 0,
+		monthly: taxSavedNow / 12,
+		annualRate: annualReturn,
+		years,
+	});
+
+	const fullEffectivePct = salary > 0 ? Math.min(matchPct, (RETIREMENT_LIMITS_2026.k401Employee / salary) * 100) : 0;
+	const fullMatchPay = calcPaycheck({
+		grossAnnual: salary,
+		stateId,
+		preTax401kPct: fullEffectivePct,
+		employerMatchPct: fullEffectivePct,
+	});
+	const fullEmployeeAnnual = fullMatchPay.employee401k;
+	const fullMatchAnnual = fullMatchPay.employerMatch;
+	const fullTaxSavedNow = Math.max(0, fullMatchPay.netAnnual + fullEmployeeAnnual - pay0.netAnnual);
+
+	const fullUserCurve = calcCompound({
+		principal: 0,
+		monthly: (fullEmployeeAnnual + fullMatchAnnual) / 12,
+		annualRate: annualReturn,
+		years,
+	});
+	const fullEmpCurve = calcCompound({
+		principal: 0,
+		monthly: fullEmployeeAnnual / 12,
+		annualRate: annualReturn,
+		years,
+	});
+	const fullTaxBreakCurve = calcCompound({
+		principal: 0,
+		monthly: fullTaxSavedNow / 12,
+		annualRate: annualReturn,
+		years,
+	});
+
+	const series = userCurve.series.map((pt, idx) => {
+		const empBal = empCurve.series[idx]?.balance ?? 0;
+		const matchBal = pt.balance - empBal;
+		const taxBreakBal = taxBreakCurve.series[idx]?.balance ?? 0;
+
+		const fullEmpBal = fullEmpCurve.series[idx]?.balance ?? 0;
+		const fullTotalBal = fullUserCurve.series[idx]?.balance ?? 0;
+		const fullMatchBal = fullTotalBal - fullEmpBal;
+		const fullTaxBreakBal = fullTaxBreakCurve.series[idx]?.balance ?? 0;
+
+		return {
+			year: pt.year,
+			grossBalance: pt.balance,
+			reinvestedTaxBreak: taxBreakBal,
+			rothAfterTax: empBal + matchBal * (1 - retireTaxRate),
+			tradAfterTax: pt.balance * (1 - retireTaxRate) + taxBreakBal,
+			fullMatchRothAfterTax: fullEmpBal + fullMatchBal * (1 - retireTaxRate),
+			fullMatchTradAfterTax: fullTotalBal * (1 - retireTaxRate) + fullTaxBreakBal,
+		};
+	});
+
+	const finalPt = series[series.length - 1] ?? {
+		year: 0,
+		grossBalance: 0,
+		reinvestedTaxBreak: 0,
+		rothAfterTax: 0,
+		tradAfterTax: 0,
+		fullMatchRothAfterTax: 0,
+		fullMatchTradAfterTax: 0,
+	};
+
+	return {
+		employeeAnnual,
+		matchAnnual,
+		fullMatchAnnual,
+		taxSavedNow,
+		nowFederalMarginal: pay0.marginalFederalRate,
+		marginalCombinedNow,
+		userGrossBalance: finalPt.grossBalance,
+		reinvestedTaxBreak: finalPt.reinvestedTaxBreak,
+		rothAfterTax: finalPt.rothAfterTax,
+		tradAfterTax: finalPt.tradAfterTax,
+		fullMatchGrossBalance: fullUserCurve.finalBalance,
+		fullMatchRothAfterTax: finalPt.fullMatchRothAfterTax,
+		fullMatchTradAfterTax: finalPt.fullMatchTradAfterTax,
+		series,
 	};
 }

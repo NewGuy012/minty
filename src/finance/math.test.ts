@@ -5,10 +5,13 @@ import {
 	calcCreditCardPayoff,
 	calcCreditScore,
 	calcDeductionVsCredit,
+	calcDeferredInterestPayoff,
 	calcMarginalTax,
 	calcPaycheck,
 	calcRentVsBuy,
+	calcRothVsTrad,
 	calcSafetyNet,
+	calcSimpleInterest,
 	FICA,
 } from "./math.ts";
 
@@ -120,5 +123,83 @@ describe("loans, credit cards, compounding & housing", () => {
 		const subprime = calcCreditScore({ onTimePct: 80, utilizationPct: 85, historyYears: 1, inquiries: 5 });
 		expect(prime.score).toBeGreaterThan(subprime.score);
 		expect(prime.autoApr).toBeLessThan(subprime.autoApr);
+	});
+
+	test("calcSimpleInterest matches principal * rate * years at $0 monthly and stays below calcCompound", () => {
+		const simpleFlat = calcSimpleInterest({ principal: 5_000, monthly: 0, annualRate: 0.08, years: 10 });
+		expect(simpleFlat.totalGrowth).toBeCloseTo(5_000 * 0.08 * 10, 6);
+		expect(simpleFlat.finalBalance).toBeCloseTo(9_000, 6);
+
+		const simpleMonthly = calcSimpleInterest({ principal: 2_000, monthly: 150, annualRate: 0.07, years: 5 });
+		const compMonthly = calcCompound({ principal: 2_000, monthly: 150, annualRate: 0.07, years: 5 });
+		expect(simpleMonthly.totalContributed).toBe(compMonthly.totalContributed);
+		expect(simpleMonthly.finalBalance).toBeLessThan(compMonthly.finalBalance);
+	});
+
+	test("calcDeferredInterestPayoff clears inside promo at $0, hits cliff if $1 remains, and detects post-cliff trap", () => {
+		const paidInside = calcDeferredInterestPayoff({ balance: 3_000, apr: 0.26, monthlyPayment: 250, promoMonths: 12 });
+		expect(paidInside.triggeredDeferred).toBe(false);
+		expect(paidInside.retroactiveHit).toBe(0);
+		expect(paidInside.totalInterest).toBe(0);
+		expect(paidInside.payoffMonths).toBe(12);
+
+		// Paying $2,999 over 12 months leaves $1 at month 12, triggering exact accumulated deferred interest
+		const oneDollarLeft = calcDeferredInterestPayoff({
+			balance: 3_000,
+			apr: 0.24,
+			monthlyPayment: 2_999 / 12,
+			promoMonths: 12,
+		});
+		let expectedAccrued = 0;
+		let bal = 3_000;
+		for (let m = 1; m <= 12; m++) {
+			expectedAccrued += bal * (0.24 / 12);
+			bal -= 2_999 / 12;
+		}
+		expect(oneDollarLeft.triggeredDeferred).toBe(true);
+		expect(oneDollarLeft.retroactiveHit).toBeCloseTo(expectedAccrued, 4);
+		expect(oneDollarLeft.neverPaysOff).toBe(false);
+
+		// Paying $10/mo leaves a large post-cliff balance whose monthly interest exceeds $10
+		const trapped = calcDeferredInterestPayoff({ balance: 3_000, apr: 0.26, monthlyPayment: 10, promoMonths: 12 });
+		expect(trapped.triggeredDeferred).toBe(true);
+		expect(trapped.neverPaysOff).toBe(true);
+		expect(trapped.payoffMonths).toBeNull();
+	});
+
+	test("calcCreditScore factors remain bounded [0..100] and move monotonically with habits", () => {
+		const weak = calcCreditScore({ onTimePct: 75, utilizationPct: 90, historyYears: 1, inquiries: 6 });
+		const strong = calcCreditScore({ onTimePct: 100, utilizationPct: 5, historyYears: 12, inquiries: 0 });
+		expect(weak.factors).toHaveLength(5);
+		for (const f of [...weak.factors, ...strong.factors]) {
+			expect(f.scorePct).toBeGreaterThanOrEqual(0);
+			expect(f.scorePct).toBeLessThanOrEqual(100);
+		}
+		// Payment History, Utilization, Age, and Inquiries (idx 0,1,2,4) strictly improve
+		expect(strong.factors[0]!.scorePct).toBeGreaterThan(weak.factors[0]!.scorePct);
+		expect(strong.factors[1]!.scorePct).toBeGreaterThan(weak.factors[1]!.scorePct);
+		expect(strong.factors[2]!.scorePct).toBeGreaterThan(weak.factors[2]!.scorePct);
+		expect(strong.factors[4]!.scorePct).toBeGreaterThan(weak.factors[4]!.scorePct);
+	});
+
+	test("Roth vs Traditional flips cleanly when retirement tax crosses today's effective marginal rate", () => {
+		const lowRetireTax = calcRothVsTrad({
+			grossAnnual: 64_000,
+			contribPct: 5,
+			matchPct: 5,
+			retireTaxRate: 0.12,
+			stateId: "co",
+		});
+		expect(lowRetireTax.marginalCombinedNow).toBeCloseTo(0.164, 3);
+		expect(lowRetireTax.tradAfterTax).toBeGreaterThan(lowRetireTax.rothAfterTax);
+
+		const highRetireTax = calcRothVsTrad({
+			grossAnnual: 64_000,
+			contribPct: 5,
+			matchPct: 5,
+			retireTaxRate: 0.22,
+			stateId: "co",
+		});
+		expect(highRetireTax.rothAfterTax).toBeGreaterThan(highRetireTax.tradAfterTax);
 	});
 });
