@@ -11,10 +11,19 @@ export const STAGE_6_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Treat high-volatility bets as tiny satellite positions—or skip them entirely",
+				heading: "How it works: size high-volatility bets so crashes can't break your plan",
 				body: [
-					"Unlike productive businesses inside an [[Index Fund|index-fund]], speculative crypto tokens or meme trades generate no cash flows—their price moves purely on buyer demand, producing extreme [[Volatility|volatility]].",
-					"If you decide to speculate at all, smart [[Position Sizing|position-sizing]] keeps risky bets to 0%–5% of your portfolio after your emergency fund and retirement match are handled. At 5%, a -75% crash costs only ~3.8% of total wealth; at 50%, a crash wipes out years of saving.",
+					"Unlike productive businesses inside a broad [[Index Fund|index-fund]], speculative crypto tokens, meme stocks, and leveraged trades produce no earnings or cash flows—their price moves purely on buyer sentiment, causing extreme [[Volatility|volatility]].",
+					"If you decide to speculate after funding your emergency cushion and employer retirement match, disciplined [[Position Sizing|position-sizing]] caps risky bets at 0%–5% of your total portfolio. At 5%, a -75% crash trims total wealth by ~3.8%; at 50%, a crash erases years of saving.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Treat 0% speculation as a completely valid strategy—broad index funds already compound steadily to wealth.",
+					"Never put emergency cash, rent money, or borrowed margin funds into volatile assets.",
+					"Rebalance back to your cap after big rallies so a lucky run doesn't silently turn into 40% concentration risk.",
 				],
 			},
 		],

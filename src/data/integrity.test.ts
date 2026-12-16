@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { LESSONS, LESSON_BY_SLUG, STAGES, STAGE_BY_ID } from "./curriculum.ts";
-import { GLOSSARY_BY_ID, GLOSSARY_TERMS } from "./glossary.ts";
-import type { ScenarioInputs, ScenarioResult } from "./types.ts";
+import { LESSONS, LESSONS_BY_STAGE, LESSON_BY_SLUG, STAGES, STAGE_BY_ID } from "./curriculum.ts";
+import { GLOSSARY_BY_ID, GLOSSARY_BY_LESSON, GLOSSARY_TERMS } from "./glossary.ts";
+import type { ScenarioChartSpec, ScenarioInputs, ScenarioResult } from "./types.ts";
 
 function extractGlossaryIds(text: string): string[] {
 	const ids: string[] = [];
@@ -15,6 +15,34 @@ function extractGlossaryIds(text: string): string[] {
 	return ids;
 }
 
+function assertFiniteChart(chart: ScenarioChartSpec) {
+	if (chart.kind === "bar") {
+		expect(chart.items.length).toBeGreaterThan(0);
+		for (const item of chart.items) {
+			for (const val of item.values) {
+				expect(Number.isFinite(val.value)).toBe(true);
+			}
+		}
+	} else if (chart.kind === "line") {
+		expect(chart.series.length).toBeGreaterThan(0);
+		for (const s of chart.series) {
+			expect(s.points.length).toBeGreaterThan(0);
+			for (const pt of s.points) {
+				expect(Number.isFinite(pt.x) && Number.isFinite(pt.y)).toBe(true);
+			}
+		}
+		for (const ann of chart.annotations ?? []) {
+			expect(Number.isFinite(ann.x) && Number.isFinite(ann.y)).toBe(true);
+			expect(ann.label.length).toBeGreaterThan(0);
+		}
+	} else {
+		expect(chart.items.length).toBeGreaterThan(0);
+		for (const item of chart.items) {
+			expect(Number.isFinite(item.value)).toBe(true);
+		}
+	}
+}
+
 function assertFiniteResult(res: ScenarioResult) {
 	expect(res.verdictTitle.length).toBeGreaterThan(0);
 	expect(res.metrics.length).toBeGreaterThan(0);
@@ -23,38 +51,28 @@ function assertFiniteResult(res: ScenarioResult) {
 		expect(m.value).not.toContain("NaN");
 		expect(m.value).not.toContain("Infinity");
 	}
-	if (res.chart.kind === "bar") {
-		expect(res.chart.items.length).toBeGreaterThan(0);
-		for (const item of res.chart.items) {
-			for (const val of item.values) {
-				expect(Number.isFinite(val.value)).toBe(true);
-			}
-		}
-	} else if (res.chart.kind === "line") {
-		expect(res.chart.series.length).toBeGreaterThan(0);
-		for (const s of res.chart.series) {
-			expect(s.points.length).toBeGreaterThan(0);
-			for (const pt of s.points) {
-				expect(Number.isFinite(pt.x) && Number.isFinite(pt.y)).toBe(true);
-			}
-		}
-	} else {
-		expect(res.chart.items.length).toBeGreaterThan(0);
-		for (const item of res.chart.items) {
-			expect(Number.isFinite(item.value)).toBe(true);
-		}
+	assertFiniteChart(res.chart);
+	if (res.alternateChart) {
+		expect(res.alternateChart.label.length).toBeGreaterThan(0);
+		assertFiniteChart(res.alternateChart.chart);
 	}
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("6 stages, 20 ordered lessons with unique slugs, and valid glossary cross-links", () => {
+	test("6 stages, 20 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
 		expect(STAGES).toHaveLength(6);
 		expect(LESSONS).toHaveLength(20);
 		expect(LESSON_BY_SLUG.size).toBe(20);
+		expect(LESSONS_BY_STAGE.size).toBe(6);
+
+		const referencedTerms = new Set<string>();
 
 		for (const [idx, lesson] of LESSONS.entries()) {
 			expect(lesson.number).toBe(idx + 1);
 			expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
+			expect(lesson.sections).toHaveLength(2);
+			expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
+			expect((GLOSSARY_BY_LESSON.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
 			expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
 
 			const allCopy = [
@@ -64,6 +82,7 @@ describe("curriculum & scenario integrity", () => {
 			for (const text of allCopy) {
 				for (const termId of extractGlossaryIds(text)) {
 					expect(GLOSSARY_BY_ID.has(termId)).toBe(true);
+					referencedTerms.add(termId);
 				}
 			}
 		}
@@ -71,13 +90,31 @@ describe("curriculum & scenario integrity", () => {
 		for (const term of GLOSSARY_TERMS) {
 			expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
 			expect(LESSON_BY_SLUG.has(term.lessonSlug)).toBe(true);
+			expect(referencedTerms.has(term.id)).toBe(true);
 		}
 	});
 
-	test("all 20 scenarios evaluate cleanly across presets and slider min/max extremes", () => {
+	test("all 20 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
 		for (const lesson of LESSONS) {
 			expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
+			const controlIds = new Set(lesson.scenario.controls.map((c) => c.id));
+
 			for (const choice of lesson.scenario.choices) {
+				expect(Object.keys(choice.defaults).length).toBe(controlIds.size);
+				for (const ctrl of lesson.scenario.controls) {
+					const val = choice.defaults[ctrl.id];
+					expect(val).toBeDefined();
+					if (ctrl.kind === "range") {
+						expect(typeof val).toBe("number");
+						expect(Number.isFinite(val as number)).toBe(true);
+						expect(val as number).toBeGreaterThanOrEqual(ctrl.min);
+						expect(val as number).toBeLessThanOrEqual(ctrl.max);
+					} else {
+						expect(typeof val).toBe("string");
+						expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
+					}
+				}
+
 				assertFiniteResult(lesson.scenario.evaluate(choice.id, choice.defaults));
 
 				const minInputs: ScenarioInputs = { ...choice.defaults };

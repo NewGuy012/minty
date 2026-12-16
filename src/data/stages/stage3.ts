@@ -7,13 +7,10 @@ import {
 	clamp,
 	fmtPct,
 	fmtUSD,
+	parseStateId,
 	STANDARD_DEDUCTION,
-	type StateId,
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
-
-const VALID_STATES = new Set<StateId>(["tx", "fl", "co", "il", "ca", "ny"]);
-const asStateId = (v: string): StateId => (VALID_STATES.has(v as StateId) ? (v as StateId) : "co");
 
 export const STAGE_3_LESSONS: Lesson[] = [
 	{
@@ -25,10 +22,19 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Withholding vs. your actual April tax return",
+				heading: "How it works: withholding vs. your actual April tax return",
 				body: [
-					"When you start a W-2 job, you fill out [[Form W-4|w4]] so payroll estimates how much federal tax to withhold from each paycheck. Every January, your employer sends [[Form W-2|w2]] showing your earnings and what was already withheld.",
-					"When you file Form 1040 by April 15, the IRS calculates your true tax bill and compares it against your W-2 withholding. Paid too much all year? You get a [[Tax Refund|tax-refund]]. Paid too little (often from two jobs or gig cash)? You owe the difference.",
+					"When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
+					"When you file Form 1040 by April 15, the IRS calculates your real tax bill and compares it against W-2 withholding. Overpaid during the year? You get a [[Tax Refund|tax-refund]] of your own cash. Underpaid (often from two jobs or side gigs)? You owe the balance.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
+					"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
+					"Update your W-4 whenever you start a second job or add 1099 freelance income to avoid an April surprise bill.",
 				],
 			},
 		],
@@ -130,10 +136,19 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Tax brackets fill up like buckets",
+				heading: "How it works: tax brackets fill up like buckets",
 				body: [
-					"Crossing from the 12% bracket into the 22% bracket never pushes your earlier income into 22%. Only dollars above the threshold get taxed at your [[Marginal Tax Rate|marginal-tax-rate]], keeping your [[Effective Tax Rate|effective-tax-rate]] much lower.",
-					"On top of federal income tax, you also pay [[FICA Taxes|fica]]—6.2% Social Security (capped at $184,500 wages in 2026) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York).",
+					"Crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
+					"Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at $184,500 wages in 2026) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York).",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
+					"In 2026, a single filer's first $16,100 of wages is shielded completely at 0% by the standard deduction before brackets start.",
+					"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
 				],
 			},
 		],
@@ -182,7 +197,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 			],
 			evaluate: (_choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, 250_000);
-				const state = asStateId(getStrInput(inputs, "state", "co"));
+				const state = parseStateId(getStrInput(inputs, "state", "co"));
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: state });
 				const fedTaxable = Math.max(0, gross - STANDARD_DEDUCTION.single);
@@ -205,6 +220,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "FICA Payroll Tax", primaryValue: fmtUSD(txCompare.socialSecurity + txCompare.medicare), secondaryValue: fmtUSD(caCompare.socialSecurity + caCompare.medicare) },
 						{ label: "Net Take-Home (TX vs CA)", primaryValue: fmtUSD(txCompare.netAnnual), secondaryValue: fmtUSD(caCompare.netAnnual), highlight: true },
 					],
+					chartLabel: "Federal Bracket Buckets",
 					chart: {
 						kind: "bar",
 						title: "2026 Federal Marginal Bracket Buckets (Tax Paid Per Bucket)",
@@ -213,6 +229,21 @@ export const STAGE_3_LESSONS: Lesson[] = [
 							label: b.label,
 							values: [{ name: "Tax in Bucket", value: Math.round(b.tax), color: b.rate === pay.marginalFederalRate ? "#0f766e" : "#10b981" }],
 						})),
+					},
+					alternateChart: {
+						label: "Full Paycheck Split",
+						chart: {
+							kind: "breakdown",
+							title: "Full Annual Paycheck Breakdown (Take-Home vs. All Taxes)",
+							totalLabel: fmtUSD(pay.grossAnnual),
+							unit: "$",
+							items: [
+								{ label: "Take-Home Pay", value: Math.round(pay.netAnnual), color: "#0f766e" },
+								{ label: "Federal Income Tax", value: Math.round(pay.federalTax), color: "#d97706" },
+								{ label: "State Income Tax", value: Math.round(pay.stateTax), color: "#ea580c" },
+								{ label: "FICA (Social Security & Medicare)", value: Math.round(pay.socialSecurity + pay.medicare), color: "#475569" },
+							],
+						},
 					},
 				};
 			},
@@ -235,10 +266,19 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Lowering taxable income vs. slashing the bill directly",
+				heading: "How it works: lowering taxable income vs. cutting the bill directly",
 				body: [
-					"Everyone starts with the 2026 [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married). An itemized [[Tax Deduction|tax-deduction]] only reduces your taxable income if your itemized expenses exceed $16,100—and even then, each $1 deducted only saves your marginal bracket percentage (like 22 cents).",
-					"A [[Tax Credit|tax-credit]]—like education credits or the child/saver credits—cuts your actual IRS tax bill dollar-for-dollar. A $2,000 credit saves the full $2,000 regardless of whether you itemize.",
+					"Every filer starts with the 2026 [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top $16,100—and even then, each dollar saves only your marginal bracket rate (such as 22¢).",
+					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, child credits, or retirement saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves at most $100–$370 (or $0 if under the standard deduction).",
+					"Never spend $1 just to get a 'tax deduction'—paying $1 to save 22¢ still leaves you 78¢ poorer.",
+					"Above-the-line deductions like Traditional 401(k) and HSA contributions lower taxable pay on top of your standard deduction.",
 				],
 			},
 		],
@@ -344,10 +384,19 @@ export const STAGE_3_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "The social safety net you fund every payday",
+				heading: "How it works: the social safety net you fund every payday",
 				body: [
-					"Nearly 80% of federal and payroll taxes pay for Social Security, Medicare/Medicaid, defense, and interest on national debt—leaving roughly a fifth for education, infrastructure, and income support programs.",
-					"If you lose a job or earn low wages, unemployment insurance (funded by payroll taxes) replaces part of lost paychecks temporarily, while refundable credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working earners during lean years.",
+					"Your federal income and payroll withholdings pool into major national programs rather than sitting in one giant welfare pot. Over half of combined federal and payroll spending funds Social Security (24%) and healthcare via Medicare and Medicaid (28%), alongside defense, debt interest, and economic stabilization.",
+					"When layoffs hit or wages drop, state unemployment insurance (UI) temporarily replaces part of lost paychecks, while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Roughly 52¢ of every combined federal/payroll dollar funds Healthcare & Medicare (28%) and Social Security (24%).",
+					"Another ~20¢ supports safety-net programs, education, and veteran benefits; ~14¢ funds Defense and ~14¢ pays Debt Interest.",
+					"UI benefits are temporary, capped weekly by each state, and count as taxable income—making an HYSA emergency fund essential.",
 				],
 			},
 		],
@@ -411,18 +460,40 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "UI + EITC Cushion", primaryValue: fmtUSD(net.uiBenefit + net.eitcCredit), secondaryValue: "$0" },
 						{ label: "Total Annual Resources", primaryValue: fmtUSD(net.totalResources), secondaryValue: fmtUSD(withoutAid), highlight: true },
 					],
+					chartLabel: "Income Cushion Comparison",
 					chart: {
-						kind: "breakdown",
-						title: "Where One Representative Federal + Payroll Tax Dollar Goes",
-						totalLabel: "$1.00",
-						unit: "%",
+						kind: "bar",
+						title: "Income Cushion: Normal Year vs. Unemployment + 2026 EITC",
+						unit: "$",
+						stacked: true,
 						items: [
-							{ label: "Health & Medicare (28%)", value: 28, color: "#0f766e" },
-							{ label: "Social Security (24%)", value: 24, color: "#10b981" },
-							{ label: "Safety Net & Education (20%)", value: 20, color: "#0284c7" },
-							{ label: "National Defense (14%)", value: 14, color: "#64748b" },
-							{ label: "Interest on Debt (14%)", value: 14, color: "#d97706" },
+							{
+								label: "Normal Full-Year Wage",
+								values: [{ name: "Earned Wages", value: Math.round(annualIncome), color: "#0284c7" }],
+							},
+							{
+								label: "Your Cushioned Year",
+								values: [
+									{ name: "Earned Wages", value: Math.round(net.earnedIncome), color: "#0f766e" },
+									{ name: "UI Benefit", value: Math.round(net.uiBenefit), color: "#10b981" },
+									{ name: "2026 EITC Credit", value: Math.round(net.eitcCredit), color: "#d97706" },
+								],
+							},
 						],
+					},
+					alternateChart: {
+						label: "Where $1 of Federal Tax Goes",
+						chart: {
+							kind: "breakdown",
+							title: "Where One Representative Federal + Payroll Tax Dollar Goes",
+							totalLabel: "$1.00",
+							unit: "%",
+							items: net.taxDollarSplit.map((item, idx) => ({
+								label: `${item.label} (${item.pct}%)`,
+								value: item.pct,
+								color: ["#0f766e", "#10b981", "#0284c7", "#64748b", "#d97706"][idx] ?? "#0f766e",
+							})),
+						},
 					},
 				};
 			},

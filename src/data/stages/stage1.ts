@@ -1,16 +1,69 @@
 import {
 	calcCompound,
-	calcCreditCardPayoff,
 	calcPaycheck,
 	clamp,
 	fmtPct,
 	fmtUSD,
-	type StateId,
+	parseStateId,
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
-const VALID_STATES = new Set<StateId>(["tx", "fl", "co", "il", "ca", "ny"]);
-const asStateId = (v: string): StateId => (VALID_STATES.has(v as StateId) ? (v as StateId) : "co");
+interface CashPlanSim {
+	finalCash: number;
+	remainingDebt: number;
+	netWorth: number;
+	savingsInterest: number;
+	cardInterest: number;
+	payoffMonths: number;
+}
+
+function simulateEmergencyCashPlan({
+	initialCash,
+	initialDebt,
+	savingsApy,
+	cardApr,
+	monthlyBudget = 120,
+	months = 60,
+}: {
+	initialCash: number;
+	initialDebt: number;
+	savingsApy: number;
+	cardApr: number;
+	monthlyBudget?: number;
+	months?: number;
+}): CashPlanSim {
+	let cash = initialCash;
+	let debt = initialDebt;
+	let savingsInterest = 0;
+	let cardInterest = 0;
+	let payoffMonths = 0;
+
+	for (let m = 1; m <= months; m++) {
+		const interestEarned = cash * (savingsApy / 12);
+		cash += interestEarned;
+		savingsInterest += interestEarned;
+
+		if (debt > 0.01) {
+			const interestOwed = debt * (cardApr / 12);
+			cardInterest += interestOwed;
+			const pay = Math.min(debt + interestOwed, monthlyBudget);
+			debt = Math.max(0, debt + interestOwed - pay);
+			cash += monthlyBudget - pay;
+			payoffMonths = m;
+		} else {
+			cash += monthlyBudget;
+		}
+	}
+
+	return {
+		finalCash: cash,
+		remainingDebt: debt,
+		netWorth: cash - debt,
+		savingsInterest,
+		cardInterest,
+		payoffMonths,
+	};
+}
 
 export const STAGE_1_LESSONS: Lesson[] = [
 	{
@@ -22,15 +75,19 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Why your first paycheck feels smaller than expected",
+				heading: "How it works: why your first paycheck feels smaller than expected",
 				body: [
-					"If you sign a $58,000 job offer, dividing by 12 gives $4,833 a month—but that number is your [[Gross Pay|gross-pay]]. Before a cent reaches your checking account, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]].",
-					"What actually lands in your bank account is your [[Net Pay|net-pay]]. Meanwhile, a job with a slightly lower headline salary can easily beat a flashier offer if it includes a 401(k) [[employer match|employer-match]] or lives in a lower-tax state.",
+					"If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to $184,500 plus 1.45% Medicare).",
+					"What actually lands in your bank account is your [[Net Pay|net-pay]]. Meanwhile, a slightly lower salary with a 401(k) [[employer match|employer-match]] or lower state taxes often builds more first-year wealth than a flashier headline number.",
 				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
 				bullets: [
-					"Federal & state income taxes withhold money toward your annual tax bill.",
-					"FICA takes 7.65% from every paycheck (6.2% Social Security + 1.45% Medicare).",
-					"Employer benefits like a 401(k) match add real compensation that never appears in take-home cash.",
+					"Compare total compensation (net pay + employee 401(k) + employer match), not base salary alone.",
+					"FICA deducts 7.65% from every dollar of gross wages—even dollars deferred into a traditional 401(k).",
+					"High-tax states reduce every paycheck immediately; leaving an employer match unclaimed forfeits an instant 100% return.",
 				],
 			},
 		],
@@ -74,7 +131,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 			],
 			evaluate: (choiceId, inputs) => {
 				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, 120_000);
-				const state = asStateId(getStrInput(inputs, "state", "co"));
+				const state = parseStateId(getStrInput(inputs, "state", "co"));
 				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 15);
 				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 6);
 
@@ -84,17 +141,21 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					preTax401kPct: k401Pct,
 					employerMatchPct: matchPct,
 				});
-				const altA = calcPaycheck({ grossAnnual: 58_000, stateId: "co", preTax401kPct: 4, employerMatchPct: 4 });
-				const altB = calcPaycheck({ grossAnnual: 62_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 0 });
+				const bench =
+					choiceId === "offer-b"
+						? calcPaycheck({ grossAnnual: 58_000, stateId: "co", preTax401kPct: 4, employerMatchPct: 4 })
+						: calcPaycheck({ grossAnnual: 62_000, stateId: "ca", preTax401kPct: 4, employerMatchPct: 0 });
+				const benchLabel = choiceId === "offer-b" ? "Offer A ($58k CO)" : "Offer B ($62k CA)";
 				const activeTotalWealth = active.netAnnual + active.employee401k + active.employerMatch;
+				const benchTotalWealth = bench.netAnnual + bench.employee401k + bench.employerMatch;
+				const wealthDiff = activeTotalWealth - benchTotalWealth;
 
 				return {
 					verdictTitle:
 						choiceId === "offer-a"
-							? `Offer A builds ${fmtUSD(activeTotalWealth)}/yr in cash + retirement`
-							: `Offer B pays ${fmtUSD(active.netBiweekly)} biweekly (${fmtPct(active.effectiveTaxRate)} effective tax)`,
-					verdictBody:
-						"Compare the baseline offers side-by-side: Offer A ($58k CO + 4% match) delivers nearly identical total wealth to Offer B ($62k CA, no match) before even counting California's higher living costs. Adjust the sliders to inspect your own job offer.",
+							? `Your Offer builds ${fmtUSD(activeTotalWealth)}/yr in cash + retirement`
+							: `Your Offer pays ${fmtUSD(active.netBiweekly)} biweekly (${fmtPct(active.effectiveTaxRate)} effective tax)`,
+					verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${wealthDiff >= 0 ? "+" : ""}${fmtUSD(wealthDiff)}/yr ahead in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
 					verdictTone: active.employerMatch > 0 ? "good" : "caution",
 					metrics: [
 						{ label: "Biweekly Take-Home", value: fmtUSD(active.netBiweekly), hint: "26 paychecks / year" },
@@ -102,15 +163,16 @@ export const STAGE_1_LESSONS: Lesson[] = [
 						{ label: "401(k) + Match", value: fmtUSD(active.employee401k + active.employerMatch), hint: `${fmtUSD(active.employerMatch)} free match` },
 					],
 					comparison: [
-						{ label: "Net Take-Home / Yr", primaryValue: fmtUSD(altA.netAnnual), secondaryValue: fmtUSD(altB.netAnnual) },
-						{ label: "Total Taxes / Yr", primaryValue: fmtUSD(altA.totalTax), secondaryValue: fmtUSD(altB.totalTax) },
+						{ label: `Net Take-Home (You vs ${benchLabel})`, primaryValue: fmtUSD(active.netAnnual), secondaryValue: fmtUSD(bench.netAnnual) },
+						{ label: "Total Taxes / Yr", primaryValue: fmtUSD(active.totalTax), secondaryValue: fmtUSD(bench.totalTax) },
 						{
 							label: "Cash + Retirement Wealth",
-							primaryValue: fmtUSD(altA.netAnnual + altA.employee401k + altA.employerMatch),
-							secondaryValue: fmtUSD(altB.netAnnual + altB.employee401k + altB.employerMatch),
+							primaryValue: fmtUSD(activeTotalWealth),
+							secondaryValue: fmtUSD(benchTotalWealth),
 							highlight: true,
 						},
 					],
+					chartLabel: "Paycheck Dollar Split",
 					chart: {
 						kind: "breakdown",
 						title: "Where every dollar of your gross paycheck goes",
@@ -123,6 +185,31 @@ export const STAGE_1_LESSONS: Lesson[] = [
 							{ label: "Social Security & Medicare", value: Math.round(active.socialSecurity + active.medicare), color: "#475569" },
 							{ label: "Your 401(k)", value: Math.round(active.employee401k), color: "#10b981" },
 						],
+					},
+					alternateChart: {
+						label: "Your Offer vs. Baseline",
+						chart: {
+							kind: "bar",
+							title: `Annual Cash + Retirement: Your Offer vs. ${benchLabel}`,
+							unit: "$",
+							stacked: true,
+							items: [
+								{
+									label: "Your Adjusted Offer",
+									values: [
+										{ name: "Take-Home Pay", value: Math.round(active.netAnnual), color: "#0f766e" },
+										{ name: "401(k) + Match", value: Math.round(active.employee401k + active.employerMatch), color: "#10b981" },
+									],
+								},
+								{
+									label: benchLabel,
+									values: [
+										{ name: "Take-Home Pay", value: Math.round(bench.netAnnual), color: "#0f766e" },
+										{ name: "401(k) + Match", value: Math.round(bench.employee401k + bench.employerMatch), color: "#10b981" },
+									],
+								},
+							],
+						},
 					},
 				};
 			},
@@ -145,10 +232,19 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Checking is for bills; HYSA is for backup cash",
+				heading: "How it works: checking is for bills; HYSA is for backup cash",
 				body: [
-					"Your [[Debit Card|debit-card]] pulls straight from checking, making it great for daily budgeting—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keep ~1 month of expenses as a checking buffer, then move your [[Emergency Fund|emergency-fund]] to a [[High-Yield Savings Account (HYSA)|hysa]].",
-					"Traditional big-bank savings accounts often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same FDIC insurance. When a $1,800 car repair hits, cash in an HYSA solves it in one day instead of trapping you at 24% APR.",
+					"Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for daily bills—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
+					"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same FDIC protection—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
+					"Turn off 'courtesy overdraft' on debit cards so declining at the register replaces $35 bank fees.",
+					"Separate checking from HYSA so emergency reserves stay out of sight until a genuine shock hits.",
 				],
 			},
 		],
@@ -170,63 +266,71 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					id: "checking-plus-card",
 					label: "Leave cash in 0.01% Checking & put repair on 24% Card",
 					summary: "Keep cash idle at 0.01% and pay $120/mo toward the repair card.",
-					defaults: { cashSaved: 4_500, repairCost: 1_800, hysaApy: 0.01, cardApr: 24 },
+					defaults: { cashSaved: 4_500, repairCost: 1_800, hysaApy: 4.2, cardApr: 24 },
 				},
 			],
 			controls: [
 				{ id: "cashSaved", kind: "range", label: "Starting Emergency Savings", min: 500, max: 12_000, step: 250, unit: "$" },
 				{ id: "repairCost", kind: "range", label: "Unexpected Car Repair", min: 400, max: 4_000, step: 100, unit: "$" },
-				{ id: "hysaApy", kind: "range", label: "HYSA APY", min: 0.1, max: 5.5, step: 0.1, unit: "%" },
+				{ id: "hysaApy", kind: "range", label: "HYSA APY", min: 0.5, max: 5.5, step: 0.1, unit: "%" },
 				{ id: "cardApr", kind: "range", label: "Credit Card APR (if financed)", min: 15, max: 30, step: 1, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
 				const cash = clamp(getNumInput(inputs, "cashSaved", 4_500), 500, 12_000);
 				const repair = clamp(getNumInput(inputs, "repairCost", 1_800), 400, 4_000);
-				const hysaApy = clamp(getNumInput(inputs, "hysaApy", 4.2), 0.1, 5.5) / 100;
+				const hysaApy = clamp(getNumInput(inputs, "hysaApy", 4.2), 0.5, 5.5) / 100;
 				const cardApr = clamp(getNumInput(inputs, "cardApr", 24), 15, 30) / 100;
 
 				const remainingCash = Math.max(0, cash - repair);
 				const shortfall = Math.max(0, repair - cash);
-				const hysa5Yr = calcCompound({ principal: remainingCash, monthly: 100, annualRate: hysaApy, years: 5 });
-				const cardPayoff = calcCreditCardPayoff({
-					balance: choiceId === "checking-plus-card" ? repair : shortfall,
-					apr: cardApr,
-					monthlyPayment: 120,
-				});
-				const idle5Yr = calcCompound({ principal: cash, monthly: 100, annualRate: 0.0001, years: 5 });
 
-				const netWithHysa = hysa5Yr.finalBalance - (choiceId === "hysa-buffer" ? cardPayoff.totalInterest : 0);
-				const netWithCard = idle5Yr.finalBalance - repair - cardPayoff.totalInterest;
+				const hysaPlan = simulateEmergencyCashPlan({
+					initialCash: remainingCash,
+					initialDebt: shortfall,
+					savingsApy: hysaApy,
+					cardApr,
+				});
+				const cardPlan = simulateEmergencyCashPlan({
+					initialCash: cash,
+					initialDebt: repair,
+					savingsApy: 0.0001,
+					cardApr,
+				});
+
+				const activePlan = choiceId === "hysa-buffer" ? hysaPlan : cardPlan;
+				const advantage = hysaPlan.netWorth - cardPlan.netWorth;
 
 				return {
 					verdictTitle:
 						choiceId === "hysa-buffer"
-							? `Cash cushion absorbs the ${fmtUSD(repair)} shock cleanly`
-							: `Financing the repair adds ${fmtUSD(cardPayoff.totalInterest)} in card interest`,
+							? shortfall === 0
+								? `Cash cushion absorbs the ${fmtUSD(repair)} shock cleanly (+${fmtUSD(advantage)} ahead in 5 yrs)`
+								: `Cash covers ${fmtUSD(cash)} immediately, limiting card debt to ${fmtUSD(shortfall)}`
+							: `Financing the repair wastes ${fmtUSD(cardPlan.cardInterest)} on interest and trails by ${fmtUSD(advantage)}`,
 					verdictBody:
 						choiceId === "hysa-buffer"
-							? `Paying in cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY. Adding $100/mo rebuilds your emergency fund to ${fmtUSD(hysa5Yr.finalBalance)} in 5 years.`
-							: `Putting ${fmtUSD(repair)} on a ${fmtPct(cardApr, 0)} card at $120/mo takes ${cardPayoff.payoffMonths ?? 60} months and wastes ${fmtUSD(cardPayoff.totalInterest)} on interest while idle checking earns pennies.`,
+							? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
+							: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card takes ${cardPlan.payoffMonths} months and burns ${fmtUSD(cardPlan.cardInterest)} in interest before savings resume—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
 					verdictTone: choiceId === "hysa-buffer" && shortfall === 0 ? "good" : "warn",
 					metrics: [
-						{ label: "Repair Interest Cost", value: fmtUSD(cardPayoff.totalInterest), hint: choiceId === "hysa-buffer" && shortfall === 0 ? "Paid in cash" : "Card APR drag" },
-						{ label: "5-Yr HYSA Balance", value: fmtUSD(hysa5Yr.finalBalance), hint: `${fmtUSD(hysa5Yr.totalGrowth)} interest earned` },
-						{ label: "Cash Left After Shock", value: fmtUSD(remainingCash), hint: shortfall > 0 ? `${fmtUSD(shortfall)} financed` : "Zero debt" },
+						{ label: "Card Interest Paid", value: fmtUSD(activePlan.cardInterest), hint: activePlan.cardInterest === 0 ? "Paid in cash" : `${activePlan.payoffMonths} mo to clear` },
+						{ label: "5-Yr Net Cash Worth", value: fmtUSD(activePlan.netWorth), hint: `${fmtUSD(activePlan.savingsInterest)} interest earned` },
+						{ label: "Cash Left Day 1", value: fmtUSD(choiceId === "hysa-buffer" ? remainingCash : cash), hint: choiceId === "hysa-buffer" && shortfall > 0 ? `${fmtUSD(shortfall)} financed` : choiceId === "hysa-buffer" ? "Zero debt" : `${fmtUSD(repair)} put on card` },
 					],
 					comparison: [
-						{ label: "Interest Earned (5 yrs)", primaryValue: fmtUSD(hysa5Yr.totalGrowth), secondaryValue: fmtUSD(idle5Yr.totalGrowth) },
-						{ label: "Repair Interest Lost", primaryValue: "$0", secondaryValue: fmtUSD(calcCreditCardPayoff({ balance: repair, apr: cardApr, monthlyPayment: 120 }).totalInterest) },
-						{ label: "5-Yr Net Cash Advantage", primaryValue: fmtUSD(netWithHysa), secondaryValue: fmtUSD(netWithCard), highlight: true },
+						{ label: "5-Yr Savings Interest Earned", primaryValue: fmtUSD(hysaPlan.savingsInterest), secondaryValue: fmtUSD(cardPlan.savingsInterest) },
+						{ label: "Card Interest Lost", primaryValue: fmtUSD(hysaPlan.cardInterest), secondaryValue: fmtUSD(cardPlan.cardInterest) },
+						{ label: "5-Yr Net Worth ($120/mo Budget)", primaryValue: fmtUSD(hysaPlan.netWorth), secondaryValue: fmtUSD(cardPlan.netWorth), highlight: true },
 					],
 					chart: {
 						kind: "bar",
-						title: "5-Year Net Cash vs. Interest Drag",
+						title: "5-Year Net Cash Worth (Equal $120/mo Cash Flow)",
 						unit: "$",
 						items: [
-							{ label: "HYSA Cash Plan", values: [{ name: "Net Cash", value: Math.round(hysa5Yr.finalBalance), color: "#0f766e" }] },
+							{ label: "HYSA Cash Plan", values: [{ name: "5-Yr Net Worth", value: Math.max(0, Math.round(hysaPlan.netWorth)), color: "#0f766e" }] },
 							{
 								label: "0.01% + Card Plan",
-								values: [{ name: "Net Cash After Debt", value: Math.max(0, Math.round(netWithCard)), color: "#d97706" }],
+								values: [{ name: "5-Yr Net Worth", value: Math.max(0, Math.round(cardPlan.netWorth)), color: "#d97706" }],
 							},
 						],
 					},
@@ -256,10 +360,19 @@ export const STAGE_1_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Housing sets the ceiling on everything else",
+				heading: "How it works: housing sets the ceiling on everything else",
 				body: [
-					"Before signing your first lease, factor in the [[Security Deposit|security-deposit]], utilities, internet, and renters insurance—not just base rent. A classic guideline is the [[30% Housing Rule|thirty-percent-rule]]: keeping total housing costs under 30% of gross income.",
-					"Living alone in a studio often stretches early-career budgets to 40–50% of take-home pay. Splitting a 2-bedroom apartment with a roommate cuts rent, internet, and utilities sharply, freeing hundreds every month to invest.",
+					"Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
+					"Renting a solo studio early in your career often consumes 40%–50% of take-home pay. Splitting a 2-bedroom apartment cuts rent, power, and internet simultaneously, freeing $500–$800 every month for emergency savings and retirement.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
+					"Sign clear roommate agreements covering lease dates, split bills, and guest/cleaning expectations.",
+					"Automate the monthly rent savings directly into an HYSA or brokerage on payday so lifestyle creep never eats it.",
 				],
 			},
 		],

@@ -1,11 +1,10 @@
 import {
 	calcCompound,
-	calcPaycheck,
+	calcRothVsTrad,
 	clamp,
 	fmtCompact,
 	fmtPct,
 	fmtUSD,
-	RETIREMENT_LIMITS_2026,
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
@@ -19,10 +18,19 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Step 1: Never skip the employer match. Step 2: Pick Roth vs. Traditional",
+				heading: "How it works: grab the match first, then pick Roth vs. Traditional",
 				body: [
-					"If your job offers a [[401(k) Plan|401k]] with an [[Employer Match|employer-match]], contributing enough to grab 100% of that match is an instant, guaranteed 100% return before your investments even earn a penny (2026 employee limit: $24,500).",
-					"After capturing the match, many young earners fund a [[Roth IRA|roth-ira]] ($7,500 limit in 2026). Traditional contributions skip tax today and pay tax at withdrawal; Roth contributions pay tax today (often in a low 12% or 22% early-career bracket) and grow 100% tax-free forever.",
+					"If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (2026 employee cap: $24,500).",
+					"Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] ($7,500 limit in 2026). Traditional contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
+					"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
+					"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
 				],
 			},
 		],
@@ -75,76 +83,96 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 32) / 100;
 				const taxType = getStrInput(inputs, "taxType", "roth");
 
-				const pay0 = calcPaycheck({ grossAnnual: salary, stateId: "co", preTax401kPct: 0 });
-				const effectivePct = Math.min(contribPct, (RETIREMENT_LIMITS_2026.k401Employee / salary) * 100);
-				const payTrad = calcPaycheck({
+				const plan = calcRothVsTrad({
 					grossAnnual: salary,
+					contribPct,
+					matchPct,
+					retireTaxRate: retireTax,
 					stateId: "co",
-					preTax401kPct: effectivePct,
-					employerMatchPct: Math.min(effectivePct, matchPct),
 				});
-				const employeeAnnual = payTrad.employee401k;
-				const matchAnnual = salary * (Math.min(effectivePct, matchPct) / 100);
-				const nowMarginal = pay0.marginalFederalRate;
-
-				// After-tax paycheck hit: Roth reduces take-home by full contribution; Traditional saves marginal tax today
-				const paycheckDropAnnual = taxType === "roth" ? employeeAnnual : Math.max(0, pay0.netAnnual - payTrad.netAnnual);
-				const userCurve = calcCompound({
-					principal: 0,
-					monthly: (employeeAnnual + matchAnnual) / 12,
-					annualRate: 0.075,
-					years: 30,
-				});
-				const employeeFuture = calcCompound({ principal: 0, monthly: employeeAnnual / 12, annualRate: 0.075, years: 30 }).finalBalance;
-				const matchFuture = userCurve.finalBalance - employeeFuture;
-				// Employer match is always pre-tax; Roth employee portion is tax-free at withdrawal
-				const afterTaxNestEgg =
-					taxType === "roth"
-						? employeeFuture + matchFuture * (1 - retireTax)
-						: userCurve.finalBalance * (1 - retireTax);
-
-				const fullMatchAnnual = salary * (matchPct / 100);
-				const fullMatchFuture = calcCompound({
-					principal: 0,
-					monthly: (fullMatchAnnual * 2) / 12,
-					annualRate: 0.075,
-					years: 30,
-				}).finalBalance;
+				const isRoth = taxType === "roth";
+				const afterTaxNestEgg = isRoth ? plan.rothAfterTax : plan.tradAfterTax;
+				const oppositeAfterTax = isRoth ? plan.tradAfterTax : plan.rothAfterTax;
+				const oppositeLabel = isRoth ? "Traditional (After Tax)" : "Roth (After Tax)";
+				const fullMatchAfterTax = isRoth ? plan.fullMatchRothAfterTax : plan.fullMatchTradAfterTax;
+				const paycheckDropAnnual = isRoth
+					? plan.employeeAnnual
+					: Math.max(0, plan.employeeAnnual - plan.taxSavedNow);
+				const betterBucket = plan.rothAfterTax >= plan.tradAfterTax ? "Roth" : "Traditional";
 
 				return {
 					verdictTitle:
 						contribPct === 0
-							? `0% contribution forfeits ${fmtUSD(fullMatchAnnual)}/yr in free match`
-							: `${fmtCompact(afterTaxNestEgg)} estimated after-tax 30-yr nest egg`,
+							? `0% contribution forfeits ${fmtUSD(plan.fullMatchAnnual)}/yr in free match`
+							: `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (${betterBucket} leads by ${fmtCompact(Math.abs(plan.rothAfterTax - plan.tradAfterTax))})`,
 					verdictBody:
 						contribPct < matchPct
-							? `You're leaving ${fmtUSD(fullMatchAnnual - matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
-							: `You invest ${fmtUSD(employeeAnnual)}/yr (costing ${fmtUSD(paycheckDropAnnual / 12)}/mo in take-home pay) while your employer adds ${fmtUSD(matchAnnual)}/yr free. Your current marginal bracket is ${fmtPct(nowMarginal, 0)} vs ${fmtPct(retireTax, 0)} assumed later.`,
+							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
+							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + 4.4% CO) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
 					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
 					metrics: [
-						{ label: "Free Employer Match / Yr", value: fmtUSD(matchAnnual), hint: `Max available: ${fmtUSD(fullMatchAnnual)}/yr` },
-						{ label: "Monthly Paycheck Impact", value: `-${fmtUSD(paycheckDropAnnual / 12)}`, hint: taxType === "trad" ? "Cushioned by tax break" : "After-tax Roth dollars" },
-						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Pre-tax balance ${fmtCompact(userCurve.finalBalance)}` },
+						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
+						{
+							label: "Monthly Paycheck Impact",
+							value: `-${fmtUSD(paycheckDropAnnual / 12)}`,
+							hint: isRoth ? "After-tax Roth dollars" : `Saves ${fmtUSD(plan.taxSavedNow / 12)}/mo tax now (reinvested)`,
+						},
+						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Opposite bucket: ${fmtCompact(oppositeAfterTax)}` },
 					],
 					comparison: [
-						{ label: "Annual Invested (You + Match)", primaryValue: fmtUSD(employeeAnnual + matchAnnual), secondaryValue: fmtUSD(fullMatchAnnual * 2) },
-						{ label: "30-Yr Gross Balance (7.5%)", primaryValue: fmtUSD(userCurve.finalBalance), secondaryValue: fmtUSD(fullMatchFuture) },
-						{ label: "After-Tax Spendable Wealth", primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(fullMatchFuture * (1 - retireTax * 0.7)), highlight: true },
+						{ label: "Annual Invested (You + Match)", primaryValue: fmtUSD(plan.employeeAnnual + plan.matchAnnual), secondaryValue: fmtUSD(plan.fullMatchAnnual * 2) },
+						{ label: `Your Bucket vs ${oppositeLabel}`, primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(oppositeAfterTax) },
+						{ label: "After-Tax Spendable (vs Full Match)", primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(fullMatchAfterTax), highlight: true },
 					],
+					chartLabel: "30-Yr After-Tax Comparison",
 					chart: {
 						kind: "bar",
-						title: "30-Year Retirement Balance: Your Plan vs. Capturing Full Match",
+						title: "30-Year After-Tax Wealth (Equal Take-Home Cost)",
+						subtitle: `Today's marginal rate: ${fmtPct(plan.marginalCombinedNow, 1)} vs. ${fmtPct(retireTax, 0)} assumed in retirement`,
 						unit: "$",
 						items: [
 							{
-								label: "Your Plan (After Tax)",
-								values: [{ name: "After-Tax Value", value: Math.round(afterTaxNestEgg), color: contribPct === 0 ? "#dc2626" : "#0f766e" }],
+								label: `Your Plan (${isRoth ? "Roth" : "Trad"})`,
+								values: [{ name: "After-Tax Wealth", value: Math.round(afterTaxNestEgg), color: contribPct === 0 ? "#dc2626" : "#0f766e" }],
 							},
 							{
-								label: "Full Match Benchmark",
-								values: [{ name: "Gross Balance", value: Math.round(fullMatchFuture), color: "#10b981" }],
+								label: oppositeLabel,
+								values: [{ name: "After-Tax Wealth", value: Math.round(oppositeAfterTax), color: "#0284c7" }],
+							},
+							{
+								label: `Full Match (${isRoth ? "Roth" : "Trad"})`,
+								values: [{ name: "After-Tax Wealth", value: Math.round(fullMatchAfterTax), color: "#10b981" }],
 							},
 						],
+					},
+					alternateChart: {
+						label: "30-Yr Growth Trajectory",
+						chart: {
+							kind: "line",
+							title: "30-Year After-Tax Trajectory (Roth vs. Traditional + Reinvested Tax Break)",
+							xLabel: "Year",
+							yFormat: "$",
+							series: [
+								{
+									name: "Roth (After Tax)",
+									color: "#0f766e",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.rothAfterTax) })),
+								},
+								{
+									name: "Traditional + Tax Break",
+									color: "#0284c7",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.tradAfterTax) })),
+								},
+								{
+									name: "Full Match Benchmark",
+									color: "#10b981",
+									points: plan.series.map((p) => ({
+										x: p.year,
+										y: Math.round(isRoth ? p.fullMatchRothAfterTax : p.fullMatchTradAfterTax),
+									})),
+								},
+							],
+						},
 					},
 				};
 			},
@@ -172,10 +200,19 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Own the whole haystack, and watch the fee percentage",
+				heading: "How it works: own the whole haystack and cut the fee drag",
 				body: [
-					"Buying one hot stock leaves you exposed if that single company stumbles. A broad [[Index Fund|index-fund]] gives instant [[Diversification|diversification]] across 500+ companies in one purchase—so winners automatically replace laggards.",
-					"Just as critical is the [[Expense Ratio|expense-ratio]]. A 1.00% annual fund fee looks tiny on paper, yet over 30 years it silently siphons off hundreds of thousands of dollars compared to a 0.04% index ETF.",
+					"Betting on one hot stock leaves your savings vulnerable if that single company falters. A broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
+					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index ETF.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Look for broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
+					"Single-stock losses hurt asymmetrically: a -50% drop requires a +100% rebound just to break even.",
+					"Stay invested through routine market dips—missing just a few recovery months crushes long-term returns.",
 				],
 			},
 		],
@@ -249,6 +286,17 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						title: "0.04% Index Fund vs. Your Selected Fee Curve",
 						xLabel: "Years",
 						yFormat: "$",
+						annotations:
+							userFund.feeDrag > 500
+								? [
+										{
+											x: years,
+											y: Math.round(userFund.finalBalance),
+											label: `-${fmtCompact(userFund.feeDrag)} fee drag`,
+											color: "#d97706",
+										},
+									]
+								: undefined,
 						series: [
 							{ name: "0.04% Index Fund", color: "#0f766e", points: lowCost.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
 							{ name: `Selected (${fmtPct(feePct, 2)} fee)`, color: "#d97706", points: userFund.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
@@ -280,10 +328,19 @@ export const STAGE_4_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Time beats contribution size",
+				heading: "How it works: why time in the market beats monthly dollar size",
 				body: [
-					"Because [[Compound Interest|compound-interest]] accelerates in the final decade, missing your twenties costs far more than most people realize. Starting with just $300/month at age 22 gives your money 43 years to compound before age 65.",
-					"To translate a retirement nest egg into annual spending power, planners use the [[4% Withdrawal Rule|four-percent-rule]]: dividing your target annual retirement spending by 0.04 (multiplying by 25) shows how big a portfolio you need.",
+					"Because [[Compound Interest|compound-interest]] accelerates fastest in its final decade, waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
+					"To turn a final nest egg into a sustainable annual retirement paycheck, planners commonly reference the [[4% Withdrawal Rule|four-percent-rule]]: dividing target annual retirement spending by 0.04 (25x annual expenses) estimates the portfolio required.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo despite investing $120k+ less out of pocket.",
+					"Automate monthly transfers right after payday so compounding works in the background without willpower.",
+					"Your 4% rule target shrinks significantly if Social Security or paid-off housing covers part of fixed expenses.",
 				],
 			},
 		],
@@ -344,6 +401,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Age 42 ($1,000/mo, 23 yrs)", primaryValue: fmtUSD(age42.finalBalance), secondaryValue: `${fmtUSD(age42.totalContributed)} contributed` },
 						{ label: "Your Selected Path (Age 65)", primaryValue: fmtUSD(user.finalBalance), secondaryValue: `${fmtUSD(annualIncome4Pct)}/yr draw`, highlight: true },
 					],
+					chartLabel: "Wealth Trajectory to Age 65",
 					chart: {
 						kind: "line",
 						title: "Wealth Trajectory to Age 65 (Age 22 @ $300/mo vs. Age 42 @ $1,000/mo)",
@@ -354,6 +412,38 @@ export const STAGE_4_LESSONS: Lesson[] = [
 							{ name: `Your Path (Age ${startAge}, ${fmtUSD(monthly)}/mo)`, color: "#0284c7", points: user.series.map((p) => ({ x: startAge + p.year, y: Math.round(p.balance) })) },
 							{ name: "Start Age 42 ($1,000/mo)", color: "#d97706", points: age42.series.map((p) => ({ x: 42 + p.year, y: Math.round(p.balance) })) },
 						],
+					},
+					alternateChart: {
+						label: "Contributions vs. Compound Growth",
+						chart: {
+							kind: "bar",
+							title: "Age 65 Nest Egg: Cash Contributed vs. Compound Growth",
+							unit: "$",
+							stacked: true,
+							items: [
+								{
+									label: "Start Age 22 ($300/mo)",
+									values: [
+										{ name: "Cash Contributed", value: Math.round(age22.totalContributed), color: "#64748b" },
+										{ name: "Compound Growth", value: Math.round(age22.totalGrowth), color: "#0f766e" },
+									],
+								},
+								{
+									label: `Your Path (Age ${startAge})`,
+									values: [
+										{ name: "Cash Contributed", value: Math.round(user.totalContributed), color: "#64748b" },
+										{ name: "Compound Growth", value: Math.round(user.totalGrowth), color: "#0284c7" },
+									],
+								},
+								{
+									label: "Start Age 42 ($1k/mo)",
+									values: [
+										{ name: "Cash Contributed", value: Math.round(age42.totalContributed), color: "#64748b" },
+										{ name: "Compound Growth", value: Math.round(age42.totalGrowth), color: "#d97706" },
+									],
+								},
+							],
+						},
 					},
 				};
 			},

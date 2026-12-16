@@ -1,12 +1,5 @@
-import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD, getPropertyTaxProfile } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
-
-const PROPERTY_TAX_STATES = new Map<string, { name: string; rate: number }>([
-	["co", { name: "Colorado (0.51%)", rate: 0.0051 }],
-	["us", { name: "US Average (0.99%)", rate: 0.0099 }],
-	["tx", { name: "Texas (1.63%)", rate: 0.0163 }],
-	["nj", { name: "New Jersey (2.23%)", rate: 0.0223 }],
-]);
 
 export const STAGE_5_LESSONS: Lesson[] = [
 	{
@@ -18,10 +11,19 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Focus on 6-year net cost, not just the monthly payment",
+				heading: "How it works: focus on 6-year net cost, not monthly payments",
 				body: [
-					"Dealers love stretching car loans to 72 or 84 months—or pitching an [[Auto Lease|auto-lease]]—because the monthly payment looks smaller. Yet an auto lease leaves you with $0 equity after returning the car, while a new car loses steep value to [[Depreciation|depreciation]] in years 1–3.",
-					"Buying a reliable 3–4-year-old used car on a short 36- or 48-month loan lets the first owner absorb the steepest depreciation while leaving you with a paid-off car worth thousands after year 4.",
+					"Dealers stretch car loans to 72 or 84 months—or pitch an [[Auto Lease|auto-lease]]—to shrink the monthly payment while hiding total cost. Back-to-back leases leave you with $0 equity after six years of payments, while brand-new cars absorb the steepest [[Depreciation|depreciation]] drop during years 1–3.",
+					"Buying a reliable 3-to-4-year-old used car on a short 36- or 48-month loan lets the first owner take the steepest depreciation hit while leaving you payment-free with a valuable asset after year 4.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Compare vehicles on 6-year net cost (down payment + all loan/lease payments minus estimated resale equity).",
+					"Keep auto loan terms to 36–48 months so you never owe more than the car is worth ('upside down').",
+					"Once your car loan ends, keep paying half of that old payment into an HYSA for your next car in cash.",
 				],
 			},
 		],
@@ -147,10 +149,19 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Insure catastrophic lawsuits, self-insure small scratches",
+				heading: "How it works: insure catastrophic lawsuits, self-insure scratches",
 				body: [
-					"The most dangerous mistake new drivers make is buying bare-bones state-minimum [[Liability Coverage|liability-insurance]] (often just $25k bodily injury / $15k property damage). If you rear-end a $48,000 SUV or cause an injury, you personally owe everything above $15,000.",
-					"Where should you save money instead? Raise your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—as long as your [[Emergency Fund|emergency-fund]] covers that deductible.",
+					"Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings. If an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
+					"The smart way to cut premiums without risking financial ruin is keeping strong liability limits (100/300/100) while raising your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—backed by your [[Emergency Fund|emergency-fund]].",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Minimum property damage limits ($10k–$25k) haven't kept up with $45k+ average new vehicle prices.",
+					"Higher liability coverage typically costs ~$20–$30/mo extra while shielding tens of thousands in personal liability.",
+					"Match your collision deductible to cash you already hold comfortably in your HYSA.",
 				],
 			},
 		],
@@ -166,13 +177,13 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					id: "strong-1000",
 					label: "100/300/100 Coverage + $1,000 Deductible",
 					summary: "Protects paycheck/savings from lawsuits while trimming premiums.",
-					defaults: { otherCarDamage: 48_000, deductible: 1_000, limitProp: 100_000 },
+					defaults: { otherCarDamage: 48_000, deductible: 1_000, limitProp: "100000" },
 				},
 				{
 					id: "state-min",
 					label: "State Minimum (25/50/15) + $500 Deductible",
 					summary: "Saves ~$35/mo on premiums, caps property payout at $15,000.",
-					defaults: { otherCarDamage: 48_000, deductible: 500, limitProp: 15_000 },
+					defaults: { otherCarDamage: 48_000, deductible: 500, limitProp: "15000" },
 				},
 			],
 			controls: [
@@ -191,7 +202,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			],
 			evaluate: (_choiceId, inputs) => {
 				const damage = clamp(getNumInput(inputs, "otherCarDamage", 48_000), 10_000, 90_000);
-				const limitProp = clamp(Number(getStrInput(inputs, "limitProp", String(getNumInput(inputs, "limitProp", 100_000)))), 15_000, 100_000);
+				const limitProp = clamp(Number(getStrInput(inputs, "limitProp", "100000")), 15_000, 100_000);
 				const deductible = clamp(getNumInput(inputs, "deductible", 1_000), 250, 2_000);
 
 				const uncoveredLiability = Math.max(0, damage - limitProp);
@@ -267,10 +278,19 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Unrecoverable costs exist on BOTH sides",
+				heading: "How it works: unrecoverable costs exist on both sides",
 				body: [
-					"People say 'rent is throwing money away,' forgetting that owning has massive unrecoverable costs too: mortgage interest, property tax, insurance, ~1% annual maintenance, and 8–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
-					"What decides the math? How long you stay, home price vs. rent, and whether the renter actually invests their down payment and monthly savings. Under 5 years, renting almost always builds more [[Home Equity|equity]]/wealth; beyond 8–10 years, owning often pulls ahead.",
+					"Renting isn't automatically 'throwing money away'—because homeownership carries steep unrecoverable costs too: mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
+					"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
+					"Renting only wins financially if you invest the down payment and monthly cost difference rather than spending it.",
+					"Plan to stay at least 5–7+ years in one home before buying unless price-to-rent ratios are unusually low.",
 				],
 			},
 		],
@@ -317,6 +337,18 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					years,
 				});
 				const diff = sim.buyNetWealth - sim.rentNetWealth;
+				const breakEvenPt = sim.series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth);
+				const probeBreakEven =
+					breakEvenPt ??
+					(years < 20
+						? calcRentVsBuy({
+								homePrice,
+								downPaymentPct: downPct,
+								mortgageRate: rate,
+								annualRent: monthlyRent * 12,
+								years: 20,
+							}).series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth)
+						: undefined);
 
 				return {
 					verdictTitle:
@@ -325,8 +357,8 @@ export const STAGE_5_LESSONS: Lesson[] = [
 							: `Renting + investing leads by +${fmtUSD(Math.abs(diff))} after ${years} years`,
 					verdictBody:
 						sim.winner === "rent"
-							? `Over ${years} years, upfront + 6% selling costs and higher monthly carrying cost give renting + investing the edge. Extending your stay lets fixed mortgage payments catch up.`
-							: `Staying ${years} years spreads closing costs out while rising rents push monthly renting higher than owning, letting home equity win.`,
+							? `Over ${years} years, upfront + 6% selling costs and higher carrying cost give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full 20-year window."}`
+							: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed mortgage payments and equity win.`,
 					verdictTone: sim.winner === "buy" ? "good" : "caution",
 					metrics: [
 						{ label: "Buyer Net Equity", value: fmtUSD(sim.buyNetWealth), hint: "After 6% selling fee & loan payoff" },
@@ -343,6 +375,16 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						title: "Net Wealth After Selling Costs: Buying vs. Renting + Investing",
 						xLabel: "Years",
 						yFormat: "$",
+						annotations: breakEvenPt
+							? [
+									{
+										x: breakEvenPt.year,
+										y: Math.round(breakEvenPt.buyNetWealth),
+										label: `Break-even Yr ${breakEvenPt.year}`,
+										color: "#0f766e",
+									},
+								]
+							: undefined,
 						series: [
 							{ name: "Buy (Net Home Equity)", color: "#0f766e", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.buyNetWealth) })) },
 							{ name: "Rent + Invest Difference", color: "#d97706", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.rentNetWealth) })) },
@@ -374,10 +416,19 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Where your mortgage payment actually goes each month",
+				heading: "How it works: where your mortgage payment goes each month",
 				body: [
-					"Under [[Amortization|amortization]], a fixed monthly payment stays constant for 30 years—but year 1 sends roughly 85% of your P&I payment to bank interest and only 15% toward principal.",
-					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month that protects the lender, not you. Meanwhile, adding even $200/month in extra principal cuts years off a 30-year loan and saves tens of thousands in interest.",
+					"Under fixed-rate [[Amortization|amortization]], your monthly principal-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
+					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
+					"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
+					"Keep an adequate emergency fund before locking extra cash into home equity, since home equity isn't liquid.",
 				],
 			},
 		],
@@ -428,6 +479,14 @@ export const STAGE_5_LESSONS: Lesson[] = [
 				const hasPmi = downPct < 20;
 				const estMonthlyPmi = hasPmi ? (loanAmt * 0.006) / 12 : 0;
 
+				const lastLoanPt = userLoan.series[userLoan.series.length - 1];
+				const yearlyPts = userLoan.series.filter((p) => p.year > 0);
+				const sampleIdx =
+					yearlyPts.length <= 6
+						? yearlyPts.map((_, i) => i)
+						: Array.from(new Set([0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => Math.round(f * (yearlyPts.length - 1)))));
+				const sampledYears = sampleIdx.map((i) => yearlyPts[i]).filter((p): p is NonNullable<typeof p> => Boolean(p));
+
 				return {
 					verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
 					verdictBody:
@@ -447,15 +506,44 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						{ label: "Total Interest vs 30yr 5% Down", primaryValue: fmtUSD(userLoan.totalInterest), secondaryValue: fmtUSD(base30.totalInterest) },
 						{ label: "Interest Saved", primaryValue: fmtUSD(Math.max(0, base30.totalInterest - userLoan.totalInterest)), secondaryValue: "$0", highlight: true },
 					],
+					chartLabel: "Remaining Loan Balance",
 					chart: {
 						kind: "line",
 						title: "Remaining Loan Balance Over Time",
 						xLabel: "Years",
 						yFormat: "$",
+						annotations:
+							extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
+								? [
+										{
+											x: lastLoanPt.year,
+											y: Math.round(lastLoanPt.remainingBalance),
+											label: `Paid off Yr ${(userLoan.payoffMonths / 12).toFixed(1)}`,
+											color: "#0f766e",
+										},
+									]
+								: undefined,
 						series: [
 							{ name: "Your Mortgage", color: "#0f766e", points: userLoan.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
 							{ name: "Baseline 30-Yr (5% Down)", color: "#d97706", points: base30.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
 						],
+					},
+					alternateChart: {
+						label: "Yearly Principal vs. Interest Split",
+						chart: {
+							kind: "bar",
+							title: "Annual Mortgage Payment Split Across Key Years",
+							subtitle: "Early years pay mostly interest; later years build principal rapidly",
+							unit: "$",
+							stacked: true,
+							items: sampledYears.map((pt) => ({
+								label: `Yr ${pt.year}`,
+								values: [
+									{ name: "Principal Paid", value: Math.round(pt.principalPaidYear), color: "#0f766e" },
+									{ name: "Interest Paid", value: Math.round(pt.interestPaidYear), color: "#d97706" },
+								],
+							})),
+						},
 					},
 				};
 			},
@@ -483,10 +571,19 @@ export const STAGE_5_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "PITI + Maintenance: the true monthly cost of ownership",
+				heading: "How it works: PITI + maintenance is the true cost of owning",
 				body: [
-					"Mortgage calculators that show only Principal & Interest hide half the real monthly bill. Most buyers pay PITI—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/year in maintenance.",
-					"Property taxes pay for local schools, fire/police, and city roads, and vary dramatically: a $400,000 home owes ~$2,040/yr in Colorado (0.51%), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—forever, even after the mortgage is paid off.",
+					"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay PITI—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
+					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,040/yr in Colorado (0.51%), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",
+					"Expect monthly escrow payments to climb over time as home assessments and homeowners insurance premiums rise.",
+					"Set aside ~1% of home value per year for roof, HVAC, water heater, and appliance replacements.",
 				],
 			},
 		],
@@ -536,31 +633,38 @@ export const STAGE_5_LESSONS: Lesson[] = [
 			evaluate: (_choiceId, inputs) => {
 				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 800_000);
 				const stateKey = getStrInput(inputs, "stateKey", "co");
-				const taxProfile = PROPERTY_TAX_STATES.get(stateKey) ?? { name: "US Average (0.99%)", rate: 0.0099 };
+				const taxProfile = getPropertyTaxProfile(stateKey);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
 				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 30);
 
-				const loan = calcAmortizedLoan({ principal: price * (1 - downPct / 100), annualRate: rate, months: 360 });
+				const loanPrincipal = price * (1 - downPct / 100);
+				const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: rate, months: 360 });
+				const monthlyPmi = downPct < 20 ? (loanPrincipal * 0.006) / 12 : 0;
 				const monthlyPropTax = (price * taxProfile.rate) / 12;
 				const monthlyInsurance = (price * 0.0045) / 12;
 				const monthlyMaint = (price * 0.01) / 12;
-				const totalMonthly = loan.monthlyPayment + monthlyPropTax + monthlyInsurance + monthlyMaint;
-				const coTax = (price * 0.0051) / 12;
-				const njTax = (price * 0.0223) / 12;
+				const totalMonthly = loan.monthlyPayment + monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint;
+				const coTax = (price * getPropertyTaxProfile("co").rate) / 12;
+				const njTax = (price * getPropertyTaxProfile("nj").rate) / 12;
 
 				return {
-					verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo in property tax alone)`,
-					verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I—plus budgeting ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
-					verdictTone: taxProfile.rate <= 0.01 ? "good" : taxProfile.rate <= 0.017 ? "caution" : "warn",
+					verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo property tax${monthlyPmi > 0 ? ` + ${fmtUSD(monthlyPmi)}/mo PMI` : ""})`,
+					verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I${monthlyPmi > 0 ? ` (plus ${fmtUSD(monthlyPmi)}/mo PMI for <20% down)` : ""}—plus ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
+					verdictTone: monthlyPmi > 0 || taxProfile.rate > 0.017 ? "warn" : taxProfile.rate <= 0.01 ? "good" : "caution",
 					metrics: [
-						{ label: "Total Monthly Ownership", value: fmtUSD(totalMonthly), hint: "PITI + 1% upkeep" },
+						{ label: "Total Monthly Ownership", value: fmtUSD(totalMonthly), hint: monthlyPmi > 0 ? "PITI + PMI + 1% upkeep" : "PITI + 1% upkeep" },
 						{ label: "Monthly Property Tax", value: fmtUSD(monthlyPropTax), hint: `${fmtUSD(monthlyPropTax * 12)}/yr (${fmtPct(taxProfile.rate, 2)})` },
 						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
 					],
 					comparison: [
 						{ label: "Annual Property Tax (CO vs NJ)", primaryValue: fmtUSD(coTax * 12), secondaryValue: fmtUSD(njTax * 12) },
 						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(coTax * 120), secondaryValue: fmtUSD(njTax * 120) },
-						{ label: "Your Monthly Escrow + Upkeep", primaryValue: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), secondaryValue: fmtUSD(loan.monthlyPayment), highlight: true },
+						{
+							label: `Escrow + Upkeep${monthlyPmi > 0 ? " + PMI" : ""} vs P&I`,
+							primaryValue: fmtUSD(monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint),
+							secondaryValue: fmtUSD(loan.monthlyPayment),
+							highlight: true,
+						},
 					],
 					chart: {
 						kind: "breakdown",
@@ -572,6 +676,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 							{ label: "Property Tax (Escrow)", value: Math.round(monthlyPropTax), color: "#d97706" },
 							{ label: "Home Insurance (Escrow)", value: Math.round(monthlyInsurance), color: "#0284c7" },
 							{ label: "1% Annual Upkeep Reserve", value: Math.round(monthlyMaint), color: "#64748b" },
+							...(monthlyPmi > 0 ? [{ label: "PMI (<20% Down)", value: Math.round(monthlyPmi), color: "#dc2626" }] : []),
 						],
 					},
 				};

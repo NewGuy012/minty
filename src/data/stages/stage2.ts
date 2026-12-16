@@ -3,7 +3,10 @@ import {
 	calcCompound,
 	calcCreditCardPayoff,
 	calcCreditScore,
+	calcDeferredInterestPayoff,
+	calcSimpleInterest,
 	clamp,
+	fmtCompact,
 	fmtPct,
 	fmtUSD,
 	STUDENT_LOAN_RATE_2026,
@@ -20,10 +23,19 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "Why interest on interest bends the curve",
+				heading: "How it works: why interest on interest bends the curve",
 				body: [
-					"[[Simple Interest|simple-interest]] only charges or pays on your starting principal—like a straight line. [[Compound Interest|compound-interest]] adds prior interest into the balance every month or day, turning growth into a steep upward curve.",
-					"That's why banks quote [[APY|apy]] on savings (which includes compounding) and [[APR|apr]] on loans and credit cards (which excludes compounding). Knowing which side of compounding you're on changes your whole trajectory.",
+					"[[Simple Interest|simple-interest]] pays or charges interest solely on your original principal—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
+					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your net worth dramatically.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Compare savings accounts by APY and loans by APR + compounding frequency so rates stay apples-to-apples.",
+					"Compounding starts gently in years 1–5 and bends steeply upward in years 15–30—time matters more than timing.",
+					"High-APR revolving debt uses the exact same exponential curve in reverse if balances stay unpaid.",
 				],
 			},
 		],
@@ -61,12 +73,8 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				const years = clamp(getNumInput(inputs, "years", 25), 5, 35);
 
 				const comp = calcCompound({ principal, monthly, annualRate: rate, years });
-				// Simple interest: annual rate applied only to contributed principal (linear average for monthly additions)
-				const simpleSeries = comp.series.map((pt) => {
-					const simpleGrowth = principal * rate * pt.year + monthly * 12 * pt.year * rate * ((pt.year + 1) / 2);
-					return { year: pt.year, balance: pt.contributed + simpleGrowth, growth: simpleGrowth };
-				});
-				const simpleFinal = simpleSeries[simpleSeries.length - 1]?.balance ?? principal;
+				const simple = calcSimpleInterest({ principal, monthly, annualRate: rate, years });
+				const simpleFinal = simple.finalBalance;
 				const apy = (1 + rate / 12) ** 12 - 1;
 				const gap = comp.finalBalance - simpleFinal;
 
@@ -84,7 +92,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 					],
 					comparison: [
 						{ label: "Total Contributed", primaryValue: fmtUSD(comp.totalContributed), secondaryValue: fmtUSD(comp.totalContributed) },
-						{ label: "Total Interest Earned", primaryValue: fmtUSD(comp.totalGrowth), secondaryValue: fmtUSD(simpleFinal - comp.totalContributed) },
+						{ label: "Total Interest Earned", primaryValue: fmtUSD(comp.totalGrowth), secondaryValue: fmtUSD(simple.totalGrowth) },
 						{ label: "Ending Balance", primaryValue: fmtUSD(comp.finalBalance), secondaryValue: fmtUSD(simpleFinal), highlight: true },
 					],
 					chart: {
@@ -92,9 +100,17 @@ export const STAGE_2_LESSONS: Lesson[] = [
 						title: "Compound vs. Simple Interest Growth Curve",
 						xLabel: "Years",
 						yFormat: "$",
+						annotations: [
+							{
+								x: years,
+								y: Math.round(comp.finalBalance),
+								label: `+${fmtCompact(gap)} bonus`,
+								color: "#0f766e",
+							},
+						],
 						series: [
 							{ name: "Compound Monthly", color: "#0f766e", points: comp.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
-							{ name: "Simple Interest", color: "#d97706", points: simpleSeries.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
+							{ name: "Simple Interest", color: "#d97706", points: simple.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
 							{ name: "Cash Contributed", color: "#94a3b8", points: comp.series.map((p) => ({ x: p.year, y: Math.round(p.contributed) })) },
 						],
 					},
@@ -124,10 +140,19 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Two ways credit cards turn into silent traps",
+				heading: "How it works: two ways credit cards turn into silent traps",
 				body: [
-					"Credit cards are great tools when you pay the full [[Statement Balance|statement-balance]] by the due date—you pay $0 interest and keep consumer fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and nearly all your payment goes straight to interest.",
-					"Watch out for store financing offering '0% for 12 months' using [[Deferred Interest|deferred-interest]], as well as stacking [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% cards, deferred-interest promos retroactively charge ALL 12 months of ~26% interest on the original purchase if even $1 remains unpaid after the deadline.",
+					"Credit cards work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while principal barely moves.",
+					"Watch closely for retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Set autopay to 'Statement Balance' so a busy week never triggers 24%–29% APR charges.",
+					"If a payment fails to cover month 1's interest charge, negative amortization causes your balance to climb.",
+					"Divide any deferred-interest balance by 11 months (never 12) so the promo clears before the cliff date.",
 				],
 			},
 		],
@@ -168,42 +193,102 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				const apr = clamp(getNumInput(inputs, "aprPct", 24), 14, 32) / 100;
 				const monthlyPay = clamp(getNumInput(inputs, "monthlyPay", 275), 40, 600);
 
-				const sim = calcCreditCardPayoff({ balance, apr, monthlyPayment: monthlyPay });
-				const fast = calcCreditCardPayoff({ balance, apr, monthlyPayment: Math.max(monthlyPay, Math.ceil(balance / 11)) });
-				// Deferred interest triggers retroactive average-balance interest (~55% of full-year balance * APR) if unpaid at month 12
-				const paidIn12 = monthlyPay * 12 >= balance;
-				const retroactiveHit = choiceId === "deferred-miss" && !paidIn12 ? balance * apr * 0.55 : 0;
-				const effectiveInterest = sim.totalInterest + retroactiveHit;
+				const isDeferred = choiceId === "deferred-miss";
+				const deferredSim = isDeferred
+					? calcDeferredInterestPayoff({ balance, apr, monthlyPayment: monthlyPay, promoMonths: 12 })
+					: null;
+				const sim = deferredSim ?? calcCreditCardPayoff({ balance, apr, monthlyPayment: monthlyPay });
+				const fastPay = Math.max(monthlyPay, Math.ceil(balance / 11));
+				const fast = isDeferred
+					? calcDeferredInterestPayoff({ balance, apr, monthlyPayment: fastPay, promoMonths: 12 })
+					: calcCreditCardPayoff({ balance, apr, monthlyPayment: fastPay });
+
+				const retroactiveHit = deferredSim?.retroactiveHit ?? 0;
+				const triggeredDeferred = deferredSim?.triggeredDeferred ?? false;
+				const effectiveInterest = sim.totalInterest;
+
+				const annotations =
+					deferredSim && triggeredDeferred
+						? [
+								{
+									x: 12,
+									y: Math.round(deferredSim.cliffBalance),
+									label: `Mo 12 cliff (+${fmtUSD(retroactiveHit)})`,
+									color: "#dc2626",
+								},
+							]
+						: sim.payoffMonths !== null
+							? [
+									{
+										x: sim.payoffMonths,
+										y: 0,
+										label: `Paid off (${sim.payoffMonths} mo)`,
+										color: "#0f766e",
+									},
+								]
+							: undefined;
 
 				return {
 					verdictTitle: sim.neverPaysOff
 						? `Trap! ${fmtUSD(monthlyPay)}/mo never covers ${fmtUSD(sim.firstMonthInterest)}/mo interest`
-						: retroactiveHit > 0
-							? `Missed 12-mo deadline triggers ~${fmtUSD(retroactiveHit)} retroactive back-interest!`
-							: `Paid off in ${sim.payoffMonths} months (${fmtUSD(effectiveInterest)} total interest)`,
+						: triggeredDeferred
+							? `Missed 12-mo deadline triggers ${fmtUSD(retroactiveHit)} retroactive back-interest!`
+							: isDeferred
+								? `Cleared inside 12-mo promo with $0 deferred interest!`
+								: `Paid off in ${sim.payoffMonths} months (${fmtUSD(effectiveInterest)} total interest)`,
 					verdictBody: sim.neverPaysOff
-						? `Your first month's interest alone is ${fmtUSD(sim.firstMonthInterest, 2)}. Paying ${fmtUSD(monthlyPay)}/mo causes your balance to grow forever.`
-						: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest across ${sim.payoffMonths} months. Always pay statement balances in full or verify true 0% APR without deferred clauses.`,
-					verdictTone: sim.neverPaysOff || effectiveInterest > balance * 0.3 ? "warn" : effectiveInterest > 200 ? "caution" : "good",
+						? `${triggeredDeferred ? "After the month-12 deferred cliff, monthly" : "First-month"} interest reaches ${fmtUSD(sim.firstMonthInterest, 2)}. Paying ${fmtUSD(monthlyPay)}/mo causes your balance to grow forever.`
+						: triggeredDeferred
+							? `Leaving a balance past month 12 added ${fmtUSD(retroactiveHit)} of accrued promo interest at month 12, stretching payoff to ${sim.payoffMonths} months and ${fmtUSD(effectiveInterest)} total interest.`
+							: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest across ${sim.payoffMonths} months. Paying statement balances in full—or clearing promos early—keeps interest at zero.`,
+					verdictTone: sim.neverPaysOff || effectiveInterest > balance * 0.25 || triggeredDeferred ? "warn" : effectiveInterest > 200 ? "caution" : "good",
 					metrics: [
 						{ label: "Payoff Time", value: sim.payoffMonths === null ? "Never" : `${sim.payoffMonths} mo`, hint: sim.neverPaysOff ? "Negative amortization" : `${((sim.payoffMonths ?? 0) / 12).toFixed(1)} yrs` },
-						{ label: "Total Interest", value: fmtUSD(effectiveInterest), hint: retroactiveHit > 0 ? `Includes ${fmtUSD(retroactiveHit)} back-interest` : `${fmtPct(apr, 0)} APR` },
-						{ label: "Month 1 Interest", value: fmtUSD(sim.firstMonthInterest, 2), hint: "Minimum threshold to shrink balance" },
+						{ label: "Total Interest", value: fmtUSD(effectiveInterest), hint: triggeredDeferred ? `Includes ${fmtUSD(retroactiveHit)} cliff` : isDeferred ? "Cleared inside promo" : `${fmtPct(apr, 0)} APR` },
+						{ label: isDeferred && !triggeredDeferred ? "Promo Safe Payment" : "Monthly Interest Floor", value: fmtUSD(isDeferred && !triggeredDeferred ? Math.ceil(balance / 12) : sim.firstMonthInterest, 2), hint: isDeferred && !triggeredDeferred ? "Clears balance by mo 12" : "Must exceed to shrink debt" },
 					],
 					comparison: [
-						{ label: "Your Monthly Payment", primaryValue: fmtUSD(monthlyPay), secondaryValue: fmtUSD(Math.ceil(balance / 11)) },
+						{ label: "Your Monthly Payment", primaryValue: fmtUSD(monthlyPay), secondaryValue: fmtUSD(fastPay) },
 						{ label: "Months to Zero", primaryValue: sim.payoffMonths === null ? "Never" : `${sim.payoffMonths} mo`, secondaryValue: `${fast.payoffMonths ?? 12} mo` },
-						{ label: "Total Paid", primaryValue: fmtUSD(sim.totalPaid + retroactiveHit), secondaryValue: fmtUSD(fast.totalPaid), highlight: true },
+						{ label: "Total Paid", primaryValue: fmtUSD(sim.totalPaid), secondaryValue: fmtUSD(fast.totalPaid), highlight: true },
 					],
+					chartLabel: "Balance Over Time",
 					chart: {
 						kind: "line",
 						title: "Remaining Balance Over Payoff Months",
-						xLabel: "Months",
+						xLabel: "Month",
 						yFormat: "$",
+						annotations,
 						series: [
-							{ name: "Your Balance", color: sim.neverPaysOff ? "#dc2626" : "#d97706", points: sim.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
+							{ name: "Your Balance", color: sim.neverPaysOff || triggeredDeferred ? "#dc2626" : "#d97706", points: sim.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
 							{ name: "11-Month Payoff", color: "#0f766e", points: fast.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
 						],
+					},
+					alternateChart: {
+						label: "Total Paid: Principal vs. Interest",
+						chart: {
+							kind: "bar",
+							title: "Total Cost Breakdown: Principal vs. Interest",
+							subtitle: sim.neverPaysOff ? "60-month snapshot (balance still growing)" : undefined,
+							unit: "$",
+							stacked: true,
+							items: [
+								{
+									label: "Your Plan",
+									values: [
+										{ name: "Original Purchase", value: Math.round(balance), color: "#0f766e" },
+										{ name: "Total Interest", value: Math.round(effectiveInterest), color: sim.neverPaysOff || triggeredDeferred ? "#dc2626" : "#d97706" },
+									],
+								},
+								{
+									label: "11-Mo Fast Payoff",
+									values: [
+										{ name: "Original Purchase", value: Math.round(balance), color: "#0f766e" },
+										{ name: "Total Interest", value: Math.round(fast.totalInterest), color: "#10b981" },
+									],
+								},
+							],
+						},
 					},
 				};
 			},
@@ -231,10 +316,19 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What actually drives your 300–850 score",
+				heading: "How it works: what drives your 300–850 FICO score",
 				body: [
-					"Your [[Credit Score (FICO)|credit-score]] isn't mysterious—two habits control 65% of it: never missing a payment (35%) and keeping [[Credit Utilization|credit-utilization]] low (30%). Paying one card on time on autopay while keeping reported balances under 10% of your credit limit builds strong credit fast.",
-					"Age of accounts (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) fill out the remaining 35%. Jumping from 640 to 760 can slash your future auto and mortgage rates dramatically.",
+					"Your [[Credit Score (FICO)|credit-score]] boils down to five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
+					"Length of credit history (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) fill in the rest. Crossing from 640 into the 760+ tier cuts auto loan APRs roughly in half and saves tens of thousands on a mortgage.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Utilization has no long-term memory—paying down a high card balance before the statement closes boosts scores within ~30 days.",
+					"Even one 30-day late payment lingers for up to 7 years; put minimums on autopay as a safety net.",
+					"Keep your oldest zero-fee credit card open so your average account age keeps climbing.",
 				],
 			},
 		],
@@ -304,17 +398,20 @@ export const STAGE_2_LESSONS: Lesson[] = [
 						{ label: "Extra Borrowing Cost vs Prime", primaryValue: fmtUSD(Math.max(0, lifetimePenalty)), secondaryValue: "$0", highlight: true },
 					],
 					chart: {
-						kind: "breakdown",
-						title: "FICO Score Weights Driving Your Profile",
-						totalLabel: `${profile.score} pts`,
+						kind: "bar",
+						title: "Your Live FICO Factor Scores (0–100% Strength)",
+						subtitle: `Weighted into your ${profile.score} (${profile.tier}) FICO score`,
 						unit: "%",
-						items: [
-							{ label: "Payment History (35%)", value: 35, color: "#0f766e" },
-							{ label: "Utilization (30%)", value: 30, color: "#10b981" },
-							{ label: "Account Age (15%)", value: 15, color: "#0284c7" },
-							{ label: "Credit Mix (10%)", value: 10, color: "#d97706" },
-							{ label: "New Inquiries (10%)", value: 10, color: "#64748b" },
-						],
+						items: profile.factors.map((f, idx) => ({
+							label: f.label,
+							values: [
+								{
+									name: "Factor Strength",
+									value: f.scorePct,
+									color: f.scorePct >= 80 ? "#0f766e" : f.scorePct >= 55 ? "#d97706" : idx === 3 ? "#0284c7" : "#dc2626",
+								},
+							],
+						})),
 					},
 				};
 			},
@@ -342,10 +439,19 @@ export const STAGE_2_LESSONS: Lesson[] = [
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "Price tag vs. starting paycheck",
+				heading: "How it works: pricing a degree against starting pay",
 				body: [
-					"Rule of thumb: try to keep total student debt at graduation below your realistic first-year starting salary. Filing the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] options (6.52% undergrad rate in 2026) with income-driven safety nets.",
-					"Starting at a community college for 2 years and transferring to an in-state public university often yields the exact same bachelor's diploma at less than half the debt of a 4-year out-of-state or private sticker price.",
+					"A reliable ceiling is keeping total graduation debt below your realistic first-year starting salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (6.52% undergrad rate in 2026) where the government covers interest while you're enrolled.",
+					"Starting at a community college for two years before transferring to an in-state public university delivers the exact same bachelor's diploma at a fraction of out-of-state or private tuition—while avoiding expensive private student loans.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Max out scholarships, work-study, and federal subsidized loans before ever considering private cosigned debt.",
+					"Check median starting salaries for your specific major rather than campus-wide averages before borrowing.",
+					"Every extra $10,000 borrowed at 6.5% adds ~$114/month for 10 years right when you're trying to move out.",
 				],
 			},
 		],
@@ -406,9 +512,9 @@ export const STAGE_2_LESSONS: Lesson[] = [
 						{ label: "Debt / Salary Ratio", value: `${debtToSalary.toFixed(2)}x`, hint: "Target < 1.0x" },
 					],
 					comparison: [
-						{ label: "Monthly Payment (10-yr ref)", primaryValue: fmtUSD(ccRef.monthlyPayment), secondaryValue: fmtUSD(privRef.monthlyPayment) },
-						{ label: "Total Interest Paid", primaryValue: fmtUSD(ccRef.totalInterest), secondaryValue: fmtUSD(privRef.totalInterest) },
-						{ label: "Total Repaid", primaryValue: fmtUSD(ccRef.totalPaid), secondaryValue: fmtUSD(privRef.totalPaid), highlight: true },
+						{ label: "Monthly Payment (Your Plan vs 2+2 Ref)", primaryValue: fmtUSD(userLoan.monthlyPayment), secondaryValue: fmtUSD(ccRef.monthlyPayment) },
+						{ label: "Total Interest Paid", primaryValue: fmtUSD(userLoan.totalInterest), secondaryValue: fmtUSD(ccRef.totalInterest) },
+						{ label: "Total Repaid", primaryValue: fmtUSD(userLoan.totalPaid), secondaryValue: fmtUSD(ccRef.totalPaid), highlight: true },
 					],
 					chart: {
 						kind: "bar",
