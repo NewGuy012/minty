@@ -13,14 +13,14 @@ export const STAGES: Stage[] = [
 		number: 1,
 		title: "First Job & Everyday Money",
 		ageRange: "Ages 16–23",
-		summary: "Read your first paycheck, stash emergency cash wisely, and handle moving out.",
+		summary: "Read your first paycheck, stash emergency cash, handle moving out, and beat lifestyle creep.",
 	},
 	{
 		id: "stage-2",
 		number: 2,
 		title: "Interest, Credit & College",
 		ageRange: "Ages 18–24",
-		summary: "Put compounding on your side, avoid APR/BNPL traps, build credit, and price degrees wisely.",
+		summary: "Put compounding on your side, avoid APR traps, build credit, price college, and crush multi-debt.",
 	},
 	{
 		id: "stage-3",
@@ -56,7 +56,7 @@ export const STAGES: Stage[] = [
 		title: "Advanced & Extracurricular",
 		ageRange: "Optional · Anytime",
 		optional: true,
-		summary: "Deep dives on HSAs, capital gains, RSUs, joint taxes, and early retirement savings math.",
+		summary: "Deep dives on HSAs, capital gains, RSUs, joint taxes, childcare/529s, and early retirement math.",
 	},
 ];
 

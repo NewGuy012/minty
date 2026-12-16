@@ -14,7 +14,7 @@ import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 export const STAGE_3_LESSONS: Lesson[] = [
 	{
 		slug: "w2-withholding-tax-returns",
-		number: 8,
+		number: 10,
 		stageId: "stage-3",
 		title: "Automatic W-2 Withholding & Tax Returns",
 		subtitle: "Why a huge tax refund isn't free money—it's your own paycheck paid back late.",
@@ -71,6 +71,16 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					"Generally no underpayment penalty applies if you owe under $1,000 at filing or prepaid at least 90% of this year's tax (or 100% of last year's tax).",
 			},
 		],
+		stories: [
+			{
+				era: "2018–2019 TCJA Refund Shock",
+				title: "Why Smaller Refunds Made Workers Feel Taxed More Even When Taxes Fell",
+				summary:
+					"After the 2018 tax overhaul updated IRS payroll tables, millions of W-2 workers received roughly $80–$150 more per paycheck all year—shrinking their April [[Tax Refund|tax-refund]] by ~$1,000–$1,800. Headlines filled with frustration from filers who felt penalized even though their actual total tax bill went down, purely because fewer dollars were over-withheld.",
+				takeaway:
+					"Always check your total annual tax on Form 1040 (not the size of your April refund check) to judge what you actually paid.",
+			},
+		],
 		scenario: {
 			prompt: "On a $62,000 W-2 salary, how should you set your W-4 withholding?",
 			primerChoiceId: "big-refund",
@@ -124,11 +134,13 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "Withheld From Paychecks", value: fmtUSD(withheldFed), hint: "Shown on Form W-2 Box 2" },
 						{ label: refundOrOwed >= 0 ? "April Tax Refund" : "Owed in April", value: fmtUSD(Math.abs(refundOrOwed)), hint: `${monthlyPaycheckShift >= 0 ? "+" : ""}${fmtUSD(monthlyPaycheckShift)}/mo paycheck effect` },
 					],
+					comparisonColumns: ["Accurate W-4", "Your W-4"],
 					comparison: [
 						{ label: "Monthly Take-Home (During Yr)", primaryValue: fmtUSD(pay.netMonthly), secondaryValue: fmtUSD(annualTakeHomeBeforeApril / 12) },
 						{ label: "April Refund / (Bill)", primaryValue: "$0", secondaryValue: refundOrOwed >= 0 ? fmtUSD(refundOrOwed) : `(${fmtUSD(Math.abs(refundOrOwed))})` },
 						{ label: "Total Net Cash After Filing", primaryValue: fmtUSD(pay.netAnnual), secondaryValue: fmtUSD(pay.netAnnual), highlight: true },
 					],
+					chartLabel: "Tax Bill vs. Withheld",
 					chart: {
 						kind: "bar",
 						title: "True Tax Owed vs. What Payroll Withheld",
@@ -138,6 +150,36 @@ export const STAGE_3_LESSONS: Lesson[] = [
 							{ label: "W-2 Withheld", values: [{ name: "Withheld All Year", value: Math.round(withheldFed), color: refundOrOwed > 500 ? "#d97706" : refundOrOwed < -500 ? "#dc2626" : "#10b981" }] },
 							{ label: "Net Pay (Total Yr)", values: [{ name: "Final Net Pay", value: Math.round(pay.netAnnual), color: "#0284c7" }] },
 						],
+					},
+					alternateChart: {
+						label: "Refund / Owed Cash Shift",
+						chart: {
+							kind: "bar",
+							title: "Annual Refund (+) vs. April Tax Bill (−) & Monthly Paycheck Shift",
+							unit: "$",
+							items: [
+								{
+									label: "April Settlement",
+									values: [
+										{
+											name: refundOrOwed >= 0 ? "Refund Received" : "Balance Owed",
+											value: Math.round(refundOrOwed),
+											color: refundOrOwed >= 0 ? "#d97706" : "#dc2626",
+										},
+									],
+								},
+								{
+									label: "Annual Paycheck Cash Shift",
+									values: [
+										{
+											name: "During-Year Shift",
+											value: Math.round(-refundOrOwed),
+											color: -refundOrOwed >= 0 ? "#0f766e" : "#64748b",
+										},
+									],
+								},
+							],
+						},
 					},
 				};
 			},
@@ -158,7 +200,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "tax-brackets-and-states",
-		number: 9,
+		number: 11,
 		stageId: "stage-3",
 		title: "Tax Brackets & Federal vs. State Taxes",
 		subtitle: "How progressive buckets, state rates, and FICA payroll taxes stack together.",
@@ -213,6 +255,16 @@ export const STAGE_3_LESSONS: Lesson[] = [
 				question: "Do overtime wages get taxed at a permanently higher rate?",
 				answer:
 					"No—payroll software may temporarily over-withhold on a big bonus or overtime check, but any excess withholding comes right back when you file your return.",
+			},
+		],
+		stories: [
+			{
+				era: "State Tax Competition & Athletes",
+				title: "Why Free Agents and Tech Founders Track State Marginal Brackets",
+				summary:
+					"When NBA and MLB free agents sign identical $30M contracts in Texas or Florida (0% state income tax) versus California (up to 12.3%+), state brackets alone create millions in [[Net Pay|net-pay]] difference—even though federal brackets treat both players identically and only tax the top dollars at the highest [[Marginal Tax Rate|marginal-tax-rate]].",
+				takeaway:
+					"Never fear a federal raise crossing a bracket line, and always evaluate interstate moves using combined federal, state, and local taxes.",
 			},
 		],
 		scenario: {
@@ -273,19 +325,25 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "State + FICA", value: fmtUSD(pay.stateTax + pay.socialSecurity + pay.medicare), hint: `State ${fmtUSD(pay.stateTax)} · FICA ${fmtUSD(pay.socialSecurity + pay.medicare)}` },
 						{ label: "Take-Home Pay", value: fmtUSD(pay.netAnnual), hint: `${fmtPct(pay.effectiveTaxRate)} total effective tax` },
 					],
+					comparisonColumns: ["Texas (0%)", "California"],
 					comparison: [
-						{ label: "State Income Tax (TX vs CA)", primaryValue: fmtUSD(txCompare.stateTax), secondaryValue: fmtUSD(caCompare.stateTax) },
+						{ label: "State Income Tax", primaryValue: fmtUSD(txCompare.stateTax), secondaryValue: fmtUSD(caCompare.stateTax) },
 						{ label: "FICA Payroll Tax", primaryValue: fmtUSD(txCompare.socialSecurity + txCompare.medicare), secondaryValue: fmtUSD(caCompare.socialSecurity + caCompare.medicare) },
-						{ label: "Net Take-Home (TX vs CA)", primaryValue: fmtUSD(txCompare.netAnnual), secondaryValue: fmtUSD(caCompare.netAnnual), highlight: true },
+						{ label: "Net Take-Home", primaryValue: fmtUSD(txCompare.netAnnual), secondaryValue: fmtUSD(caCompare.netAnnual), highlight: true },
 					],
 					chartLabel: "Federal Bracket Buckets",
 					chart: {
-						kind: "bar",
-						title: "2026 Federal Marginal Bracket Buckets (Tax Paid Per Bucket)",
-						unit: "$",
-						items: activeBuckets.map((b) => ({
+						kind: "buckets",
+						title: "2026 Federal Progressive Brackets Filling Up",
+						subtitle: "Lower buckets stay locked at 10% and 12%—only overflow fills higher buckets",
+						taxableIncome: Math.round(fedTaxable),
+						marginalRate: pay.marginalFederalRate,
+						buckets: activeBuckets.map((b) => ({
 							label: b.label,
-							values: [{ name: "Tax in Bucket", value: Math.round(b.tax), color: b.rate === pay.marginalFederalRate ? "#0f766e" : "#10b981" }],
+							rate: b.rate,
+							capacity: Number.isFinite(b.max) ? b.max - b.min : null,
+							filled: Math.round(b.taxableInBucket),
+							tax: Math.round(b.tax),
 						})),
 					},
 					alternateChart: {
@@ -317,7 +375,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "deductions-vs-credits",
-		number: 10,
+		number: 12,
 		stageId: "stage-3",
 		title: "Tax Deductions vs. Tax Credits",
 		subtitle: "Why a $2,000 tax credit beats a $2,000 deduction every single time.",
@@ -436,6 +494,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "Deduction Savings", value: fmtUSD(res.deductionSavings), hint: alreadyItemizing ? "Marginal rate x amount" : "Needs > $16,100 to count" },
 						{ label: "Credit Savings", value: fmtUSD(res.creditSavings), hint: "Dollar-for-dollar cut" },
 					],
+					comparisonColumns: ["Tax Credit", "Tax Deduction"],
 					comparison: [
 						{ label: "Tax Bill Before Benefit", primaryValue: fmtUSD(res.baselineTax), secondaryValue: fmtUSD(res.baselineTax) },
 						{ label: "Tax Savings (Credit vs Deduction)", primaryValue: fmtUSD(res.creditSavings), secondaryValue: fmtUSD(res.deductionSavings) },
@@ -464,7 +523,7 @@ export const STAGE_3_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "government-assistance-taxes",
-		number: 11,
+		number: 13,
 		stageId: "stage-3",
 		title: "Government Assistance & Where Your Taxes Go",
 		subtitle: "Where federal & payroll dollars actually go—and how the safety net cushions income shocks.",
@@ -521,6 +580,16 @@ export const STAGE_3_LESSONS: Lesson[] = [
 					"The [[EITC|eitc]] is fully refundable—meaning even if your standard deduction wipes out all income tax owed, the credit pays out directly as part of your refund.",
 			},
 		],
+		stories: [
+			{
+				era: "2020 COVID-19 Layoff Wave",
+				title: "When 20+ Million Job Losses Tested State Unemployment Caps",
+				summary:
+					"In spring 2020, weekly state unemployment offices faced historic claim spikes—and workers discovered standard state UI caps (often $275–$550/week before temporary federal supplements) replaced under half of prior wages for many earners and ran dry after ~26 weeks, while also generating unexpected 1099-G tax bills the next April.",
+				takeaway:
+					"Treat unemployment insurance and credits like the EITC as a partial bridge—not a substitute for your own 3–6 month HYSA reserve.",
+			},
+		],
 		scenario: {
 			prompt: "Explore where every tax dollar goes—and test how Unemployment Insurance + 2026 EITC cushion a job loss:",
 			choices: [
@@ -571,8 +640,9 @@ export const STAGE_3_LESSONS: Lesson[] = [
 						{ label: "Est. UI Benefit", value: fmtUSD(net.uiBenefit), hint: "Capped state weekly max" },
 						{ label: "2026 EITC Credit", value: fmtUSD(net.eitcCredit), hint: hasChild ? "1-child scale" : "Phases out at $19,540" },
 					],
+					comparisonColumns: ["With UI + EITC", "No Support"],
 					comparison: [
-						{ label: "Income Without Support", primaryValue: fmtUSD(withoutAid), secondaryValue: fmtUSD(annualIncome) },
+						{ label: "Earned Wages", primaryValue: fmtUSD(withoutAid), secondaryValue: fmtUSD(withoutAid) },
 						{ label: "UI + EITC Cushion", primaryValue: fmtUSD(net.uiBenefit + net.eitcCredit), secondaryValue: "$0" },
 						{ label: "Total Annual Resources", primaryValue: fmtUSD(net.totalResources), secondaryValue: fmtUSD(withoutAid), highlight: true },
 					],

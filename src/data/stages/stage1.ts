@@ -1,5 +1,5 @@
 import { parseStateId } from "../../finance/benchmarks.ts";
-import { calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
 interface CashPlanSim {
@@ -121,6 +121,16 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					"Your own 401(k) contributions are 100% yours immediately, while matching dollars may vest over 1–4 years—still grab the full match unless you already plan to leave before vesting.",
 			},
 		],
+		stories: [
+			{
+				era: "2022–2024 Remote Work Wave",
+				title: "Why Six-Figure Tech Workers Left High-Tax Coastal Hubs",
+				summary:
+					"When remote work normalized in 2022–2024, engineers moving from California or New York City to 0%-income-tax states like Texas, Florida, or Washington immediately gave themselves a 7%–11% raise in [[Net Pay|net-pay]] without changing their [[Gross Pay|gross-pay]]—saving $6,000–$12,000+ per year on the exact same salary.",
+				takeaway:
+					"Always judge an offer by take-home pay plus employer retirement match in that specific state, never by the headline salary number alone.",
+			},
+		],
 		scenario: {
 			prompt: "You have two entry-level offers on the table. Which offer leaves you better off in year one?",
 			choices: [
@@ -187,8 +197,9 @@ export const STAGE_1_LESSONS: Lesson[] = [
 						{ label: "Total Taxes", value: fmtUSD(active.totalTax), hint: fmtPct(active.effectiveTaxRate) + " effective" },
 						{ label: "401(k) + Match", value: fmtUSD(active.employee401k + active.employerMatch), hint: `${fmtUSD(active.employerMatch)} free match` },
 					],
+					comparisonColumns: ["Your Offer", benchLabel],
 					comparison: [
-						{ label: `Net Take-Home (You vs ${benchLabel})`, primaryValue: fmtUSD(active.netAnnual), secondaryValue: fmtUSD(bench.netAnnual) },
+						{ label: "Annual Net Take-Home", primaryValue: fmtUSD(active.netAnnual), secondaryValue: fmtUSD(bench.netAnnual) },
 						{ label: "Total Taxes / Yr", primaryValue: fmtUSD(active.totalTax), secondaryValue: fmtUSD(bench.totalTax) },
 						{
 							label: "Cash + Retirement Wealth",
@@ -197,18 +208,18 @@ export const STAGE_1_LESSONS: Lesson[] = [
 							highlight: true,
 						},
 					],
-					chartLabel: "Paycheck Dollar Split",
+					chartLabel: "Paycheck Waterfall",
 					chart: {
-						kind: "breakdown",
-						title: "Where every dollar of your gross paycheck goes",
-						totalLabel: fmtUSD(active.grossAnnual),
+						kind: "waterfall",
+						title: "Annual Paycheck Waterfall: Gross Salary to Net Take-Home",
 						unit: "$",
-						items: [
-							{ label: "Take-Home Pay", value: Math.round(active.netAnnual), color: "#0f766e" },
-							{ label: "Federal Tax", value: Math.round(active.federalTax), color: "#d97706" },
-							{ label: "State Tax", value: Math.round(active.stateTax), color: "#ea580c" },
-							{ label: "Social Security & Medicare", value: Math.round(active.socialSecurity + active.medicare), color: "#475569" },
-							{ label: "Your 401(k)", value: Math.round(active.employee401k), color: "#10b981" },
+						steps: [
+							{ label: "Gross Pay", value: Math.round(active.grossAnnual), isTotal: true, color: "#0284c7" },
+							{ label: "401(k) Deferral", value: -Math.round(active.employee401k), color: "#10b981" },
+							{ label: "Federal Tax", value: -Math.round(active.federalTax), color: "#d97706" },
+							{ label: "State Tax", value: -Math.round(active.stateTax), color: "#ea580c" },
+							{ label: "FICA Tax", value: -Math.round(active.socialSecurity + active.medicare), color: "#64748b" },
+							{ label: "Take-Home Net", value: Math.round(active.netAnnual), isTotal: true, color: "#0f766e" },
 						],
 					},
 					alternateChart: {
@@ -307,6 +318,16 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					"Keep a small 1-month buffer in your [[Emergency Fund|emergency-fund]] so surprises don't push you deeper into debt, then attack 20%+ APR balances aggressively.",
 			},
 		],
+		stories: [
+			{
+				era: "2022–2024 Rate Surge & SVB",
+				title: "0.01% Big-Bank Inertia & The $250,000 FDIC Limit Lesson",
+				summary:
+					"As the Federal Reserve hiked interest rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while major brick-and-mortar banks kept savings accounts at 0.01%—costing idle savers $400+ a year per $10,000. Meanwhile, Silicon Valley Bank's March 2023 collapse reminded savers that keeping cash inside FDIC-insured banks under $250,000 per depositor protects principal through bank failures.",
+				takeaway:
+					"Move emergency reserves out of 0.01% big-bank accounts into an FDIC-insured 4%+ HYSA, and never leave uninsured deposits sitting in one place.",
+			},
+		],
 		scenario: {
 			prompt: "You've saved $4,500 after starting work. Then a $1,800 transmission repair hits. How do you structure your cash?",
 			choices: [
@@ -380,6 +401,7 @@ export const STAGE_1_LESSONS: Lesson[] = [
 						{ label: "5-Yr Net Cash Worth", value: fmtUSD(activePlan.netWorth), hint: `${fmtUSD(activePlan.savingsInterest)} interest earned` },
 						{ label: "Cash Left Day 1", value: fmtUSD(choiceId === "hysa-buffer" ? remainingCash : cash), hint: choiceId === "hysa-buffer" && shortfall > 0 ? `${fmtUSD(shortfall)} financed` : choiceId === "hysa-buffer" ? "Zero debt" : `${fmtUSD(repair)} put on card` },
 					],
+					comparisonColumns: ["HYSA Cash Plan", "0.01% + Card"],
 					comparison: [
 						{ label: "5-Yr Savings Interest Earned", primaryValue: fmtUSD(hysaPlan.savingsInterest), secondaryValue: fmtUSD(cardPlan.savingsInterest) },
 						{ label: "Card Interest Lost", primaryValue: fmtUSD(hysaPlan.cardInterest), secondaryValue: fmtUSD(cardPlan.cardInterest) },
@@ -473,6 +495,16 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					"Check whether your lease is 'joint and several' (meaning anyone can be billed if a roommate skips out), confirm utility accounts are shared transparently, and write down move-out rules upfront.",
 			},
 		],
+		stories: [
+			{
+				era: "2021–2024 Metro Rent Surge",
+				title: "When Solo Studios Crossed 40%–50% of Starting Take-Home Pay",
+				summary:
+					"Between 2021 and 2024, asking rents in major US cities rose roughly 20%–30% while entry-level wages lagged. Young grads insisting on solo 1-bedroom apartments routinely crossed 45% of net pay—while peers splitting 2- or 3-bedroom apartments stayed comfortably below the [[30% Housing Rule|thirty-percent-rule]] and saved $7,000–$10,000/yr toward retirement and home down payments.",
+				takeaway:
+					"Sharing space for 2–4 years out of school is the single fastest way to protect your savings rate when metro rents surge.",
+			},
+		],
 		scenario: {
 			prompt: "You earn $4,500/month gross (~$3,450 take-home). Do you rent a solo studio or split a 2-bedroom?",
 			choices: [
@@ -519,16 +551,19 @@ export const STAGE_1_LESSONS: Lesson[] = [
 						{ label: "Monthly Cash Freed", value: fmtUSD(monthlyDiff), hint: "Solo minus split" },
 						{ label: `${years}-Yr Invested Wealth`, value: fmtUSD(invested.finalBalance), hint: `${fmtUSD(invested.totalGrowth)} market growth` },
 					],
+					comparisonColumns: ["With Roommate", "Solo Studio"],
 					comparison: [
 						{ label: "Monthly Housing Cost", primaryValue: fmtUSD(split), secondaryValue: fmtUSD(solo) },
 						{ label: "% of Gross Income", primaryValue: fmtPct(splitRatio, 0), secondaryValue: fmtPct(soloRatio, 0) },
 						{ label: `${years}-Yr Invested Surplus`, primaryValue: fmtUSD(invested.finalBalance), secondaryValue: "$0", highlight: true },
 					],
+					chartLabel: "Invested Rent Savings",
 					chart: {
 						kind: "line",
 						title: "Invested Rent Savings Over Time (7% return)",
 						xLabel: "Years",
 						yFormat: "$",
+						highlightSpread: true,
 						series: [
 							{
 								name: "Roommate Savings Portfolio",
@@ -542,6 +577,24 @@ export const STAGE_1_LESSONS: Lesson[] = [
 							},
 						],
 					},
+					alternateChart: {
+						label: "30% Rule Gauge",
+						chart: {
+							kind: "gauge",
+							title: "Your Housing Ratio vs. 30% Rule Ceiling",
+							subtitle: choiceId === "roommates" ? "Splitting a 2-bedroom" : "Renting solo studio",
+							value: Math.round(activeRatio * 100),
+							min: 10,
+							max: 60,
+							valueLabel: fmtPct(activeRatio, 0),
+							subLabel: activeRatio <= 0.3 ? "Healthy Margin" : activeRatio <= 0.36 ? "Tight Fit" : "Housing Squeeze",
+							zones: [
+								{ upTo: 30, label: "<= 30% Target", color: "#0f766e" },
+								{ upTo: 38, label: "31–38% Tight", color: "#d97706" },
+								{ upTo: 60, label: "> 38% Squeeze", color: "#dc2626" },
+							],
+						},
+					},
 				};
 			},
 		},
@@ -551,6 +604,191 @@ export const STAGE_1_LESSONS: Lesson[] = [
 				options: ["$1,000/mo", "$1,500/mo", "$2,250/mo", "$3,000/mo"],
 				correctIndex: 1,
 				explanation: "30% of $5,000 is $1,500/month—leaving room for taxes, savings, food, and transportation.",
+			},
+		],
+	},
+	{
+		slug: "budgeting-lifestyle-creep",
+		number: 4,
+		stageId: "stage-1",
+		title: "Budgeting, Lifestyle Creep & Sinking Funds",
+		subtitle: "How the 50/30/20 framework and banking half of every raise prevent earning more while saving $0.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "How it works: give every paycheck dollar a job before it leaks",
+				body: [
+					"The [[50/30/20 Budget|fifty-thirty-twenty]] keeps budgeting simple without tracking every coffee: aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
+					"Most budgets break for two predictable reasons: forgetting irregular costs like car tires and annual insurance (solved by sinking funds) and [[Lifestyle Creep|lifestyle-creep]]—upgrading rent, cars, and subscriptions by 100% of every raise so your savings stays stuck at year-one levels.",
+				],
+			},
+			{
+				heading: "Key takeaways & watch-outs",
+				body: [],
+				bullets: [
+					"Automate savings and sinking-fund transfers the morning after payday so spending adapts to what remains.",
+					"Pre-commit to banking at least 50% of every future raise or bonus—you still enjoy half the lifestyle upgrade immediately.",
+					"When fixed Needs climb past 60%–65% of net pay (high rent + car payment), discretionary cuts barely move the needle—focus on big fixed costs.",
+				],
+			},
+		],
+		myths: [
+			{
+				myth: "Making $95,000 instead of $55,000 automatically solves saving money—budgeting is only for tight paychecks.",
+				reality:
+					"Without guardrails against [[Lifestyle Creep|lifestyle-creep]], higher earners routinely upgrade apartments, leases, and dining until a $95k earner saves no more cash than they did at $55k.",
+			},
+			{
+				myth: "Car repairs, wedding gifts, and holiday travel are 'unpredictable emergencies' that belong on a credit card.",
+				reality:
+					"Your car will need tires and December arrives every year—funding a dedicated [[Sinking Fund|sinking-fund]] in an HYSA turns lumpy annual spikes into smooth monthly line items.",
+			},
+			{
+				myth: "Budgeting means banning fun spending and tracking every $4 purchase in a spreadsheet forever.",
+				reality:
+					"Once your 20%+ savings and sinking funds automate on payday under the [[50/30/20 Budget|fifty-thirty-twenty]], every remaining dollar in your Wants bucket is guilt-free spending.",
+			},
+		],
+		stories: [
+			{
+				era: "Contrasting Real Lives",
+				title: "Antoine Walker ($108M NBA Earnings) vs. Ronald Read ($8M Janitor Estate)",
+				summary:
+					"Former NBA All-Star Antoine Walker earned over $108 million during his career, yet luxury cars, oversized housing, and unbridled [[Lifestyle Creep|lifestyle-creep]] drove him into Chapter 7 bankruptcy just two years after retiring. In contrast, Vermont gas-station attendant and janitor Ronald Read quietly saved a high share of modest wages into diversified blue-chip stocks for decades—leaving behind an $8 million estate upon his passing in 2014.",
+				takeaway:
+					"Wealth isn't how much enters your checking account—it is the gap between what you earn and what lifestyle creep quietly consumes.",
+			},
+		],
+		faqs: [
+			{
+				question: "What should go into a sinking fund vs. my regular emergency fund?",
+				answer:
+					"Keep your [[Emergency Fund|emergency-fund]] strictly for true shocks (layoffs, medical bills, major breakdowns), while a [[Sinking Fund|sinking-fund]] covers known upcoming expenses like auto maintenance, travel, pet vet bills, and gifts.",
+			},
+			{
+				question: "What if living in a high-cost metro pushes my Needs above 50% of take-home pay?",
+				answer:
+					"Treat 50/30/20 as a compass, not an all-or-nothing rule: if rent puts Needs at 58%, trim Wants toward 22% so investing stays near 20% while you grow income or split housing.",
+			},
+			{
+				question: "Does my 401(k) count inside the 20% savings bucket?",
+				answer:
+					"Yes! Include employee 401(k), HSA, Roth IRA, and extra debt principal payments when tallying your savings rate (using gross pay or adding payroll deductions back into net pay so the denominator stays consistent).",
+			},
+		],
+		scenario: {
+			prompt: "Structure your $4,800/month take-home paycheck and test how saving 50% of annual raises beats lifestyle creep over 10 years:",
+			primerChoiceId: "balanced-anti-creep",
+			choices: [
+				{
+					id: "balanced-anti-creep",
+					label: "50/30/20 + Save 50% of Raises",
+					summary: "Locks in 20% baseline saving plus half of every 4% raise.",
+					defaults: { monthlyTakeHome: 4_800, fixedNeedsPct: 50, sinkingMonthly: 300, annualRaisePct: 4, saveRaisePct: 50 },
+				},
+				{
+					id: "lifestyle-creep",
+					label: "Lifestyle Creep (Spend 100% of Raises)",
+					summary: "Starts at 20% saving, then lets fixed upgrades eat every raise.",
+					defaults: { monthlyTakeHome: 4_800, fixedNeedsPct: 50, sinkingMonthly: 300, annualRaisePct: 4, saveRaisePct: 0 },
+				},
+				{
+					id: "fixed-squeeze",
+					label: "High-Fixed Squeeze (65% Needs)",
+					summary: "Oversized rent & car payment compress monthly investing to ~5%.",
+					defaults: { monthlyTakeHome: 4_800, fixedNeedsPct: 65, sinkingMonthly: 300, annualRaisePct: 4, saveRaisePct: 25 },
+				},
+			],
+			controls: [
+				{ id: "monthlyTakeHome", kind: "range", label: "Monthly Net Take-Home", min: 2_500, max: 10_000, step: 250, unit: "$" },
+				{ id: "fixedNeedsPct", kind: "range", label: "Fixed Needs % of Net Pay", min: 30, max: 75, step: 5, unit: "%" },
+				{ id: "sinkingMonthly", kind: "range", label: "Monthly Sinking Funds", min: 0, max: 900, step: 50, unit: "$" },
+				{ id: "annualRaisePct", kind: "range", label: "Annual Salary Raise", min: 0, max: 8, step: 1, unit: "%" },
+				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, step: 10, unit: "%" },
+			],
+			evaluate: (_choiceId, inputs) => {
+				const monthlyTakeHome = clamp(getNumInput(inputs, "monthlyTakeHome", 4_800), 2_500, 10_000);
+				const fixedNeedsPct = clamp(getNumInput(inputs, "fixedNeedsPct", 50), 30, 75);
+				const sinkingMonthly = clamp(getNumInput(inputs, "sinkingMonthly", 300), 0, 900);
+				const annualRaisePct = clamp(getNumInput(inputs, "annualRaisePct", 4), 0, 8);
+				const saveRaisePct = clamp(getNumInput(inputs, "saveRaisePct", 50), 0, 100);
+
+				const plan = calcBudgetPlan({
+					monthlyTakeHome,
+					fixedNeedsPct,
+					sinkingMonthly,
+					annualRaisePct,
+					saveRaisePct,
+					years: 10,
+				});
+
+				return {
+					verdictTitle:
+						saveRaisePct === 0
+							? `Lifestyle creep leaves ${fmtUSD(plan.savingsMonthly)}/mo saving flat for 10 years`
+							: `${fmtUSD(plan.savingsMonthly)}/mo Year-1 investing -> ${fmtUSD(plan.smartEndWealth)} in 10 yrs (+${fmtUSD(plan.creepOpportunityCost)})`,
+					verdictBody: `After ${fmtUSD(plan.needsMonthly)}/mo Needs (${fixedNeedsPct}%) and ${fmtUSD(plan.sinkingActual)}/mo Sinking Funds, you have ${fmtUSD(plan.wantsMonthly)}/mo Wants and ${fmtUSD(plan.savingsMonthly)}/mo Savings (${plan.savingsRatePct.toFixed(0)}%). Directing ${saveRaisePct}% of ${annualRaisePct}% annual raises to investments lifts Year-10 saving to ${fmtUSD(plan.finalMonthlySmartSave)}/mo.`,
+					verdictTone: plan.savingsRatePct >= 18 && saveRaisePct >= 40 ? "good" : plan.savingsRatePct >= 10 ? "caution" : "warn",
+					metrics: [
+						{ label: "Year-1 Monthly Saving", value: fmtUSD(plan.savingsMonthly), hint: `${plan.savingsRatePct.toFixed(0)}% of net pay` },
+						{ label: "Wants + Sinking Funds", value: fmtUSD(plan.wantsMonthly + plan.sinkingActual), hint: `${fmtUSD(plan.sinkingActual)}/mo irregular reserve` },
+						{ label: "10-Yr Invested Wealth", value: fmtUSD(plan.smartEndWealth), hint: `+${fmtUSD(plan.creepOpportunityCost)} vs. 0% raises saved` },
+					],
+					comparisonColumns: ["Your Raise Plan", "0% Raises Saved (Creep)"],
+					comparison: [
+						{ label: "Year-1 Monthly Investing", primaryValue: fmtUSD(plan.savingsMonthly), secondaryValue: fmtUSD(plan.savingsMonthly) },
+						{ label: "Year-10 Monthly Investing", primaryValue: fmtUSD(plan.finalMonthlySmartSave), secondaryValue: fmtUSD(plan.savingsMonthly) },
+						{ label: "10-Yr Portfolio @ 7%", primaryValue: fmtUSD(plan.smartEndWealth), secondaryValue: fmtUSD(plan.creepEndWealth), highlight: true },
+					],
+					chartLabel: "Monthly Paycheck Flow",
+					chart: {
+						kind: "waterfall",
+						title: "Monthly Paycheck Flow: Take-Home to Invested Savings",
+						unit: "$",
+						steps: [
+							{ label: "Take-Home", value: Math.round(plan.takeHome), isTotal: true, color: "#0284c7" },
+							{ label: "Fixed Needs", value: -Math.round(plan.needsMonthly), color: "#64748b" },
+							{ label: "Sinking Funds", value: -Math.round(plan.sinkingActual), color: "#d97706" },
+							{ label: "Wants", value: -Math.round(plan.wantsMonthly), color: "#ea580c" },
+							{ label: "Invested / Saved", value: Math.round(plan.savingsMonthly), isTotal: true, color: "#0f766e" },
+						],
+					},
+					alternateChart: {
+						label: "10-Yr Raise Wealth",
+						chart: {
+							kind: "line",
+							title: "10-Year Portfolio: Saving Raises vs. Spending Every Raise (7%)",
+							xLabel: "Years",
+							yFormat: "$",
+							highlightSpread: true,
+							series: [
+								{
+									name: `Save ${saveRaisePct}% of Raises`,
+									color: "#0f766e",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.smartWealth) })),
+								},
+								{
+									name: "Lifestyle Creep (0% Raises)",
+									color: "#d97706",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.creepWealth) })),
+								},
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "What is the easiest way to prevent lifestyle creep from absorbing your career raises without feeling deprived?",
+				options: [
+					"Never spend a single dollar from any raise",
+					"Pre-commit to automatically investing 50%+ of every raise while enjoying the other half",
+					"Put annual car repairs on a 24% credit card",
+					"Raise fixed housing above 65% of take-home pay",
+				],
+				correctIndex: 1,
+				explanation: "Banking half of every raise upgrades your lifestyle gradually while compounding your savings rate faster every year.",
 			},
 		],
 	},

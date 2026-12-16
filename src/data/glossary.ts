@@ -74,6 +74,30 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		stageId: "stage-1",
 		lessonSlug: "moving-out-roommates",
 	},
+	{
+		id: "fifty-thirty-twenty",
+		term: "50/30/20 Budget",
+		short: "A cash-flow framework allocating ~50% of take-home pay to needs, ~30% to wants and sinking funds, and >=20% to saving/investing.",
+		example: "On $4,800/mo net pay, keeping housing, groceries, and bills near $2,400 leaves ~$960/mo to invest.",
+		stageId: "stage-1",
+		lessonSlug: "budgeting-lifestyle-creep",
+	},
+	{
+		id: "lifestyle-creep",
+		term: "Lifestyle Creep",
+		short: "Gradually expanding recurring spending every time your income rises, leaving savings flat despite bigger paychecks.",
+		example: "Getting a $10,000 raise and immediately upgrading rent and car payments saves $0 extra.",
+		stageId: "stage-1",
+		lessonSlug: "budgeting-lifestyle-creep",
+	},
+	{
+		id: "sinking-fund",
+		term: "Sinking Fund",
+		short: "Cash set aside monthly in an HYSA for predictable irregular expenses—like car maintenance, travel, or annual insurance.",
+		example: "Saving $250/mo for car tires and holiday gifts prevents seasonal bills from derailing your budget.",
+		stageId: "stage-1",
+		lessonSlug: "budgeting-lifestyle-creep",
+	},
 
 	// Stage 2
 	{
@@ -179,6 +203,30 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		example: "Borrowing $4,500 subsidized freshman year means you still owe $4,500 at graduation.",
 		stageId: "stage-2",
 		lessonSlug: "college-roi-student-loans",
+	},
+	{
+		id: "debt-avalanche",
+		term: "Debt Avalanche",
+		short: "Paying minimums on all debts while putting every extra dollar toward the highest-APR debt first to minimize total interest.",
+		example: "Wiping out a 24% APR credit card before a 6.5% student loan saves thousands in interest.",
+		stageId: "stage-2",
+		lessonSlug: "debt-payoff-avalanche-snowball",
+	},
+	{
+		id: "debt-snowball",
+		term: "Debt Snowball",
+		short: "Paying minimums on all debts while directing every extra dollar to the smallest balance first for quick motivational wins.",
+		example: "Clearing a $1,200 balance in 3 months frees its minimum payment immediately—even if another balance has a higher APR.",
+		stageId: "stage-2",
+		lessonSlug: "debt-payoff-avalanche-snowball",
+	},
+	{
+		id: "opportunity-cost",
+		term: "Opportunity Cost",
+		short: "The guaranteed return or alternative growth you give up whenever cash goes to one choice instead of another.",
+		example: "Paying off a 24% APR card offers a guaranteed 24% return—beating an expected 8% stock market return.",
+		stageId: "stage-2",
+		lessonSlug: "debt-payoff-avalanche-snowball",
 	},
 
 	// Stage 3
@@ -501,6 +549,30 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 		example: "Equal $90k + $90k earners stay nearly tax-neutral; $150k + $25k earns a multi-thousand-dollar bonus.",
 		stageId: "stage-7",
 		lessonSlug: "marriage-joint-taxes-finances",
+	},
+	{
+		id: "child-tax-credit",
+		term: "Child Tax Credit (CTC)",
+		short: "A dollar-for-dollar federal credit ($2,200 per qualifying child under 17 in 2026) phasing out above $400,000 MFJ / $200,000 Single.",
+		example: "Two parents earning $190,000 combined shave $2,200 straight off their federal tax bill for one child.",
+		stageId: "stage-7",
+		lessonSlug: "having-kids-childcare-529",
+	},
+	{
+		id: "dependent-care-fsa",
+		term: "Dependent Care FSA (DCFSA)",
+		short: "A pre-tax workplace account ($7,500 household cap in 2026) covering eligible daycare or after-school care free of federal and FICA tax.",
+		example: "Running $7,500 of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~$2,224 in taxes.",
+		stageId: "stage-7",
+		lessonSlug: "having-kids-childcare-529",
+	},
+	{
+		id: "529-plan",
+		term: "529 Education Savings Plan",
+		short: "A tax-advantaged investment account where earnings grow tax-free and exit tax-free for tuition, books, or up to $35,000 lifetime Roth IRA rollover.",
+		example: "Saving $250/mo for 18 years at 7.5% grows to ~$113,000 with $0 federal capital gains tax on ~$59k of growth.",
+		stageId: "stage-7",
+		lessonSlug: "having-kids-childcare-529",
 	},
 	{
 		id: "savings-rate",
