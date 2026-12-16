@@ -91,7 +91,7 @@ export function App() {
 				onNavigate={navigate}
 			/>
 
-			<main className="page-container">
+			<main className={`page-container${activeLesson ? " is-lesson-page" : ""}`}>
 				{activeLesson ? (
 					<LessonView
 						lesson={activeLesson}

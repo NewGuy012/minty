@@ -21,7 +21,7 @@ const STAGE_SHORT_LABELS: Record<StageId, string> = {
 	"stage-6": "Speculation",
 };
 
-const STAGE_ICONS: Record<StageId, ReactNode> = {
+export const STAGE_ICONS: Record<StageId, ReactNode> = {
 	"stage-1": (
 		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 			<rect x={3} y={7} width={18} height={13} rx={2} />
@@ -121,21 +121,6 @@ export function RoadmapView({
 					auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, then stress-test the numbers.
 				</p>
 
-				<div className="hero-actions">
-					{nextLesson ? (
-						<AppLink
-							to={`/lesson/${nextLesson.slug}`}
-							className="btn-primary"
-							onNavigate={onNavigate}
-						>
-							Continue #{nextLesson.number}: {nextLesson.title}
-						</AppLink>
-					) : null}
-					<AppLink to="/glossary" className="btn-secondary" onNavigate={onNavigate}>
-						Browse Finance Terms
-					</AppLink>
-				</div>
-
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
 						<span>Roadmap Progress</span>
@@ -200,6 +185,17 @@ export function RoadmapView({
 							) : null,
 						)}
 					</div>
+					{nextLesson ? (
+						<div className="progress-actions">
+							<AppLink
+								to={`/lesson/${nextLesson.slug}`}
+								className="btn-primary"
+								onNavigate={onNavigate}
+							>
+								Continue #{nextLesson.number}: {nextLesson.title}
+							</AppLink>
+						</div>
+					) : null}
 				</div>
 			</section>
 

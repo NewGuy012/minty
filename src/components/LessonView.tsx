@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LESSONS, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { GLOSSARY_BY_LESSON } from "../data/glossary.ts";
 import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
@@ -6,7 +6,10 @@ import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { ChartRenderer } from "./Charts.tsx";
 import { RichText } from "./RichText.tsx";
+import { STAGE_ICONS } from "./RoadmapView.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
+
+const STAGE_DIVIDER_AFTER = new Set<StageId>(["stage-3", "stage-5"]);
 
 interface LessonViewProps {
 	lesson: Lesson;
@@ -19,16 +22,12 @@ interface LessonViewProps {
 function LessonArticle({
 	lesson,
 	isCompleted,
-	showSidebarButton,
-	onShowSidebar,
 	onNavigate,
 	onToggleComplete,
 	onMarkComplete,
 }: {
 	lesson: Lesson;
 	isCompleted: boolean;
-	showSidebarButton: boolean;
-	onShowSidebar: () => void;
 	onNavigate: (path: string) => void;
 	onToggleComplete: (slug: string) => void;
 	onMarkComplete: (slug: string) => void;
@@ -67,22 +66,6 @@ function LessonArticle({
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
-				{showSidebarButton ? (
-					<>
-						<button
-							type="button"
-							className="btn-sidebar-reopen"
-							aria-controls="lesson-sidebar"
-							aria-expanded={false}
-							onClick={onShowSidebar}
-						>
-							Curriculum ({lesson.number}/{LESSONS.length}) »
-						</button>
-						<span className="desktop-only-sep" aria-hidden="true">
-							·
-						</span>
-					</>
-				) : null}
 				<AppLink to="/" className="link-crumb" onNavigate={onNavigate}>
 					All 20 Decisions
 				</AppLink>
@@ -262,6 +245,30 @@ function LessonArticle({
 			</section>
 
 			<footer className="lesson-footer">
+				{prevLesson ? (
+					<AppLink
+						to={`/lesson/${prevLesson.slug}`}
+						className="btn-secondary lesson-footer-link lesson-footer-prev"
+						title={`#${prevLesson.number} ${prevLesson.title}`}
+						onNavigate={onNavigate}
+					>
+						<span aria-hidden="true">←</span>
+						<span className="lesson-footer-label">
+							#{prevLesson.number} {prevLesson.title}
+						</span>
+					</AppLink>
+				) : (
+					<AppLink
+						to="/"
+						className="btn-secondary lesson-footer-link lesson-footer-prev"
+						title="Back to Roadmap"
+						onNavigate={onNavigate}
+					>
+						<span aria-hidden="true">←</span>
+						<span className="lesson-footer-label">Back to Roadmap</span>
+					</AppLink>
+				)}
+
 				<button
 					type="button"
 					className={`btn-complete${isCompleted ? " is-done" : ""}`}
@@ -270,34 +277,29 @@ function LessonArticle({
 					{isCompleted ? "✓ Marked Complete" : "Mark Decision Complete"}
 				</button>
 
-				<div className="lesson-pager">
-					{prevLesson ? (
-						<AppLink
-							to={`/lesson/${prevLesson.slug}`}
-							className="btn-secondary"
-							onNavigate={onNavigate}
-						>
-							← #{prevLesson.number} {prevLesson.title}
-						</AppLink>
-					) : (
-						<AppLink to="/" className="btn-secondary" onNavigate={onNavigate}>
-							← Back to Roadmap
-						</AppLink>
-					)}
-					{nextLesson ? (
-						<AppLink
-							to={`/lesson/${nextLesson.slug}`}
-							className="btn-primary"
-							onNavigate={onNavigate}
-						>
-							Next: #{nextLesson.number} {nextLesson.title} →
-						</AppLink>
-					) : (
-						<AppLink to="/" className="btn-primary" onNavigate={onNavigate}>
-							Finish Roadmap →
-						</AppLink>
-					)}
-				</div>
+				{nextLesson ? (
+					<AppLink
+						to={`/lesson/${nextLesson.slug}`}
+						className="btn-primary lesson-footer-link lesson-footer-next"
+						title={`Next: #${nextLesson.number} ${nextLesson.title}`}
+						onNavigate={onNavigate}
+					>
+						<span className="lesson-footer-label">
+							Next: #{nextLesson.number} {nextLesson.title}
+						</span>
+						<span aria-hidden="true">→</span>
+					</AppLink>
+				) : (
+					<AppLink
+						to="/"
+						className="btn-primary lesson-footer-link lesson-footer-next"
+						title="Finish Roadmap"
+						onNavigate={onNavigate}
+					>
+						<span className="lesson-footer-label">Finish Roadmap</span>
+						<span aria-hidden="true">→</span>
+					</AppLink>
+				)}
 			</footer>
 		</article>
 	);
@@ -311,11 +313,46 @@ export function LessonView({
 	onMarkComplete,
 }: LessonViewProps) {
 	const [drawerOpen, setDrawerOpen] = useState(false);
-	const [desktopOpen, setDesktopOpen] = useState(true);
-	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(() => new Set());
+	const [desktopExpanded, setDesktopExpanded] = useState(false);
+	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(
+		() => new Set([lesson.stageId]),
+	);
+	const [tooltip, setTooltip] = useState<{
+		label: string;
+		meta?: string;
+		top: number;
+		left: number;
+	} | null>(null);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
+	const showFullSidebar = desktopExpanded || drawerOpen;
 
-	const toggleStage = (stageId: StageId) => {
+	useEffect(() => {
+		setExpandedStages((prev) => {
+			if (prev.has(lesson.stageId)) return prev;
+			const next = new Set(prev);
+			next.add(lesson.stageId);
+			return next;
+		});
+	}, [lesson.stageId]);
+
+	const showTooltip = (el: HTMLElement, label: string, meta?: string) => {
+		if (showFullSidebar) return;
+		const rect = el.getBoundingClientRect();
+		setTooltip({ label, meta, top: rect.top + rect.height / 2, left: rect.right + 10 });
+	};
+
+	const handleStageClick = (stageId: StageId) => {
+		setTooltip(null);
+		if (!showFullSidebar) {
+			setDesktopExpanded(true);
+			setExpandedStages((prev) => {
+				if (prev.has(stageId)) return prev;
+				const next = new Set(prev);
+				next.add(stageId);
+				return next;
+			});
+			return;
+		}
 		setExpandedStages((prev) => {
 			const next = new Set(prev);
 			if (next.has(stageId)) next.delete(stageId);
@@ -324,8 +361,14 @@ export function LessonView({
 		});
 	};
 
+	const handleToggleDesktop = () => {
+		setTooltip(null);
+		setDesktopExpanded((prev) => !prev);
+		setDrawerOpen(false);
+	};
+
 	return (
-		<div className={`lesson-layout${desktopOpen ? "" : " is-collapsed"}`}>
+		<div className="lesson-layout">
 			<div className="mobile-rail-bar">
 				<button
 					type="button"
@@ -340,49 +383,57 @@ export function LessonView({
 
 			<aside
 				id="lesson-sidebar"
-				className={`lesson-sidebar${drawerOpen ? " is-open" : ""}`}
+				className={`lesson-sidebar${desktopExpanded ? " is-expanded" : ""}${drawerOpen ? " is-open" : ""}`}
 				aria-label="Curriculum navigation"
 			>
-				<div className="sidebar-top">
-					<span className="sidebar-heading tnum">
-						Curriculum · {lesson.number}/{LESSONS.length}
-					</span>
-					<button
-						type="button"
-						className="btn-sidebar-toggle"
-						aria-controls="lesson-sidebar"
-						aria-expanded={desktopOpen}
-						onClick={() => setDesktopOpen(false)}
-					>
-						« Hide
-					</button>
-				</div>
-
-				<div className="sidebar-inner">
+				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
 					{STAGES.map((stage) => {
 						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
-						const isOpen = expandedStages.has(stage.id);
+						const isOpen = showFullSidebar && expandedStages.has(stage.id);
 						const isCurrentStage = stage.id === lesson.stageId;
 						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
+						const allDone = items.length > 0 && doneCount === items.length;
 						const listId = `sidebar-stage-${stage.id}`;
+						const stageLabel = `Stage ${stage.number}: ${stage.title}`;
 						return (
 							<div key={stage.id} className="sidebar-group">
 								<button
 									type="button"
-									className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}`}
-									aria-expanded={isOpen}
-									aria-controls={listId}
-									onClick={() => toggleStage(stage.id)}
+									className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
+									aria-label={showFullSidebar ? undefined : `${stageLabel} (${doneCount}/${items.length})`}
+									aria-expanded={showFullSidebar ? isOpen : undefined}
+									aria-controls={showFullSidebar ? listId : undefined}
+									onClick={() => handleStageClick(stage.id)}
+									onMouseEnter={(e) =>
+										showTooltip(e.currentTarget, stageLabel, `${doneCount}/${items.length}`)
+									}
+									onMouseLeave={() => setTooltip(null)}
+									onFocus={(e) => {
+										if (e.currentTarget.matches(":focus-visible")) {
+											showTooltip(e.currentTarget, stageLabel, `${doneCount}/${items.length}`);
+										}
+									}}
+									onBlur={() => setTooltip(null)}
 								>
-									<span className="sidebar-stage-chevron" aria-hidden="true">
-										{isOpen ? "▾" : "▸"}
+									<span className="sidebar-stage-icon" aria-hidden="true">
+										{STAGE_ICONS[stage.id]}
 									</span>
-									<span className="sidebar-stage-title">
-										Stage {stage.number}: {stage.title}
-									</span>
-									<span className="sidebar-stage-count tnum">
-										{doneCount}/{items.length}
-									</span>
+									{showFullSidebar ? (
+										<>
+											<span className="sidebar-stage-text">
+												<span className="sidebar-stage-eyebrow">Stage {stage.number}</span>
+												<span className="sidebar-stage-title">{stage.title}</span>
+											</span>
+											<span className="sidebar-stage-meta">
+												<span className="sidebar-stage-count tnum">
+													{doneCount}/{items.length}
+												</span>
+												<span className="sidebar-stage-chevron" aria-hidden="true">
+													{isOpen ? "▾" : "▸"}
+												</span>
+											</span>
+										</>
+									) : null}
 								</button>
 								{isOpen ? (
 									<ul id={listId} className="sidebar-list">
@@ -406,22 +457,77 @@ export function LessonView({
 										})}
 									</ul>
 								) : null}
+								{STAGE_DIVIDER_AFTER.has(stage.id) ? (
+									<div className="sidebar-divider" aria-hidden="true" />
+								) : null}
 							</div>
 						);
 					})}
 				</div>
+
+				<div className="sidebar-footer">
+					<button
+						type="button"
+						className="sidebar-toggle-btn"
+						aria-controls="lesson-sidebar"
+						aria-expanded={desktopExpanded}
+						aria-label={desktopExpanded ? "Collapse curriculum sidebar" : "Expand curriculum sidebar"}
+						onClick={handleToggleDesktop}
+						onMouseEnter={(e) => showTooltip(e.currentTarget, "Expand sidebar")}
+						onMouseLeave={() => setTooltip(null)}
+						onFocus={(e) => {
+							if (e.currentTarget.matches(":focus-visible")) {
+								showTooltip(e.currentTarget, "Expand sidebar");
+							}
+						}}
+						onBlur={() => setTooltip(null)}
+					>
+						<span className="sidebar-toggle-icon" aria-hidden="true">
+							<svg
+								viewBox="0 0 24 24"
+								width={20}
+								height={20}
+								fill="none"
+								stroke="currentColor"
+								strokeWidth={1.75}
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<rect x={3} y={4.5} width={18} height={15} rx={3} />
+								<line
+									x1={desktopExpanded ? 9 : 15}
+									y1={8}
+									x2={desktopExpanded ? 9 : 15}
+									y2={16}
+								/>
+							</svg>
+						</span>
+						{showFullSidebar ? <span className="sidebar-toggle-label">Collapse</span> : null}
+					</button>
+				</div>
 			</aside>
 
-			<LessonArticle
-				key={lesson.slug}
-				lesson={lesson}
-				isCompleted={completedSet.has(lesson.slug)}
-				showSidebarButton={!desktopOpen}
-				onShowSidebar={() => setDesktopOpen(true)}
-				onNavigate={onNavigate}
-				onToggleComplete={onToggleComplete}
-				onMarkComplete={onMarkComplete}
-			/>
+			{tooltip && !showFullSidebar ? (
+				<div
+					className="sidebar-tooltip"
+					role="tooltip"
+					style={{ top: tooltip.top, left: tooltip.left }}
+				>
+					<span>{tooltip.label}</span>
+					{tooltip.meta ? <span className="sidebar-tooltip-meta tnum">{tooltip.meta}</span> : null}
+				</div>
+			) : null}
+
+			<div className="lesson-main-wrap">
+				<LessonArticle
+					key={lesson.slug}
+					lesson={lesson}
+					isCompleted={completedSet.has(lesson.slug)}
+					onNavigate={onNavigate}
+					onToggleComplete={onToggleComplete}
+					onMarkComplete={onMarkComplete}
+				/>
+			</div>
 		</div>
 	);
 }
