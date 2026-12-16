@@ -88,16 +88,18 @@ function LessonArticle({
 				</span>
 			</div>
 
-			<header className="lesson-header">
-				<div className="lesson-meta-row">
-					<span className="pill pill-mint tnum">
+			<header className="lesson-doc-header">
+				<p className="lesson-doc-meta tnum">
+					<span>
 						{isExtra
 							? `Extracurricular #${lesson.number} of ${EXTRA_LESSONS.length}`
 							: `Decision #${lesson.number} of ${CORE_LESSONS.length}`}
 					</span>
-					<span className="pill pill-neutral">{stage?.ageRange}</span>
-					<span className="pill pill-neutral">{lesson.readMinutes} min read</span>
-				</div>
+					<span aria-hidden="true">·</span>
+					<span>{stage?.ageRange}</span>
+					<span aria-hidden="true">·</span>
+					<span>{lesson.readMinutes} min read</span>
+				</p>
 				<h1 className="lesson-title">{lesson.title}</h1>
 				<p className="lesson-subtitle">{lesson.subtitle}</p>
 				<p className="glossary-hint">
@@ -106,15 +108,15 @@ function LessonArticle({
 			</header>
 
 			{primerResult ? (
-				<section className="lesson-primer" aria-labelledby="lesson-primer-heading">
-					<div className="primer-head">
-						<div className="primer-title-wrap">
-							<span className="pill pill-mint">At a Glance</span>
-							<h2 id="lesson-primer-heading" className="primer-title">
+				<section className="lesson-glance" aria-labelledby="lesson-primer-heading">
+					<div className="glance-head">
+						<div>
+							<span className="glance-eyebrow">At a Glance</span>
+							<h2 id="lesson-primer-heading" className="glance-title">
 								{primerResult.verdictTitle}
 							</h2>
 						</div>
-						<a href="#scenario-lab" className="primer-jump">
+						<a href="#scenario-lab" className="glance-jump">
 							Interactive Lab ↓
 						</a>
 					</div>
@@ -122,7 +124,7 @@ function LessonArticle({
 				</section>
 			) : null}
 
-			<div className="lesson-sections">
+			<div className="lesson-prose">
 				{lesson.sections.map((section) => (
 					<section key={section.heading} className="guide-section">
 						<h2>{section.heading}</h2>
@@ -145,18 +147,15 @@ function LessonArticle({
 			</div>
 
 			{lessonTerms.length > 0 ? (
-				<section className="concepts-card" aria-labelledby="key-concepts-title">
-					<div className="concepts-header">
-						<span className="pill pill-mint">Glossary Preview</span>
-						<h2 id="key-concepts-title" className="concepts-heading">
-							Key Concepts in This Lesson
-						</h2>
-					</div>
-					<div className="concepts-grid">
+				<section className="lesson-section-block" aria-labelledby="key-concepts-title">
+					<h2 id="key-concepts-title" className="md-h2">
+						Key Concepts in This Lesson
+					</h2>
+					<dl className="concepts-dl">
 						{lessonTerms.map((term) => (
-							<div key={term.id} className="concept-item">
-								<div className="concept-top">
-									<strong className="concept-name">{term.term}</strong>
+							<div key={term.id} className="concept-entry">
+								<dt className="concept-top">
+									<span className="concept-name">{term.term}</span>
 									<AppLink
 										to={`/glossary#${term.id}`}
 										className="concept-link"
@@ -164,43 +163,47 @@ function LessonArticle({
 									>
 										Glossary →
 									</AppLink>
-								</div>
-								<p className="concept-short">{term.short}</p>
-								<p className="concept-example">
-									<strong>Example:</strong> {term.example}
-								</p>
+								</dt>
+								<dd className="concept-def">
+									<p className="concept-short">{term.short}</p>
+									<p className="concept-example">
+										<strong>Example:</strong> {term.example}
+									</p>
+								</dd>
 							</div>
 						))}
-					</div>
+					</dl>
 				</section>
 			) : null}
 
-			<aside className="myth-card" aria-labelledby="common-myths-title">
-				<div className="myth-card-head">
-					<span className="myth-label">Myth vs. Reality</span>
-					<h2 id="common-myths-title" className="myths-heading">
-						Common Money Myths
-					</h2>
-				</div>
+			<section className="lesson-section-block" aria-labelledby="common-myths-title">
+				<h2 id="common-myths-title" className="md-h2">
+					Common Money Myths
+				</h2>
 				<div className="myth-list">
 					{lesson.myths.map((item) => (
-						<div key={item.myth} className="myth-item">
-							<p className="myth-claim">"{item.myth}"</p>
-							<p className="myth-reality">
-								<RichText text={item.reality} onNavigate={onNavigate} />
+						<blockquote key={item.myth} className="myth-callout">
+							<p className="myth-claim">
+								<span className="myth-tag">Myth</span> "{item.myth}"
 							</p>
-						</div>
+							<p className="myth-reality">
+								<strong>Reality:</strong> <RichText text={item.reality} onNavigate={onNavigate} />
+							</p>
+						</blockquote>
 					))}
 				</div>
-			</aside>
+			</section>
+
+			<hr className="md-rule" />
 
 			<ScenarioPlayer key={lesson.slug} scenario={lesson.scenario} />
 
-			<section className="faq-card" aria-labelledby="lesson-faq-title">
-				<div className="faq-header">
-					<span className="pill pill-neutral">FAQ</span>
-					<h2 id="lesson-faq-title">Frequently Asked Questions</h2>
-				</div>
+			<hr className="md-rule" />
+
+			<section className="lesson-section-block" aria-labelledby="lesson-faq-title">
+				<h2 id="lesson-faq-title" className="md-h2">
+					Frequently Asked Questions
+				</h2>
 				<div className="faq-list">
 					{lesson.faqs.map((faq) => (
 						<details key={faq.question} className="faq-item">
@@ -218,11 +221,12 @@ function LessonArticle({
 				</div>
 			</section>
 
-			<section className="quick-check-card" aria-labelledby="quick-check-title">
-				<div className="quick-check-header">
-					<span className="pill pill-neutral">Quick Check</span>
-					<h2 id="quick-check-title">Lock in the takeaway</h2>
-				</div>
+			<hr className="md-rule" />
+
+			<section className="lesson-section-block lesson-quick-check" aria-labelledby="quick-check-title">
+				<h2 id="quick-check-title" className="md-h2">
+					Quick Check
+				</h2>
 				<div className="quick-check-list">
 					{lesson.quickCheck.map((q, qIdx) => {
 						const picked = answers.get(qIdx);
@@ -258,6 +262,8 @@ function LessonArticle({
 					})}
 				</div>
 			</section>
+
+			<hr className="md-rule" />
 
 			<footer className="lesson-footer">
 				{prevLesson ? (

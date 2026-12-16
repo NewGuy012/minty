@@ -84,7 +84,7 @@ function BarChart({ spec }: { spec: BarSpec }) {
 		: 0;
 
 	return (
-		<figure className="chart-card">
+		<figure className="chart-figure">
 			<figcaption className="chart-header">
 				<div>
 					<h4 className="chart-title">{spec.title}</h4>
@@ -346,7 +346,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 		.join(", ")}`;
 
 	return (
-		<figure className="chart-card">
+		<figure className="chart-figure">
 			<figcaption className="chart-header">
 				<div>
 					<h4 className="chart-title">{spec.title}</h4>
@@ -537,7 +537,7 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 	const activeSegment = activeIdx !== null ? segments[activeIdx] : undefined;
 
 	return (
-		<figure className="chart-card">
+		<figure className="chart-figure">
 			<figcaption className="chart-header">
 				<div>
 					<h4 className="chart-title">{spec.title}</h4>

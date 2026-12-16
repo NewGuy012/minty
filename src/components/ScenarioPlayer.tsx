@@ -147,30 +147,30 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 	const showingAlt = chartView === "alternate" && Boolean(result?.alternateChart);
 	const displayedChart =
 		showingAlt && result?.alternateChart ? result.alternateChart.chart : result?.chart;
+	const hasSecondary = Boolean(result?.comparison.some((row) => Boolean(row.secondaryValue)));
 
 	return (
-		<section id="scenario-lab" className="scenario-box" aria-labelledby="scenario-heading">
+		<section id="scenario-lab" className="scenario-lab" aria-labelledby="scenario-heading">
 			<div className="scenario-top">
-				<span className="pill pill-mint">Interactive Decision Lab</span>
-				<h2 id="scenario-heading" className="scenario-prompt">
+				<span className="lab-eyebrow">Interactive Decision Lab</span>
+				<h2 id="scenario-heading" className="md-h2 scenario-prompt">
 					{scenario.prompt}
 				</h2>
 			</div>
 
-			<div className="choice-grid" role="group" aria-label="Decision options">
+			<div className="choice-tabs" role="group" aria-label="Decision options">
 				{scenario.choices.map((choice) => {
 					const active = choice.id === selectedChoiceId;
 					return (
 						<button
 							key={choice.id}
 							type="button"
-							className={`choice-card${active ? " is-selected" : ""}`}
+							className={`choice-tab${active ? " is-selected" : ""}`}
 							aria-pressed={active}
 							onClick={() => handleSelectChoice(choice.id, choice.defaults)}
 						>
 							<span className="choice-label">{choice.label}</span>
 							<span className="choice-summary">{choice.summary}</span>
-							<span className="choice-cta">{active ? "Active choice" : "Test this choice →"}</span>
 						</button>
 					);
 				})}
@@ -178,26 +178,26 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 
 			{!result || !displayedChart ? null : (
 				<div className="scenario-output">
-					<div className={`verdict-banner tone-${result.verdictTone}`}>
+					<div className={`verdict-callout tone-${result.verdictTone}`}>
 						<h3 className="verdict-title">{result.verdictTitle}</h3>
 						<p className="verdict-body">{result.verdictBody}</p>
 					</div>
 
-					<div className="kpi-grid">
+					<div className="stat-strip">
 						{result.metrics.map((metric) => (
-							<div key={metric.label} className="kpi-card">
-								<span className="kpi-label">{metric.label}</span>
-								<strong className="kpi-value tnum">{metric.value}</strong>
-								{metric.hint ? <span className="kpi-hint">{metric.hint}</span> : null}
+							<div key={metric.label} className="stat-cell">
+								<span className="stat-label">{metric.label}</span>
+								<strong className="stat-value tnum">{metric.value}</strong>
+								{metric.hint ? <span className="stat-hint">{metric.hint}</span> : null}
 							</div>
 						))}
 					</div>
 
 					<div className="scenario-workbench">
-						<div className="controls-card">
+						<div className="controls-panel">
 							<div className="controls-header">
 								<div>
-									<h4 className="controls-title">Tweak the numbers</h4>
+									<h3 className="controls-title">Tweak the numbers</h3>
 									<p className="controls-sub">Drag sliders or type exact values.</p>
 								</div>
 								{selectedChoice ? (
@@ -282,18 +282,33 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 						</div>
 					</div>
 
-					<div className="comparison-card">
-						<h4 className="comparison-heading">Side-by-Side Comparison</h4>
-						<div className="comparison-table">
-							{result.comparison.map((row) => (
-								<div key={row.label} className={`comparison-row${row.highlight ? " is-highlight" : ""}`}>
-									<span className="comparison-label">{row.label}</span>
-									<span className="comparison-vals tnum">
-										<strong>{row.primaryValue}</strong>
-										{row.secondaryValue ? <span className="comparison-vs">vs {row.secondaryValue}</span> : null}
-									</span>
-								</div>
-							))}
+					<div className="comparison-block">
+						<h3 className="comparison-heading">Side-by-Side Comparison</h3>
+						<div className="md-table-wrap">
+							<table className="md-table">
+								<thead>
+									<tr>
+										<th scope="col">Metric</th>
+										<th scope="col" className="tnum">Active Plan</th>
+										{hasSecondary ? (
+											<th scope="col" className="tnum">Baseline</th>
+										) : null}
+									</tr>
+								</thead>
+								<tbody>
+									{result.comparison.map((row) => (
+										<tr key={row.label} className={row.highlight ? "is-highlight" : undefined}>
+											<th scope="row">{row.label}</th>
+											<td className="tnum">
+												<strong>{row.primaryValue}</strong>
+											</td>
+											{hasSecondary ? (
+												<td className="tnum">{row.secondaryValue ?? "—"}</td>
+											) : null}
+										</tr>
+									))}
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
