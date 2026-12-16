@@ -60,6 +60,13 @@ interface ScenarioChoice {
 	defaults: ScenarioInputs;
 }
 
+export interface RealWorldStory {
+	era: string;
+	title: string;
+	summary: string;
+	takeaway: string;
+}
+
 interface ChartAnnotation {
 	x: number;
 	y: number;
@@ -85,6 +92,7 @@ export type ScenarioChartSpec =
 			subtitle?: string;
 			xLabel?: string;
 			yFormat: "$" | "%";
+			highlightSpread?: boolean;
 			annotations?: ChartAnnotation[];
 			series: {
 				name: string;
@@ -103,6 +111,59 @@ export type ScenarioChartSpec =
 				value: number;
 				color?: string;
 			}[];
+	  }
+	| {
+			kind: "waterfall";
+			title: string;
+			subtitle?: string;
+			unit: "$";
+			steps: {
+				label: string;
+				value: number;
+				isTotal?: boolean;
+				color?: string;
+			}[];
+	  }
+	| {
+			kind: "gauge";
+			title: string;
+			subtitle?: string;
+			value: number;
+			min: number;
+			max: number;
+			valueLabel: string;
+			subLabel?: string;
+			zones: {
+				upTo: number;
+				label: string;
+				color: string;
+			}[];
+	  }
+	| {
+			kind: "area";
+			title: string;
+			subtitle?: string;
+			xLabel?: string;
+			yFormat: "$";
+			series: {
+				name: string;
+				color?: string;
+				points: { x: number; y: number }[];
+			}[];
+	  }
+	| {
+			kind: "buckets";
+			title: string;
+			subtitle?: string;
+			taxableIncome: number;
+			marginalRate: number;
+			buckets: {
+				label: string;
+				rate: number;
+				capacity: number | null;
+				filled: number;
+				tax: number;
+			}[];
 	  };
 
 export interface ScenarioResult {
@@ -110,6 +171,7 @@ export interface ScenarioResult {
 	verdictBody: string;
 	verdictTone: "good" | "caution" | "warn";
 	metrics: { label: string; value: string; hint?: string }[];
+	comparisonColumns?: [string, string];
 	comparison: {
 		label: string;
 		primaryValue: string;
@@ -158,6 +220,7 @@ export interface Lesson {
 	readMinutes: number;
 	sections: LessonSection[];
 	myths: MythItem[];
+	stories?: RealWorldStory[];
 	faqs: FaqItem[];
 	scenario: ScenarioSpec;
 	quickCheck: QuickCheckQuestion[];
