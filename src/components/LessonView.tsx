@@ -21,21 +21,16 @@ interface LessonViewProps {
 	lesson: Lesson;
 	progress: ProgressState;
 	onNavigate: (path: string) => void;
-	onToggleComplete: (slug: string) => void;
 	onMarkComplete: (slug: string) => void;
 }
 
 function LessonArticle({
 	lesson,
-	isCompleted,
 	onNavigate,
-	onToggleComplete,
 	onMarkComplete,
 }: {
 	lesson: Lesson;
-	isCompleted: boolean;
 	onNavigate: (path: string) => void;
-	onToggleComplete: (slug: string) => void;
 	onMarkComplete: (slug: string) => void;
 }) {
 	const [answers, setAnswers] = useState<Map<number, number>>(() => new Map());
@@ -289,14 +284,6 @@ function LessonArticle({
 					</AppLink>
 				)}
 
-				<button
-					type="button"
-					className={`btn-complete${isCompleted ? " is-done" : ""}`}
-					onClick={() => onToggleComplete(lesson.slug)}
-				>
-					{isCompleted ? "✓ Marked Complete" : "Mark Decision Complete"}
-				</button>
-
 				<AppLink
 					to={nextLesson ? `/lesson/${nextLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
 					className="btn-primary lesson-footer-link lesson-footer-next"
@@ -316,7 +303,6 @@ export function LessonView({
 	lesson,
 	progress,
 	onNavigate,
-	onToggleComplete,
 	onMarkComplete,
 }: LessonViewProps) {
 	const [drawerOpen, setDrawerOpen] = useState(false);
@@ -551,9 +537,7 @@ export function LessonView({
 				<LessonArticle
 					key={lesson.slug}
 					lesson={lesson}
-					isCompleted={completedSet.has(lesson.slug)}
 					onNavigate={onNavigate}
-					onToggleComplete={onToggleComplete}
 					onMarkComplete={onMarkComplete}
 				/>
 			</div>

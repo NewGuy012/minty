@@ -125,7 +125,7 @@ export function SiteHeader({
 			<div className="header-inner">
 				<div className="header-left">
 					<AppLink to="/" className="brand-btn" onNavigate={onNavigate}>
-						<img src={mintyLogo} alt="" width={32} height={32} />
+						<img src={mintyLogo} alt="" width={28} height={28} />
 						<span className="brand-name">Minty</span>
 					</AppLink>
 
@@ -154,7 +154,7 @@ export function SiteHeader({
 						{continueLesson ? (
 							<AppLink
 								to={`/lesson/${continueLesson.slug}`}
-								className="btn-primary nav-continue"
+								className="nav-link"
 								title={`Continue: ${formatLessonTag(continueLesson)} ${continueLesson.title}`}
 								onNavigate={onNavigate}
 							>
@@ -256,15 +256,11 @@ export function SiteHeader({
 						) : null}
 					</div>
 
-					<span className="nav-progress tnum">
-						{completedCount}/{totalLessons} done
-					</span>
-
 					<div className="settings-wrap" ref={settingsWrapRef}>
 						<button
 							type="button"
 							className={`settings-btn${settingsOpen ? " is-open" : ""}`}
-							aria-label="Display settings"
+							aria-label="Settings"
 							aria-expanded={settingsOpen}
 							aria-haspopup="dialog"
 							onClick={() => {
@@ -289,7 +285,7 @@ export function SiteHeader({
 						</button>
 
 						{settingsOpen ? (
-							<div className="settings-menu" role="dialog" aria-label="Display settings">
+							<div className="settings-menu" role="dialog" aria-label="Settings">
 								<div className="settings-group">
 									<span className="settings-label">Font size</span>
 									<div className="segmented-control" role="group" aria-label="Font size">
@@ -322,6 +318,12 @@ export function SiteHeader({
 											</button>
 										))}
 									</div>
+								</div>
+								<div className="settings-progress">
+									<span className="settings-label">Progress</span>
+									<span className="settings-progress-value tnum">
+										{completedCount}/{totalLessons} done
+									</span>
 								</div>
 							</div>
 						) : null}

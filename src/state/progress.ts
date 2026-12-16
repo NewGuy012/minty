@@ -63,18 +63,6 @@ export function useProgress() {
 		}
 	}, [progress]);
 
-	const toggleCompleted = useCallback((slug: string) => {
-		setProgress((prev) => {
-			const exists = prev.completedSlugs.includes(slug);
-			return {
-				...prev,
-				completedSlugs: exists
-					? prev.completedSlugs.filter((item) => item !== slug)
-					: [...prev.completedSlugs, slug],
-			};
-		});
-	}, []);
-
 	const markCompleted = useCallback((slug: string) => {
 		setProgress((prev) =>
 			prev.completedSlugs.includes(slug)
@@ -91,5 +79,5 @@ export function useProgress() {
 		setProgress(EMPTY_PROGRESS);
 	}, []);
 
-	return { progress, toggleCompleted, markCompleted, setLastVisited, resetProgress };
+	return { progress, markCompleted, setLastVisited, resetProgress };
 }

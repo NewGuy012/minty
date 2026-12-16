@@ -42,7 +42,7 @@ export function App() {
 		pathname: window.location.pathname,
 		hash: window.location.hash,
 	}));
-	const { progress, toggleCompleted, markCompleted, setLastVisited, resetProgress } = useProgress();
+	const { progress, markCompleted, setLastVisited, resetProgress } = useProgress();
 	const { theme, fontSize, setTheme, setFontSize } = usePreferences();
 
 	const route = parseRoute(location.pathname);
@@ -117,7 +117,6 @@ export function App() {
 						lesson={activeLesson}
 						progress={progress}
 						onNavigate={navigate}
-						onToggleComplete={toggleCompleted}
 						onMarkComplete={markCompleted}
 					/>
 				) : route.view === "glossary" ? (

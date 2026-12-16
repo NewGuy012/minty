@@ -28,7 +28,7 @@
 	--shadow-sm: light-dark(0 1px 2px rgba(23, 32, 38, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3));
 	--shadow-md: light-dark(0 8px 24px rgba(23, 32, 38, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45));
 	--radius: 14px;
-	--header-h: 4rem;
+	--header-h: 3rem;
 }
 
 :root[data-font-size="sm"] {
@@ -109,7 +109,7 @@ select:focus-visible {
 .header-inner {
 	max-width: 1220px;
 	margin: 0 auto;
-	padding: 0.7rem 1.25rem;
+	padding: 0.5rem 1.25rem;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -123,8 +123,8 @@ select:focus-visible {
 
 	.header-inner {
 		min-height: var(--header-h);
-		padding-top: 0.45rem;
-		padding-bottom: 0.45rem;
+		padding-top: 0.3rem;
+		padding-bottom: 0.3rem;
 	}
 }
 
@@ -148,10 +148,10 @@ select:focus-visible {
 .brand-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: 0.5rem;
 	background: none;
 	border: none;
-	padding: 0.25rem;
+	padding: 0.12rem 0.2rem;
 	cursor: pointer;
 	text-decoration: none;
 	color: inherit;
@@ -159,7 +159,7 @@ select:focus-visible {
 }
 
 .brand-name {
-	font-size: 1.2rem;
+	font-size: 1.12rem;
 	font-weight: 800;
 	letter-spacing: -0.02em;
 	color: var(--ink);
@@ -176,9 +176,10 @@ select:focus-visible {
 	background: none;
 	border: 1px solid transparent;
 	border-radius: 999px;
-	padding: 0.38rem 0.85rem;
+	padding: 0.28rem 0.72rem;
 	font-weight: 600;
-	font-size: 0.92rem;
+	font-size: 0.88rem;
+	line-height: 1.35;
 	color: var(--ink-muted);
 	cursor: pointer;
 	text-decoration: none;
@@ -194,14 +195,6 @@ select:focus-visible {
 	background: var(--mint-soft);
 	color: var(--mint-strong);
 	border-color: var(--mint-border);
-}
-
-.nav-continue {
-	padding: 0.36rem 0.82rem;
-	font-size: 0.88rem;
-	line-height: 1.35;
-	border-radius: 8px;
-	white-space: nowrap;
 }
 
 .header-search-wrap {
@@ -220,7 +213,7 @@ select:focus-visible {
 
 .header-search-icon {
 	position: absolute;
-	left: 0.7rem;
+	left: 0.65rem;
 	color: var(--ink-muted);
 	pointer-events: none;
 }
@@ -230,8 +223,9 @@ select:focus-visible {
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: 999px;
-	padding: 0.38rem 0.8rem 0.38rem 2.15rem;
-	font-size: 0.86rem;
+	padding: 0.28rem 0.75rem 0.28rem 2.05rem;
+	font-size: 0.84rem;
+	line-height: 1.35;
 	transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -314,18 +308,6 @@ select:focus-visible {
 	text-align: center;
 }
 
-.nav-progress {
-	flex-shrink: 0;
-	white-space: nowrap;
-	font-size: 0.84rem;
-	font-weight: 700;
-	color: var(--mint-strong);
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 999px;
-	padding: 0.32rem 0.75rem;
-}
-
 .settings-wrap {
 	position: relative;
 	flex-shrink: 0;
@@ -335,8 +317,8 @@ select:focus-visible {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 34px;
-	height: 34px;
+	width: 30px;
+	height: 30px;
 	border-radius: 999px;
 	background: var(--surface);
 	border: 1px solid var(--border);
@@ -418,6 +400,21 @@ select:focus-visible {
 	background: var(--surface);
 	color: var(--mint-strong);
 	box-shadow: var(--shadow-sm);
+}
+
+.settings-progress {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--border);
+}
+
+.settings-progress-value {
+	font-size: 0.84rem;
+	font-weight: 700;
+	color: var(--mint-strong);
 }
 
 .page-container {
@@ -2414,8 +2411,8 @@ select:focus-visible {
 }
 
 .lesson-footer {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	display: flex;
+	justify-content: space-between;
 	align-items: center;
 	gap: 0.75rem;
 	padding-top: 0.5rem;
@@ -2427,45 +2424,14 @@ select:focus-visible {
 	gap: 0.4rem;
 }
 
-.lesson-footer-prev {
-	justify-self: start;
-}
-
 .lesson-footer-next {
-	justify-self: end;
+	flex-shrink: 0;
 }
 
 .lesson-footer-label {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-.btn-complete {
-	justify-self: center;
-	white-space: nowrap;
-	background: var(--surface);
-	border: 2px solid var(--mint);
-	color: var(--mint-strong);
-	border-radius: 10px;
-	padding: 0.6rem 1.05rem;
-	font-size: 0.94rem;
-	font-weight: 700;
-	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
-}
-
-.btn-complete:hover {
-	background: var(--mint-soft);
-}
-
-.btn-complete.is-done {
-	background: var(--mint);
-	color: #ffffff;
-}
-
-.btn-complete.is-done:hover {
-	background: var(--mint-hover);
 }
 
 /* Glossary Page */
@@ -2789,46 +2755,13 @@ select:focus-visible {
 		border-top: 1px solid var(--border);
 	}
 
-	.nav-progress {
-		font-size: 0.78rem;
-		padding: 0.28rem 0.6rem;
-	}
-
 	.lesson-footer {
 		gap: 0.45rem;
 	}
 
-	.lesson-footer-link,
-	.btn-complete {
+	.lesson-footer-link {
 		font-size: 0.82rem;
 		padding: 0.5rem 0.65rem;
-	}
-}
-
-@media (max-width: 560px) {
-	.lesson-footer {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.6rem;
-	}
-
-	.btn-complete {
-		grid-column: 1 / -1;
-		grid-row: 1;
-		width: 100%;
-	}
-
-	.lesson-footer-prev {
-		grid-column: 1;
-		grid-row: 2;
-		justify-self: stretch;
-		justify-content: flex-start;
-	}
-
-	.lesson-footer-next {
-		grid-column: 2;
-		grid-row: 2;
-		justify-self: stretch;
-		justify-content: flex-end;
 	}
 }
 
