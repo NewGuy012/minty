@@ -5,7 +5,7 @@ export type Bracket = readonly [cap: number, rate: number];
 
 export const BENCHMARK_YEARS: readonly BenchmarkYear[] = [2026, 2027];
 
-export interface StateProfile {
+interface StateProfile {
 	name: string;
 	kind: "none" | "flat" | "progressive";
 	stdDeduction: number;
@@ -19,7 +19,7 @@ interface EitcRule {
 	phaseoutEnd: number;
 }
 
-export interface TaxBenchmarks {
+interface TaxBenchmarks {
 	year: BenchmarkYear;
 	standardDeduction: Record<FilingStatus, number>;
 	fica: {
@@ -80,78 +80,12 @@ const SHARED_NIIT = {
 	capitalLossOrdinaryCap: 3_000,
 };
 
-export const STANDARD_DEDUCTION: Record<FilingStatus, number> = {
-	single: 16_100,
-	mfj: 32_200,
-};
+const SUPPLEMENTAL_WITHHOLDING_RATE = 0.22;
 
-export const FICA = {
-	...SHARED_FICA_BASE,
-	ssWageBase: 184_500,
-} as const;
+const TX_PROFILE: StateProfile = { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] };
+const FL_PROFILE: StateProfile = { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] };
 
-export const RETIREMENT_LIMITS_2026 = {
-	k401Employee: 24_500,
-	ira: 7_500,
-} as const;
-
-export const HSA_2026 = {
-	selfLimit: 4_400,
-	familyLimit: 8_750,
-	hdhpMinDeductibleSelf: 1_700,
-	hdhpMaxOopSelf: 8_500,
-} as const;
-
-export const FAMILY_TAX_2026 = {
-	ctcMax: 2_200,
-	ctcRefundableMax: 1_700,
-	ctcPhaseout: { single: 200_000, mfj: 400_000 } as Record<FilingStatus, number>,
-	dcfsaLimit: 7_500,
-	roth529RolloverLifetime: 35_000,
-} as const;
-
-export const LTCG_BRACKETS_2026: Record<FilingStatus, readonly Bracket[]> = {
-	single: [
-		[49_450, 0],
-		[545_500, 0.15],
-		[Infinity, 0.2],
-	],
-	mfj: [
-		[98_900, 0],
-		[613_700, 0.15],
-		[Infinity, 0.2],
-	],
-};
-
-export const NIIT_2026 = SHARED_NIIT;
-
-export const SUPPLEMENTAL_WITHHOLDING_RATE = 0.22;
-
-export const STUDENT_LOAN_RATE_2026 = 0.0652;
-export const EITC_2026_SINGLE = { maxCredit: 664, phaseoutEnd: 19_540 } as const;
-
-export const FEDERAL_BRACKETS: Record<FilingStatus, readonly Bracket[]> = {
-	single: [
-		[12_400, 0.1],
-		[50_400, 0.12],
-		[105_700, 0.22],
-		[201_775, 0.24],
-		[256_225, 0.32],
-		[640_600, 0.35],
-		[Infinity, 0.37],
-	],
-	mfj: [
-		[24_800, 0.1],
-		[100_800, 0.12],
-		[211_400, 0.22],
-		[403_550, 0.24],
-		[512_450, 0.32],
-		[768_700, 0.35],
-		[Infinity, 0.37],
-	],
-};
-
-export const DEFAULT_STATE_PROFILE: StateProfile = {
+const CA_2026_PROFILE: StateProfile = {
 	name: "California",
 	kind: "progressive",
 	stdDeduction: 5_540,
@@ -168,58 +102,58 @@ export const DEFAULT_STATE_PROFILE: StateProfile = {
 	],
 };
 
-// shortcut: simplified single-filer state schedules for side-by-side comparison
-export const STATE_PROFILES = new Map<StateId, StateProfile>([
-	["tx", { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-	["fl", { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-	["co", { name: "Colorado", kind: "flat", stdDeduction: 16_100, brackets: [[Infinity, 0.044]] }],
-	["il", { name: "Illinois", kind: "flat", stdDeduction: 2_850, brackets: [[Infinity, 0.0495]] }],
-	["ca", DEFAULT_STATE_PROFILE],
-	[
-		"ny",
-		{
-			name: "New York",
-			kind: "progressive",
-			stdDeduction: 8_000,
-			brackets: [
-				[8_500, 0.04],
-				[11_700, 0.045],
-				[13_900, 0.0525],
-				[80_650, 0.055],
-				[215_400, 0.06],
-				[1_077_550, 0.0685],
-				[5_000_000, 0.0965],
-				[Infinity, 0.109],
-			],
-		},
-	],
-]);
-
-export const BENCHMARKS_2026: TaxBenchmarks = {
+const BENCHMARKS_2026: TaxBenchmarks = {
 	year: 2026,
-	standardDeduction: STANDARD_DEDUCTION,
-	fica: FICA,
+	standardDeduction: {
+		single: 16_100,
+		mfj: 32_200,
+	},
+	fica: {
+		...SHARED_FICA_BASE,
+		ssWageBase: 184_500,
+	},
 	retirement: {
-		...RETIREMENT_LIMITS_2026,
+		k401Employee: 24_500,
+		ira: 7_500,
 		rothPhaseoutSingleStart: 153_000,
 	},
 	hsa: {
 		revProc: "Rev. Proc. 2025-19",
-		...HSA_2026,
+		selfLimit: 4_400,
+		familyLimit: 8_750,
+		hdhpMinDeductibleSelf: 1_700,
 		hdhpMinDeductibleFamily: 3_400,
+		hdhpMaxOopSelf: 8_500,
 		hdhpMaxOopFamily: 17_000,
 	},
-	familyTax: FAMILY_TAX_2026,
-	ltcgBrackets: LTCG_BRACKETS_2026,
-	niit: NIIT_2026,
+	familyTax: {
+		ctcMax: 2_200,
+		ctcRefundableMax: 1_700,
+		ctcPhaseout: { single: 200_000, mfj: 400_000 },
+		dcfsaLimit: 7_500,
+		roth529RolloverLifetime: 35_000,
+	},
+	ltcgBrackets: {
+		single: [
+			[49_450, 0],
+			[545_500, 0.15],
+			[Infinity, 0.2],
+		],
+		mfj: [
+			[98_900, 0],
+			[613_700, 0.15],
+			[Infinity, 0.2],
+		],
+	},
+	niit: SHARED_NIIT,
 	supplementalWithholdingRate: SUPPLEMENTAL_WITHHOLDING_RATE,
-	studentLoanRate: STUDENT_LOAN_RATE_2026,
+	studentLoanRate: 0.0652,
 	eitc: {
 		single: {
-			maxCredit: EITC_2026_SINGLE.maxCredit,
+			maxCredit: 664,
 			phaseInEnd: 8_750,
 			plateauEnd: 10_620,
-			phaseoutEnd: EITC_2026_SINGLE.phaseoutEnd,
+			phaseoutEnd: 19_540,
 		},
 		oneChild: {
 			maxCredit: 4_427,
@@ -228,9 +162,53 @@ export const BENCHMARKS_2026: TaxBenchmarks = {
 			phaseoutEnd: 51_593,
 		},
 	},
-	federalBrackets: FEDERAL_BRACKETS,
-	defaultStateProfile: DEFAULT_STATE_PROFILE,
-	stateProfiles: STATE_PROFILES,
+	federalBrackets: {
+		single: [
+			[12_400, 0.1],
+			[50_400, 0.12],
+			[105_700, 0.22],
+			[201_775, 0.24],
+			[256_225, 0.32],
+			[640_600, 0.35],
+			[Infinity, 0.37],
+		],
+		mfj: [
+			[24_800, 0.1],
+			[100_800, 0.12],
+			[211_400, 0.22],
+			[403_550, 0.24],
+			[512_450, 0.32],
+			[768_700, 0.35],
+			[Infinity, 0.37],
+		],
+	},
+	defaultStateProfile: CA_2026_PROFILE,
+	// shortcut: simplified single-filer state schedules for side-by-side comparison
+	stateProfiles: new Map<StateId, StateProfile>([
+		["tx", TX_PROFILE],
+		["fl", FL_PROFILE],
+		["co", { name: "Colorado", kind: "flat", stdDeduction: 16_100, brackets: [[Infinity, 0.044]] }],
+		["il", { name: "Illinois", kind: "flat", stdDeduction: 2_850, brackets: [[Infinity, 0.0495]] }],
+		["ca", CA_2026_PROFILE],
+		[
+			"ny",
+			{
+				name: "New York",
+				kind: "progressive",
+				stdDeduction: 8_000,
+				brackets: [
+					[8_500, 0.04],
+					[11_700, 0.045],
+					[13_900, 0.0525],
+					[80_650, 0.055],
+					[215_400, 0.06],
+					[1_077_550, 0.0685],
+					[5_000_000, 0.0965],
+					[Infinity, 0.109],
+				],
+			},
+		],
+	]),
 };
 
 const CA_2027_PROFILE: StateProfile = {
@@ -251,7 +229,7 @@ const CA_2027_PROFILE: StateProfile = {
 	],
 };
 
-export const BENCHMARKS_2027: TaxBenchmarks = {
+const BENCHMARKS_2027: TaxBenchmarks = {
 	year: 2027,
 	standardDeduction: {
 		single: 16_600,
@@ -334,8 +312,8 @@ export const BENCHMARKS_2027: TaxBenchmarks = {
 	},
 	defaultStateProfile: CA_2027_PROFILE,
 	stateProfiles: new Map<StateId, StateProfile>([
-		["tx", { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
-		["fl", { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] }],
+		["tx", TX_PROFILE],
+		["fl", FL_PROFILE],
 		[
 			"co",
 			{
@@ -413,7 +391,7 @@ export function getStateSelectOptions(year: BenchmarkYear) {
 }
 
 export function parseStateId(raw: string, fallback: StateId = "ca"): StateId {
-	return STATE_PROFILES.has(raw as StateId) ? (raw as StateId) : fallback;
+	return BENCHMARKS_2026.stateProfiles.has(raw as StateId) ? (raw as StateId) : fallback;
 }
 
 interface PropertyTaxProfile {

@@ -64,7 +64,7 @@ export const STAGES: Stage[] = [
 export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional);
 export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
 
-export interface YearCurriculum {
+interface YearCurriculum {
 	year: BenchmarkYear;
 	defaultState: StateId;
 	coreLessons: Lesson[];

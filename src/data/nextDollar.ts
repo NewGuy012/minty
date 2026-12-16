@@ -1,7 +1,7 @@
 import { type BenchmarkYear, getBenchmarks } from "../finance/benchmarks.ts";
 import { fmtUSD } from "../finance/math.ts";
 
-export interface NextDollarStep {
+interface NextDollarStep {
 	id: string;
 	number: number;
 	title: string;

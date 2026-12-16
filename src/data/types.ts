@@ -60,7 +60,7 @@ interface ScenarioChoice {
 	defaults: ScenarioInputs;
 }
 
-export interface RealWorldStory {
+interface RealWorldStory {
 	era: string;
 	title: string;
 	summary: string;

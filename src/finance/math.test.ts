@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-	BENCHMARKS_2027,
-	DEFAULT_STATE_PROFILE,
-	FICA,
-	getPropertyTaxProfile,
-	HSA_2026,
-	NIIT_2026,
-	parseStateId,
-} from "./benchmarks.ts";
+import { getBenchmarks, getPropertyTaxProfile, parseStateId } from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcBudgetPlan,
@@ -48,7 +40,8 @@ describe("2026 taxes & paycheck math", () => {
 		const atCap = calcPaycheck({ grossAnnual: 184_500, stateId: "tx" });
 		const highEarner = calcPaycheck({ grossAnnual: 220_000, stateId: "tx" });
 
-		const expectedSsCap = FICA.ssWageBase * FICA.ssRate;
+		const b2026 = getBenchmarks(2026);
+		const expectedSsCap = b2026.fica.ssWageBase * b2026.fica.ssRate;
 		expect(atCap.socialSecurity).toBeCloseTo(expectedSsCap, 2);
 		expect(highEarner.socialSecurity).toBeCloseTo(expectedSsCap, 2);
 		expect(highEarner.medicare).toBeCloseTo(220_000 * 0.0145 + 20_000 * 0.009, 2);
@@ -250,7 +243,7 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 			stateId: "co",
 			employerSeed: 500,
 		});
-		expect(sim.totalHsaContrib).toBe(HSA_2026.selfLimit);
+		expect(sim.totalHsaContrib).toBe(getBenchmarks(2026).hsa.selfLimit);
 		expect(sim.employeeHsa).toBe(3_900);
 		expect(sim.hsaTaxSaved).toBeGreaterThan(3_900 * (0.22 + 0.044 + 0.0765) - 250);
 		expect(sim.hsa20YrBalance).toBeGreaterThan(sim.taxable20YrAfterTax);
@@ -267,8 +260,9 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 			harvestedLoss: 30_000,
 			status: "single",
 		});
-		expect(niitCase.longTermNiit).toBeCloseTo(20_000 * NIIT_2026.rate, 2);
-		expect(niitCase.ordinaryLossOffset).toBe(NIIT_2026.capitalLossOrdinaryCap);
+		const niit2026 = getBenchmarks(2026).niit;
+		expect(niitCase.longTermNiit).toBeCloseTo(20_000 * niit2026.rate, 2);
+		expect(niitCase.ordinaryLossOffset).toBe(niit2026.capitalLossOrdinaryCap);
 		expect(niitCase.harvestedTax).toBeLessThan(0);
 	});
 
@@ -327,7 +321,7 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 	});
 
 	test("state benchmarks and engines default to California", () => {
-		expect(DEFAULT_STATE_PROFILE.name).toBe("California");
+		expect(getBenchmarks(2026).defaultStateProfile.name).toBe("California");
 		expect(parseStateId("unknown")).toBe("ca");
 		expect(getPropertyTaxProfile("unknown")).toEqual(getPropertyTaxProfile("ca"));
 		expect(calcPaycheck({ grossAnnual: 78_000 }).stateTax).toBeCloseTo(
@@ -418,8 +412,9 @@ describe("expanded decision engines & priority ladder", () => {
 			hsaEmployeeContrib: 8_000,
 			coverage: "family",
 		});
-		expect(famHsa.irsLimit).toBe(HSA_2026.familyLimit);
-		expect(famHsa.totalHsaContrib).toBe(HSA_2026.familyLimit);
+		const familyLimit2026 = getBenchmarks(2026).hsa.familyLimit;
+		expect(famHsa.irsLimit).toBe(familyLimit2026);
+		expect(famHsa.totalHsaContrib).toBe(familyLimit2026);
 		expect(famHsa.hsa20YrBalance).toBeGreaterThan(famHsa.taxable20YrAfterTax);
 
 		const kids = calcChildcareAnd529({
@@ -494,7 +489,7 @@ describe("2027 benchmarks & tax parity", () => {
 
 		const atCap = calcPaycheck({ grossAnnual: 192_300, stateId: "tx", year: 2027 });
 		const aboveCap = calcPaycheck({ grossAnnual: 210_000, stateId: "tx", year: 2027 });
-		expect(atCap.socialSecurity).toBeCloseTo(BENCHMARKS_2027.fica.ssWageBase * 0.062, 2);
+		expect(atCap.socialSecurity).toBeCloseTo(getBenchmarks(2027).fica.ssWageBase * 0.062, 2);
 		expect(aboveCap.socialSecurity).toBeCloseTo(atCap.socialSecurity, 2);
 
 		// Colorado 2027 Amendment 87 cuts state tax below 4.4% flat for middle incomes ($80k gross -> $63.4k taxable).

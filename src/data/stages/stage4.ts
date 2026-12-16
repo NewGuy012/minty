@@ -310,7 +310,7 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				const deductible = clamp(getNumInput(inputs, "deductible", 1_000), 250, 2_000);
 
 				const uncoveredLiability = Math.max(0, damage - limitProp);
-				// Annual premium model: strong liability adds ~$280/yr vs min; higher deductible cuts collision ~$180/yr per $500 step above $500
+				// Annual premium model: strong liability adds $320/yr vs min; higher deductible cuts collision $140/yr per $500 step above $500
 				const baseAnnual = limitProp >= 100_000 ? 1_680 : limitProp >= 50_000 ? 1_540 : 1_360;
 				const dedAdjust = ((500 - deductible) / 500) * 140;
 				const annualPremium = Math.max(950, baseAnnual + dedAdjust);

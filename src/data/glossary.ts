@@ -814,7 +814,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	];
 }
 
-export interface GlossaryIndex {
+interface GlossaryIndex {
 	terms: GlossaryTerm[];
 	byId: Map<string, GlossaryTerm>;
 	byLesson: Map<string, GlossaryTerm[]>;
@@ -843,8 +843,3 @@ const GLOSSARY_INDEX_BY_YEAR = new Map<BenchmarkYear, GlossaryIndex>([
 export function getGlossaryIndex(year: BenchmarkYear = 2026): GlossaryIndex {
 	return GLOSSARY_INDEX_BY_YEAR.get(year) ?? GLOSSARY_INDEX_BY_YEAR.get(2026)!;
 }
-
-const DEFAULT_GLOSSARY = getGlossaryIndex(2026);
-export const GLOSSARY_TERMS = DEFAULT_GLOSSARY.terms;
-export const GLOSSARY_BY_ID = DEFAULT_GLOSSARY.byId;
-export const GLOSSARY_BY_LESSON = DEFAULT_GLOSSARY.byLesson;

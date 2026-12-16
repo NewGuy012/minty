@@ -6,7 +6,7 @@ const STORAGE_KEY = "minty_next_dollar_v1";
 
 export type HouseholdMode = "single" | "couple";
 
-export interface NextDollarState {
+interface NextDollarState {
 	completedStepIds: string[];
 	household: HouseholdMode;
 	monthlySurplus: number;

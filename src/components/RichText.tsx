@@ -5,7 +5,7 @@ import type { BenchmarkYear } from "../finance/benchmarks.ts";
 import { useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
-export type RichTextSegment =
+type RichTextSegment =
 	| { kind: "text"; value: string }
 	| { kind: "term"; label: string; term: GlossaryTerm };
 

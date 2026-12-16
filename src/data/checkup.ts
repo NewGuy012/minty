@@ -2,21 +2,21 @@ import { type BenchmarkYear, getBenchmarks } from "../finance/benchmarks.ts";
 import { calcCompound, clamp, fmtUSD } from "../finance/math.ts";
 import type { ScenarioChartSpec } from "./types.ts";
 
-export type HouseholdAnswer = "single" | "couple-dual" | "couple-single";
-export type IncomeAnswer =
+type HouseholdAnswer = "single" | "couple-dual" | "couple-single";
+type IncomeAnswer =
 	| "under-2500"
 	| "2500-4000"
 	| "4000-6000"
 	| "6000-9000"
 	| "9000-13000"
 	| "over-13000";
-export type NeedsAnswer = "lean" | "balanced" | "stretched" | "heavy" | "overloaded" | "unsure";
-export type WantsAnswer = "minimal" | "moderate" | "elevated" | "high" | "unsure";
+type NeedsAnswer = "lean" | "balanced" | "stretched" | "heavy" | "overloaded" | "unsure";
+type WantsAnswer = "minimal" | "moderate" | "elevated" | "high" | "unsure";
 export type SpendLeakId = "housing" | "auto" | "dining" | "subscriptions" | "shopping" | "family";
-export type EmergencyAnswer = "none" | "starter" | "mid-checking" | "mid-hysa" | "strong";
-export type DebtAnswer = "none" | "low-apr" | "mid-apr" | "high-apr-small" | "high-apr-large";
-export type MatchAnswer = "full" | "partial" | "missing" | "none-or-unsure";
-export type GoalAnswer = "breathing-room" | "crush-debt" | "safety-net" | "major-purchase" | "wealth-retire";
+type EmergencyAnswer = "none" | "starter" | "mid-checking" | "mid-hysa" | "strong";
+type DebtAnswer = "none" | "low-apr" | "mid-apr" | "high-apr-small" | "high-apr-large";
+type MatchAnswer = "full" | "partial" | "missing" | "none-or-unsure";
+type GoalAnswer = "breathing-room" | "crush-debt" | "safety-net" | "major-purchase" | "wealth-retire";
 
 export interface CheckupAnswers {
 	household: HouseholdAnswer | null;
@@ -44,14 +44,14 @@ export const INITIAL_CHECKUP_ANSWERS: CheckupAnswers = {
 
 export type CheckupStepId = keyof CheckupAnswers;
 
-export interface CheckupOption {
+interface CheckupOption {
 	id: string;
 	label: string;
 	description: string;
 	badge?: string;
 }
 
-export interface CheckupStep {
+interface CheckupStep {
 	id: CheckupStepId;
 	chipLabel: string;
 	title: string;
@@ -374,9 +374,9 @@ export function formatAnswerSummary(stepId: CheckupStepId, answers: CheckupAnswe
 	return opt?.label ?? String(val);
 }
 
-export type SuggestionCategory = "urgent" | "spending" | "planning";
+type SuggestionCategory = "urgent" | "spending" | "planning";
 
-export interface CheckupSuggestion {
+interface CheckupSuggestion {
 	id: string;
 	category: SuggestionCategory;
 	title: string;
@@ -390,7 +390,7 @@ export interface CheckupSuggestion {
 	monthlyCashLift: number;
 }
 
-export interface CheckupPillar {
+interface CheckupPillar {
 	id: string;
 	label: string;
 	currentLabel: string;
@@ -400,16 +400,15 @@ export interface CheckupPillar {
 	status: string;
 }
 
-export interface CheckupKpi {
+interface CheckupKpi {
 	label: string;
 	value: string;
 	hint: string;
 	tone: "good" | "caution" | "warn" | "neutral";
 }
 
-export interface CheckupEvaluation {
+interface CheckupEvaluation {
 	healthScore: number;
-	scoreTier: string;
 	verdictTone: "good" | "caution" | "warn";
 	verdictTitle: string;
 	verdictBody: string;
@@ -1114,7 +1113,6 @@ export function evaluateCheckup(
 
 	return {
 		healthScore,
-		scoreTier,
 		verdictTone,
 		verdictTitle,
 		verdictBody,
