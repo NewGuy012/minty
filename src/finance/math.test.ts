@@ -1,16 +1,21 @@
 import { describe, expect, test } from "bun:test";
-import { FICA } from "./benchmarks.ts";
+import { FICA, HSA_2026, NIIT_2026 } from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
+	calcCapitalGains,
 	calcCompound,
 	calcCreditCardPayoff,
 	calcCreditScore,
 	calcDeductionVsCredit,
 	calcDeferredInterestPayoff,
+	calcFireTimeline,
+	calcHsaVsPpo,
 	calcMarginalTax,
+	calcMarriageTaxes,
 	calcPaycheck,
 	calcRentVsBuy,
 	calcRothVsTrad,
+	calcRsuVesting,
 	calcSafetyNet,
 	calcSimpleInterest,
 } from "./math.ts";
@@ -201,5 +206,111 @@ describe("loans, credit cards, compounding & housing", () => {
 			stateId: "co",
 		});
 		expect(highRetireTax.rothAfterTax).toBeGreaterThan(highRetireTax.tradAfterTax);
+	});
+
+	test("calcPaycheck caps employer 401(k) match at employee contribution", () => {
+		const zeroContrib = calcPaycheck({
+			grossAnnual: 60_000,
+			stateId: "co",
+			preTax401kPct: 0,
+			employerMatchPct: 4,
+		});
+		expect(zeroContrib.employee401k).toBe(0);
+		expect(zeroContrib.employerMatch).toBe(0);
+
+		const partialContrib = calcPaycheck({
+			grossAnnual: 60_000,
+			stateId: "co",
+			preTax401kPct: 2,
+			employerMatchPct: 4,
+		});
+		expect(partialContrib.employee401k).toBe(1_200);
+		expect(partialContrib.employerMatch).toBe(1_200);
+	});
+});
+
+describe("Stage 7 advanced & extracurricular engines", () => {
+	test("calcHsaVsPpo respects 2026 cap, saves income+FICA tax, and outpaces taxable growth", () => {
+		const sim = calcHsaVsPpo({
+			grossIncome: 80_000,
+			expectedMedical: 750,
+			hsaEmployeeContrib: 4_400,
+			stateId: "co",
+			employerSeed: 500,
+		});
+		expect(sim.totalHsaContrib).toBe(HSA_2026.selfLimit);
+		expect(sim.employeeHsa).toBe(3_900);
+		expect(sim.hsaTaxSaved).toBeGreaterThan(3_900 * (0.22 + 0.044 + 0.0765) - 250);
+		expect(sim.hsa20YrBalance).toBeGreaterThan(sim.taxable20YrAfterTax);
+	});
+
+	test("calcCapitalGains stacks LTCG at 0%/15%, triggers 3.8% NIIT above $200k, and caps loss offset at $3k", () => {
+		const zeroBracket = calcCapitalGains({ ordinaryIncome: 55_000, realizedGain: 10_000, status: "single" });
+		expect(zeroBracket.longTermTotalTax).toBe(0);
+		expect(zeroBracket.shortTermTotalTax).toBeGreaterThan(0);
+
+		const niitCase = calcCapitalGains({
+			ordinaryIncome: 220_000,
+			realizedGain: 20_000,
+			harvestedLoss: 30_000,
+			status: "single",
+		});
+		expect(niitCase.longTermNiit).toBeCloseTo(20_000 * NIIT_2026.rate, 2);
+		expect(niitCase.ordinaryLossOffset).toBe(NIIT_2026.capitalLossOrdinaryCap);
+		expect(niitCase.harvestedTax).toBeLessThan(0);
+	});
+
+	test("calcRsuVesting captures 22% supplemental gap above 22% marginal bracket and conserves gross value", () => {
+		const highEarner = calcRsuVesting({ baseSalary: 185_000, vestingValue: 60_000, stateId: "ca" });
+		expect(highEarner.withheldFed).toBeCloseTo(60_000 * 0.22, 2);
+		expect(highEarner.aprilFedGap).toBeGreaterThan(0);
+		expect(highEarner.netAfterTax + highEarner.totalTax).toBeCloseTo(highEarner.vestingValue, 4);
+		expect(highEarner.diversified3Yr).toBeGreaterThan(highEarner.heldCrash3Yr);
+	});
+
+	test("calcMarriageTaxes detects bonus on unequal incomes, penalty at top dual incomes, and proportional equity", () => {
+		const bonusCase = calcMarriageTaxes({
+			incomeA: 120_000,
+			incomeB: 40_000,
+			sharedMonthlyBills: 3_250,
+			stateId: "co",
+		});
+		expect(bonusCase.marriageDelta).toBeGreaterThan(0);
+		expect(bonusCase.leftoverPropB).toBeGreaterThan(bonusCase.leftover50B);
+
+		const penaltyCase = calcMarriageTaxes({
+			incomeA: 450_000,
+			incomeB: 450_000,
+			sharedMonthlyBills: 4_500,
+			stateId: "ca",
+		});
+		expect(penaltyCase.marriageDelta).toBeLessThan(0);
+	});
+
+	test("calcFireTimeline cuts years to FI with higher savings rate and matches exact Coast FIRE compounding", () => {
+		const slow = calcFireTimeline({
+			afterTaxIncome: 85_000,
+			savingsRatePct: 15,
+			currentPortfolio: 20_000,
+			realReturn: 0.06,
+			currentAge: 28,
+		});
+		const fast = calcFireTimeline({
+			afterTaxIncome: 85_000,
+			savingsRatePct: 45,
+			currentPortfolio: 20_000,
+			realReturn: 0.06,
+			currentAge: 28,
+		});
+		expect(fast.fiTarget).toBeCloseTo(fast.annualSpending * 25, 2);
+		expect(fast.yearsToFi!).toBeLessThan(slow.yearsToFi!);
+
+		const coastCheck = calcCompound({
+			principal: fast.coastFireTarget,
+			monthly: 0,
+			annualRate: 0.06,
+			years: 65 - 28,
+		});
+		expect(coastCheck.finalBalance).toBeCloseTo(fast.fiTarget, 2);
 	});
 });

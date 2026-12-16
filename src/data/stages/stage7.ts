@@ -588,7 +588,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				heading: "Key takeaways & watch-outs",
 				body: [],
 				bullets: [
-					"Middle-income equal earners are largely tax-neutral under 2026 MFJ brackets; a true marriage penalty only appears in the compressed 35% and 37% top brackets.",
+					"Middle-income equal earners are largely tax-neutral under 2026 MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses $768,700 into the compressed 37% top bracket.",
 					"If either spouse has student loans on Income-Driven Repayment (IDR), compare Married Filing Separately before defaulting to MFJ—joint AGI raises IDR payments.",
 					"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
 				],
@@ -615,7 +615,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			{
 				question: "When does a genuine federal marriage penalty still happen in 2026?",
 				answer:
-					"A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses into the 35% ($512,450 MFJ vs. $256,225 single) or 37% ($768,700 MFJ vs. $640,600 single) brackets.",
+					"A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses $768,700 into the 37% MFJ bracket (while single filers don't hit 37% until $640,600 each).",
 			},
 			{
 				question: "How does an income-proportional bill split actually work each month?",
@@ -640,9 +640,9 @@ export const STAGE_7_LESSONS: Lesson[] = [
 				},
 				{
 					id: "high-dual-penalty",
-					label: "Two Top Earners ($400k + $400k · Penalty Zone)",
-					summary: "Combined income hits the compressed 35%–37% MFJ brackets.",
-					defaults: { incomeA: 400_000, incomeB: 400_000, sharedBills: 4_500, state: "ca" },
+					label: "Two Top Earners ($450k + $450k · Penalty Zone)",
+					summary: "Combined income crosses $768,700 taxable into the compressed 37% MFJ bracket.",
+					defaults: { incomeA: 450_000, incomeB: 450_000, sharedBills: 4_500, state: "ca" },
 				},
 			],
 			controls: [

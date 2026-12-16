@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { parseRoute, safeDecodeHash } from "../App.tsx";
 import { parseRichText } from "../components/RichText.tsx";
+import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
 import { parsePreferencesJson } from "./preferences.ts";
 import { parseProgressJson } from "./progress.ts";
 
@@ -76,5 +78,54 @@ describe("RichText inline glossary parser", () => {
 		expect(segments[4]).toEqual({ kind: "text", value: " and " });
 		expect(segments[5]).toEqual({ kind: "text", value: "Missing Term" });
 		expect(segments[6]).toEqual({ kind: "text", value: " today." });
+	});
+});
+
+describe("routing & scenario input trust boundaries", () => {
+	test("parseRoute and safeDecodeHash handle trailing slashes and malformed hashes safely", () => {
+		expect(parseRoute("/glossary")).toEqual({ view: "glossary", slug: null });
+		expect(parseRoute("/glossary/")).toEqual({ view: "glossary", slug: null });
+		expect(parseRoute("/lesson/first-job-paycheck")).toEqual({
+			view: "lesson",
+			slug: "first-job-paycheck",
+		});
+		expect(parseRoute("/lesson/health-insurance-hsa/")).toEqual({
+			view: "lesson",
+			slug: "health-insurance-hsa",
+		});
+		expect(parseRoute("/lesson/not-real")).toEqual({ view: "roadmap", slug: null });
+
+		expect(safeDecodeHash("#apr")).toBe("apr");
+		expect(safeDecodeHash("#%E0%A4%A")).toBeNull();
+		expect(safeDecodeHash("#")).toBeNull();
+		expect(safeDecodeHash("")).toBeNull();
+	});
+
+	test("normalizeScenarioInputs clamps numbers and falls back on invalid select options", () => {
+		const controls: ScenarioControl[] = [
+			{ id: "amount", kind: "range", label: "Amount", min: 100, max: 500, step: 50 },
+			{
+				id: "state",
+				kind: "select",
+				label: "State",
+				options: [
+					{ value: "co", label: "Colorado" },
+					{ value: "tx", label: "Texas" },
+				],
+			},
+		];
+
+		expect(normalizeScenarioInputs(controls, { amount: 999, state: "tx" })).toEqual({
+			amount: 500,
+			state: "tx",
+		});
+		expect(normalizeScenarioInputs(controls, { amount: "250", state: "invalid" })).toEqual({
+			amount: 250,
+			state: "co",
+		});
+		expect(normalizeScenarioInputs(controls, { amount: "nan" })).toEqual({
+			amount: 100,
+			state: "co",
+		});
 	});
 });

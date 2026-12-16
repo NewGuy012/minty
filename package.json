@@ -17,9 +17,9 @@
 		"react-dom": "^19.2.1"
 	},
 	"devDependencies": {
-		"@types/bun": "latest",
+		"@types/bun": "^1.4.5",
 		"@types/react": "^19.2.7",
 		"@types/react-dom": "^19.2.3",
-		"wrangler": "^4.136.1"
+		"wrangler": "^4.175.0"
 	}
 }

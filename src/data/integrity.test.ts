@@ -135,6 +135,8 @@ describe("curriculum & scenario integrity", () => {
 						expect(Number.isFinite(val as number)).toBe(true);
 						expect(val as number).toBeGreaterThanOrEqual(ctrl.min);
 						expect(val as number).toBeLessThanOrEqual(ctrl.max);
+						const steps = (ctrl.max - ctrl.min) / ctrl.step;
+						expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
 					} else {
 						expect(typeof val).toBe("string");
 						expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
@@ -158,5 +160,26 @@ describe("curriculum & scenario integrity", () => {
 				assertFiniteResult(lesson.scenario.evaluate(choice.id, maxInputs));
 			}
 		}
+	});
+
+	test("audit regressions for Lesson #2 unpaid-at-60-mo and Lesson #5 pay-full $0 promo stay accurate", () => {
+		const lesson2 = LESSON_BY_SLUG.get("debit-checking-emergency-fund")!;
+		const unpaid5Yr = lesson2.scenario.evaluate("checking-plus-card", {
+			cashSaved: 500,
+			repairCost: 4_000,
+			hysaApy: 4.2,
+			cardApr: 30,
+		});
+		expect(unpaid5Yr.metrics[0]?.hint).toContain("> 60 mo");
+
+		const lesson5 = LESSON_BY_SLUG.get("credit-cards-bnpl")!;
+		const payFullChoice = lesson5.scenario.choices.find((c) => c.id === "pay-full")!;
+		const promoCleared = lesson5.scenario.evaluate("pay-full", payFullChoice.defaults);
+		expect(promoCleared.metrics[1]?.value).toBe("$0");
+		const promoCliff = lesson5.scenario.evaluate("pay-full", {
+			...payFullChoice.defaults,
+			monthlyPay: 200,
+		});
+		expect(promoCliff.verdictTitle).toContain("back-interest");
 	});
 });
