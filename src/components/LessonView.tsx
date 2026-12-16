@@ -43,6 +43,7 @@ function LessonArticle({
 		currentIndex >= 0 && currentIndex < trackLessons.length - 1
 			? trackLessons[currentIndex + 1]
 			: undefined;
+	const startLabel = isExtra ? "All Extracurriculars" : "Back to Roadmap";
 	const finishLabel = isExtra ? "Finish Extracurriculars" : "Finish Roadmap";
 	const primerChoice =
 		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
@@ -291,31 +292,15 @@ function LessonArticle({
 			<hr className="md-rule" />
 
 			<footer className="lesson-footer">
-				{prevLesson ? (
-					<AppLink
-						to={`/lesson/${prevLesson.slug}`}
-						className="btn-secondary lesson-footer-link lesson-footer-prev"
-						title={`${formatLessonTag(prevLesson)} ${prevLesson.title}`}
-						onNavigate={onNavigate}
-					>
-						<span aria-hidden="true">←</span>
-						<span className="lesson-footer-label">
-							{formatLessonTag(prevLesson)} {prevLesson.title}
-						</span>
-					</AppLink>
-				) : (
-					<AppLink
-						to={isExtra ? "/#extracurricular" : "/"}
-						className="btn-secondary lesson-footer-link lesson-footer-prev"
-						title={isExtra ? "All Extracurriculars" : "Back to Roadmap"}
-						onNavigate={onNavigate}
-					>
-						<span aria-hidden="true">←</span>
-						<span className="lesson-footer-label">
-							{isExtra ? "All Extracurriculars" : "Back to Roadmap"}
-						</span>
-					</AppLink>
-				)}
+				<AppLink
+					to={prevLesson ? `/lesson/${prevLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
+					className="btn-secondary lesson-footer-link lesson-footer-prev"
+					title={prevLesson ? `Back: ${formatLessonTag(prevLesson)} ${prevLesson.title}` : startLabel}
+					onNavigate={onNavigate}
+				>
+					<span aria-hidden="true">←</span>
+					<span className="lesson-footer-label">{prevLesson ? "Back" : startLabel}</span>
+				</AppLink>
 
 				<AppLink
 					to={nextLesson ? `/lesson/${nextLesson.slug}` : isExtra ? "/#extracurricular" : "/"}

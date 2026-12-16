@@ -305,6 +305,18 @@ export function RoadmapView({
 
 			<hr className="md-rule roadmap-rule" />
 
+			<section id="generosity" className="about-section" aria-labelledby="generosity-title">
+				<span className="glance-eyebrow">Beyond Wealth</span>
+				<h2 id="generosity-title" className="about-title">
+					After you acquire wealth, give and give generously.
+				</h2>
+				<p className="about-copy">
+					Money cannot buy happiness, but giving brings joy.
+				</p>
+			</section>
+
+			<hr className="md-rule roadmap-rule" />
+
 			<section className="about-section" aria-labelledby="about-minty-title">
 				<span className="glance-eyebrow">About Minty</span>
 				<h2 id="about-minty-title" className="about-title">
