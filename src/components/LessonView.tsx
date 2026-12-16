@@ -17,8 +17,6 @@ import { RichText } from "./RichText.tsx";
 import { ScenarioPlayer } from "./ScenarioPlayer.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
-const STAGE_DIVIDER_AFTER = new Set<StageId>(["stage-3", "stage-5", "stage-6"]);
-
 interface LessonViewProps {
 	lesson: Lesson;
 	progress: ProgressState;
@@ -426,7 +424,7 @@ export function LessonView({
 				aria-label="Curriculum navigation"
 			>
 				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
-					{STAGES.map((stage) => {
+					{STAGES.map((stage, idx) => {
 						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
 						const isOpen = showFullSidebar && expandedStages.has(stage.id);
 						const isCurrentStage = stage.id === lesson.stageId;
@@ -502,7 +500,7 @@ export function LessonView({
 										})}
 									</ul>
 								) : null}
-								{STAGE_DIVIDER_AFTER.has(stage.id) ? (
+								{!stage.optional && STAGES[idx + 1]?.optional ? (
 									<div className="sidebar-divider" aria-hidden="true" />
 								) : null}
 							</div>
