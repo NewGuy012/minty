@@ -306,7 +306,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 				{ id: "principal", kind: "range", label: "Starting Investment", min: 1_000, max: 50_000, step: 1_000, unit: "$" },
 				{ id: "monthly", kind: "range", label: "Monthly Contribution", min: 100, max: 1_500, step: 50, unit: "$" },
 				{ id: "returnPct", kind: "range", label: "Gross Market Return", min: 5, max: 11, step: 0.5, unit: "%" },
-				{ id: "feePct", kind: "range", label: "Annual Fund Fee (Expense Ratio)", min: 0.03, max: 1.5, step: 0.05, unit: "%" },
+				{ id: "feePct", kind: "range", label: "Annual Fund Fee (Expense Ratio)", min: 0.03, max: 1.5, step: 0.01, unit: "%" },
 				{ id: "years", kind: "range", label: "Investment Horizon", min: 10, max: 40, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {

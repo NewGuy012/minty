@@ -178,13 +178,13 @@ select:focus-visible {
 
 @media (min-width: 901px) {
 	.site-header {
-		height: var(--header-h);
+		min-height: var(--header-h);
 	}
 
 	.header-inner {
-		height: 100%;
-		padding-top: 0;
-		padding-bottom: 0;
+		min-height: var(--header-h);
+		padding-top: 0.45rem;
+		padding-bottom: 0.45rem;
 	}
 }
 
@@ -2790,6 +2790,33 @@ select:focus-visible {
 	.btn-complete {
 		font-size: 0.82rem;
 		padding: 0.5rem 0.65rem;
+	}
+}
+
+@media (max-width: 560px) {
+	.lesson-footer {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+	}
+
+	.btn-complete {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		width: 100%;
+	}
+
+	.lesson-footer-prev {
+		grid-column: 1;
+		grid-row: 2;
+		justify-self: stretch;
+		justify-content: flex-start;
+	}
+
+	.lesson-footer-next {
+		grid-column: 2;
+		grid-row: 2;
+		justify-self: stretch;
+		justify-content: flex-end;
 	}
 }
 

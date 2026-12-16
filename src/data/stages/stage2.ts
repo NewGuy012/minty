@@ -252,7 +252,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				const apr = clamp(getNumInput(inputs, "aprPct", 24), 14, 32) / 100;
 				const monthlyPay = clamp(getNumInput(inputs, "monthlyPay", 275), 40, 600);
 
-				const isDeferred = choiceId === "deferred-miss";
+				const isDeferred = choiceId === "deferred-miss" || choiceId === "pay-full";
 				const deferredSim = isDeferred
 					? calcDeferredInterestPayoff({ balance, apr, monthlyPayment: monthlyPay, promoMonths: 12 })
 					: null;
@@ -604,7 +604,7 @@ export const STAGE_2_LESSONS: Lesson[] = [
 				{ id: "debtAmount", kind: "range", label: "Total Borrowed at Graduation", min: 5_000, max: 140_000, step: 2_500, unit: "$" },
 				{ id: "loanAprPct", kind: "range", label: "Loan Interest Rate", min: 4, max: 13, step: 0.25, unit: "%" },
 				{ id: "termYears", kind: "range", label: "Repayment Term", min: 5, max: 20, step: 1, unit: "yrs" },
-				{ id: "expectedSalary", kind: "range", label: "Expected Starting Salary", min: 35_000, max: 110_000, step: 2_000, unit: "$" },
+				{ id: "expectedSalary", kind: "range", label: "Expected Starting Salary", min: 35_000, max: 110_000, step: 1_000, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
 				const debt = clamp(getNumInput(inputs, "debtAmount", 22_000), 5_000, 140_000);

@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { GLOSSARY_BY_ID } from "../data/glossary.ts";
 import type { GlossaryTerm } from "../data/types.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -41,7 +41,7 @@ export function parseRichText(text: string): RichTextSegment[] {
 interface InlineGlossaryTermProps {
 	label: string;
 	term: GlossaryTerm;
-	onNavigate?: (path: string) => void;
+	onNavigate: (path: string) => void;
 }
 
 function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps) {
@@ -49,7 +49,12 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 	const [shiftX, setShiftX] = useState(0);
 	const wrapRef = useRef<HTMLSpanElement>(null);
 	const popoverRef = useRef<HTMLSpanElement>(null);
-	const tooltipId = useId();
+	const popoverId = useId();
+
+	const closePopover = useCallback(() => {
+		setOpen(false);
+		setShiftX(0);
+	}, []);
 
 	useLayoutEffect(() => {
 		if (!open || !popoverRef.current) return;
@@ -71,15 +76,11 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 	useEffect(() => {
 		if (!open) return;
 		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				setOpen(false);
-				setShiftX(0);
-			}
+			if (e.key === "Escape") closePopover();
 		};
 		const handleClickOutside = (e: PointerEvent) => {
 			if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-				setOpen(false);
-				setShiftX(0);
+				closePopover();
 			}
 		};
 		window.addEventListener("keydown", handleKey);
@@ -88,12 +89,7 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 			window.removeEventListener("keydown", handleKey);
 			window.removeEventListener("pointerdown", handleClickOutside);
 		};
-	}, [open]);
-
-	const closePopover = () => {
-		setOpen(false);
-		setShiftX(0);
-	};
+	}, [open, closePopover]);
 
 	const togglePopover = () => {
 		if (open) {
@@ -110,7 +106,8 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 				type="button"
 				className={`term-trigger${open ? " is-open" : ""}`}
 				aria-expanded={open}
-				aria-describedby={open ? tooltipId : undefined}
+				aria-haspopup="dialog"
+				aria-controls={open ? popoverId : undefined}
 				onClick={togglePopover}
 			>
 				{label}
@@ -118,30 +115,25 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 			{open ? (
 				<span
 					ref={popoverRef}
-					role="tooltip"
-					id={tooltipId}
+					role="dialog"
+					aria-label={term.term}
+					id={popoverId}
 					className="term-popover"
 					style={shiftX !== 0 ? { transform: `translateX(${shiftX}px)` } : undefined}
 				>
 					<span className="term-popover-title">{term.term}</span>
 					<span className="term-popover-body">{term.short}</span>
 					<span className="term-popover-example">Example: {term.example}</span>
-					{onNavigate ? (
-						<AppLink
-							to={`/glossary#${term.id}`}
-							className="term-popover-link"
-							onNavigate={(path) => {
-								closePopover();
-								onNavigate(path);
-							}}
-						>
-							View in Glossary →
-						</AppLink>
-					) : (
-						<a href={`/glossary#${term.id}`} className="term-popover-link" onClick={closePopover}>
-							View in Glossary →
-						</a>
-					)}
+					<AppLink
+						to={`/glossary#${term.id}`}
+						className="term-popover-link"
+						onNavigate={(path) => {
+							closePopover();
+							onNavigate(path);
+						}}
+					>
+						View in Glossary →
+					</AppLink>
 				</span>
 			) : null}
 		</span>
@@ -149,14 +141,14 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 }
 
 /** Renders prose containing inline `[[term-id]]` or `[[Display Text|term-id]]` glossary markers. */
-export function RichText({ text, onNavigate }: { text: string; onNavigate?: (path: string) => void }) {
+export function RichText({ text, onNavigate }: { text: string; onNavigate: (path: string) => void }) {
 	const segments = parseRichText(text);
 
 	return (
 		<>
 			{segments.map((seg, i) =>
 				seg.kind === "text" ? (
-					<span key={`txt-${i}`}>{seg.value}</span>
+					<Fragment key={`txt-${i}`}>{seg.value}</Fragment>
 				) : (
 					<InlineGlossaryTerm
 						key={`term-${seg.term.id}-${i}`}

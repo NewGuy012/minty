@@ -335,6 +335,20 @@ export function LessonView({
 		});
 	}, [lesson.stageId]);
 
+	useEffect(() => {
+		if (!tooltip) return;
+		const clear = () => setTooltip(null);
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") clear();
+		};
+		window.addEventListener("keydown", onKey);
+		window.addEventListener("resize", clear);
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			window.removeEventListener("resize", clear);
+		};
+	}, [tooltip]);
+
 	const showTooltip = (el: HTMLElement, label: string, meta?: string) => {
 		if (showFullSidebar) return;
 		const rect = el.getBoundingClientRect();
@@ -510,7 +524,7 @@ export function LessonView({
 			{tooltip && !showFullSidebar ? (
 				<div
 					className="sidebar-tooltip"
-					role="tooltip"
+					aria-hidden="true"
 					style={{ top: tooltip.top, left: tooltip.left }}
 				>
 					<span>{tooltip.label}</span>

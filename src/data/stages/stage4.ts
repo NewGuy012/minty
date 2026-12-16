@@ -405,14 +405,14 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				},
 			],
 			controls: [
-				{ id: "homePrice", kind: "range", label: "Home Price", min: 220_000, max: 750_000, step: 20_000, unit: "$" },
+				{ id: "homePrice", kind: "range", label: "Home Price", min: 200_000, max: 760_000, step: 20_000, unit: "$" },
 				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 25, step: 5, unit: "%" },
 				{ id: "ratePct", kind: "range", label: "30-Yr Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
 				{ id: "monthlyRent", kind: "range", label: "Comparable Monthly Rent", min: 1_200, max: 4_500, step: 100, unit: "$" },
 				{ id: "years", kind: "range", label: "Years Before Selling / Moving", min: 2, max: 20, step: 1, unit: "yrs" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 220_000, 750_000);
+				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 760_000);
 				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 25);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
 				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, 4_500);

@@ -7,8 +7,19 @@ import { LESSON_BY_SLUG, LESSONS } from "./data/curriculum.ts";
 import { usePreferences } from "./state/preferences.ts";
 import { useProgress } from "./state/progress.ts";
 
-function parseRoute(pathname: string) {
-	if (pathname === "/glossary") return { view: "glossary" as const, slug: null };
+export function safeDecodeHash(hash: string): string | null {
+	if (hash.length <= 1) return null;
+	try {
+		return decodeURIComponent(hash.slice(1));
+	} catch {
+		return null;
+	}
+}
+
+export function parseRoute(pathname: string) {
+	if (pathname === "/glossary" || pathname === "/glossary/") {
+		return { view: "glossary" as const, slug: null };
+	}
 	const match = /^\/lesson\/([a-z0-9-]+)\/?$/.exec(pathname);
 	if (match?.[1]) {
 		const lesson = LESSON_BY_SLUG.get(match[1]);
@@ -36,10 +47,7 @@ export function App() {
 
 	const route = parseRoute(location.pathname);
 	const activeLesson = route.view === "lesson" && route.slug ? LESSON_BY_SLUG.get(route.slug) : undefined;
-	const highlightTermId =
-		route.view === "glossary" && location.hash.length > 1
-			? decodeURIComponent(location.hash.slice(1))
-			: null;
+	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
 	const scrollToTimeline = route.view === "roadmap" && location.hash === "#timeline";
 	const activeNav =
 		route.view === "roadmap" ? (scrollToTimeline ? "roadmap" : "home") : route.view;
@@ -73,8 +81,12 @@ export function App() {
 		if (!hash) {
 			window.scrollTo({ top: 0, behavior: "smooth" });
 		} else if (nextFull === currFull) {
-			const targetId = decodeURIComponent(hash.slice(1));
-			document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+			const targetId = safeDecodeHash(hash);
+			if (targetId) {
+				const el =
+					document.getElementById(targetId) ?? document.getElementById(`term-${targetId}`);
+				el?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}
 		}
 	}, []);
 

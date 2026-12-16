@@ -14,7 +14,7 @@ interface CashPlanSim {
 	netWorth: number;
 	savingsInterest: number;
 	cardInterest: number;
-	payoffMonths: number;
+	payoffMonths: number | null;
 }
 
 function simulateEmergencyCashPlan({
@@ -36,7 +36,7 @@ function simulateEmergencyCashPlan({
 	let debt = initialDebt;
 	let savingsInterest = 0;
 	let cardInterest = 0;
-	let payoffMonths = 0;
+	let payoffMonths: number | null = initialDebt <= 0.01 ? 0 : null;
 
 	for (let m = 1; m <= months; m++) {
 		const interestEarned = cash * (savingsApy / 12);
@@ -49,7 +49,9 @@ function simulateEmergencyCashPlan({
 			const pay = Math.min(debt + interestOwed, monthlyBudget);
 			debt = Math.max(0, debt + interestOwed - pay);
 			cash += monthlyBudget - pay;
-			payoffMonths = m;
+			if (debt <= 0.01) {
+				payoffMonths = m;
+			}
 		} else {
 			cash += monthlyBudget;
 		}
@@ -368,10 +370,19 @@ export const STAGE_1_LESSONS: Lesson[] = [
 					verdictBody:
 						choiceId === "hysa-buffer"
 							? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
-							: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card takes ${cardPlan.payoffMonths} months and burns ${fmtUSD(cardPlan.cardInterest)} in interest before savings resume—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
+							: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card ${cardPlan.payoffMonths === null ? `still leaves ${fmtUSD(cardPlan.remainingDebt)} unpaid after 60 months` : `takes ${cardPlan.payoffMonths} months`} and burns ${fmtUSD(cardPlan.cardInterest)} in interest${cardPlan.payoffMonths === null ? "" : " before savings resume"}—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
 					verdictTone: choiceId === "hysa-buffer" && shortfall === 0 ? "good" : "warn",
 					metrics: [
-						{ label: "Card Interest Paid", value: fmtUSD(activePlan.cardInterest), hint: activePlan.cardInterest === 0 ? "Paid in cash" : `${activePlan.payoffMonths} mo to clear` },
+						{
+							label: "Card Interest Paid",
+							value: fmtUSD(activePlan.cardInterest),
+							hint:
+								activePlan.cardInterest === 0
+									? "Paid in cash"
+									: activePlan.payoffMonths === null
+										? `> 60 mo (${fmtUSD(activePlan.remainingDebt)} left)`
+										: `${activePlan.payoffMonths} mo to clear`,
+						},
 						{ label: "5-Yr Net Cash Worth", value: fmtUSD(activePlan.netWorth), hint: `${fmtUSD(activePlan.savingsInterest)} interest earned` },
 						{ label: "Cash Left Day 1", value: fmtUSD(choiceId === "hysa-buffer" ? remainingCash : cash), hint: choiceId === "hysa-buffer" && shortfall > 0 ? `${fmtUSD(shortfall)} financed` : choiceId === "hysa-buffer" ? "Zero debt" : `${fmtUSD(repair)} put on card` },
 					],

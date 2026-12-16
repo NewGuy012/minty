@@ -150,7 +150,7 @@ export function calcPaycheck({
 		RETIREMENT_LIMITS_2026.k401Employee,
 		gross * (clamp(preTax401kPct, 0, 100) / 100),
 	);
-	const employerMatch = gross * (clamp(employerMatchPct, 0, 100) / 100);
+	const employerMatch = Math.min(employee401k, gross * (clamp(employerMatchPct, 0, 100) / 100));
 	const stateProfile = STATE_PROFILES.get(stateId) ?? DEFAULT_STATE_PROFILE;
 
 	const federal = calcMarginalTax(Math.max(0, gross - employee401k - STANDARD_DEDUCTION[status]), status);
