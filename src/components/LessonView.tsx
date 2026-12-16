@@ -95,10 +95,8 @@ function LessonArticle({
 							? `Extracurricular #${lesson.number} of ${EXTRA_LESSONS.length}`
 							: `Decision #${lesson.number} of ${CORE_LESSONS.length}`}
 					</span>
-					<span aria-hidden="true">·</span>
-					<span>{stage?.ageRange}</span>
-					<span aria-hidden="true">·</span>
-					<span>{lesson.readMinutes} min read</span>
+					<span>· {stage?.ageRange}</span>
+					<span>· {lesson.readMinutes} min read</span>
 				</p>
 				<h1 className="lesson-title">{lesson.title}</h1>
 				<p className="lesson-subtitle">{lesson.subtitle}</p>
