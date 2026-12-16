@@ -1,0 +1,444 @@
+import {
+	calcCompound,
+	calcDeductionVsCredit,
+	calcMarginalTax,
+	calcPaycheck,
+	calcSafetyNet,
+	clamp,
+	fmtPct,
+	fmtUSD,
+	STANDARD_DEDUCTION,
+	type StateId,
+} from "../../finance/math.ts";
+import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+
+const VALID_STATES = new Set<StateId>(["tx", "fl", "co", "il", "ca", "ny"]);
+const asStateId = (v: string): StateId => (VALID_STATES.has(v as StateId) ? (v as StateId) : "co");
+
+export const STAGE_3_LESSONS: Lesson[] = [
+	{
+		slug: "w2-withholding-tax-returns",
+		number: 8,
+		stageId: "stage-3",
+		title: "Automatic W-2 Withholding & Tax Returns",
+		subtitle: "Why a huge tax refund isn't free money—it's your own paycheck paid back late.",
+		readMinutes: 3,
+		sections: [
+			{
+				heading: "Withholding vs. your actual April tax return",
+				body: [
+					"When you start a W-2 job, you fill out [[Form W-4|w4]] so payroll estimates how much federal tax to withhold from each paycheck. Every January, your employer sends [[Form W-2|w2]] showing your earnings and what was already withheld.",
+					"When you file Form 1040 by April 15, the IRS calculates your true tax bill and compares it against your W-2 withholding. Paid too much all year? You get a [[Tax Refund|tax-refund]]. Paid too little (often from two jobs or gig cash)? You owe the difference.",
+				],
+			},
+		],
+		myth: {
+			myth: "Getting a $3,600 tax refund means the IRS gave me extra money—people who break even got a bad deal.",
+			reality:
+				"Your actual annual tax owed stays identical! A $3,600 [[Tax Refund|tax-refund]] simply means $300/month was unnecessarily held out of your paychecks all year at 0% interest.",
+		},
+		scenario: {
+			prompt: "On a $62,000 W-2 salary, how should you set your W-4 withholding?",
+			choices: [
+				{
+					id: "accurate",
+					label: "Accurate W-4 (~$0 Refund / $0 Owed)",
+					summary: "Keep all take-home cash in your paychecks and invest extra monthly.",
+					defaults: { gross: 62_000, withholdingDelta: 0 },
+				},
+				{
+					id: "big-refund",
+					label: "Over-Withhold ($3,600 April Refund)",
+					summary: "$300/mo less per paycheck all year, refunded as one lump sum in April.",
+					defaults: { gross: 62_000, withholdingDelta: 3_600 },
+				},
+				{
+					id: "under-withheld",
+					label: "Under-Withhold (Owe $2,400 in April)",
+					summary: "Higher paychecks all year, surprise $2,400 IRS bill in spring.",
+					defaults: { gross: 62_000, withholdingDelta: -2_400 },
+				},
+			],
+			controls: [
+				{ id: "gross", kind: "range", label: "W-2 Annual Salary", min: 30_000, max: 130_000, step: 2_000, unit: "$" },
+				{ id: "withholdingDelta", kind: "range", label: "Annual Over/Under Withholding", min: -3_600, max: 4_800, step: 300, unit: "$" },
+			],
+			evaluate: (_choiceId, inputs) => {
+				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, 130_000);
+				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, 4_800);
+
+				const pay = calcPaycheck({ grossAnnual: gross, stateId: "co" });
+				const actualFedTax = pay.federalTax;
+				const withheldFed = Math.max(0, actualFedTax + delta);
+				const refundOrOwed = withheldFed - actualFedTax;
+				const annualTakeHomeBeforeApril = pay.netAnnual - refundOrOwed;
+				const monthlyPaycheckShift = -refundOrOwed / 12;
+				const hysaEarned = refundOrOwed > 0 ? calcCompound({ principal: 0, monthly: refundOrOwed / 12, annualRate: 0.042, years: 1 }).totalGrowth : 0;
+
+				return {
+					verdictTitle:
+						refundOrOwed > 250
+							? `${fmtUSD(refundOrOwed)} refund = lending ${fmtUSD(refundOrOwed / 12)}/mo to the IRS at 0%`
+							: refundOrOwed < -250
+								? `Surprise ${fmtUSD(Math.abs(refundOrOwed))} tax bill due in April`
+								: `Dialed-in W-4: your real tax bill (${fmtUSD(actualFedTax)}) matches withholding`,
+					verdictBody: `Notice your true federal tax (${fmtUSD(actualFedTax)}) never changes when you adjust your W-4—only the timing changes. Over-withholding locks away ${fmtUSD(Math.max(0, refundOrOwed))} you could have kept in an HYSA earning ~${fmtUSD(hysaEarned)}/yr.`,
+					verdictTone: Math.abs(refundOrOwed) <= 400 ? "good" : refundOrOwed > 0 ? "caution" : "warn",
+					metrics: [
+						{ label: "True Federal Tax Bill", value: fmtUSD(actualFedTax), hint: "Unchanged by W-4 tweaks" },
+						{ label: "Withheld From Paychecks", value: fmtUSD(withheldFed), hint: "Shown on Form W-2 Box 2" },
+						{ label: refundOrOwed >= 0 ? "April Tax Refund" : "Owed in April", value: fmtUSD(Math.abs(refundOrOwed)), hint: `${monthlyPaycheckShift >= 0 ? "+" : ""}${fmtUSD(monthlyPaycheckShift)}/mo paycheck effect` },
+					],
+					comparison: [
+						{ label: "Monthly Take-Home (During Yr)", primaryValue: fmtUSD(pay.netMonthly), secondaryValue: fmtUSD(annualTakeHomeBeforeApril / 12) },
+						{ label: "April Refund / (Bill)", primaryValue: "$0", secondaryValue: refundOrOwed >= 0 ? fmtUSD(refundOrOwed) : `(${fmtUSD(Math.abs(refundOrOwed))})` },
+						{ label: "Total Net Cash After Filing", primaryValue: fmtUSD(pay.netAnnual), secondaryValue: fmtUSD(pay.netAnnual), highlight: true },
+					],
+					chart: {
+						kind: "bar",
+						title: "True Tax Owed vs. What Payroll Withheld",
+						unit: "$",
+						items: [
+							{ label: "Actual Fed Tax", values: [{ name: "True IRS Tax", value: Math.round(actualFedTax), color: "#0f766e" }] },
+							{ label: "W-2 Withheld", values: [{ name: "Withheld All Year", value: Math.round(withheldFed), color: refundOrOwed > 500 ? "#d97706" : refundOrOwed < -500 ? "#dc2626" : "#10b981" }] },
+							{ label: "Net Pay (Total Yr)", values: [{ name: "Final Net Pay", value: Math.round(pay.netAnnual), color: "#0284c7" }] },
+						],
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "If your W-2 shows $6,200 of federal income tax withheld and your Form 1040 calculates $5,400 total tax owed, what happens?",
+				options: [
+					"You receive an $800 tax refund",
+					"You owe the IRS $800",
+					"You lose the extra $800 permanently",
+					"Your tax rate rises to 22%",
+				],
+				correctIndex: 0,
+				explanation: "Because $6,200 was already prepaid via paychecks against a $5,400 bill, the $800 difference is refunded.",
+			},
+		],
+	},
+	{
+		slug: "tax-brackets-and-states",
+		number: 9,
+		stageId: "stage-3",
+		title: "Tax Brackets & Federal vs. State Taxes",
+		subtitle: "How progressive buckets, state rates, and FICA payroll taxes stack together.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "Tax brackets fill up like buckets",
+				body: [
+					"Crossing from the 12% bracket into the 22% bracket never pushes your earlier income into 22%. Only dollars above the threshold get taxed at your [[Marginal Tax Rate|marginal-tax-rate]], keeping your [[Effective Tax Rate|effective-tax-rate]] much lower.",
+					"On top of federal income tax, you also pay [[FICA Taxes|fica]]—6.2% Social Security (capped at $184,500 wages in 2026) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York).",
+				],
+			},
+		],
+		myth: {
+			myth: "Getting a raise that pushes me into the 22% tax bracket can actually make my take-home paycheck go down.",
+			reality:
+				"Impossible under progressive brackets! Only the extra dollars above the bracket threshold are taxed at 22%, so earning $1 more always leaves you with more [[Net Pay|net-pay]].",
+		},
+		scenario: {
+			prompt: "Test a raise crossing the 12% -> 22% line and compare federal, state, and FICA taxes across states:",
+			choices: [
+				{
+					id: "co-bracket",
+					label: "$78,000 in Colorado (4.4% Flat State Tax)",
+					summary: "Enters the 22% federal bracket while paying modest flat state tax.",
+					defaults: { gross: 78_000, state: "co" },
+				},
+				{
+					id: "tx-zero",
+					label: "$78,000 in Texas (0% State Income Tax)",
+					summary: "Zero state income tax, identical federal & FICA rules.",
+					defaults: { gross: 78_000, state: "tx" },
+				},
+				{
+					id: "ca-prog",
+					label: "$195,000 in California (Hits SS Cap + High Bracket)",
+					summary: "Crosses Social Security wage cap ($184.5k) and progressive CA brackets.",
+					defaults: { gross: 195_000, state: "ca" },
+				},
+			],
+			controls: [
+				{ id: "gross", kind: "range", label: "Gross Annual Income", min: 25_000, max: 250_000, step: 2_500, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "State of Residence",
+					options: [
+						{ value: "tx", label: "Texas (0%)" },
+						{ value: "fl", label: "Florida (0%)" },
+						{ value: "co", label: "Colorado (4.4% flat)" },
+						{ value: "il", label: "Illinois (4.95% flat)" },
+						{ value: "ca", label: "California (progressive)" },
+						{ value: "ny", label: "New York (progressive)" },
+					],
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, 250_000);
+				const state = asStateId(getStrInput(inputs, "state", "co"));
+
+				const pay = calcPaycheck({ grossAnnual: gross, stateId: state });
+				const fedTaxable = Math.max(0, gross - STANDARD_DEDUCTION.single);
+				const fedDetail = calcMarginalTax(fedTaxable, "single");
+				const activeBuckets = fedDetail.buckets.filter((b) => b.taxableInBucket > 0 || b.rate <= 0.24);
+				const caCompare = calcPaycheck({ grossAnnual: gross, stateId: "ca" });
+				const txCompare = calcPaycheck({ grossAnnual: gross, stateId: "tx" });
+
+				return {
+					verdictTitle: `${fmtPct(pay.marginalFederalRate, 0)} marginal bracket -> ${fmtPct(fedDetail.totalTax / gross)} effective federal rate`,
+					verdictBody: `After the $16,100 standard deduction, your taxable income is ${fmtUSD(fedTaxable)}. Only the top dollars hit ${fmtPct(pay.marginalFederalRate, 0)}, while Social Security stops taxing wages above $184,500.`,
+					verdictTone: "good",
+					metrics: [
+						{ label: "Federal Tax", value: fmtUSD(pay.federalTax), hint: `Marginal ${fmtPct(pay.marginalFederalRate, 0)}` },
+						{ label: "State + FICA", value: fmtUSD(pay.stateTax + pay.socialSecurity + pay.medicare), hint: `State ${fmtUSD(pay.stateTax)} · FICA ${fmtUSD(pay.socialSecurity + pay.medicare)}` },
+						{ label: "Take-Home Pay", value: fmtUSD(pay.netAnnual), hint: `${fmtPct(pay.effectiveTaxRate)} total effective tax` },
+					],
+					comparison: [
+						{ label: "State Income Tax (TX vs CA)", primaryValue: fmtUSD(txCompare.stateTax), secondaryValue: fmtUSD(caCompare.stateTax) },
+						{ label: "FICA Payroll Tax", primaryValue: fmtUSD(txCompare.socialSecurity + txCompare.medicare), secondaryValue: fmtUSD(caCompare.socialSecurity + caCompare.medicare) },
+						{ label: "Net Take-Home (TX vs CA)", primaryValue: fmtUSD(txCompare.netAnnual), secondaryValue: fmtUSD(caCompare.netAnnual), highlight: true },
+					],
+					chart: {
+						kind: "bar",
+						title: "2026 Federal Marginal Bracket Buckets (Tax Paid Per Bucket)",
+						unit: "$",
+						items: activeBuckets.map((b) => ({
+							label: b.label,
+							values: [{ name: "Tax in Bucket", value: Math.round(b.tax), color: b.rate === pay.marginalFederalRate ? "#0f766e" : "#10b981" }],
+						})),
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "In 2026, a single filer has $60,000 of taxable income (into the 22% bracket starting at $50,400). How much is taxed at 22%?",
+				options: ["All $60,000", "Only the $9,600 above $50,400", "Half of $60,000", "$12,400"],
+				correctIndex: 1,
+				explanation: "Earlier slices stay in the 10% and 12% buckets; only the $9,600 top slice is taxed at 22%.",
+			},
+		],
+	},
+	{
+		slug: "deductions-vs-credits",
+		number: 10,
+		stageId: "stage-3",
+		title: "Tax Deductions vs. Tax Credits",
+		subtitle: "Why a $2,000 tax credit beats a $2,000 deduction every single time.",
+		readMinutes: 3,
+		sections: [
+			{
+				heading: "Lowering taxable income vs. slashing the bill directly",
+				body: [
+					"Everyone starts with the 2026 [[Standard Deduction|standard-deduction]] ($16,100 single / $32,200 married). An itemized [[Tax Deduction|tax-deduction]] only reduces your taxable income if your itemized expenses exceed $16,100—and even then, each $1 deducted only saves your marginal bracket percentage (like 22 cents).",
+					"A [[Tax Credit|tax-credit]]—like education credits or the child/saver credits—cuts your actual IRS tax bill dollar-for-dollar. A $2,000 credit saves the full $2,000 regardless of whether you itemize.",
+				],
+			},
+		],
+		myth: {
+			myth: "Spending $2,000 on something 'tax-deductible' means I get $2,000 back on my taxes.",
+			reality:
+				"If you take the $16,100 [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.",
+		},
+		scenario: {
+			prompt: "Compare $2,000 as a tax deduction vs. $2,000 as a tax credit on a $70,000 income:",
+			choices: [
+				{
+					id: "credit",
+					label: "$2,000 Tax Credit (Dollar-for-Dollar)",
+					summary: "Subtracts straight from the IRS tax bill even if using Standard Deduction.",
+					defaults: { grossIncome: 70_000, amount: 2_000, alreadyItemizing: "no" },
+				},
+				{
+					id: "deduction-std",
+					label: "$2,000 Deduction (Using Standard Deduction)",
+					summary: "Below the $16,100 threshold—saves $0!",
+					defaults: { grossIncome: 70_000, amount: 2_000, alreadyItemizing: "no" },
+				},
+				{
+					id: "deduction-itemized",
+					label: "$2,000 Deduction (Already Itemizing Above $16,100)",
+					summary: "Saves only your marginal tax bracket percentage.",
+					defaults: { grossIncome: 70_000, amount: 2_000, alreadyItemizing: "yes" },
+				},
+			],
+			controls: [
+				{ id: "grossIncome", kind: "range", label: "Annual Gross Income", min: 25_000, max: 200_000, step: 2_500, unit: "$" },
+				{ id: "amount", kind: "range", label: "Deduction / Credit Amount", min: 500, max: 10_000, step: 500, unit: "$" },
+				{
+					id: "alreadyItemizing",
+					kind: "select",
+					label: "Already Exceeding $16,100 Standard Deduction?",
+					options: [
+						{ value: "no", label: "No (Taking $16,100 Standard Deduction)" },
+						{ value: "yes", label: "Yes (Itemizing Above $16,100)" },
+					],
+				},
+			],
+			evaluate: (choiceId, inputs) => {
+				const gross = clamp(getNumInput(inputs, "grossIncome", 70_000), 25_000, 200_000);
+				const amount = clamp(getNumInput(inputs, "amount", 2_000), 500, 10_000);
+				const alreadyItemizing = getStrInput(inputs, "alreadyItemizing", "no") === "yes";
+
+				const res = calcDeductionVsCredit({
+					grossIncome: gross,
+					extraDeduction: amount,
+					taxCredit: amount,
+					alreadyItemizing,
+				});
+				const activeSavings = choiceId === "credit" ? res.creditSavings : res.deductionSavings;
+
+				return {
+					verdictTitle:
+						choiceId === "credit"
+							? `Credit saves ${fmtUSD(res.creditSavings)} vs. ${fmtUSD(res.deductionSavings)} for the same deduction`
+							: `Same ${fmtUSD(amount)} deduction saves only ${fmtUSD(res.deductionSavings)}`,
+					verdictBody: alreadyItemizing
+						? `At a ${fmtPct(res.marginalRate, 0)} marginal bracket, a ${fmtUSD(amount)} deduction trims taxes by ${fmtUSD(res.deductionSavings)}, while the ${fmtUSD(amount)} credit drops your bill by ${fmtUSD(res.creditSavings)}.`
+						: `Because ${fmtUSD(amount)} doesn't clear the $16,100 standard deduction, an itemized deduction saves ${fmtUSD(res.deductionSavings)}—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`,
+					verdictTone: choiceId === "credit" ? "good" : activeSavings === 0 ? "warn" : "caution",
+					metrics: [
+						{ label: "Baseline Federal Tax", value: fmtUSD(res.baselineTax), hint: `${fmtPct(res.marginalRate, 0)} marginal bracket` },
+						{ label: "Deduction Savings", value: fmtUSD(res.deductionSavings), hint: alreadyItemizing ? "Marginal rate x amount" : "Needs > $16,100 to count" },
+						{ label: "Credit Savings", value: fmtUSD(res.creditSavings), hint: "Dollar-for-dollar cut" },
+					],
+					comparison: [
+						{ label: "Tax Bill Before Benefit", primaryValue: fmtUSD(res.baselineTax), secondaryValue: fmtUSD(res.baselineTax) },
+						{ label: "Tax Savings (Credit vs Deduction)", primaryValue: fmtUSD(res.creditSavings), secondaryValue: fmtUSD(res.deductionSavings) },
+						{ label: "Final Tax Owed", primaryValue: fmtUSD(res.baselineTax - res.creditSavings), secondaryValue: fmtUSD(res.baselineTax - res.deductionSavings), highlight: true },
+					],
+					chart: {
+						kind: "bar",
+						title: "Actual Dollars Saved on Your Tax Bill",
+						unit: "$",
+						items: [
+							{ label: `${fmtUSD(amount)} Credit`, values: [{ name: "Tax Saved", value: Math.round(res.creditSavings), color: "#0f766e" }] },
+							{ label: `${fmtUSD(amount)} Deduction`, values: [{ name: "Tax Saved", value: Math.round(res.deductionSavings), color: "#d97706" }] },
+						],
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "You're in the 12% tax bracket and claim the $16,100 standard deduction. How much does a $1,000 tax credit save you?",
+				options: ["$120", "$1,000 (assuming you owe at least $1,000 in tax)", "$0", "$161"],
+				correctIndex: 1,
+				explanation: "Credits subtract dollar-for-dollar from your tax owed regardless of bracket or standard deduction.",
+			},
+		],
+	},
+	{
+		slug: "government-assistance-taxes",
+		number: 11,
+		stageId: "stage-3",
+		title: "Government Assistance & Where Your Taxes Go",
+		subtitle: "Where federal & payroll dollars actually go—and how the safety net cushions income shocks.",
+		readMinutes: 3,
+		sections: [
+			{
+				heading: "The social safety net you fund every payday",
+				body: [
+					"Nearly 80% of federal and payroll taxes pay for Social Security, Medicare/Medicaid, defense, and interest on national debt—leaving roughly a fifth for education, infrastructure, and income support programs.",
+					"If you lose a job or earn low wages, unemployment insurance (funded by payroll taxes) replaces part of lost paychecks temporarily, while refundable credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working earners during lean years.",
+				],
+			},
+		],
+		myth: {
+			myth: "Almost half of every federal tax dollar goes to cash welfare checks for people who don't work.",
+			reality:
+				"Over half of federal + payroll spending funds Social Security and Healthcare (Medicare/Medicaid), and major work supports like the [[EITC|eitc]] specifically reward earned wages.",
+		},
+		scenario: {
+			prompt: "Explore where every tax dollar goes—and test how Unemployment Insurance + 2026 EITC cushion a job loss:",
+			choices: [
+				{
+					id: "layoff-3mo",
+					label: "3-Month Layoff Cushion ($42k Base Pay)",
+					summary: "Shows partial UI wage replacement plus potential EITC phase-in.",
+					defaults: { annualIncome: 42_000, monthsOff: 3, hasChild: "no" },
+				},
+				{
+					id: "low-wage-parent",
+					label: "Working Parent Experiencing 4-Month Drop ($36k Base)",
+					summary: "1-child 2026 EITC + UI replaces a much higher share of lost income.",
+					defaults: { annualIncome: 36_000, monthsOff: 4, hasChild: "yes" },
+				},
+			],
+			controls: [
+				{ id: "annualIncome", kind: "range", label: "Normal Annual Wage", min: 18_000, max: 90_000, step: 2_000, unit: "$" },
+				{ id: "monthsOff", kind: "range", label: "Months Unemployed", min: 0, max: 6, step: 1, unit: "mo" },
+				{
+					id: "hasChild",
+					kind: "select",
+					label: "Qualifying Child for EITC?",
+					options: [
+						{ value: "no", label: "No Qualifying Child (Max $664)" },
+						{ value: "yes", label: "1 Qualifying Child (Max ~$4,427)" },
+					],
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const annualIncome = clamp(getNumInput(inputs, "annualIncome", 42_000), 18_000, 90_000);
+				const monthsOff = clamp(getNumInput(inputs, "monthsOff", 3), 0, 6);
+				const hasChild = getStrInput(inputs, "hasChild", "no") === "yes";
+
+				const net = calcSafetyNet({ annualIncome, monthsUnemployed: monthsOff, hasChild });
+				const withoutAid = net.earnedIncome;
+
+				return {
+					verdictTitle:
+						monthsOff === 0
+							? `Full-year earner (${fmtUSD(annualIncome)}): funds the safety net via FICA & income taxes`
+							: `UI + EITC cushions ${fmtPct(net.replacementPct, 0)} of normal income (${fmtUSD(net.uiBenefit + net.eitcCredit)} support)`,
+					verdictBody:
+						"Your payroll and income taxes pool into Social Security, healthcare, and stabilization programs. During a temporary job gap, state unemployment insurance plus refundable credits soften the drop—though an emergency fund still bridges deductibles and gaps.",
+					verdictTone: monthsOff > 0 ? "caution" : "good",
+					metrics: [
+						{ label: "Wages Earned", value: fmtUSD(net.earnedIncome), hint: `${12 - monthsOff} working months` },
+						{ label: "Est. UI Benefit", value: fmtUSD(net.uiBenefit), hint: "Capped state weekly max" },
+						{ label: "2026 EITC Credit", value: fmtUSD(net.eitcCredit), hint: hasChild ? "1-child scale" : "Phases out at $19,540" },
+					],
+					comparison: [
+						{ label: "Income Without Support", primaryValue: fmtUSD(withoutAid), secondaryValue: fmtUSD(annualIncome) },
+						{ label: "UI + EITC Cushion", primaryValue: fmtUSD(net.uiBenefit + net.eitcCredit), secondaryValue: "$0" },
+						{ label: "Total Annual Resources", primaryValue: fmtUSD(net.totalResources), secondaryValue: fmtUSD(withoutAid), highlight: true },
+					],
+					chart: {
+						kind: "breakdown",
+						title: "Where One Representative Federal + Payroll Tax Dollar Goes",
+						totalLabel: "$1.00",
+						unit: "%",
+						items: [
+							{ label: "Health & Medicare (28%)", value: 28, color: "#0f766e" },
+							{ label: "Social Security (24%)", value: 24, color: "#10b981" },
+							{ label: "Safety Net & Education (20%)", value: 20, color: "#0284c7" },
+							{ label: "National Defense (14%)", value: 14, color: "#64748b" },
+							{ label: "Interest on Debt (14%)", value: 14, color: "#d97706" },
+						],
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "Which two categories make up slightly over half of combined federal and payroll tax spending?",
+				options: [
+					"Foreign aid and national parks",
+					"Healthcare (Medicare/Medicaid) and Social Security",
+					"Student loan forgiveness and NASA",
+					"Unemployment insurance alone",
+				],
+				correctIndex: 1,
+				explanation: "Social Security and Healthcare programs together represent roughly 52 cents of every combined federal/payroll dollar.",
+			},
+		],
+	},
+];

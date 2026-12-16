@@ -1,0 +1,144 @@
+import { calcCompound, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+
+export const STAGE_6_LESSONS: Lesson[] = [
+	{
+		slug: "crypto-speculation",
+		number: 20,
+		stageId: "stage-6",
+		title: "Cryptocurrency & High-Risk Speculation",
+		subtitle: "Why position sizing matters when an asset can double—or drop 75%—in a year.",
+		readMinutes: 3,
+		sections: [
+			{
+				heading: "Treat high-volatility bets as tiny satellite positions—or skip them entirely",
+				body: [
+					"Unlike productive businesses inside an [[Index Fund|index-fund]], speculative crypto tokens or meme trades generate no cash flows—their price moves purely on buyer demand, producing extreme [[Volatility|volatility]].",
+					"If you decide to speculate at all, smart [[Position Sizing|position-sizing]] keeps risky bets to 0%–5% of your portfolio after your emergency fund and retirement match are handled. At 5%, a -75% crash costs only ~3.8% of total wealth; at 50%, a crash wipes out years of saving.",
+				],
+			},
+		],
+		myth: {
+			myth: "To build life-changing money quickly, you have to put half your savings into high-upside crypto.",
+			reality:
+				"A -75% crash on a 50% allocation turns $100k into $62.5k while a 5% cap limits the same crash to a minor $3.75k scratch—and steady index compounding reliably builds real wealth without blow-up risk.",
+		},
+		scenario: {
+			prompt: "You have $20,000 invested plus $400/month over 5 years. Test 0%, 5%, and 50% speculative crypto allocations across market regimes:",
+			choices: [
+				{
+					id: "zero-core",
+					label: "0% Speculation (100% Core Index)",
+					summary: "Zero crypto exposure; steady 8% historical core compounding.",
+					defaults: { portfolioStart: 20_000, cryptoPct: 0, regime: "crash" },
+				},
+				{
+					id: "capped-5",
+					label: "5% Capped Speculation (95% Core Index)",
+					summary: "Participates in upside while capping crash damage below 4%.",
+					defaults: { portfolioStart: 20_000, cryptoPct: 5, regime: "crash" },
+				},
+				{
+					id: "yolo-50",
+					label: "50% Heavy Speculation (50% Core Index)",
+					summary: "Massive swings—big bull win, devastating crash setback.",
+					defaults: { portfolioStart: 20_000, cryptoPct: 50, regime: "crash" },
+				},
+			],
+			controls: [
+				{ id: "portfolioStart", kind: "range", label: "Starting Invested Portfolio", min: 5_000, max: 100_000, step: 5_000, unit: "$" },
+				{ id: "cryptoPct", kind: "range", label: "Speculative Crypto Allocation %", min: 0, max: 80, step: 5, unit: "%" },
+				{
+					id: "regime",
+					kind: "select",
+					label: "Crypto Market Regime Over 5 Years",
+					options: [
+						{ value: "bull", label: "Bull Run (+140% cumulative crypto)" },
+						{ value: "flat", label: "Sideways Winter (0% cumulative crypto)" },
+						{ value: "crash", label: "Severe Crash (-75% cumulative crypto)" },
+					],
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const start = clamp(getNumInput(inputs, "portfolioStart", 20_000), 5_000, 100_000);
+				const cryptoPct = clamp(getNumInput(inputs, "cryptoPct", 5), 0, 80) / 100;
+				const regime = getStrInput(inputs, "regime", "crash");
+
+				const coreAnnual = 0.08;
+				const monthlyTotal = 400;
+				const coreResult = calcCompound({
+					principal: start * (1 - cryptoPct),
+					monthly: monthlyTotal * (1 - cryptoPct),
+					annualRate: coreAnnual,
+					years: 5,
+				});
+				const cryptoContributed = start * cryptoPct + monthlyTotal * cryptoPct * 60;
+				const cryptoMultiplier = regime === "bull" ? 2.4 : regime === "flat" ? 1.0 : 0.25;
+				const cryptoValue = cryptoContributed * cryptoMultiplier;
+				const totalPortfolio = coreResult.finalBalance + cryptoValue;
+
+				const allCore = calcCompound({ principal: start, monthly: monthlyTotal, annualRate: coreAnnual, years: 5 }).finalBalance;
+				const totalContributed = start + monthlyTotal * 60;
+				const vsCore = totalPortfolio - allCore;
+
+				return {
+					verdictTitle:
+						cryptoPct === 0
+							? `100% Core Index reaches ${fmtUSD(allCore)} regardless of crypto swings`
+							: `${fmtUSD(totalPortfolio)} total (${vsCore >= 0 ? "+" : ""}${fmtUSD(vsCore)} vs. 100% index)`,
+					verdictBody:
+						regime === "crash" && cryptoPct > 0.1
+							? `In a -75% crash, putting ${fmtPct(cryptoPct, 0)} into speculative crypto drags your 5-year portfolio down by ${fmtUSD(Math.abs(vsCore))} compared to staying in core index funds.`
+							: `Capping high-volatility bets to 0%–5% lets core compounding do the heavy lifting while protecting your life goals from sudden drawdowns.`,
+					verdictTone: cryptoPct <= 0.05 ? "good" : regime === "crash" ? "warn" : "caution",
+					metrics: [
+						{ label: "Total 5-Yr Portfolio", value: fmtUSD(totalPortfolio), hint: `Contributed ${fmtUSD(totalContributed)}` },
+						{ label: "Core Index Bucket", value: fmtUSD(coreResult.finalBalance), hint: `${fmtPct(1 - cryptoPct, 0)} @ 8%/yr` },
+						{ label: "Speculative Bucket", value: fmtUSD(cryptoValue), hint: `${fmtPct(cryptoPct, 0)} (${regime})` },
+					],
+					comparison: [
+						{ label: "0% Speculation (All Index)", primaryValue: fmtUSD(allCore), secondaryValue: "Steady baseline" },
+						{ label: "Your Selected Split", primaryValue: fmtUSD(totalPortfolio), secondaryValue: `${vsCore >= 0 ? "+" : ""}${fmtUSD(vsCore)} diff` },
+						{ label: "Speculative Gain / (Loss)", primaryValue: fmtUSD(cryptoValue - cryptoContributed), secondaryValue: `${cryptoMultiplier}x multiple`, highlight: true },
+					],
+					chart: {
+						kind: "bar",
+						title: "5-Year Portfolio Outcome Across Market Regimes (At Your Allocation)",
+						unit: "$",
+						items: [
+							{
+								label: "100% Core Index",
+								values: [{ name: "Portfolio", value: Math.round(allCore), color: "#0284c7" }],
+							},
+							{
+								label: "If Bull (+140%)",
+								values: [{ name: "Portfolio", value: Math.round(coreResult.finalBalance + cryptoContributed * 2.4), color: "#10b981" }],
+							},
+							{
+								label: "If Flat (0%)",
+								values: [{ name: "Portfolio", value: Math.round(coreResult.finalBalance + cryptoContributed), color: "#d97706" }],
+							},
+							{
+								label: "If Crash (-75%)",
+								values: [{ name: "Portfolio", value: Math.round(coreResult.finalBalance + cryptoContributed * 0.25), color: "#dc2626" }],
+							},
+						],
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "What is the main purpose of capping high-risk speculative investments to 0%–5% of your portfolio?",
+				options: [
+					"It guarantees double-digit returns",
+					"It ensures a severe crash in the speculative asset cannot wipe out your long-term financial security",
+					"It exempts gains from taxes",
+					"It eliminates stock market volatility completely",
+				],
+				correctIndex: 1,
+				explanation: "Position sizing prevents any single volatile asset from ruining your core emergency and retirement foundation.",
+			},
+		],
+	},
+];
