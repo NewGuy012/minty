@@ -93,14 +93,14 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("7 stages (6 core + 1 optional), 25 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
+	test("7 stages (6 core + 1 optional), 28 ordered lessons with 2-part reading guides and zero orphaned glossary terms", () => {
 		expect(STAGES).toHaveLength(7);
 		expect(CORE_STAGES).toHaveLength(6);
 		expect(EXTRA_STAGE?.optional).toBe(true);
-		expect(CORE_LESSONS).toHaveLength(20);
-		expect(EXTRA_LESSONS).toHaveLength(5);
-		expect(LESSONS).toHaveLength(25);
-		expect(LESSON_BY_SLUG.size).toBe(25);
+		expect(CORE_LESSONS).toHaveLength(22);
+		expect(EXTRA_LESSONS).toHaveLength(6);
+		expect(LESSONS).toHaveLength(28);
+		expect(LESSON_BY_SLUG.size).toBe(28);
 		expect(LESSONS_BY_STAGE.size).toBe(7);
 
 		const referencedTerms = new Set<string>();
@@ -121,10 +121,18 @@ describe("curriculum & scenario integrity", () => {
 			expect(lesson.faqs.length).toBeGreaterThanOrEqual(2);
 			expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
 
+			for (const story of lesson.stories ?? []) {
+				expect(story.era.length).toBeGreaterThan(0);
+				expect(story.title.length).toBeGreaterThan(0);
+				expect(story.summary.length).toBeGreaterThan(0);
+				expect(story.takeaway.length).toBeGreaterThan(0);
+			}
+
 			const allCopy = [
 				...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
 				...lesson.myths.map((m) => m.reality),
 				...lesson.faqs.map((f) => f.answer),
+				...(lesson.stories ?? []).flatMap((s) => [s.summary, s.takeaway]),
 			];
 			for (const text of allCopy) {
 				for (const termId of extractGlossaryIds(text)) {
@@ -141,7 +149,7 @@ describe("curriculum & scenario integrity", () => {
 		}
 	});
 
-	test("all 25 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
+	test("all 28 scenario defaults match control schemas and evaluate cleanly across extremes", () => {
 		for (const lesson of LESSONS) {
 			expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
 			if (lesson.scenario.primerChoiceId) {

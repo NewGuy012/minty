@@ -5,7 +5,7 @@ import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 export const STAGE_4_LESSONS: Lesson[] = [
 	{
 		slug: "cars-lease-vs-buy",
-		number: 12,
+		number: 14,
 		stageId: "stage-4",
 		title: "Cars: Leasing vs. Buying & Loan Terms",
 		subtitle: "The 6-year net cost difference between leasing, 72-month loans, and buying used.",
@@ -60,6 +60,16 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				question: "What does 'being upside down' on an auto loan mean?",
 				answer:
 					"It means your remaining loan balance exceeds what the car is worth—so if it's totaled or you need to sell, you must pay thousands out of pocket just to close the loan.",
+			},
+		],
+		stories: [
+			{
+				era: "2021–2024 Auto Loan Squeeze",
+				title: "Pandemic Dealer Markups + 84-Month Loans Left Buyers Thousands Underwater",
+				summary:
+					"Between 2021 and 2023, tight inventory drove buyers to pay above-MSRP prices financed over 72 to 84 months at rising APRs. When used vehicle prices normalized in 2024, Edmunds data showed nearly 1 in 4 trade-in borrowers carrying negative equity averaging over $6,000—forced to roll old car debt onto their next vehicle.",
+				takeaway:
+					"Buy a 3-year-old car on a 36–48 month loan so equity stays ahead of depreciation from month one.",
 			},
 		],
 		scenario: {
@@ -137,6 +147,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "6-Yr Net Cost", value: fmtUSD(activeNet), hint: "Cash paid minus resale value" },
 						{ label: "Year-6 Equity Owned", value: choiceId === "lease-6yr" ? "$0" : choiceId === "used-36" ? "$9,500" : "$15,000", hint: "Estimated trade/resale value" },
 					],
+					comparisonColumns: ["Monthly Payment", "6-Yr Net Cost"],
 					comparison: [
 						{ label: "Used $20k (36 mo)", primaryValue: `${fmtUSD(usedLoan.monthlyPayment)}/mo`, secondaryValue: `${fmtUSD(usedNet)} net` },
 						{ label: "New $34k (72 mo)", primaryValue: `${fmtUSD(new72.monthlyPayment)}/mo`, secondaryValue: `${fmtUSD(new72Net)} net` },
@@ -172,7 +183,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "auto-insurance",
-		number: 13,
+		number: 15,
 		stageId: "stage-4",
 		title: "Auto Insurance: Coverage vs. Deductibles",
 		subtitle: "Why 'state-minimum' liability is a financial time bomb—and when a higher deductible pays.",
@@ -227,6 +238,16 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				question: "Why is uninsured/underinsured motorist (UM/UIM) coverage worth checking?",
 				answer:
 					"Roughly 1 in 7 US drivers carries zero insurance—UM/UIM protects your medical bills and lost wages if an uninsured driver hits you.",
+			},
+		],
+		stories: [
+			{
+				era: "2022–2025 Repair Inflation",
+				title: "Why Modern Sensors Turned $15,000 State Minimums Into Instant Lawsuits",
+				summary:
+					"Average new vehicle prices topped $48,000 in 2023–2025 while cameras, radar bumpers, and EV battery packs pushed minor fender-bender bills past $8,000–$15,000. Drivers carrying bare state-minimum $10k–$15k property [[Liability Coverage|liability-insurance]] exhausted policy caps in routine multi-car collisions and faced wage garnishment for the rest.",
+				takeaway:
+					"Raise deductibles to $1,000 backed by your HYSA to trim premiums—never cut liability coverage below 100/300/100.",
 			},
 		],
 		scenario: {
@@ -285,6 +306,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Your Deductible Owed", value: fmtUSD(deductible), hint: "For repairs on your car" },
 						{ label: "Est. Annual Premium", value: fmtUSD(annualPremium), hint: `${fmtUSD(annualPremium / 12)}/mo` },
 					],
+					comparisonColumns: ["Your Policy", "State Minimum ($15k)"],
 					comparison: [
 						{ label: "3-Year Insurance Premiums", primaryValue: fmtUSD(threeYrPremium), secondaryValue: fmtUSD(1_360 * 3) },
 						{ label: "Accident Out-of-Pocket Hit", primaryValue: fmtUSD(totalCrashHit), secondaryValue: fmtUSD(Math.max(0, damage - 15_000) + 500) },
@@ -331,7 +353,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "rent-vs-buy-home",
-		number: 14,
+		number: 16,
 		stageId: "stage-4",
 		title: "Renting vs. Buying a Home",
 		subtitle: "Why buying isn't automatically better—especially if you move within 5 years.",
@@ -388,21 +410,37 @@ export const STAGE_4_LESSONS: Lesson[] = [
 					"Stability against sudden rent hikes or landlord sales, freedom to remodel, and wanting roots in one school district matter—just price out the true 5-year math before deciding.",
 			},
 		],
+		stories: [
+			{
+				era: "2008 Subprime Housing Crash",
+				title: "Case-Shiller Dropped 27.4%—Wiping Out Short-Stay, Low-Equity Buyers",
+				summary:
+					"Between Q1 2006 and Q1 2012, US home prices fell roughly 27.4% nationally on the S&P CoreLogic Case-Shiller index—and tumbled 50%+ in fast-growing metros like Las Vegas, Phoenix, and Miami. Families who bought with 3%–5% down expecting to upgrade after 3–4 years ended up deeply underwater with negative [[Home Equity|equity]], unable to cover 6% selling [[Closing Costs|closing-costs]] without bringing tens of thousands in cash to close.",
+				takeaway:
+					"Only buy when your horizon is 5–7+ years and your cash reserves survive flat or falling prices without forcing a distressed sale.",
+			},
+		],
 		scenario: {
-			prompt: "Compare net wealth at the end of your stay: buying a $400,000 home vs. renting and investing the difference:",
+			prompt: "Compare net wealth at the end of your stay: buying a $400,000 home vs. renting and investing—including a 2008-style market stress test:",
 			primerChoiceId: "stay-12yr",
 			choices: [
 				{
 					id: "stay-4yr",
 					label: "Move After 4 Years (Short Stay)",
 					summary: "Transaction fees & early mortgage interest dominate.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 4 },
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "steady" },
 				},
 				{
 					id: "stay-12yr",
 					label: "Stay 12 Years (Long-Term Settled)",
 					summary: "Rent inflates while fixed mortgage P&I stays flat and equity compounds.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 12 },
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 12, housingMarket: "steady" },
+				},
+				{
+					id: "crash-2008",
+					label: "2008 Housing Crash Stress Test (4 Yrs · 5% Down)",
+					summary: "Tests a -5%/yr price drop on a thin down payment over a short stay.",
+					defaults: { homePrice: 400_000, downPct: 5, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "crash-2008" },
 				},
 			],
 			controls: [
@@ -411,6 +449,16 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				{ id: "ratePct", kind: "range", label: "30-Yr Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
 				{ id: "monthlyRent", kind: "range", label: "Comparable Monthly Rent", min: 1_200, max: 4_500, step: 100, unit: "$" },
 				{ id: "years", kind: "range", label: "Years Before Selling / Moving", min: 2, max: 20, step: 1, unit: "yrs" },
+				{
+					id: "housingMarket",
+					kind: "select",
+					label: "Home Price Regime",
+					options: [
+						{ value: "steady", label: "Historical Avg (+3.5%/yr)" },
+						{ value: "flat", label: "Stagnant Market (0%/yr)" },
+						{ value: "crash-2008", label: "2008-Style Crash (-5%/yr)" },
+					],
+				},
 			],
 			evaluate: (_choiceId, inputs) => {
 				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 760_000);
@@ -418,24 +466,28 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
 				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, 4_500);
 				const years = clamp(getNumInput(inputs, "years", 4), 2, 20);
+				const market = getStrInput(inputs, "housingMarket", "steady");
+				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
 
 				const sim = calcRentVsBuy({
 					homePrice,
 					downPaymentPct: downPct,
 					mortgageRate: rate,
 					annualRent: monthlyRent * 12,
+					homeAppreciationRate,
 					years,
 				});
 				const diff = sim.buyNetWealth - sim.rentNetWealth;
 				const breakEvenPt = sim.series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth);
 				const probeBreakEven =
 					breakEvenPt ??
-					(years < 20
+					(years < 20 && homeAppreciationRate > 0
 						? calcRentVsBuy({
 								homePrice,
 								downPaymentPct: downPct,
 								mortgageRate: rate,
 								annualRent: monthlyRent * 12,
+								homeAppreciationRate,
 								years: 20,
 							}).series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth)
 						: undefined);
@@ -447,14 +499,15 @@ export const STAGE_4_LESSONS: Lesson[] = [
 							: `Renting + investing leads by +${fmtUSD(Math.abs(diff))} after ${years} years`,
 					verdictBody:
 						sim.winner === "rent"
-							? `Over ${years} years, upfront + 6% selling costs and higher carrying cost give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full 20-year window."}`
+							? `Over ${years} years${market === "crash-2008" ? " during a 2008-style -5%/yr downturn" : ""}, upfront + 6% selling costs and carrying bills give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full window."}`
 							: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed mortgage payments and equity win.`,
-					verdictTone: sim.winner === "buy" ? "good" : "caution",
+					verdictTone: sim.winner === "buy" ? "good" : sim.buyNetWealth < 0 ? "warn" : "caution",
 					metrics: [
 						{ label: "Buyer Net Equity", value: fmtUSD(sim.buyNetWealth), hint: "After 6% selling fee & loan payoff" },
 						{ label: "Renter Invested Wealth", value: fmtUSD(sim.rentNetWealth), hint: "Down payment + diff @ 7%" },
 						{ label: "Year-1 Monthly P&I", value: fmtUSD(sim.monthlyPI), hint: "Before taxes, insurance & upkeep" },
 					],
+					comparisonColumns: ["Buy Home", "Rent + Invest"],
 					comparison: [
 						{ label: "Upfront Cash Required", primaryValue: fmtUSD(sim.downPayment + homePrice * 0.03), secondaryValue: "$0 (invested)" },
 						{ label: `Final Year Monthly Cost`, primaryValue: fmtUSD(sim.finalMonthlyBuyCost), secondaryValue: fmtUSD(sim.finalMonthlyRentCost) },
@@ -465,6 +518,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						title: "Net Wealth After Selling Costs: Buying vs. Renting + Investing",
 						xLabel: "Years",
 						yFormat: "$",
+						highlightSpread: true,
 						annotations: breakEvenPt
 							? [
 									{
@@ -499,7 +553,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "mortgages-amortization",
-		number: 15,
+		number: 17,
 		stageId: "stage-4",
 		title: "Mortgages & Amortization",
 		subtitle: "How 20% down avoids PMI, why 15-year loans slash interest, and the power of extra principal.",
@@ -556,14 +610,32 @@ export const STAGE_4_LESSONS: Lesson[] = [
 					"First capture any 401(k) match and eliminate high-APR debt; then compare your guaranteed mortgage rate (e.g., 6.5%) against expected after-tax investing returns.",
 			},
 		],
+		stories: [
+			{
+				era: "2008 Subprime Crisis",
+				title: "Teaser ARMs, Zero-Down Loans & The Wave of Foreclosures",
+				summary:
+					"Before 2008, subprime lenders handed out adjustable-rate '2/28' and interest-only loans with 0%–3% down. When introductory rates reset upward right as home values slid, borrowers had zero equity cushion to refinance or sell—triggering over 4 million US foreclosures between 2007 and 2011.",
+				takeaway:
+					"Fixed-rate mortgages plus a solid down payment (ideally 20% to drop [[PMI|pmi]]) ensure your monthly payment never shocks upward in a downturn.",
+			},
+			{
+				era: "2022–2025 Lock-In Effect",
+				title: "Why Fixed-Rate Borrowers at 3% Clung to Their Mortgages at 6.8%",
+				summary:
+					"Homeowners who locked in 30-year fixed loans around 2.8%–3.5% in 2020–2021 saw rates jump near 6.5%–7% in 2022–2025—doubling monthly interest costs for new buyers on identical houses and illustrating why fixed-rate debt protects household cash flow for decades.",
+				takeaway:
+					"Locking a sustainable fixed payment lets time and extra principal payments work in your favor regardless of future rate spikes.",
+			},
+		],
 		scenario: {
 			prompt: "You're financing a $375,000 home at 6.5%. Test down payment, term length, and extra principal:",
 			primerChoiceId: "thirty-20down",
 			choices: [
 				{
 					id: "thirty-5down",
-					label: "30-Yr Fixed · 5% Down (With PMI)",
-					summary: "Lowest upfront cash ($18,750 down), highest interest + PMI.",
+					label: "30-Yr Fixed · 5% Down (Thin Equity + PMI)",
+					summary: "Lowest upfront cash ($18,750 down), highest interest, PMI & dip vulnerability.",
 					defaults: { price: 375_000, downPct: 5, ratePct: 6.5, termYears: 30, extraMonthly: 0 },
 				},
 				{
@@ -621,6 +693,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Payoff Horizon", value: `${(userLoan.payoffMonths / 12).toFixed(1)} yrs`, hint: `${userLoan.payoffMonths} months` },
 						{ label: "Total Lifetime Interest", value: fmtUSD(userLoan.totalInterest), hint: `On ${fmtUSD(loanAmt)} borrowed` },
 					],
+					comparisonColumns: ["Your Mortgage", "30-Yr 5% Down"],
 					comparison: [
 						{ label: "Down Payment Cash", primaryValue: fmtUSD(price * (downPct / 100)), secondaryValue: fmtUSD(price * 0.05) },
 						{ label: "Total Interest vs 30yr 5% Down", primaryValue: fmtUSD(userLoan.totalInterest), secondaryValue: fmtUSD(base30.totalInterest) },
@@ -632,6 +705,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						title: "Remaining Loan Balance Over Time",
 						xLabel: "Years",
 						yFormat: "$",
+						highlightSpread: true,
 						annotations:
 							extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
 								? [
@@ -684,7 +758,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "property-tax",
-		number: 16,
+		number: 18,
 		stageId: "stage-4",
 		title: "Property Taxes & Hidden Home Costs",
 		subtitle: "Why a paid-off house still costs hundreds a month—and why location changes PITI wildly.",
@@ -739,6 +813,16 @@ export const STAGE_4_LESSONS: Lesson[] = [
 				question: "How much should a homeowner keep for surprise repairs?",
 				answer:
 					"Setting aside roughly 1% of your home's value per year ($4,000/yr or ~$333/mo on a $400k home) in an HYSA covers big irregular bills like roofs, HVAC, and appliances.",
+			},
+		],
+		stories: [
+			{
+				era: "2021–2025 Sunbelt Escrow Shocks",
+				title: "Why Fixed-Rate Buyers Still Saw $300–$600+/Mo Mortgage Bill Jumps",
+				summary:
+					"Buyers moving into Texas, Florida, and Colorado in 2021–2023 on fixed-rate mortgages were stunned a year later when county [[Property Tax|property-tax]] reassessments and surging homeowners insurance premiums hit simultaneously—causing [[Escrow Account|escrow]] shortages that pushed total monthly housing bills up by $350–$600/month.",
+				takeaway:
+					"Never budget right up to your pre-approval limit on Principal & Interest—leave margin for rising taxes, insurance, and 1% upkeep.",
 			},
 		],
 		scenario: {
@@ -806,6 +890,7 @@ export const STAGE_4_LESSONS: Lesson[] = [
 						{ label: "Monthly Property Tax", value: fmtUSD(monthlyPropTax), hint: `${fmtUSD(monthlyPropTax * 12)}/yr (${fmtPct(taxProfile.rate, 2)})` },
 						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
 					],
+					comparisonColumns: ["California / Escrow", "New Jersey / P&I"],
 					comparison: [
 						{ label: "Annual Property Tax (CA vs NJ)", primaryValue: fmtUSD(caTax * 12), secondaryValue: fmtUSD(njTax * 12) },
 						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(caTax * 120), secondaryValue: fmtUSD(njTax * 120) },

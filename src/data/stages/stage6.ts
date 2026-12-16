@@ -4,7 +4,7 @@ import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 export const STAGE_6_LESSONS: Lesson[] = [
 	{
 		slug: "crypto-speculation",
-		number: 20,
+		number: 22,
 		stageId: "stage-6",
 		title: "Cryptocurrency & High-Risk Speculation",
 		subtitle: "Why position sizing matters when an asset can double—or drop 75%—in a year.",
@@ -61,6 +61,16 @@ export const STAGE_6_LESSONS: Lesson[] = [
 					"The IRS taxes crypto like property—selling for cash, swapping one coin for another, or spending appreciated coins triggers taxable capital gains or losses.",
 			},
 		],
+		stories: [
+			{
+				era: "2022 Crypto Winter & FTX Collapse",
+				title: "From Super Bowl Crypto Ads to Terra/Luna ($0) and FTX Bankruptcy",
+				summary:
+					"After Bitcoin peaked near $69,000 in late 2021, 2022 delivered a textbook speculation wipeout: Bitcoin fell ~75%, Terra/Luna evaporated $40B+ to near $0 in days, and major exchange FTX collapsed into bankruptcy freezing billions in customer deposits. Savers who capped crypto via strict 0%–5% [[Position Sizing|position-sizing]] absorbed a minor scratch while 50%+ speculators lost years of savings.",
+				takeaway:
+					"Never risk rent, emergency funds, or retirement security on high-volatility speculation—cap speculative bets at 0%–5%.",
+			},
+		],
 		scenario: {
 			prompt: "You have $20,000 invested plus $400/month over 5 years. Test 0%, 5%, and 50% speculative crypto allocations across market regimes:",
 			primerChoiceId: "yolo-50",
@@ -92,9 +102,9 @@ export const STAGE_6_LESSONS: Lesson[] = [
 					kind: "select",
 					label: "Crypto Market Regime Over 5 Years",
 					options: [
-						{ value: "bull", label: "Bull Run (+140% cumulative crypto)" },
-						{ value: "flat", label: "Sideways Winter (0% cumulative crypto)" },
-						{ value: "crash", label: "Severe Crash (-75% cumulative crypto)" },
+						{ value: "bull", label: "2021-Style Bull Mania (+140% crypto)" },
+						{ value: "flat", label: "Sideways Winter (0% cumulative)" },
+						{ value: "crash", label: "2022 Crypto Winter / FTX Crash (-75%)" },
 					],
 				},
 			],
@@ -135,6 +145,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 						{ label: "Core Index Bucket", value: fmtUSD(coreResult.finalBalance), hint: `${fmtPct(1 - cryptoPct, 0)} @ 8%/yr` },
 						{ label: "Speculative Bucket", value: fmtUSD(cryptoValue), hint: `${fmtPct(cryptoPct, 0)} (${regime})` },
 					],
+					comparisonColumns: ["Portfolio Outcome", "Comparison Note"],
 					comparison: [
 						{ label: "0% Speculation (All Index)", primaryValue: fmtUSD(allCore), secondaryValue: "Steady baseline" },
 						{ label: "Your Selected Split", primaryValue: fmtUSD(totalPortfolio), secondaryValue: `${vsCore >= 0 ? "+" : ""}${fmtUSD(vsCore)} diff` },

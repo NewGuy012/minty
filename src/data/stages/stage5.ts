@@ -11,7 +11,7 @@ import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 export const STAGE_5_LESSONS: Lesson[] = [
 	{
 		slug: "401k-match-roth-ira",
-		number: 17,
+		number: 19,
 		stageId: "stage-5",
 		title: "401(k), Employer Match & Roth IRA",
 		subtitle: "Don't leave free money on the table—and learn Traditional vs. Roth tax math.",
@@ -66,6 +66,16 @@ export const STAGE_5_LESSONS: Lesson[] = [
 				question: "Are there income limits on contributing to a Roth IRA?",
 				answer:
 					"Yes—above ~$150k+ modified adjusted gross income (single in 2026), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.",
+			},
+		],
+		stories: [
+			{
+				era: "1999–2021 Tax-Free Compounding",
+				title: "How Early Low-Tax Roth Investing Built a $5 Billion Account",
+				summary:
+					"ProPublica reporting revealed that PayPal co-founder Peter Thiel placed under $2,000 of early pre-IPO shares into a [[Roth IRA|roth-ira]] in 1999 and compounded that tax-free account to roughly $5 billion without owing capital gains taxes. While everyday savers invest in diversified index funds rather than founder shares, the core lesson holds: putting high-growth investments inside Roth tax-free space early multiplies compounding power.",
+				takeaway:
+					"Lock in tax-free Roth growth during lower-bracket years—every dollar of compounding inside a Roth belongs 100% to you in retirement.",
 			},
 		],
 		scenario: {
@@ -148,6 +158,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						},
 						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Opposite bucket: ${fmtCompact(oppositeAfterTax)}` },
 					],
+					comparisonColumns: ["Your Plan", "Comparison / Benchmark"],
 					comparison: [
 						{ label: "Annual Invested (You + Match)", primaryValue: fmtUSD(plan.employeeAnnual + plan.matchAnnual), secondaryValue: fmtUSD(plan.fullMatchAnnual * 2) },
 						{ label: `Your Bucket vs ${oppositeLabel}`, primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(oppositeAfterTax) },
@@ -181,6 +192,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 							title: "30-Year After-Tax Trajectory (Roth vs. Traditional + Reinvested Tax Break)",
 							xLabel: "Year",
 							yFormat: "$",
+							highlightSpread: true,
 							series: [
 								{
 									name: "Roth (After Tax)",
@@ -222,7 +234,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "investing-stocks-index-funds",
-		number: 18,
+		number: 20,
 		stageId: "stage-5",
 		title: "Investing Basics: Stocks & Index Funds",
 		subtitle: "Why low-cost index funds beat stock-picking and 1% fee funds over 30 years.",
@@ -279,26 +291,52 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					"Every ETF or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page—aim for 0.03%–0.10% for broad equity index funds and avoid 0.75%–1.25%+ actively managed retail funds.",
 			},
 		],
+		stories: [
+			{
+				era: "2000 Dot-Com Bubble",
+				title: "Cisco's 25-Year Wait: Peaking at $80.06 in March 2000, Recovering in Dec 2025",
+				summary:
+					"During the 1999–2000 Dot-Com mania, Cisco briefly became the world's most valuable company at $80.06 per share before crashing 80%+ in the bust. Even though Cisco remained a real, profitable internet giant, investors who concentrated at the top waited 25 years—until December 2025 during the AI networking wave—just to break even on share price.",
+				takeaway:
+					"Even owning a real winner of a tech revolution doesn't protect you from overpaying or single-stock concentration risk.",
+			},
+			{
+				era: "2023–2026 AI Boom & Bust Risk",
+				title: "The $600 Billion DeepSeek Shock & Mega-Cap Index Concentration",
+				summary:
+					"As AI spending soared in 2023–2025, mega-cap chip and cloud stocks carried most of the S&P 500's returns. In January 2025, Chinese startup DeepSeek released an ultra-low-cost reasoning model that sparked a 17% single-day plunge in Nvidia—erasing nearly $600 billion in market value overnight and proving how brutally [[Volatility|volatility]] punishes concentrated bets.",
+				takeaway:
+					"Let broad total-market [[Index Funds|index-fund]] capture technological revolutions automatically instead of betting your nest egg on one AI or tech ticker.",
+			},
+			{
+				era: "2008–2017 · $1 Million Bet",
+				title: "Warren Buffett vs. Hedge Funds: 125.8% vs. ~36% Over 10 Years",
+				summary:
+					"In 2008, Warren Buffett wagered $1 million that a plain S&P 500 [[Index Fund|index-fund]] would beat a basket of five elite hedge 'funds of funds' over a full decade—through the 2008 crash and recovery. By December 2017, the low-fee S&P 500 gained 125.8% while the high-fee active basket averaged ~36%.",
+				takeaway:
+					"Cutting your [[Expense Ratio|expense-ratio]] from 1%+ to 0.04% keeps decades of compounding in your account instead of Wall Street's.",
+			},
+		],
 		scenario: {
-			prompt: "You invest $10,000 + $450/month for 30 years. Compare fund fees and single-stock concentration risk:",
+			prompt: "You invest $10,000 + $450/month for 30 years. Compare Buffett's low-fee index approach, 1.1% active fee drag, and Dot-Com/AI single-stock concentration risk:",
 			primerChoiceId: "high-fee-fund",
 			choices: [
 				{
 					id: "low-cost-index",
-					label: "Broad Index Fund (0.04% Expense Ratio)",
+					label: "Broad Index Fund (0.04% · Buffett Bet Winner)",
 					summary: "Diversified across 500+ companies, virtually zero fee drag.",
 					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 0.04, years: 30 },
 				},
 				{
 					id: "high-fee-fund",
-					label: "High-Fee Active Mutual Fund (1.10% Fee)",
+					label: "High-Fee Active / Hedge Fund (1.10% Fee)",
 					summary: "Looks similar initially, quietly loses massive wealth to fees.",
 					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 1.1, years: 30 },
 				},
 				{
 					id: "single-stock",
-					label: "Concentrated Single-Stock Bet",
-					summary: "Higher upside potential, sharp -60% company-specific crash risk.",
+					label: "Dot-Com / AI Hype Single-Stock Bet",
+					summary: "Massive upside hype paired with -58% to -80% single-company crash risk.",
 					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 0.04, years: 30 },
 				},
 			],
@@ -335,6 +373,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						{ label: "Total Fee Drag", value: fmtUSD(userFund.feeDrag), hint: `${fmtPct(feePct, 2)} annual fee` },
 						{ label: "0.04% Index Benchmark", value: fmtUSD(lowCost.finalBalance), hint: "Diversified across market" },
 					],
+					comparisonColumns: ["0.04% Index / Crash", "Selected / Protected"],
 					comparison: [
 						{ label: "0.04% Index Ending Value", primaryValue: fmtUSD(lowCost.finalBalance), secondaryValue: fmtUSD(userFund.finalBalance) },
 						{ label: "Wealth Lost to Fees", primaryValue: fmtUSD(lowCost.feeDrag), secondaryValue: fmtUSD(userFund.feeDrag) },
@@ -345,6 +384,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						title: "0.04% Index Fund vs. Your Selected Fee Curve",
 						xLabel: "Years",
 						yFormat: "$",
+						highlightSpread: true,
 						annotations:
 							userFund.feeDrag > 500
 								? [
@@ -380,7 +420,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "retirement-starting-early",
-		number: 19,
+		number: 21,
 		stageId: "stage-5",
 		title: "Retirement: Why Starting Early Wins",
 		subtitle: "How $300/month at age 22 crushes $1,000/month started at age 42—and the 4% rule.",
@@ -437,6 +477,16 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					"Yes—which is why projections using ~7%–7.5% *real* (inflation-adjusted) stock returns already express your ending nest egg in today's purchasing power.",
 			},
 		],
+		stories: [
+			{
+				era: "1976–Present · The Boglehead Path",
+				title: "How Everyday 401(k) Savers Became Millionaires Without Six-Figure Salaries",
+				summary:
+					"When Vanguard founder Jack Bogle launched the first retail S&P 500 [[Index Fund|index-fund]] in 1976, Wall Street mocked it as 'Bogle's folly.' Yet Fidelity data in recent years counted hundreds of thousands of everyday '401(k) millionaires'—teachers, nurses, and engineers who never picked stocks, simply automated contributions from their 20s and held through every market crash.",
+				takeaway:
+					"Starting automated contributions at 22–25 beats frantically trying to catch up with triple-sized deposits at 42.",
+			},
+		],
 		scenario: {
 			prompt: "Compare starting early vs. waiting 10 or 20 years—and see your age-65 4% rule paycheck:",
 			primerChoiceId: "start-32",
@@ -485,6 +535,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						{ label: "4% Annual Income", value: fmtUSD(annualIncome4Pct), hint: `${fmtUSD(annualIncome4Pct / 12)}/mo sustainable draw` },
 						{ label: "Your Out-of-Pocket", value: fmtUSD(user.totalContributed), hint: `Growth: ${fmtUSD(user.totalGrowth)}` },
 					],
+					comparisonColumns: ["Age 65 Nest Egg", "Contributions / Draw"],
 					comparison: [
 						{ label: "Age 22 ($300/mo, 43 yrs)", primaryValue: fmtUSD(age22.finalBalance), secondaryValue: `${fmtUSD(age22.totalContributed)} contributed` },
 						{ label: "Age 42 ($1,000/mo, 23 yrs)", primaryValue: fmtUSD(age42.finalBalance), secondaryValue: `${fmtUSD(age42.totalContributed)} contributed` },
@@ -496,6 +547,7 @@ export const STAGE_5_LESSONS: Lesson[] = [
 						title: "Wealth Trajectory to Age 65 (Age 22 @ $300/mo vs. Age 42 @ $1,000/mo)",
 						xLabel: "Age",
 						yFormat: "$",
+						highlightSpread: true,
 						series: [
 							{ name: "Start Age 22 ($300/mo)", color: "#0f766e", points: age22.series.map((p) => ({ x: 22 + p.year, y: Math.round(p.balance) })) },
 							{ name: `Your Path (Age ${startAge}, ${fmtUSD(monthly)}/mo)`, color: "#0284c7", points: user.series.map((p) => ({ x: startAge + p.year, y: Math.round(p.balance) })) },
@@ -505,31 +557,20 @@ export const STAGE_5_LESSONS: Lesson[] = [
 					alternateChart: {
 						label: "Contributions vs. Compound Growth",
 						chart: {
-							kind: "bar",
-							title: "Age 65 Nest Egg: Cash Contributed vs. Compound Growth",
-							unit: "$",
-							stacked: true,
-							items: [
+							kind: "area",
+							title: `Your Path (Age ${startAge} -> 65): Cash Put In vs. Compound Growth`,
+							xLabel: "Age",
+							yFormat: "$",
+							series: [
 								{
-									label: "Start Age 22 ($300/mo)",
-									values: [
-										{ name: "Cash Contributed", value: Math.round(age22.totalContributed), color: "#64748b" },
-										{ name: "Compound Growth", value: Math.round(age22.totalGrowth), color: "#0f766e" },
-									],
+									name: "Cash Contributed",
+									color: "#64748b",
+									points: user.series.map((p) => ({ x: startAge + p.year, y: Math.round(p.contributed) })),
 								},
 								{
-									label: `Your Path (Age ${startAge})`,
-									values: [
-										{ name: "Cash Contributed", value: Math.round(user.totalContributed), color: "#64748b" },
-										{ name: "Compound Growth", value: Math.round(user.totalGrowth), color: "#0284c7" },
-									],
-								},
-								{
-									label: "Start Age 42 ($1k/mo)",
-									values: [
-										{ name: "Cash Contributed", value: Math.round(age42.totalContributed), color: "#64748b" },
-										{ name: "Compound Growth", value: Math.round(age42.totalGrowth), color: "#d97706" },
-									],
+									name: "Compound Growth",
+									color: "#0f766e",
+									points: user.series.map((p) => ({ x: startAge + p.year, y: Math.max(0, Math.round(p.growth)) })),
 								},
 							],
 						},
