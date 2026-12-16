@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
 import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
 import { usePreferences } from "./state/preferences.ts";
-import { useProgress } from "./state/progress.ts";
+import { getContinueLesson, useProgress } from "./state/progress.ts";
 
 export function safeDecodeHash(hash: string): string | null {
 	if (hash.length <= 1) return null;
@@ -58,6 +58,7 @@ export function App() {
 		const item = LESSON_BY_SLUG.get(slug);
 		return item !== undefined && !isExtraLesson(item);
 	}).length;
+	const continueLesson = useMemo(() => getContinueLesson(progress), [progress]);
 
 	useEffect(() => {
 		const handlePop = () =>
@@ -100,6 +101,7 @@ export function App() {
 		<div className="app-shell">
 			<SiteHeader
 				activeNav={activeNav}
+				continueLesson={continueLesson}
 				completedCount={completedCoreCount}
 				totalLessons={CORE_LESSONS.length}
 				theme={theme}
@@ -132,12 +134,10 @@ export function App() {
 
 			<footer className="site-footer">
 				<div className="footer-inner">
-					<div className="footer-meta">
-						<span>Minty · Interactive Personal Finance</span>
-						<span>
-							2026 US tax & rate benchmarks for educational simulation only — not individualized tax, legal, or investment advice.
-						</span>
-					</div>
+					<span>Minty · Interactive Personal Finance</span>
+					<span>
+						2026 US tax & rate benchmarks for educational simulation only — not individualized tax, legal, or investment advice.
+					</span>
 					<p className="footer-verse">
 						“Wealth gained hastily will dwindle, but whoever gathers little by little will increase it.” — Proverbs 13:11 (ESV)
 					</p>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { LESSON_BY_SLUG } from "../data/curriculum.ts";
+import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "../data/curriculum.ts";
+import type { Lesson } from "../data/types.ts";
 
 const STORAGE_KEY = "minty_progress_v1";
 
@@ -38,6 +39,17 @@ function loadProgress(): ProgressState {
 	} catch {
 		return EMPTY_PROGRESS;
 	}
+}
+
+export function getContinueLesson(
+	progress: ProgressState,
+	completedSet = new Set(progress.completedSlugs),
+): Lesson | undefined {
+	if (progress.lastSlug) {
+		const last = LESSON_BY_SLUG.get(progress.lastSlug);
+		if (last && !isExtraLesson(last) && !completedSet.has(last.slug)) return last;
+	}
+	return CORE_LESSONS.find((l) => !completedSet.has(l.slug)) ?? CORE_LESSONS[0];
 }
 
 export function useProgress() {

@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { parseRoute, safeDecodeHash } from "../App.tsx";
 import { parseRichText } from "../components/RichText.tsx";
+import { CORE_LESSONS } from "../data/curriculum.ts";
 import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
 import { parsePreferencesJson } from "./preferences.ts";
-import { parseProgressJson } from "./progress.ts";
+import { getContinueLesson, parseProgressJson } from "./progress.ts";
 
 describe("progress persistence parser", () => {
 	test("handles null, malformed JSON, and non-object payloads safely", () => {
@@ -42,6 +43,24 @@ describe("progress persistence parser", () => {
 			completedSlugs: ["property-tax"],
 			lastSlug: "property-tax",
 		});
+	});
+
+	test("getContinueLesson resumes uncompleted core lastSlug and skips extra or completed lessons", () => {
+		const first = CORE_LESSONS[0]!;
+		const second = CORE_LESSONS[1]!;
+		expect(getContinueLesson({ completedSlugs: [], lastSlug: null })?.slug).toBe(first.slug);
+		expect(
+			getContinueLesson({ completedSlugs: [], lastSlug: "property-tax" })?.slug,
+		).toBe("property-tax");
+		expect(
+			getContinueLesson({ completedSlugs: [first.slug], lastSlug: "health-insurance-hsa" })?.slug,
+		).toBe(second.slug);
+		expect(
+			getContinueLesson({
+				completedSlugs: CORE_LESSONS.map((l) => l.slug),
+				lastSlug: second.slug,
+			})?.slug,
+		).toBe(first.slug);
 	});
 });
 

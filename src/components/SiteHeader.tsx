@@ -2,11 +2,13 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
 import { formatLessonTag, LESSONS, STAGE_BY_ID } from "../data/curriculum.ts";
 import { GLOSSARY_TERMS } from "../data/glossary.ts";
+import type { Lesson } from "../data/types.ts";
 import type { FontSize, ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 interface SiteHeaderProps {
 	activeNav: "home" | "roadmap" | "glossary" | "lesson";
+	continueLesson: Lesson | undefined;
 	completedCount: number;
 	totalLessons: number;
 	theme: ThemeMode;
@@ -29,6 +31,7 @@ const THEME_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
 
 export function SiteHeader({
 	activeNav,
+	continueLesson,
 	completedCount,
 	totalLessons,
 	theme,
@@ -148,6 +151,16 @@ export function SiteHeader({
 						>
 							Glossary
 						</AppLink>
+						{continueLesson ? (
+							<AppLink
+								to={`/lesson/${continueLesson.slug}`}
+								className="btn-primary nav-continue"
+								title={`Continue: ${formatLessonTag(continueLesson)} ${continueLesson.title}`}
+								onNavigate={onNavigate}
+							>
+								Continue
+							</AppLink>
+						) : null}
 					</nav>
 				</div>
 

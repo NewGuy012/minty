@@ -49,6 +49,7 @@ function LessonArticle({
 		currentIndex >= 0 && currentIndex < trackLessons.length - 1
 			? trackLessons[currentIndex + 1]
 			: undefined;
+	const finishLabel = isExtra ? "Finish Extracurriculars" : "Finish Roadmap";
 	const primerChoice =
 		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
 		lesson.scenario.choices[0];
@@ -296,31 +297,16 @@ function LessonArticle({
 					{isCompleted ? "✓ Marked Complete" : "Mark Decision Complete"}
 				</button>
 
-				{nextLesson ? (
-					<AppLink
-						to={`/lesson/${nextLesson.slug}`}
-						className="btn-primary lesson-footer-link lesson-footer-next"
-						title={`Next: ${formatLessonTag(nextLesson)} ${nextLesson.title}`}
-						onNavigate={onNavigate}
-					>
-						<span className="lesson-footer-label">
-							Next: {formatLessonTag(nextLesson)} {nextLesson.title}
-						</span>
-						<span aria-hidden="true">→</span>
-					</AppLink>
-				) : (
-					<AppLink
-						to={isExtra ? "/#extracurricular" : "/"}
-						className="btn-primary lesson-footer-link lesson-footer-next"
-						title={isExtra ? "Finish Extracurriculars" : "Finish Roadmap"}
-						onNavigate={onNavigate}
-					>
-						<span className="lesson-footer-label">
-							{isExtra ? "Finish Extracurriculars" : "Finish Roadmap"}
-						</span>
-						<span aria-hidden="true">→</span>
-					</AppLink>
-				)}
+				<AppLink
+					to={nextLesson ? `/lesson/${nextLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
+					className="btn-primary lesson-footer-link lesson-footer-next"
+					title={nextLesson ? `Next: ${formatLessonTag(nextLesson)} ${nextLesson.title}` : finishLabel}
+					onClick={() => onMarkComplete(lesson.slug)}
+					onNavigate={onNavigate}
+				>
+					<span className="lesson-footer-label">{nextLesson ? "Next" : finishLabel}</span>
+					<span aria-hidden="true">→</span>
+				</AppLink>
 			</footer>
 		</article>
 	);
@@ -423,6 +409,47 @@ export function LessonView({
 				className={`lesson-sidebar${desktopExpanded ? " is-expanded" : ""}${drawerOpen ? " is-open" : ""}`}
 				aria-label="Curriculum navigation"
 			>
+				<div className="sidebar-header">
+					<button
+						type="button"
+						className="sidebar-toggle-btn"
+						aria-controls="lesson-sidebar"
+						aria-expanded={desktopExpanded}
+						aria-label={desktopExpanded ? "Collapse curriculum sidebar" : "Expand curriculum sidebar"}
+						onClick={handleToggleDesktop}
+						onMouseEnter={(e) => showTooltip(e.currentTarget, "Expand sidebar")}
+						onMouseLeave={() => setTooltip(null)}
+						onFocus={(e) => {
+							if (e.currentTarget.matches(":focus-visible")) {
+								showTooltip(e.currentTarget, "Expand sidebar");
+							}
+						}}
+						onBlur={() => setTooltip(null)}
+					>
+						<span className="sidebar-toggle-icon" aria-hidden="true">
+							<svg
+								viewBox="0 0 24 24"
+								width={20}
+								height={20}
+								fill="none"
+								stroke="currentColor"
+								strokeWidth={1.75}
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<rect x={3} y={4.5} width={18} height={15} rx={3} />
+								<line
+									x1={desktopExpanded ? 9 : 15}
+									y1={8}
+									x2={desktopExpanded ? 9 : 15}
+									y2={16}
+								/>
+							</svg>
+						</span>
+						{showFullSidebar ? <span className="sidebar-toggle-label">Collapse</span> : null}
+					</button>
+				</div>
+
 				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
 					{STAGES.map((stage, idx) => {
 						const items = LESSONS_BY_STAGE.get(stage.id) ?? [];
@@ -506,47 +533,6 @@ export function LessonView({
 							</div>
 						);
 					})}
-				</div>
-
-				<div className="sidebar-footer">
-					<button
-						type="button"
-						className="sidebar-toggle-btn"
-						aria-controls="lesson-sidebar"
-						aria-expanded={desktopExpanded}
-						aria-label={desktopExpanded ? "Collapse curriculum sidebar" : "Expand curriculum sidebar"}
-						onClick={handleToggleDesktop}
-						onMouseEnter={(e) => showTooltip(e.currentTarget, "Expand sidebar")}
-						onMouseLeave={() => setTooltip(null)}
-						onFocus={(e) => {
-							if (e.currentTarget.matches(":focus-visible")) {
-								showTooltip(e.currentTarget, "Expand sidebar");
-							}
-						}}
-						onBlur={() => setTooltip(null)}
-					>
-						<span className="sidebar-toggle-icon" aria-hidden="true">
-							<svg
-								viewBox="0 0 24 24"
-								width={20}
-								height={20}
-								fill="none"
-								stroke="currentColor"
-								strokeWidth={1.75}
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							>
-								<rect x={3} y={4.5} width={18} height={15} rx={3} />
-								<line
-									x1={desktopExpanded ? 9 : 15}
-									y1={8}
-									x2={desktopExpanded ? 9 : 15}
-									y2={16}
-								/>
-							</svg>
-						</span>
-						{showFullSidebar ? <span className="sidebar-toggle-label">Collapse</span> : null}
-					</button>
 				</div>
 			</aside>
 

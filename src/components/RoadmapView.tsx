@@ -5,12 +5,10 @@ import {
 	CORE_STAGES,
 	EXTRA_LESSONS,
 	EXTRA_STAGE,
-	isExtraLesson,
-	LESSON_BY_SLUG,
 	LESSONS_BY_STAGE,
 } from "../data/curriculum.ts";
 import type { StageId } from "../data/types.ts";
-import type { ProgressState } from "../state/progress.ts";
+import { getContinueLesson, type ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
@@ -54,13 +52,10 @@ export function RoadmapView({
 	const totalAnyCompleted = completedSet.size;
 	const pct = Math.round((completedCount / CORE_LESSONS.length) * 100);
 
-	const nextLesson = useMemo(() => {
-		if (progress.lastSlug) {
-			const last = LESSON_BY_SLUG.get(progress.lastSlug);
-			if (last && !isExtraLesson(last) && !completedSet.has(last.slug)) return last;
-		}
-		return CORE_LESSONS.find((l) => !completedSet.has(l.slug)) ?? CORE_LESSONS[0];
-	}, [progress.lastSlug, completedSet]);
+	const nextLesson = useMemo(
+		() => getContinueLesson(progress, completedSet),
+		[progress, completedSet],
+	);
 
 	const stageSummaries = useMemo(
 		() =>
