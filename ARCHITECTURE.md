@@ -24,7 +24,7 @@ flowchart TB
     subgraph Shell["Application Shell"]
         HTML["index.html + src/main.tsx"]
         App["App.tsx (History API Router & Layout)"]
-        Header["SiteHeader (Nav, Global Search, Theme/Font Settings)"]
+        Header["SiteHeader (Nav, Global Search, Theme/Font/Tax Year/State Settings)"]
         CSS["styles.css (CSS Variables + light-dark() Tokens)"]
     end
 
@@ -141,7 +141,7 @@ sequenceDiagram
     User->>SP: Select choice tab or adjust slider / select input
     SP->>SP: normalizeScenarioInputs() clamps bounds & validates options
     SP->>Spec: evaluate(choiceId, inputs)
-    Spec->>Math: Run calculators with 2026 benchmarks
+    Spec->>Math: Run calculators with 2026/2027 benchmarks
     Math-->>Spec: Totals, schedules, brackets, series
     Spec-->>SP: ScenarioResult (verdict, metrics, table, chart specs)
     SP->>Chart: Render primary or alternate ScenarioChartSpec
@@ -152,7 +152,7 @@ sequenceDiagram
 
 ## Domain Model & Content Cross-Linking
 
-All curriculum content lives under `src/data/` and is assembled once at module initialization into lookup maps (`STAGE_BY_ID`, `LESSON_BY_SLUG`, `LESSONS_BY_STAGE`, `GLOSSARY_BY_ID`, `GLOSSARY_BY_LESSON`, `NEXT_DOLLAR_STEP_IDS`).
+All curriculum content lives under `src/data/` and is cached in memory via indexed lookup maps (`STAGE_BY_ID`, `LESSON_BY_SLUG`, `LESSONS_BY_STAGE`, `getCurriculum(year, defaultState)`, `getGlossaryIndex(year)`, `NEXT_DOLLAR_STEP_IDS`).
 
 ```mermaid
 erDiagram
@@ -306,9 +306,10 @@ minty/
     │   ├── math.ts             # 20 pure financial engines + currency/percent formatters
     │   └── math.test.ts        # Quantitative & edge-case unit tests
     └── state/
+        ├── storage.ts          # Shared JSON record parser and safe localStorage helpers
         ├── progress.ts         # Lesson completion & continue-target hook
         ├── nextDollar.ts       # Priority ladder checklist & surplus hook
-        ├── preferences.ts      # Theme & font size hook synced to <html> dataset
+        ├── preferences.ts      # Theme, font size, tax year & default state hook
         └── progress.test.ts    # Storage parsers, RichText, routing & input boundary tests
 ```
 

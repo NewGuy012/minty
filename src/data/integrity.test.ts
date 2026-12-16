@@ -212,7 +212,17 @@ describe("curriculum & scenario integrity", () => {
 		}
 	});
 
-	test("audit regressions for Lesson #2 unpaid-at-60-mo and Lesson #5 pay-full $0 promo stay accurate", () => {
+	test("audit regressions for scenario copy, signed bars, deferred cliff, and DCFSA accuracy", () => {
+		const lesson1 = LESSON_BY_SLUG.get("first-job-paycheck")!;
+		const lowerOffer = lesson1.scenario.evaluate("offer-a", {
+			gross: 35_000,
+			state: "ca",
+			k401Pct: 0,
+			matchPct: 0,
+		});
+		expect(lowerOffer.verdictBody).toContain("behind");
+		expect(lowerOffer.verdictBody).not.toContain("-$");
+
 		const lesson2 = LESSON_BY_SLUG.get("debit-checking-emergency-fund")!;
 		const unpaid5Yr = lesson2.scenario.evaluate("checking-plus-card", {
 			cashSaved: 500,
@@ -221,16 +231,40 @@ describe("curriculum & scenario integrity", () => {
 			cardApr: 30,
 		});
 		expect(unpaid5Yr.metrics[0]?.hint).toContain("> 60 mo");
+		if (unpaid5Yr.chart.kind === "bar") {
+			expect(unpaid5Yr.chart.items[1]?.values[0]?.value).toBeLessThan(0);
+		}
 
-		const lesson5 = LESSON_BY_SLUG.get("credit-cards-bnpl")!;
-		const payFullChoice = lesson5.scenario.choices.find((c) => c.id === "pay-full")!;
-		const promoCleared = lesson5.scenario.evaluate("pay-full", payFullChoice.defaults);
+		const lesson6 = LESSON_BY_SLUG.get("credit-cards-bnpl")!;
+		const payFullChoice = lesson6.scenario.choices.find((c) => c.id === "pay-full")!;
+		const promoCleared = lesson6.scenario.evaluate("pay-full", payFullChoice.defaults);
 		expect(promoCleared.metrics[1]?.value).toBe("$0");
-		const promoCliff = lesson5.scenario.evaluate("pay-full", {
+		const promoCliff = lesson6.scenario.evaluate("pay-full", {
 			...payFullChoice.defaults,
 			monthlyPay: 200,
 		});
 		expect(promoCliff.verdictTitle).toContain("back-interest");
+
+		const lesson9 = LESSON_BY_SLUG.get("debt-payoff-avalanche-snowball")!;
+		const investWins = lesson9.scenario.evaluate("invest-extra", {
+			cardBalance: 0,
+			autoBalance: 5_500,
+			studentBalance: 16_000,
+			extraMonthly: 400,
+			investReturnPct: 11,
+		});
+		expect(investWins.verdictTitle).toContain("ahead of Avalanche");
+		expect(investWins.verdictTitle).not.toContain("-$");
+
+		const lesson7_5 = LESSON_BY_SLUG.get("having-kids-childcare-529")!;
+		const lowCare = lesson7_5.scenario.evaluate("dual-dcfsa", {
+			partnerAIncome: 115_000,
+			partnerBIncome: 75_000,
+			annualChildcare: 6_000,
+			monthly529: 250,
+			state: "ca",
+		});
+		expect(lowCare.verdictBody).toContain("Running $6,000 through a 2026 DCFSA");
 	});
 
 	test("all Next-Dollar priority steps have unique IDs and valid lesson links for 2026 & 2027", () => {

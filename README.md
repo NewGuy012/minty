@@ -3,7 +3,7 @@
 
   # Minty
 
-  **Interactive personal finance learning app exploring 22 core money decisions—plus 6 optional advanced extracurriculars, real-world financial stories, and a Next-Dollar Priority Ladder—under toggleable 2026 & 2027 US rules.**
+  **Interactive personal finance learning app exploring 22 core money decisions—plus 6 optional advanced extracurriculars, a zero-storage Guided Financial Checkup, real-world financial stories, and a Next-Dollar Priority Ladder—under toggleable 2026 & 2027 US rules.**
 
   Live App: **[https://minty.juyoung-m-yoo.workers.dev/](https://minty.juyoung-m-yoo.workers.dev/)**
 
@@ -17,7 +17,7 @@
 
 ---
 
-## What You Explore Across 6 Core Life Stages (+ Optional Stage 7 & Next Dollar)
+## What You Explore Across 6 Core Life Stages (+ Optional Stage 7, Checkup & Next Dollar)
 
 1. **First Job & Everyday Money** — Job offer take-home vs. match, checking vs. HYSA emergency funds, moving out solo vs. roommates, and 50/30/20 budgeting + beating lifestyle creep.
 2. **Interest, Credit & College** — Simple vs. compound math, credit cards/BNPL & 0% deferred-interest traps, 5 FICO factors, college ROI + student loans, and multi-debt Avalanche vs. Snowball payoff.
@@ -26,6 +26,7 @@
 5. **Investing & Retirement** — 401(k) employer matches & Roth vs. Traditional, index fund fee drag (Buffett bet, Dot-Com/Cisco & AI volatility), and why starting at 22 beats playing catch-up at 42.
 6. **High-Risk & Speculation** — Position sizing speculative crypto bets (0% vs. 5% vs. 50%) across bull, flat, and 2022 crash regimes.
 7. **Advanced & Extracurricular (Optional · Tracked Separately)** — Self & Family ($8,750 / $9,000) HDHP + HSA triple tax advantage, 2026/2027 capital gains & tax-loss harvesting, RSUs & 22% withholding gaps, MFJ marriage taxes & splitting bills, having kids ($7,500 DCFSA, $2,200/$2,300 CTC & 529 compounding), and FIRE savings rate / Coast FIRE math.
+- **Guided Financial Checkup (`/checkup`)** — Zero-storage, 9-step preset-range diagnostic generating an in-memory 5-pillar Bento dashboard, cash-flow and 10-year compounding charts, and ranked spending/planning moves.
 - **Next Dollar Priority Ladder (`/next-dollar`)** — Interactive 8-step Money Order of Operations checklist with Single vs. Newlywed Couple tips and live monthly surplus allocation under toggleable 2026/2027 IRS caps.
 
 ## Quick Start (Bun)

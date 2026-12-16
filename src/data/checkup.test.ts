@@ -141,6 +141,23 @@ describe("guided financial checkup", () => {
 		for (const step of CHECKUP_STEPS) {
 			expect(formatAnswerSummary(step.id, profiles[2]!).length).toBeGreaterThan(0);
 		}
+
+		const deficitSpendingOnly = evaluateCheckup(
+			{
+				household: "single",
+				income: "4000-6000",
+				needs: "heavy",
+				wants: "high",
+				leaks: ["housing", "auto"],
+				emergency: "strong",
+				debt: "none",
+				match: "full",
+				goal: "breathing-room",
+			},
+			2026,
+		);
+		expect(deficitSpendingOnly.suggestions[0]?.id).toBe("fix-deficit");
+		expect(deficitSpendingOnly.suggestions.filter((s) => s.category === "planning")).toHaveLength(0);
 	});
 
 	test("maintains strict zero-storage guarantee (no localStorage, sessionStorage, or cookies)", () => {

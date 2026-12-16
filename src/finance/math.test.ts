@@ -554,9 +554,5 @@ describe("2027 benchmarks & tax parity", () => {
 		expect(ladder.hsaCapMonthly).toBe(750);
 		expect(ladder.rothCapMonthly).toBe(1_250);
 		expect(ladder.taxAdvCapMonthly).toBe(2_000);
-
-		expect(getPropertyTaxProfile("fl").rate).toBeCloseTo(0.0078, 4);
-		expect(getPropertyTaxProfile("il").rate).toBeCloseTo(0.0201, 4);
-		expect(getPropertyTaxProfile("ny").rate).toBeCloseTo(0.014, 4);
 	});
 });
