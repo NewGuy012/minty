@@ -14,11 +14,11 @@ interface RoadmapViewProps {
 
 const STAGE_SHORT_LABELS: Record<StageId, string> = {
 	"stage-1": "First Job",
-	"stage-2": "Credit",
-	"stage-3": "Taxes",
-	"stage-4": "Big Buys",
+	"stage-2": "Credit & College",
+	"stage-3": "Taxes & Support",
+	"stage-4": "Big Purchases",
 	"stage-5": "Investing",
-	"stage-6": "Risk",
+	"stage-6": "Speculation",
 };
 
 const STAGE_ICONS: Record<StageId, ReactNode> = {
@@ -128,7 +128,7 @@ export function RoadmapView({
 							className="btn-primary"
 							onNavigate={onNavigate}
 						>
-							{completedCount > 0 ? `Continue #${nextLesson.number}: ${nextLesson.title}` : `Start #1: ${nextLesson.title}`}
+							Continue #{nextLesson.number}: {nextLesson.title}
 						</AppLink>
 					) : null}
 					<AppLink to="/glossary" className="btn-secondary" onNavigate={onNavigate}>
