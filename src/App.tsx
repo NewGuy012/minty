@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CheckupView } from "./components/CheckupView.tsx";
 import { GlossaryView } from "./components/GlossaryView.tsx";
 import { LessonView } from "./components/LessonView.tsx";
 import { NextDollarView } from "./components/NextDollarView.tsx";
@@ -24,6 +25,9 @@ export function parseRoute(pathname: string) {
 	}
 	if (pathname === "/next-dollar" || pathname === "/next-dollar/") {
 		return { view: "next-dollar" as const, slug: null };
+	}
+	if (pathname === "/checkup" || pathname === "/checkup/") {
+		return { view: "checkup" as const, slug: null };
 	}
 	const match = /^\/lesson\/([a-z0-9-]+)\/?$/.exec(pathname);
 	if (match?.[1]) {
@@ -136,6 +140,8 @@ export function App() {
 							<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
 						) : route.view === "next-dollar" ? (
 							<NextDollarView onNavigate={navigate} />
+						) : route.view === "checkup" ? (
+							<CheckupView />
 						) : (
 							<RoadmapView
 								progress={progress}

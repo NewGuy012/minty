@@ -171,15 +171,27 @@ export function RoadmapView({
 					</div>
 				</div>
 
-				<AppLink to="/next-dollar" className="next-dollar-teaser" onNavigate={onNavigate}>
-					<div>
-						<span className="glance-eyebrow">Money Order of Operations</span>
-						<strong className="next-dollar-teaser-title">
-							Not sure what to fund next? Check off your 8-step Next-Dollar Priority Ladder
-						</strong>
-					</div>
-					<span className="next-dollar-teaser-cta">Open Next Dollar →</span>
-				</AppLink>
+				<div className="hero-teasers">
+					<AppLink to="/checkup" className="next-dollar-teaser" onNavigate={onNavigate}>
+						<div>
+							<span className="glance-eyebrow">Guided Checkup · Nothing Stored</span>
+							<strong className="next-dollar-teaser-title">
+								Want spending &amp; planning tips? Get your 60-second preset dashboard
+							</strong>
+						</div>
+						<span className="next-dollar-teaser-cta">Start Checkup →</span>
+					</AppLink>
+
+					<AppLink to="/next-dollar" className="next-dollar-teaser" onNavigate={onNavigate}>
+						<div>
+							<span className="glance-eyebrow">Money Order of Operations</span>
+							<strong className="next-dollar-teaser-title">
+								Not sure what to fund next? Check off your 8-step Next-Dollar Priority Ladder
+							</strong>
+						</div>
+						<span className="next-dollar-teaser-cta">Open Next Dollar →</span>
+					</AppLink>
+				</div>
 			</section>
 
 			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
