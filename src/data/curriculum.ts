@@ -116,7 +116,6 @@ export function getCurriculum(year: BenchmarkYear = 2026, defaultState: StateId 
 const DEFAULT_CURRICULUM = getCurriculum(2026);
 export const CORE_LESSONS: Lesson[] = DEFAULT_CURRICULUM.coreLessons;
 export const EXTRA_LESSONS: Lesson[] = DEFAULT_CURRICULUM.extraLessons;
-export const LESSONS: Lesson[] = DEFAULT_CURRICULUM.lessons;
 
 export const STAGE_BY_ID = new Map<StageId, Stage>(STAGES.map((s) => [s.id, s]));
 export const LESSON_BY_SLUG = DEFAULT_CURRICULUM.lessonBySlug;

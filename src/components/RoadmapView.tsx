@@ -330,7 +330,7 @@ export function RoadmapView({
 				id="generosity"
 				aria-label={`Stage ${SPECIAL_STAGE?.number ?? 8}: ${SPECIAL_STAGE?.title ?? "Beyond Wealth"}`}
 			>
-				<AppLink to="/stage-8" className="next-dollar-teaser beyond-wealth-btn" onNavigate={onNavigate}>
+				<AppLink to="/stage-8" className="next-dollar-teaser" onNavigate={onNavigate}>
 					<div>
 						<span className="glance-eyebrow">Stage {SPECIAL_STAGE?.number ?? 8} · Special</span>
 						<strong className="next-dollar-teaser-title">

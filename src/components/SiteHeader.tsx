@@ -72,6 +72,45 @@ const TOOL_ITEMS = [
 	},
 ];
 
+function SettingsGroup<T extends string | number>({
+	label,
+	options,
+	value,
+	onSelect,
+	controlClassName,
+	buttonClassName,
+}: {
+	label: string;
+	options: ReadonlyArray<{ id: T; label: string }>;
+	value: T;
+	onSelect: (id: T) => void;
+	controlClassName?: string;
+	buttonClassName?: string;
+}) {
+	return (
+		<div className="settings-group">
+			<span className="settings-label">{label}</span>
+			<div
+				className={`segmented-control${controlClassName ? ` ${controlClassName}` : ""}`}
+				role="group"
+				aria-label={label}
+			>
+				{options.map((option) => (
+					<button
+						key={option.id}
+						type="button"
+						className={`segment-btn${buttonClassName ? ` ${buttonClassName}` : ""}${value === option.id ? " is-active" : ""}`}
+						aria-pressed={value === option.id}
+						onClick={() => onSelect(option.id)}
+					>
+						{option.label}
+					</button>
+				))}
+			</div>
+		</div>
+	);
+}
+
 export function SiteHeader({
 	activeNav,
 	activeStageId = null,
@@ -476,73 +515,32 @@ export function SiteHeader({
 
 						{settingsOpen ? (
 							<div className="settings-menu" role="dialog" aria-label="Settings">
-								<div className="settings-group">
-									<span className="settings-label">Font size</span>
-									<div className="segmented-control" role="group" aria-label="Font size">
-										{FONT_SIZE_OPTIONS.map((option) => (
-											<button
-												key={option.id}
-												type="button"
-												className={`segment-btn${fontSize === option.id ? " is-active" : ""}`}
-												aria-pressed={fontSize === option.id}
-												onClick={() => onSelectFontSize(option.id)}
-											>
-												{option.label}
-											</button>
-										))}
-									</div>
-								</div>
-
-								<div className="settings-group">
-									<span className="settings-label">Theme</span>
-									<div className="segmented-control" role="group" aria-label="Theme">
-										{THEME_OPTIONS.map((option) => (
-											<button
-												key={option.id}
-												type="button"
-												className={`segment-btn${theme === option.id ? " is-active" : ""}`}
-												aria-pressed={theme === option.id}
-												onClick={() => onSelectTheme(option.id)}
-											>
-												{option.label}
-											</button>
-										))}
-									</div>
-								</div>
-
-								<div className="settings-group">
-									<span className="settings-label">Tax benchmarks</span>
-									<div className="segmented-control" role="group" aria-label="Tax benchmarks">
-										{TAX_YEAR_OPTIONS.map((option) => (
-											<button
-												key={option.id}
-												type="button"
-												className={`segment-btn tnum${taxYear === option.id ? " is-active" : ""}`}
-												aria-pressed={taxYear === option.id}
-												onClick={() => onSelectTaxYear(option.id)}
-											>
-												{option.label}
-											</button>
-										))}
-									</div>
-								</div>
-
-								<div className="settings-group">
-									<span className="settings-label">Default state</span>
-									<div className="segmented-control segmented-grid" role="group" aria-label="Default state">
-										{STATE_OPTIONS.map((option) => (
-											<button
-												key={option.id}
-												type="button"
-												className={`segment-btn${defaultState === option.id ? " is-active" : ""}`}
-												aria-pressed={defaultState === option.id}
-												onClick={() => onSelectDefaultState(option.id)}
-											>
-												{option.label}
-											</button>
-										))}
-									</div>
-								</div>
+								<SettingsGroup
+									label="Font size"
+									options={FONT_SIZE_OPTIONS}
+									value={fontSize}
+									onSelect={onSelectFontSize}
+								/>
+								<SettingsGroup
+									label="Theme"
+									options={THEME_OPTIONS}
+									value={theme}
+									onSelect={onSelectTheme}
+								/>
+								<SettingsGroup
+									label="Tax benchmarks"
+									options={TAX_YEAR_OPTIONS}
+									value={taxYear}
+									onSelect={onSelectTaxYear}
+									buttonClassName="tnum"
+								/>
+								<SettingsGroup
+									label="Default state"
+									options={STATE_OPTIONS}
+									value={defaultState}
+									onSelect={onSelectDefaultState}
+									controlClassName="segmented-grid"
+								/>
 
 								<div className="settings-progress">
 									<span className="settings-label">Progress</span>

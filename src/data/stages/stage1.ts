@@ -3,7 +3,6 @@ import {
 	getBenchmarks,
 	getStateSelectOptions,
 	parseStateId,
-	STATE_ABBREV,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
@@ -77,7 +76,7 @@ export function getStage1Lessons(
 	const stdDed = fmtUSD(b.standardDeduction.single);
 	const stateProfile = b.stateProfiles.get(defaultState) ?? b.defaultStateProfile;
 	const stateName = stateProfile.name;
-	const stateAbbr = STATE_ABBREV[defaultState];
+	const stateAbbr = defaultState.toUpperCase();
 	const stateTaxDesc =
 		stateProfile.kind === "none"
 			? "0% state tax"

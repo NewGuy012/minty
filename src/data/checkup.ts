@@ -592,7 +592,7 @@ export function evaluateCheckup(
 			title: `Close Your Estimated ~${fmtUSD(monthlyGap)}/mo Cash-Flow Deficit First`,
 			impactBadge: `Reclaim ~${fmtUSD(monthlyGap)}/mo`,
 			why: `Based on your selected ranges, fixed needs (${needsPct}%) plus wants (${wantsPct}%) exceed take-home by roughly ${fmtUSD(monthlyGap)}/mo, which drains savings or builds card balances.`,
-			nextMove: `Trim discretionary wants by ~${fmtUSD(Math.max(100, targetWantsCut || monthlyGap))}/mo immediately and review ${targetNeedsCut > 0 ? `~${fmtUSD(targetNeedsCut)}/mo in` : ""} fixed bills before renewals.`,
+			nextMove: `Trim discretionary wants by ~${fmtUSD(Math.max(100, targetWantsCut || monthlyGap))}/mo immediately and review ~${fmtUSD(targetNeedsCut)}/mo in fixed bills before renewals.`,
 			lessonSlugs: ["budgeting-lifestyle-creep", "first-job-paycheck"],
 			priority: 100,
 			annualUpside: monthlyGap * 12,

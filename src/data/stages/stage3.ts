@@ -3,7 +3,6 @@ import {
 	getBenchmarks,
 	getStateSelectOptions,
 	parseStateId,
-	STATE_ABBREV,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
@@ -33,7 +32,7 @@ export function getStage3Lessons(
 	const eitc0 = b.eitc.single;
 	const eitc1 = b.eitc.oneChild;
 	const defaultProfile = b.stateProfiles.get(defaultState) ?? b.defaultStateProfile;
-	const defaultAbbr = STATE_ABBREV[defaultState];
+	const defaultAbbr = defaultState.toUpperCase();
 	const defaultKindLabel =
 		defaultProfile.kind === "none"
 			? "0% State Income Tax"

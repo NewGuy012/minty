@@ -6,7 +6,6 @@ import {
 	EXTRA_LESSONS,
 	EXTRA_STAGE,
 	getCurriculum,
-	LESSONS,
 	LESSONS_BY_STAGE,
 	LESSON_BY_SLUG,
 	SPECIAL_STAGE,
@@ -113,7 +112,6 @@ describe("curriculum & scenario integrity", () => {
 		expect(SPECIAL_STAGE?.special).toBe(true);
 		expect(CORE_LESSONS).toHaveLength(22);
 		expect(EXTRA_LESSONS).toHaveLength(6);
-		expect(LESSONS).toHaveLength(28);
 		expect(LESSON_BY_SLUG.size).toBe(28);
 		expect(LESSONS_BY_STAGE.size).toBe(8);
 		expect(LESSONS_BY_STAGE.get("stage-8")).toEqual([]);

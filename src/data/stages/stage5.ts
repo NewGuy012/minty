@@ -1,4 +1,4 @@
-import { type BenchmarkYear, getBenchmarks, STATE_ABBREV, type StateId } from "../../finance/benchmarks.ts";
+import { type BenchmarkYear, getBenchmarks, type StateId } from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
 	calcRothVsTrad,
@@ -17,7 +17,7 @@ export function getStage5Lessons(
 	const k401Cap = fmtUSD(b.retirement.k401Employee);
 	const iraCap = fmtUSD(b.retirement.ira);
 	const rothStartK = `$${Math.round(b.retirement.rothPhaseoutSingleStart / 1_000)}k+`;
-	const stateAbbr = STATE_ABBREV[defaultState];
+	const stateAbbr = defaultState.toUpperCase();
 
 	return [
 	{

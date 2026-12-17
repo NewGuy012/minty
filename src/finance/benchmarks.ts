@@ -370,15 +370,6 @@ export const STATE_LABELS: Record<StateId, string> = {
 	ny: "New York",
 };
 
-export const STATE_ABBREV: Record<StateId, string> = {
-	ca: "CA",
-	tx: "TX",
-	fl: "FL",
-	co: "CO",
-	il: "IL",
-	ny: "NY",
-};
-
 export function getStateSelectOptions(year: BenchmarkYear) {
 	return [
 		{ value: "ca", label: "California (progressive)" },
