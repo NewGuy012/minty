@@ -194,7 +194,7 @@ describe("curriculum & scenario integrity", () => {
 				}
 			}
 
-			expect(analogyCount).toBe(11);
+			expect(analogyCount).toBe(20);
 
 			for (const term of glossary.terms) {
 				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
