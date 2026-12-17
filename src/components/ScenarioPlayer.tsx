@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import {
 	normalizeScenarioInputs,
 	type ScenarioControl,
@@ -129,55 +129,31 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 	const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(
 		() => scenario.choices[0]?.id ?? null,
 	);
-	const [inputs, setInputs] = useState<ScenarioInputs>(() =>
-		normalizeScenarioInputs(scenario.controls, scenario.choices[0]?.defaults ?? {}),
-	);
+	const [overrides, setOverrides] = useState<ScenarioInputs>({});
 	const [chartView, setChartView] = useState<"primary" | "alternate">("primary");
-	const customControlIdsRef = useRef<Set<string>>(new Set());
-	const prevScenarioRef = useRef(scenario);
 
 	const selectedChoice = useMemo(
-		() => scenario.choices.find((c) => c.id === selectedChoiceId) ?? null,
+		() => scenario.choices.find((c) => c.id === selectedChoiceId) ?? scenario.choices[0] ?? null,
 		[scenario.choices, selectedChoiceId],
 	);
 
-	useEffect(() => {
-		if (prevScenarioRef.current === scenario) return;
-		prevScenarioRef.current = scenario;
-		const defaults = selectedChoice?.defaults ?? {};
-		setInputs((prev) => {
-			const merged: ScenarioInputs = {};
-			for (const ctrl of scenario.controls) {
-				const candidate = customControlIdsRef.current.has(ctrl.id)
-					? prev[ctrl.id]
-					: (defaults[ctrl.id] ?? prev[ctrl.id]);
-				if (candidate !== undefined) {
-					merged[ctrl.id] = candidate;
-				}
-			}
-			return normalizeScenarioInputs(scenario.controls, merged);
-		});
-	}, [scenario, selectedChoice]);
+	const inputs = useMemo(
+		() => normalizeScenarioInputs(scenario.controls, { ...selectedChoice?.defaults, ...overrides }),
+		[scenario.controls, selectedChoice, overrides],
+	);
 
 	const result = useMemo(() => {
-		if (!selectedChoiceId) return null;
-		return scenario.evaluate(selectedChoiceId, inputs);
-	}, [scenario, selectedChoiceId, inputs]);
+		if (!selectedChoice) return null;
+		return scenario.evaluate(selectedChoice.id, inputs);
+	}, [scenario, selectedChoice, inputs]);
 
-	const handleSelectChoice = (choiceId: string, defaults: ScenarioInputs) => {
-		customControlIdsRef.current.clear();
+	const handleSelectChoice = (choiceId: string) => {
 		setSelectedChoiceId(choiceId);
-		setInputs(normalizeScenarioInputs(scenario.controls, defaults));
+		setOverrides({});
 	};
 
-	const handleRangeValue = (id: string, nextVal: number) => {
-		customControlIdsRef.current.add(id);
-		setInputs((prev) => ({ ...prev, [id]: nextVal }));
-	};
-
-	const handleSelectChange = (id: string, value: string) => {
-		customControlIdsRef.current.add(id);
-		setInputs((prev) => ({ ...prev, [id]: value }));
+	const setOverride = (id: string, value: number | string) => {
+		setOverrides((prev) => ({ ...prev, [id]: value }));
 	};
 
 	const showingAlt = chartView === "alternate" && Boolean(result?.alternateChart);
@@ -203,7 +179,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 							type="button"
 							className={`choice-tab${active ? " is-selected" : ""}`}
 							aria-pressed={active}
-							onClick={() => handleSelectChoice(choice.id, choice.defaults)}
+							onClick={() => handleSelectChoice(choice.id)}
 						>
 							<span className="choice-label">{choice.label}</span>
 							<span className="choice-summary">{choice.summary}</span>
@@ -240,10 +216,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 									<button
 										type="button"
 										className="btn-ghost"
-										onClick={() => {
-											customControlIdsRef.current.clear();
-											setInputs(normalizeScenarioInputs(scenario.controls, selectedChoice.defaults));
-										}}
+										onClick={() => setOverrides({})}
 									>
 										Reset
 									</button>
@@ -262,7 +235,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 												inputId={inputId}
 												ctrl={ctrl}
 												value={num}
-												onChange={(nextVal) => handleRangeValue(ctrl.id, nextVal)}
+												onChange={(nextVal) => setOverride(ctrl.id, nextVal)}
 											/>
 										);
 									}
@@ -280,7 +253,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 												id={inputId}
 												className="control-select"
 												value={val}
-												onChange={(e) => handleSelectChange(ctrl.id, e.target.value)}
+												onChange={(e) => setOverride(ctrl.id, e.target.value)}
 											>
 												{ctrl.options.map((opt) => (
 													<option key={opt.value} value={opt.value}>

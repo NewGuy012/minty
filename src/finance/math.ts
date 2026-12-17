@@ -1131,8 +1131,6 @@ export function calcMarriageTaxes({
 		combinedSingleFedTax,
 		mfjFedTax,
 		marriageDelta,
-		netMonthlyA,
-		netMonthlyB,
 		leftover50A,
 		leftover50B,
 		leftoverPropA,
@@ -1332,8 +1330,6 @@ function runDebtSimulation({
 		cardBalance: number;
 		autoBalance: number;
 		studentBalance: number;
-		totalDebt: number;
-		investedPortfolio: number;
 		netWorth: number;
 	}[] = [
 		{
@@ -1341,8 +1337,6 @@ function runDebtSimulation({
 			cardBalance: accounts.find((d) => d.id === "card")?.balance ?? 0,
 			autoBalance: accounts.find((d) => d.id === "auto")?.balance ?? 0,
 			studentBalance: accounts.find((d) => d.id === "student")?.balance ?? 0,
-			totalDebt: accounts.reduce((s, d) => s + d.balance, 0),
-			investedPortfolio: 0,
 			netWorth: -accounts.reduce((s, d) => s + d.balance, 0),
 		},
 	];
@@ -1397,8 +1391,6 @@ function runDebtSimulation({
 				cardBalance: accounts.find((d) => d.id === "card")?.balance ?? 0,
 				autoBalance: accounts.find((d) => d.id === "auto")?.balance ?? 0,
 				studentBalance: accounts.find((d) => d.id === "student")?.balance ?? 0,
-				totalDebt: remainingTotal,
-				investedPortfolio,
 				netWorth: investedPortfolio - remainingTotal,
 			});
 		}

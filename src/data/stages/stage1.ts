@@ -9,7 +9,6 @@ import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } fro
 import { getNumInput, getStrInput, type Lesson } from "../types.ts";
 
 interface CashPlanSim {
-	finalCash: number;
 	remainingDebt: number;
 	netWorth: number;
 	savingsInterest: number;
@@ -58,7 +57,6 @@ function simulateEmergencyCashPlan({
 	}
 
 	return {
-		finalCash: cash,
 		remainingDebt: debt,
 		netWorth: cash - debt,
 		savingsInterest,

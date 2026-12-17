@@ -510,22 +510,20 @@ export function evaluateCheckup(
 
 	const emergencyMeta: Record<
 		EmergencyAnswer,
-		{ score: number; monthsLabel: string; monthsNum: number; tone: "good" | "caution" | "warn"; status: string }
+		{ score: number; monthsLabel: string; tone: "good" | "caution" | "warn"; status: string }
 	> = {
-		none: { score: 2, monthsLabel: "< 0.5 mo", monthsNum: 0.2, tone: "warn", status: "Exposed" },
+		none: { score: 2, monthsLabel: "< 0.5 mo", tone: "warn", status: "Exposed" },
 		starter: {
 			score: 8,
 			monthsLabel: `~${clamp(1_500 / Math.max(500, needsMonthly), 0.3, 1.2).toFixed(1)} mo`,
-			monthsNum: clamp(1_500 / Math.max(500, needsMonthly), 0.3, 1.2),
 			tone: "caution",
 			status: "Starter",
 		},
-		"mid-checking": { score: 11, monthsLabel: "~1.5 mo", monthsNum: 1.5, tone: "caution", status: "Low Yield" },
-		"mid-hysa": { score: 14, monthsLabel: "~1.5 mo", monthsNum: 1.5, tone: "caution", status: "Building" },
+		"mid-checking": { score: 11, monthsLabel: "~1.5 mo", tone: "caution", status: "Low Yield" },
+		"mid-hysa": { score: 14, monthsLabel: "~1.5 mo", tone: "caution", status: "Building" },
 		strong: {
 			score: 20,
 			monthsLabel: `${targetMonths}+ mo`,
-			monthsNum: targetMonths,
 			tone: "good",
 			status: "On Target",
 		},

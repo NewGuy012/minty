@@ -74,8 +74,6 @@ export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
 export const SPECIAL_STAGE: Stage | undefined = STAGES.find((s) => s.special);
 
 interface YearCurriculum {
-	year: BenchmarkYear;
-	defaultState: StateId;
 	coreLessons: Lesson[];
 	extraLessons: Lesson[];
 	lessons: Lesson[];
@@ -98,7 +96,7 @@ function buildYearCurriculum(year: BenchmarkYear, defaultState: StateId): YearCu
 	const lessonsByStage = new Map<StageId, Lesson[]>(
 		STAGES.map((s) => [s.id, lessons.filter((l) => l.stageId === s.id)]),
 	);
-	return { year, defaultState, coreLessons, extraLessons, lessons, lessonBySlug, lessonsByStage };
+	return { coreLessons, extraLessons, lessons, lessonBySlug, lessonsByStage };
 }
 
 const CURRICULUM_CACHE = new Map<string, YearCurriculum>();

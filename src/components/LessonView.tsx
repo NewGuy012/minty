@@ -421,29 +421,36 @@ export function LessonView({
 	const showFullSidebar = desktopExpanded || drawerOpen;
 	const hasTooltip = tooltip !== null;
 
+	const lessonStageId = lesson?.stageId;
 	useEffect(() => {
-		if (!lesson) return;
+		if (!lessonStageId) return;
 		setExpandedStages((prev) => {
-			if (prev.has(lesson.stageId)) return prev;
+			if (prev.has(lessonStageId)) return prev;
 			const next = new Set(prev);
-			next.add(lesson.stageId);
+			next.add(lessonStageId);
 			return next;
 		});
-	}, [lesson]);
+	}, [lessonStageId]);
 
 	useEffect(() => {
 		if (!drawerOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setDrawerOpen(false);
+		};
+		window.addEventListener("keydown", onKey);
 		const mql = window.matchMedia?.("(min-width: 901px)");
-		if (!mql) return;
-		if (mql.matches) {
+		if (mql?.matches) {
 			setDrawerOpen(false);
-			return;
+			return () => window.removeEventListener("keydown", onKey);
 		}
 		const onChange = (e: MediaQueryListEvent) => {
 			if (e.matches) setDrawerOpen(false);
 		};
-		mql.addEventListener("change", onChange);
-		return () => mql.removeEventListener("change", onChange);
+		mql?.addEventListener("change", onChange);
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			mql?.removeEventListener("change", onChange);
+		};
 	}, [drawerOpen]);
 
 	useEffect(() => {

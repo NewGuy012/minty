@@ -20,7 +20,6 @@ interface EitcRule {
 }
 
 interface TaxBenchmarks {
-	year: BenchmarkYear;
 	standardDeduction: Record<FilingStatus, number>;
 	fica: {
 		ssRate: number;
@@ -48,7 +47,6 @@ interface TaxBenchmarks {
 		ctcRefundableMax: number;
 		ctcPhaseout: Record<FilingStatus, number>;
 		dcfsaLimit: number;
-		roth529RolloverLifetime: number;
 	};
 	ltcgBrackets: Record<FilingStatus, readonly Bracket[]>;
 	niit: {
@@ -103,7 +101,6 @@ const CA_2026_PROFILE: StateProfile = {
 };
 
 const BENCHMARKS_2026: TaxBenchmarks = {
-	year: 2026,
 	standardDeduction: {
 		single: 16_100,
 		mfj: 32_200,
@@ -131,7 +128,6 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 		ctcRefundableMax: 1_700,
 		ctcPhaseout: { single: 200_000, mfj: 400_000 },
 		dcfsaLimit: 7_500,
-		roth529RolloverLifetime: 35_000,
 	},
 	ltcgBrackets: {
 		single: [
@@ -230,7 +226,6 @@ const CA_2027_PROFILE: StateProfile = {
 };
 
 const BENCHMARKS_2027: TaxBenchmarks = {
-	year: 2027,
 	standardDeduction: {
 		single: 16_600,
 		mfj: 33_200,
@@ -258,7 +253,6 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 		ctcRefundableMax: 1_800,
 		ctcPhaseout: { single: 200_000, mfj: 400_000 },
 		dcfsaLimit: 7_500,
-		roth529RolloverLifetime: 35_000,
 	},
 	ltcgBrackets: {
 		single: [

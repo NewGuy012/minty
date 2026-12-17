@@ -5,9 +5,9 @@ import type { GlossaryTerm, StageId } from "../data/types.ts";
 import { useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
-export type GlossarySortKey = "stage" | "term" | "lesson";
-export type SortDirection = "asc" | "desc";
-export const GLOSSARY_PAGE_SIZE = 10;
+type GlossarySortKey = "stage" | "term" | "lesson";
+type SortDirection = "asc" | "desc";
+const GLOSSARY_PAGE_SIZE = 10;
 
 const FILTER_STAGES = STAGES.filter((stage) => !stage.special);
 
