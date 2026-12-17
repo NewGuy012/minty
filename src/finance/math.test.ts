@@ -22,6 +22,8 @@ import {
 	calcRsuVesting,
 	calcSafetyNet,
 	calcSimpleInterest,
+	fmtCompact,
+	fmtSignedUSD,
 	fmtUSD,
 } from "./math.ts";
 
@@ -110,6 +112,15 @@ describe("loans, credit cards, compounding & housing", () => {
 		expect(overCap.payoffMonths).toBeNull();
 		expect(fmtUSD(-0.3, 0)).toBe("$0");
 		expect(fmtUSD(-0.004, 2)).toBe("$0.00");
+		expect(fmtUSD(Number.NaN)).toBe("$0");
+		expect(fmtCompact(Number.POSITIVE_INFINITY)).toBe("$0");
+		expect(fmtUSD(1.25e18)).toBe("$1.3e+18");
+		expect(fmtCompact(-2.5e16)).toBe("-$2.5e+16");
+		expect(fmtSignedUSD(0)).toBe("$0");
+		expect(fmtSignedUSD(-0.4)).toBe("$0");
+		expect(fmtSignedUSD(250)).toBe("+$250");
+		expect(fmtSignedUSD(-250)).toBe("-$250");
+		expect(fmtSignedUSD(1_500_000, true)).toBe("+$1.5M");
 	});
 
 	test("compound fee drag and rent-vs-buy holding horizon boundaries behave accurately", () => {
@@ -276,6 +287,23 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 		expect(niitCase.longTermNiit).toBeCloseTo(20_000 * niit2026.rate, 2);
 		expect(niitCase.ordinaryLossOffset).toBe(niit2026.capitalLossOrdinaryCap);
 		expect(niitCase.harvestedTax).toBeLessThan(0);
+
+		// Unused MFJ standard deduction ($32,200 in 2026) absorbs gains before taxes apply.
+		const belowStdDed = calcCapitalGains({
+			ordinaryIncome: 30_000,
+			realizedGain: 2_000,
+			status: "mfj",
+			year: 2026,
+		});
+		expect(belowStdDed.shortTermTotalTax).toBe(0);
+		expect(belowStdDed.longTermTotalTax).toBe(0);
+		const partialStdDed = calcCapitalGains({
+			ordinaryIncome: 30_000,
+			realizedGain: 5_000,
+			status: "mfj",
+			year: 2026,
+		});
+		expect(partialStdDed.shortTermTotalTax).toBeCloseTo(280, 2);
 	});
 
 	test("calcRsuVesting captures 22% supplemental gap above 22% marginal bracket and conserves gross value", () => {

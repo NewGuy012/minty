@@ -278,7 +278,8 @@ describe("glossary table sorting", () => {
 
 	test("findGlossaryTermPage locates terms under active sort order and falls back to page 1", () => {
 		const { terms } = getGlossaryIndex(2026);
-		expect(findGlossaryTermPage(terms, "gross-pay")).toBeGreaterThanOrEqual(1);
+		expect(findGlossaryTermPage(terms, "gross-pay")).toBe(1);
+		expect(findGlossaryTermPage(terms, "amortization", "stage", "asc")).toBeGreaterThan(1);
 		expect(findGlossaryTermPage(terms, "529-plan", "stage", "asc")).toBeGreaterThan(5);
 		expect(findGlossaryTermPage(terms, "529-plan", "stage", "desc")).toBeLessThanOrEqual(3);
 		expect(findGlossaryTermPage(terms, "nonexistent-term")).toBe(1);

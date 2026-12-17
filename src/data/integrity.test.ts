@@ -255,11 +255,17 @@ describe("curriculum & scenario integrity", () => {
 		}
 	});
 
-	test("all range controls accept manually entered values above slider max cleanly", () => {
+	test("all range controls handle single-control min and above-slider-max entries cleanly", () => {
 		for (const lesson of getCurriculum(2026, "ca").lessons) {
 			const choice = lesson.scenario.choices[0]!;
 			for (const ctrl of lesson.scenario.controls) {
 				if (ctrl.kind !== "range") continue;
+				const atMin = normalizeScenarioInputs(lesson.scenario.controls, {
+					...choice.defaults,
+					[ctrl.id]: ctrl.min,
+				});
+				assertFiniteResult(lesson.scenario.evaluate(choice.id, atMin));
+
 				const inputMax = getRangeInputMax(ctrl);
 				if (inputMax <= ctrl.max) continue;
 				const aboveMax = Math.min(inputMax, ctrl.max + Math.max(ctrl.step, 1));
@@ -344,6 +350,59 @@ describe("curriculum & scenario integrity", () => {
 			state: "ca",
 		});
 		expect(lowCare.verdictBody).toContain("Running $6,000 through a 2026 DCFSA");
+
+		const marriageLesson = LESSON_BY_SLUG.get("marriage-joint-taxes-finances")!;
+		const neutralCouple = marriageLesson.scenario.evaluate("unequal-bonus", {
+			incomeA: 90_000,
+			incomeB: 90_000,
+			sharedBills: 3_250,
+			state: "ca",
+		});
+		expect(neutralCouple.metrics[0]?.value).toBe("$0");
+
+		const carsLesson = LESSON_BY_SLUG.get("cars-lease-vs-buy")!;
+		const cashUsed = carsLesson.scenario.evaluate("used-36", {
+			aprPct: 6.5,
+			downPayment: 25_000,
+			leaseMonthly: 410,
+		});
+		expect(cashUsed.metrics[1]?.value).toBe("$10,500");
+		const highAprCar = carsLesson.scenario.evaluate("used-36", {
+			aprPct: 45,
+			downPayment: 0,
+			leaseMonthly: 280,
+		});
+		expect(highAprCar.verdictTitle).toContain("leasing leads used");
+		expect(highAprCar.verdictTitle).not.toContain("save -$");
+
+		const autoInsLesson = LESSON_BY_SLUG.get("auto-insurance")!;
+		const hugeDed = autoInsLesson.scenario.evaluate("strong-1000", {
+			otherCarDamage: 48_000,
+			deductible: 50_000,
+			limitProp: "100000",
+		});
+		expect(hugeDed.metrics[1]?.value).toBe("$4,000");
+
+		const capGainsLesson = LESSON_BY_SLUG.get("capital-gains-taxable-brokerage")!;
+		const mfjBelowStd = capGainsLesson.scenario.evaluate("ltcg-zero", {
+			ordinaryIncome: 30_000,
+			realizedGain: 2_000,
+			harvestedLoss: 0,
+			status: "mfj",
+		});
+		assertFiniteResult(mfjBelowStd);
+		expect(mfjBelowStd.verdictTitle).toContain("$0 under the standard deduction");
+
+		const indexLesson = LESSON_BY_SLUG.get("investing-stocks-index-funds")!;
+		const extremeGrowth = indexLesson.scenario.evaluate("low-cost-index", {
+			principal: 1_000_000_000,
+			monthly: 1_000_000_000,
+			returnPct: 500,
+			feePct: 0.03,
+			years: 100,
+		});
+		assertFiniteResult(extremeGrowth);
+		expect(extremeGrowth.metrics[0]?.value.length).toBeLessThan(20);
 	});
 
 	test("all Next-Dollar priority steps have unique IDs and valid lesson links for 2026 & 2027", () => {
