@@ -956,6 +956,10 @@ export function getStage7Lessons(
 					`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, the second paycheck is taxed at the household margin—Partner B's wages stack on top of Partner A's, getting hit immediately at your top federal/state bracket plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
 					"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. And under SECURE 2.0 rules, up to $35,000 of unused 529 funds can even roll into the child's Roth IRA after 15 years—removing the old fear of 'trapped' college money.",
 				],
+				analogy: {
+					title: "Stacking a Second Paycheck Into the Top Tax Bucket",
+					body: `Picture the joint tax buckets from [[Married Filing Jointly|mfj]]: because Partner A's salary fills the lower buckets first, Partner B's wages pour straight into the household's top marginal bucket—making Year-1 daycare look like it eats the whole paycheck. Yet stepping out also steps off a multi-year career escalator of raises, 401(k) matches, and ${year} [[Dependent Care FSA|dependent-care-fsa]] (${dcfsa}) tax savings that outlast daycare years.`,
+				},
 			},
 			{
 				heading: "Key Takeaways",

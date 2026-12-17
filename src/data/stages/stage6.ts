@@ -23,6 +23,10 @@ export const STAGE_6_LESSONS: Lesson[] = [
 					"Size high-volatility bets so crashes can't break your plan. Unlike productive businesses inside a broad [[Index Fund|index-fund]], speculative crypto tokens, meme stocks, and leveraged trades produce no earnings or cash flows—their price moves purely on buyer sentiment, causing extreme [[Volatility|volatility]].",
 					"If you decide to speculate after funding your emergency cushion and employer retirement match, disciplined [[Position Sizing|position-sizing]] caps risky bets at 0%–5% of your total portfolio. At 5%, a -75% crash trims total wealth by ~3.8%; at 50%, a crash erases years of saving.",
 				],
+				analogy: {
+					title: "Sealing Volatile Bets Inside a Watertight Ship Compartment",
+					body: "Capping high-[[Volatility|volatility]] bets at 0%–5% through [[Position Sizing|position-sizing]] works like a ship's watertight bulkhead: even if a -75% crash floods that compartment, over 96% of your hull stays dry and sailing toward retirement. Put 50% in one unsealed room—or skip [[Rebalancing|rebalancing]] after a wild rally—and a single storm can flood years of hard-won savings.",
+				},
 			},
 			{
 				heading: "Key Takeaways",

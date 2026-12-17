@@ -297,6 +297,10 @@ export function getStage5Lessons(
 					"Instead of hunting for one winning needle, own the whole haystack and cut the fee drag. Betting on one hot stock leaves your savings vulnerable if that single company falters, whereas a broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
 					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index [[ETF|etf]].",
 				],
+				analogy: {
+					title: "A 1% Headwind Blowing Against Your Entire Balance Every Year",
+					body: "A 1.00% [[Expense Ratio|expense-ratio]] sounds tiny next to an 8% return because people picture a one-time 1% ticket fee—not a steady headwind shaving 1% off your entire growing balance every single year, win or lose. Over 30 years of compounding, that quiet annual drag costs nearly a fifth of your final wealth compared to a 0.04% broad [[Index Fund|index-fund]] or [[ETF|etf]].",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -504,6 +508,10 @@ export function getStage5Lessons(
 					"Time in the market beats monthly dollar size because [[Compound Interest|compound-interest]] accelerates fastest in its final decade—waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
 					"To turn a final nest egg into a sustainable annual retirement paycheck, planners commonly reference the [[4% Withdrawal Rule|four-percent-rule]]: dividing target annual retirement spending by 0.04 (25x annual expenses) estimates the portfolio required.",
 				],
+				analogy: {
+					title: "Picking Apples Each Fall Without Chopping Down the Orchard",
+					body: "The [[4% Withdrawal Rule|four-percent-rule]] treats your retirement nest egg like a mature apple orchard: pick roughly 4% of its value in year one (adjusted for [[Inflation|inflation]]) and long-term market growth typically regrows the crop for 30+ years without felling the trees. That is why funding $40,000/year of spending takes a $1,000,000 orchard—25 times your annual basket.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
