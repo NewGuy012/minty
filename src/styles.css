@@ -1874,6 +1874,54 @@ select:focus-visible {
 	text-decoration: underline;
 }
 
+/* Costly Mistakes 2-Card Grid */
+.mistake-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	gap: 0.85rem;
+}
+
+.mistake-card {
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--border);
+	border-top: 3px solid var(--red);
+	background: var(--surface);
+	border-radius: 10px;
+	box-shadow: var(--shadow-sm);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.45rem;
+}
+
+.mistake-stakes-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.12rem 0.5rem;
+	border-radius: 999px;
+	background: var(--red-soft);
+	border: 1px solid var(--red-border);
+	color: var(--red);
+	font-size: 0.72rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mistake-title {
+	margin: 0;
+	font-size: 0.96rem;
+	line-height: 1.35;
+	color: var(--ink);
+}
+
+.mistake-instead {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.52;
+	color: var(--ink);
+}
+
 /* Myth Blockquote Callouts */
 .myth-list {
 	display: flex;
@@ -4110,6 +4158,7 @@ select:focus-visible {
 	.lesson-glance,
 	.guide-section,
 	.concept-entry,
+	.mistake-card,
 	.myth-callout,
 	.story-card,
 	.ladder-card,

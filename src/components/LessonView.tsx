@@ -156,6 +156,26 @@ function LessonArticle({
 				</section>
 			) : null}
 
+			{lesson.mistakes && lesson.mistakes.length > 0 ? (
+				<section className="lesson-section-block" aria-labelledby="costly-mistakes-title">
+					<h2 id="costly-mistakes-title" className="md-h2">
+						Costly Mistakes to Avoid
+					</h2>
+					<div className="mistake-grid">
+						{lesson.mistakes.map((item) => (
+							<article key={item.mistake} className="mistake-card">
+								<span className="mistake-stakes-pill">{item.stakes}</span>
+								<h3 className="mistake-title">{item.mistake}</h3>
+								<p className="mistake-instead">
+									<strong>Instead:</strong>{" "}
+									<RichText text={item.instead} onNavigate={onNavigate} />
+								</p>
+							</article>
+						))}
+					</div>
+				</section>
+			) : null}
+
 			<section className="lesson-section-block" aria-labelledby="common-myths-title">
 				<h2 id="common-myths-title" className="md-h2">
 					Common Money Myths

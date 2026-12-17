@@ -203,6 +203,12 @@ interface QuickCheckQuestion {
 	explanation: string;
 }
 
+interface MistakeItem {
+	stakes: string;
+	mistake: string;
+	instead: string;
+}
+
 interface MythItem {
 	myth: string;
 	reality: string;
@@ -221,6 +227,7 @@ export interface Lesson {
 	subtitle: string;
 	readMinutes: number;
 	sections: LessonSection[];
+	mistakes?: MistakeItem[];
 	myths: MythItem[];
 	stories?: RealWorldStory[];
 	faqs: FaqItem[];
