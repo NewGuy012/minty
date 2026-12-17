@@ -15,7 +15,7 @@ import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface SiteHeaderProps {
-	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson" | "stage-8";
+	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson" | "stage" | "stage-8";
 	activeStageId?: StageId | null;
 	completedCount: number;
 	totalLessons: number;
@@ -270,43 +270,6 @@ export function SiteHeader({
 						</AppLink>
 						<div
 							className="nav-dropdown-wrap"
-							ref={toolsWrapRef}
-							{...dropdownHoverProps("tools")}
-						>
-							<button
-								type="button"
-								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${showToolsMenu ? " is-open" : ""}`}
-								aria-expanded={showToolsMenu}
-								aria-haspopup="menu"
-								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
-								onClick={() => toggleMenu("tools")}
-							>
-								<span>Tools</span>
-								<span className="nav-dropdown-caret" aria-hidden="true">
-									▾
-								</span>
-							</button>
-
-							{showToolsMenu ? (
-								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
-									{TOOL_ITEMS.map((item) => (
-										<AppLink
-											key={item.nav}
-											to={item.to}
-											role="menuitem"
-											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
-											onClick={() => closeAllMenus()}
-											onNavigate={onNavigate}
-										>
-											<span className="nav-dropdown-title">{item.label}</span>
-											<span className="nav-dropdown-sub">{item.sub}</span>
-										</AppLink>
-									))}
-								</div>
-							) : null}
-						</div>
-						<div
-							className="nav-dropdown-wrap"
 							ref={roadmapWrapRef}
 							{...dropdownHoverProps("roadmap")}
 						>
@@ -346,12 +309,7 @@ export function SiteHeader({
 									<div className="nav-roadmap-list">
 										{STAGES.map((stage, idx) => {
 											const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
-											const firstLesson = stageLessons[0];
-											const to = stage.special
-												? "/stage-8"
-												: firstLesson
-													? `/lesson/${firstLesson.slug}`
-													: null;
+											const to = stage.special || stageLessons.length > 0 ? `/${stage.id}` : null;
 											if (!to) return null;
 
 											const countLabel = `${stageLessons.length} ${stageLessons.length === 1 ? "decision" : "decisions"}`;
@@ -387,6 +345,43 @@ export function SiteHeader({
 											);
 										})}
 									</div>
+								</div>
+							) : null}
+						</div>
+						<div
+							className="nav-dropdown-wrap"
+							ref={toolsWrapRef}
+							{...dropdownHoverProps("tools")}
+						>
+							<button
+								type="button"
+								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${showToolsMenu ? " is-open" : ""}`}
+								aria-expanded={showToolsMenu}
+								aria-haspopup="menu"
+								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
+								onClick={() => toggleMenu("tools")}
+							>
+								<span>Tools</span>
+								<span className="nav-dropdown-caret" aria-hidden="true">
+									▾
+								</span>
+							</button>
+
+							{showToolsMenu ? (
+								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
+									{TOOL_ITEMS.map((item) => (
+										<AppLink
+											key={item.nav}
+											to={item.to}
+											role="menuitem"
+											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
+											onClick={() => closeAllMenus()}
+											onNavigate={onNavigate}
+										>
+											<span className="nav-dropdown-title">{item.label}</span>
+											<span className="nav-dropdown-sub">{item.sub}</span>
+										</AppLink>
+									))}
 								</div>
 							) : null}
 						</div>

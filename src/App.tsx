@@ -5,7 +5,8 @@ import { LessonView } from "./components/LessonView.tsx";
 import { NextDollarView } from "./components/NextDollarView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
-import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG } from "./data/curriculum.ts";
+import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID } from "./data/curriculum.ts";
+import type { StageId } from "./data/types.ts";
 import { STATE_LABELS } from "./finance/benchmarks.ts";
 import { DefaultStateContext, TaxYearContext, usePreferences } from "./state/preferences.ts";
 import { useProgress } from "./state/progress.ts";
@@ -39,6 +40,10 @@ export function parseRoute(pathname: string) {
 	if (pathname === "/stage-8" || pathname === "/stage-8/") {
 		return { view: "stage-8" as const, slug: null };
 	}
+	const stageMatch = /^\/(stage-[1-7])\/?$/.exec(pathname);
+	if (stageMatch?.[1]) {
+		return { view: "stage" as const, slug: stageMatch[1] as StageId };
+	}
 	const match = /^\/lesson\/([a-z0-9-]+)\/?$/.exec(pathname);
 	if (match?.[1]) {
 		const lesson = LESSON_BY_SLUG.get(match[1]);
@@ -70,11 +75,12 @@ export function App() {
 	const activeLesson =
 		route.view === "lesson" && route.slug ? curriculum.lessonBySlug.get(route.slug) : undefined;
 	const isStage8 = route.view === "stage-8";
+	const activeStage = route.view === "stage" ? STAGE_BY_ID.get(route.slug) : undefined;
 	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
 	const scrollTarget = route.view === "roadmap" ? resolveRoadmapHash(location.hash) : null;
 	const activeNav =
 		route.view === "roadmap" ? (scrollTarget === "timeline" ? "roadmap" : "home") : route.view;
-	const activeStageId = activeLesson?.stageId ?? (isStage8 ? "stage-8" : null);
+	const activeStageId = activeLesson?.stageId ?? activeStage?.id ?? (isStage8 ? "stage-8" : null);
 	const completedCoreCount = progress.completedSlugs.filter((slug) => {
 		const item = LESSON_BY_SLUG.get(slug);
 		return item !== undefined && !isExtraLesson(item);
@@ -136,10 +142,11 @@ export function App() {
 						onNavigate={navigate}
 					/>
 
-					<main className={`page-container${activeLesson || isStage8 ? " is-lesson-page" : ""}`}>
-						{activeLesson || isStage8 ? (
+					<main className={`page-container${activeLesson || activeStage || isStage8 ? " is-lesson-page" : ""}`}>
+						{activeLesson || activeStage || isStage8 ? (
 							<LessonView
 								lesson={activeLesson}
+								stage={activeStage}
 								progress={progress}
 								onNavigate={navigate}
 								onMarkComplete={markCompleted}

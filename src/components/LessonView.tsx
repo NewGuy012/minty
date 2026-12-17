@@ -10,7 +10,7 @@ import {
 	STAGES,
 } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
-import { type Lesson, type StageId, normalizeScenarioInputs } from "../data/types.ts";
+import { type Lesson, type Stage, type StageId, normalizeScenarioInputs } from "../data/types.ts";
 import { useDefaultState, useTaxYear } from "../state/preferences.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -20,6 +20,7 @@ import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface LessonViewProps {
 	lesson?: Lesson;
+	stage?: Stage;
 	progress: ProgressState;
 	onNavigate: (path: string) => void;
 	onMarkComplete: (slug: string) => void;
@@ -82,9 +83,11 @@ function LessonArticle({
 					{isExtra ? "Optional Extracurriculars" : `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
-				<span>
-					Stage {stage?.number}: {stage?.title}
-				</span>
+				{stage ? (
+					<AppLink to={`/${stage.id}`} className="link-crumb" onNavigate={onNavigate}>
+						Stage {stage.number}: {stage.title}
+					</AppLink>
+				) : null}
 			</div>
 
 			<header className="lesson-doc-header">
@@ -350,6 +353,96 @@ function LessonArticle({
 	);
 }
 
+function StageTocArticle({
+	stage,
+	lessons,
+	completedSet,
+	onNavigate,
+}: {
+	stage: Stage;
+	lessons: Lesson[];
+	completedSet: Set<string>;
+	onNavigate: (path: string) => void;
+}) {
+	const isOptional = stage.optional === true;
+	const doneCount = lessons.filter((item) => completedSet.has(item.slug)).length;
+
+	return (
+		<article className="lesson-main">
+			<div className="lesson-breadcrumb">
+				<AppLink to={isOptional ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
+					{isOptional ? "Optional Extracurriculars" : `All ${CORE_LESSONS.length} Decisions`}
+				</AppLink>
+				<span aria-hidden="true">/</span>
+				<span>
+					Stage {stage.number}: {stage.title}
+				</span>
+			</div>
+
+			<header className="lesson-doc-header">
+				<p className="lesson-doc-meta tnum">
+					<span>Stage {stage.number}</span>
+					<span>· {stage.ageRange}</span>
+					<span>
+						· {doneCount}/{lessons.length} explored
+					</span>
+				</p>
+				<h1 className="lesson-title">{stage.title}</h1>
+				<p className="lesson-subtitle">{stage.summary}</p>
+			</header>
+
+			<nav aria-label={`Stage ${stage.number} decisions`}>
+				<div className="extra-list">
+					{lessons.map((item) => {
+						const done = completedSet.has(item.slug);
+						return (
+							<AppLink
+								key={item.slug}
+								to={`/lesson/${item.slug}`}
+								className={`extra-row${done ? " is-done" : ""}`}
+								onNavigate={onNavigate}
+							>
+								<span className="extra-row-left">
+									<span className="extra-row-node stage-toc-node tnum">
+										{done ? "✓" : isOptional ? `E${item.number}` : item.number}
+									</span>
+									<span className="stage-toc-text">
+										<span className="extra-row-title">{item.title}</span>
+										<span className="stage-toc-sub">{item.subtitle}</span>
+									</span>
+								</span>
+								<span className="extra-row-right">
+									<span className={`extra-row-meta tnum${done ? " is-done" : ""}`}>
+										{done ? "Explored" : `${item.readMinutes} min`}
+									</span>
+									<span className="extra-row-arrow" aria-hidden="true">
+										→
+									</span>
+								</span>
+							</AppLink>
+						);
+					})}
+				</div>
+			</nav>
+
+			<hr className="md-rule" />
+
+			<footer className="lesson-footer">
+				<AppLink
+					to={isOptional ? "/#extracurricular" : "/"}
+					className="btn-secondary lesson-footer-link"
+					onNavigate={onNavigate}
+				>
+					<span aria-hidden="true">←</span>
+					<span className="lesson-footer-label">
+						{isOptional ? "All Extracurriculars" : "Back to Roadmap"}
+					</span>
+				</AppLink>
+			</footer>
+		</article>
+	);
+}
+
 function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
 	const stage = SPECIAL_STAGE;
 	return (
@@ -398,15 +491,16 @@ function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
 
 export function LessonView({
 	lesson,
+	stage,
 	progress,
 	onNavigate,
 	onMarkComplete,
 }: LessonViewProps) {
-	const currentStageId: StageId = lesson ? lesson.stageId : "stage-8";
+	const currentStageId: StageId = lesson ? lesson.stageId : stage ? stage.id : "stage-8";
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [desktopExpanded, setDesktopExpanded] = useState(false);
 	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(
-		() => new Set(lesson ? [lesson.stageId] : []),
+		() => new Set(currentStageId !== "stage-8" ? [currentStageId] : []),
 	);
 	const [tooltip, setTooltip] = useState<{
 		label: string;
@@ -421,16 +515,16 @@ export function LessonView({
 	const showFullSidebar = desktopExpanded || drawerOpen;
 	const hasTooltip = tooltip !== null;
 
-	const lessonStageId = lesson?.stageId;
+	const activeExpandStageId = lesson?.stageId ?? stage?.id;
 	useEffect(() => {
-		if (!lessonStageId) return;
+		if (!activeExpandStageId) return;
 		setExpandedStages((prev) => {
-			if (prev.has(lessonStageId)) return prev;
+			if (prev.has(activeExpandStageId)) return prev;
 			const next = new Set(prev);
-			next.add(lessonStageId);
+			next.add(activeExpandStageId);
 			return next;
 		});
-	}, [lessonStageId]);
+	}, [activeExpandStageId]);
 
 	useEffect(() => {
 		if (!drawerOpen) return;
@@ -473,18 +567,8 @@ export function LessonView({
 		setTooltip({ label, meta, top: rect.top + rect.height / 2, left: rect.right + 10 });
 	};
 
-	const handleStageClick = (stageId: StageId) => {
+	const toggleStageExpanded = (stageId: StageId) => {
 		setTooltip(null);
-		if (!showFullSidebar) {
-			setDesktopExpanded(true);
-			setExpandedStages((prev) => {
-				if (prev.has(stageId)) return prev;
-				const next = new Set(prev);
-				next.add(stageId);
-				return next;
-			});
-			return;
-		}
 		setExpandedStages((prev) => {
 			const next = new Set(prev);
 			if (next.has(stageId)) next.delete(stageId);
@@ -513,7 +597,9 @@ export function LessonView({
 						? "Close Curriculum"
 						: lesson
 							? `Curriculum (${isExtraLesson(lesson) ? formatLessonTag(lesson) : `${lesson.number}/${CORE_LESSONS.length}`})`
-							: "Curriculum (Stage 8)"}
+							: stage
+								? `Curriculum (Stage ${stage.number})`
+								: "Curriculum (Stage 8)"}
 				</button>
 			</div>
 
@@ -564,19 +650,20 @@ export function LessonView({
 				</div>
 
 				<div className="sidebar-inner" onScroll={() => setTooltip(null)}>
-					{STAGES.map((stage, idx) => {
-						const items = lessonsByStage.get(stage.id) ?? [];
-						const isSpecial = stage.special === true;
-						const isOpen = !isSpecial && showFullSidebar && expandedStages.has(stage.id);
-						const isCurrentStage = stage.id === currentStageId;
+					{STAGES.map((stageItem, idx) => {
+						const items = lessonsByStage.get(stageItem.id) ?? [];
+						const isSpecial = stageItem.special === true;
+						const isOpen = !isSpecial && showFullSidebar && expandedStages.has(stageItem.id);
+						const isCurrentStage = stageItem.id === currentStageId;
+						const isStagePageActive = !lesson && isCurrentStage;
 						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
 						const allDone = !isSpecial && items.length > 0 && doneCount === items.length;
-						const listId = `sidebar-stage-${stage.id}`;
+						const listId = `sidebar-stage-${stageItem.id}`;
 						const stageLabel = isSpecial
-							? `Stage ${stage.number} (Special): ${stage.title}`
-							: stage.optional
-								? `Stage ${stage.number} (Optional): ${stage.title}`
-								: `Stage ${stage.number}: ${stage.title}`;
+							? `Stage ${stageItem.number} (Special): ${stageItem.title}`
+							: stageItem.optional
+								? `Stage ${stageItem.number} (Optional): ${stageItem.title}`
+								: `Stage ${stageItem.number}: ${stageItem.title}`;
 						const tooltipMeta = isSpecial ? undefined : `${doneCount}/${items.length}`;
 						const tooltipProps = {
 							onMouseEnter: (e: MouseEvent<HTMLElement>) => showTooltip(e.currentTarget, stageLabel, tooltipMeta),
@@ -588,45 +675,54 @@ export function LessonView({
 							},
 							onBlur: () => setTooltip(null),
 						};
-						const stageContent = (
+						const stageLinkContent = (
 							<>
 								<span className="sidebar-stage-icon" aria-hidden="true">
-									{STAGE_ICONS[stage.id]}
+									{STAGE_ICONS[stageItem.id]}
 								</span>
 								{showFullSidebar ? (
 									<>
 										<span className="sidebar-stage-text">
 											<span className="sidebar-stage-eyebrow">
 												{isSpecial
-													? `Special · Stage ${stage.number}`
-													: stage.optional
-														? `Optional · Stage ${stage.number}`
-														: `Stage ${stage.number}`}
+													? `Special · Stage ${stageItem.number}`
+													: stageItem.optional
+														? `Optional · Stage ${stageItem.number}`
+														: `Stage ${stageItem.number}`}
 											</span>
-											<span className="sidebar-stage-title">{stage.title}</span>
+											<span className="sidebar-stage-title">{stageItem.title}</span>
 										</span>
-										<span className="sidebar-stage-meta">
-											{!isSpecial ? (
+										{!isSpecial ? (
+											<span className="sidebar-stage-meta">
 												<span className="sidebar-stage-count tnum">
 													{doneCount}/{items.length}
 												</span>
-											) : null}
-											<span className="sidebar-stage-chevron" aria-hidden="true">
-												{isSpecial ? "→" : isOpen ? "▾" : "▸"}
 											</span>
-										</span>
+										) : (
+											<span className="sidebar-stage-meta">
+												<span className="sidebar-stage-chevron" aria-hidden="true">
+													→
+												</span>
+											</span>
+										)}
 									</>
 								) : null}
 							</>
 						);
 						return (
-							<div key={stage.id} className="sidebar-group">
-								{isSpecial ? (
+							<div key={stageItem.id} className="sidebar-group">
+								{isSpecial || !showFullSidebar ? (
 									<AppLink
-										to="/stage-8"
-										className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}`}
-										aria-label={showFullSidebar ? undefined : stageLabel}
-										aria-current={isCurrentStage ? "page" : undefined}
+										to={`/${stageItem.id}`}
+										className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
+										aria-label={
+											showFullSidebar
+												? undefined
+												: isSpecial
+													? stageLabel
+													: `${stageLabel} (${doneCount}/${items.length})`
+										}
+										aria-current={isStagePageActive ? "page" : undefined}
 										onClick={() => {
 											setTooltip(null);
 											setDrawerOpen(false);
@@ -634,20 +730,43 @@ export function LessonView({
 										onNavigate={onNavigate}
 										{...tooltipProps}
 									>
-										{stageContent}
+										{stageLinkContent}
 									</AppLink>
 								) : (
-									<button
-										type="button"
-										className={`sidebar-stage-btn${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
-										aria-label={showFullSidebar ? undefined : `${stageLabel} (${doneCount}/${items.length})`}
-										aria-expanded={showFullSidebar ? isOpen : undefined}
-										aria-controls={showFullSidebar ? listId : undefined}
-										onClick={() => handleStageClick(stage.id)}
-										{...tooltipProps}
+									<div
+										className={`sidebar-stage-row${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
 									>
-										{stageContent}
-									</button>
+										<AppLink
+											to={`/${stageItem.id}`}
+											className="sidebar-stage-link"
+											aria-current={isStagePageActive ? "page" : undefined}
+											onClick={() => {
+												setTooltip(null);
+												setDrawerOpen(false);
+												setExpandedStages((prev) => {
+													if (prev.has(stageItem.id)) return prev;
+													const next = new Set(prev);
+													next.add(stageItem.id);
+													return next;
+												});
+											}}
+											onNavigate={onNavigate}
+										>
+											{stageLinkContent}
+										</AppLink>
+										<button
+											type="button"
+											className="sidebar-stage-toggle"
+											aria-expanded={isOpen}
+											aria-controls={listId}
+											aria-label={`${isOpen ? "Collapse" : "Expand"} ${stageLabel} lessons`}
+											onClick={() => toggleStageExpanded(stageItem.id)}
+										>
+											<span className="sidebar-stage-chevron" aria-hidden="true">
+												{isOpen ? "▾" : "▸"}
+											</span>
+										</button>
+									</div>
 								)}
 								{isOpen ? (
 									<ul id={listId} className="sidebar-list">
@@ -664,7 +783,7 @@ export function LessonView({
 														onNavigate={onNavigate}
 													>
 														<span className="sidebar-num tnum">
-															{done ? "✓" : stage.optional ? `E${item.number}` : item.number}
+															{done ? "✓" : stageItem.optional ? `E${item.number}` : item.number}
 														</span>
 														<span>{item.title}</span>
 													</AppLink>
@@ -673,7 +792,7 @@ export function LessonView({
 										})}
 									</ul>
 								) : null}
-								{!stage.optional && !stage.special && STAGES[idx + 1]?.optional ? (
+								{!stageItem.optional && !stageItem.special && STAGES[idx + 1]?.optional ? (
 									<div className="sidebar-divider" aria-hidden="true" />
 								) : null}
 							</div>
@@ -700,6 +819,14 @@ export function LessonView({
 						lesson={lesson}
 						onNavigate={onNavigate}
 						onMarkComplete={onMarkComplete}
+					/>
+				) : stage ? (
+					<StageTocArticle
+						key={stage.id}
+						stage={stage}
+						lessons={lessonsByStage.get(stage.id) ?? []}
+						completedSet={completedSet}
+						onNavigate={onNavigate}
 					/>
 				) : (
 					<Stage8Article onNavigate={onNavigate} />

@@ -590,7 +590,7 @@ select:focus-visible {
 	width: 100%;
 	max-width: 1520px;
 	margin: 0 auto;
-	padding: 2.25rem clamp(1.25rem, 2.5vw, 2.25rem) 3.75rem;
+	padding: 2.25rem clamp(1.25rem, 5vw, 4.5rem) 3.75rem;
 }
 
 .page-container.is-lesson-page {
@@ -700,7 +700,7 @@ select:focus-visible {
 
 /* Roadmap */
 .hero-section,
-.tools-section {
+.stages-overview {
 	margin-bottom: 2.75rem;
 }
 
@@ -954,6 +954,7 @@ select:focus-visible {
 
 .tools-section,
 .stages-overview,
+#extracurricular,
 #generosity {
 	scroll-margin-top: 5.5rem;
 }
@@ -1207,21 +1208,6 @@ select:focus-visible {
 	text-decoration: underline;
 }
 
-.md-rule.roadmap-rule {
-	margin: 2.75rem 0 2.5rem;
-}
-
-.extra-section {
-	scroll-margin-top: 5.5rem;
-}
-
-.extra-sub {
-	margin: 0 0 1.35rem;
-	color: var(--ink-muted);
-	font-size: 0.94rem;
-	line-height: 1.55;
-}
-
 .extra-list {
 	display: flex;
 	flex-direction: column;
@@ -1274,6 +1260,24 @@ select:focus-visible {
 	font-weight: 650;
 	font-size: 0.95rem;
 	line-height: 1.35;
+}
+
+.stage-toc-node {
+	width: 1.55rem;
+	height: 1.55rem;
+}
+
+.stage-toc-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.12rem;
+	min-width: 0;
+}
+
+.stage-toc-sub {
+	font-size: 0.85rem;
+	line-height: 1.4;
+	color: var(--ink-muted);
 }
 
 .extra-row-right {
@@ -1413,14 +1417,58 @@ select:focus-visible {
 }
 
 .sidebar-stage-btn:hover,
+.sidebar-stage-row:hover,
 .sidebar-toggle-btn:hover {
 	background: var(--surface-alt);
 	color: var(--ink);
 }
 
-.sidebar-stage-btn.is-current {
+.sidebar-stage-btn.is-current,
+.sidebar-stage-row.is-current {
 	background: var(--mint-soft);
 	color: var(--mint-strong);
+}
+
+.sidebar-stage-row {
+	width: 100%;
+	min-height: 40px;
+	display: flex;
+	align-items: stretch;
+	border-radius: 10px;
+	color: var(--ink-muted);
+	transition: background 0.15s, color 0.15s;
+}
+
+.sidebar-stage-link {
+	flex: 1;
+	min-width: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.45rem 0.2rem 0.45rem 10px;
+	text-decoration: none;
+	color: inherit;
+	text-align: left;
+	border-radius: 10px 0 0 10px;
+}
+
+.sidebar-stage-toggle {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	padding: 0.45rem 0.55rem 0.45rem 0.25rem;
+	color: var(--ink-muted);
+	cursor: pointer;
+	border-radius: 0 10px 10px 0;
+	transition: background 0.15s, color 0.15s;
+}
+
+.sidebar-stage-toggle:hover {
+	background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+	color: var(--ink);
 }
 
 .lesson-sidebar:not(.is-expanded):not(.is-open) .sidebar-stage-btn.is-done::after {
@@ -1472,7 +1520,8 @@ select:focus-visible {
 	line-height: 1.2;
 }
 
-.sidebar-stage-btn.is-current .sidebar-stage-eyebrow {
+.sidebar-stage-btn.is-current .sidebar-stage-eyebrow,
+.sidebar-stage-row.is-current .sidebar-stage-eyebrow {
 	color: var(--mint-strong);
 }
 
@@ -1483,7 +1532,8 @@ select:focus-visible {
 	color: var(--ink);
 }
 
-.sidebar-stage-btn.is-current .sidebar-stage-title {
+.sidebar-stage-btn.is-current .sidebar-stage-title,
+.sidebar-stage-row.is-current .sidebar-stage-title {
 	color: var(--mint-strong);
 }
 
@@ -3102,13 +3152,15 @@ select:focus-visible {
 /* Roadmap Tools & /next-dollar Priority Ladder */
 .tools-grid {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 0.9rem;
 	margin-top: 0.9rem;
 }
 
 .tools-grid .next-dollar-teaser {
 	height: 100%;
+	flex-direction: column;
+	align-items: flex-start;
 }
 
 .next-dollar-teaser {
@@ -3146,8 +3198,6 @@ select:focus-visible {
 }
 
 .next-dollar-page {
-	max-width: 1240px;
-	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
@@ -3451,8 +3501,6 @@ select:focus-visible {
 
 /* Guided Financial Checkup (/checkup) */
 .checkup-wizard {
-	max-width: 1040px;
-	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
@@ -3616,8 +3664,6 @@ select:focus-visible {
 
 /* Modern Bento Dashboard (/checkup results) */
 .checkup-dashboard {
-	max-width: 1440px;
-	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;

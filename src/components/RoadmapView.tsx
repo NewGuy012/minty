@@ -2,12 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
 import {
 	CORE_LESSONS,
-	CORE_STAGES,
-	EXTRA_LESSONS,
-	EXTRA_STAGE,
 	LESSONS_BY_STAGE,
-	SPECIAL_STAGE,
+	STAGES,
 } from "../data/curriculum.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
 import { STATE_LABELS } from "../finance/benchmarks.ts";
 import { useDefaultState, useTaxYear } from "../state/preferences.ts";
@@ -42,6 +40,7 @@ export function RoadmapView({
 	const [confirmReset, setConfirmReset] = useState(false);
 	const taxYear = useTaxYear();
 	const defaultState = useDefaultState();
+	const glossaryCount = getGlossaryIndex(taxYear).terms.length;
 
 	useEffect(() => {
 		if (!scrollTarget || scrollKey < 0) return;
@@ -55,7 +54,6 @@ export function RoadmapView({
 	}, [scrollTarget, scrollKey]);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 	const completedCount = CORE_LESSONS.filter((l) => completedSet.has(l.slug)).length;
-	const extraDoneCount = EXTRA_LESSONS.filter((l) => completedSet.has(l.slug)).length;
 	const totalAnyCompleted = completedSet.size;
 	const pct = Math.round((completedCount / CORE_LESSONS.length) * 100);
 
@@ -66,17 +64,13 @@ export function RoadmapView({
 
 	const stageSummaries = useMemo(
 		() =>
-			CORE_STAGES.map((stage) => {
+			STAGES.map((stage) => {
 				const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
-				const targetLesson =
-					stageLessons.find((l) => l.slug === progress.lastSlug && !completedSet.has(l.slug)) ??
-					stageLessons.find((l) => !completedSet.has(l.slug)) ??
-					stageLessons[0];
 				const doneCount = stageLessons.filter((l) => completedSet.has(l.slug)).length;
-				const allDone = stageLessons.length > 0 && doneCount === stageLessons.length;
-				return { stage, stageLessons, targetLesson, doneCount, allDone };
+				const allDone = !stage.special && stageLessons.length > 0 && doneCount === stageLessons.length;
+				return { stage, stageLessons, doneCount, allDone };
 			}),
-		[completedSet, progress.lastSlug],
+		[completedSet],
 	);
 
 	return (
@@ -163,11 +157,12 @@ export function RoadmapView({
 						<div className="progress-fill" style={{ width: `${pct}%` }} />
 					</div>
 					<div className="progress-steps" aria-label="Stage milestones">
-						{stageSummaries.map(({ stage, stageLessons, targetLesson, doneCount, allDone }) =>
-							targetLesson ? (
+						{stageSummaries
+							.filter(({ stage }) => !stage.optional && !stage.special)
+							.map(({ stage, stageLessons, doneCount, allDone }) => (
 								<AppLink
 									key={stage.id}
-									to={`/lesson/${targetLesson.slug}`}
+									to={`/${stage.id}`}
 									className={`progress-step${allDone ? " is-done" : doneCount > 0 ? " is-partial" : ""}`}
 									onNavigate={onNavigate}
 								>
@@ -179,9 +174,96 @@ export function RoadmapView({
 										{doneCount}/{stageLessons.length}
 									</span>
 								</AppLink>
-							) : null,
-						)}
+							))}
 					</div>
+				</div>
+			</section>
+
+			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
+				<div className="stages-overview-head">
+					<h2 id="stages-overview-title" className="stages-overview-title">
+						Roadmap
+					</h2>
+					<p className="stages-overview-sub">
+						Follow life money milestones chronologically—open any stage to test decisions in the interactive lab.
+					</p>
+				</div>
+
+				<div className="timeline">
+					{stageSummaries.map(({ stage, stageLessons, doneCount, allDone }) => {
+						const rowId = stage.optional ? "extracurricular" : stage.special ? "generosity" : undefined;
+						const badgeText = stage.special
+							? "Special"
+							: allDone
+								? "Completed"
+								: doneCount > 0
+									? `${doneCount}/${stageLessons.length} done`
+									: `${stageLessons.length} ${stageLessons.length === 1 ? "decision" : "decisions"}`;
+						const ctaText = allDone
+							? "Review stage →"
+							: doneCount > 0
+								? "Continue stage →"
+								: "Explore stage →";
+
+						return (
+							<div
+								key={stage.id}
+								id={rowId}
+								className={`timeline-row${allDone ? " is-done" : doneCount > 0 ? " is-partial" : ""}`}
+							>
+								<div className="timeline-age-side">
+									<span className="timeline-age-pill">{stage.ageRange}</span>
+									<span className="timeline-age-stage">Stage {stage.number}</span>
+								</div>
+
+								<div className="timeline-node-wrap">
+									<AppLink
+										to={`/${stage.id}`}
+										className="timeline-node"
+										tabIndex={-1}
+										aria-hidden="true"
+										onNavigate={onNavigate}
+									>
+										{STAGE_ICONS[stage.id]}
+									</AppLink>
+								</div>
+
+								<AppLink
+									to={`/${stage.id}`}
+									className={`timeline-card${allDone ? " is-done" : ""}`}
+									onNavigate={onNavigate}
+								>
+									<span className="timeline-card-top">
+										<span className="stage-eyebrow">
+											<span className="stage-num">Stage {stage.number}</span>
+											<span className="stage-age">{stage.ageRange}</span>
+										</span>
+										<span className={`stage-badge tnum${allDone ? " is-done" : ""}`}>
+											{badgeText}
+										</span>
+									</span>
+									<span className="timeline-card-title">{stage.title}</span>
+									<span className="timeline-card-summary">{stage.summary}</span>
+									<span className="timeline-card-foot">
+										{stageLessons.length > 0 ? (
+											<span className="timeline-dots" aria-hidden="true">
+												{stageLessons.map((item) => (
+													<span
+														key={item.slug}
+														className={`timeline-dot${completedSet.has(item.slug) ? " is-done" : ""}`}
+														title={`${stage.optional ? "Extra " : ""}#${item.number}: ${item.title}`}
+													/>
+												))}
+											</span>
+										) : (
+											<span aria-hidden="true" />
+										)}
+										<span className="timeline-card-cta">{ctaText}</span>
+									</span>
+								</AppLink>
+							</div>
+						);
+					})}
 				</div>
 			</section>
 
@@ -210,153 +292,17 @@ export function RoadmapView({
 						</div>
 						<span className="next-dollar-teaser-cta">Open Next Dollar →</span>
 					</AppLink>
+
+					<AppLink to="/glossary" className="next-dollar-teaser" onNavigate={onNavigate}>
+						<div>
+							<span className="glance-eyebrow tnum">{glossaryCount} Plain-English Terms</span>
+							<strong className="next-dollar-teaser-title">
+								Stuck on financial jargon? Browse plain-English terms with real examples
+							</strong>
+						</div>
+						<span className="next-dollar-teaser-cta">Open Glossary →</span>
+					</AppLink>
 				</div>
-			</section>
-
-			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
-				<div className="stages-overview-head">
-					<h2 id="stages-overview-title" className="stages-overview-title">
-						Life Money Roadmap
-					</h2>
-					<p className="stages-overview-sub">
-						Follow the milestones chronologically—open any stage to test decisions in the interactive lab.
-					</p>
-				</div>
-
-				<div className="timeline">
-					{stageSummaries.map(({ stage, stageLessons, targetLesson, doneCount, allDone }) => {
-						if (!targetLesson) return null;
-
-						const badgeText = allDone
-							? "Completed"
-							: doneCount > 0
-								? `${doneCount}/${stageLessons.length} done`
-								: `${stageLessons.length} ${stageLessons.length === 1 ? "decision" : "decisions"}`;
-						const ctaText = allDone
-							? "Review stage →"
-							: doneCount > 0
-								? `Continue #${targetLesson.number} →`
-								: "Explore stage →";
-
-						return (
-							<div
-								key={stage.id}
-								className={`timeline-row${allDone ? " is-done" : doneCount > 0 ? " is-partial" : ""}`}
-							>
-								<div className="timeline-age-side">
-									<span className="timeline-age-pill">{stage.ageRange}</span>
-									<span className="timeline-age-stage">Stage {stage.number}</span>
-								</div>
-
-								<div className="timeline-node-wrap">
-									<AppLink
-										to={`/lesson/${targetLesson.slug}`}
-										className="timeline-node"
-										tabIndex={-1}
-										aria-hidden="true"
-										onNavigate={onNavigate}
-									>
-										{STAGE_ICONS[stage.id]}
-									</AppLink>
-								</div>
-
-								<AppLink
-									to={`/lesson/${targetLesson.slug}`}
-									className={`timeline-card${allDone ? " is-done" : ""}`}
-									onNavigate={onNavigate}
-								>
-									<span className="timeline-card-top">
-										<span className="stage-eyebrow">
-											<span className="stage-num">Stage {stage.number}</span>
-											<span className="stage-age">{stage.ageRange}</span>
-										</span>
-										<span className={`stage-badge tnum${allDone ? " is-done" : ""}`}>
-											{badgeText}
-										</span>
-									</span>
-									<span className="timeline-card-title">{stage.title}</span>
-									<span className="timeline-card-summary">{stage.summary}</span>
-									<span className="timeline-card-foot">
-										<span className="timeline-dots" aria-hidden="true">
-											{stageLessons.map((item) => (
-												<span
-													key={item.slug}
-													className={`timeline-dot${completedSet.has(item.slug) ? " is-done" : ""}`}
-													title={`#${item.number}: ${item.title}`}
-												/>
-											))}
-										</span>
-										<span className="timeline-card-cta">{ctaText}</span>
-									</span>
-								</AppLink>
-							</div>
-						);
-					})}
-				</div>
-			</section>
-
-			<hr className="md-rule roadmap-rule" />
-
-			<section id="extracurricular" className="extra-section" aria-labelledby="extra-section-title">
-				<p className="lesson-doc-meta tnum">
-					<span>Stage {EXTRA_STAGE?.number ?? 7} · Optional Extracurricular</span>
-					<span aria-hidden="true">·</span>
-					<span>
-						{extraDoneCount}/{EXTRA_LESSONS.length} explored
-					</span>
-				</p>
-				<h2 id="extra-section-title" className="md-h2">
-					{EXTRA_STAGE?.title ?? "Advanced & Extracurricular"}
-				</h2>
-				<p className="extra-sub">
-					Deep-dive topics you can explore in any order—tracked separately from the core {CORE_LESSONS.length}-decision roadmap.
-				</p>
-
-				<div className="extra-list">
-					{EXTRA_LESSONS.map((item) => {
-						const done = completedSet.has(item.slug);
-						return (
-							<AppLink
-								key={item.slug}
-								to={`/lesson/${item.slug}`}
-								className={`extra-row${done ? " is-done" : ""}`}
-								onNavigate={onNavigate}
-							>
-								<span className="extra-row-left">
-									<span className="extra-row-node tnum">{done ? "✓" : item.number}</span>
-									<span className="extra-row-title">{item.title}</span>
-								</span>
-								<span className="extra-row-right">
-									<span className={`extra-row-meta tnum${done ? " is-done" : ""}`}>
-										{done ? "Explored" : `${item.readMinutes} min`}
-									</span>
-									<span className="extra-row-arrow" aria-hidden="true">
-										→
-									</span>
-								</span>
-							</AppLink>
-						);
-					})}
-				</div>
-			</section>
-
-			<hr className="md-rule roadmap-rule" />
-
-			<section
-				id="generosity"
-				aria-label={`Stage ${SPECIAL_STAGE?.number ?? 8}: ${SPECIAL_STAGE?.title ?? "Beyond Wealth"}`}
-			>
-				<AppLink to="/stage-8" className="next-dollar-teaser" onNavigate={onNavigate}>
-					<div>
-						<span className="glance-eyebrow">Stage {SPECIAL_STAGE?.number ?? 8} · Special</span>
-						<strong className="next-dollar-teaser-title">
-							{SPECIAL_STAGE?.title ?? "Beyond Wealth"}
-						</strong>
-					</div>
-					<span className="next-dollar-teaser-cta">
-						Open Stage {SPECIAL_STAGE?.number ?? 8} →
-					</span>
-				</AppLink>
 			</section>
 		</div>
 	);
