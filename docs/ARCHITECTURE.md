@@ -24,13 +24,13 @@ flowchart TB
     subgraph Shell["Application Shell"]
         HTML["index.html + src/main.tsx"]
         App["App.tsx (History API Router & Layout)"]
-        Header["SiteHeader (Nav, Global Search, Theme/Font/Tax Year/State Settings)"]
+        Header["SiteHeader (Roadmap/Tools Menus, Search, Settings)"]
         CSS["styles.css (CSS Variables + light-dark() Tokens)"]
     end
 
     subgraph Views["Route Views"]
         Roadmap["RoadmapView (/)"]
-        Lesson["LessonView (/lesson/:slug)"]
+        Lesson["LessonView (/lesson/:slug & /stage-8)"]
         NextDollar["NextDollarView (/next-dollar)"]
         Checkup["CheckupView (/checkup · Zero Storage)"]
         Glossary["GlossaryView (/glossary)"]
@@ -88,7 +88,7 @@ flowchart TB
 Minty uses a custom History API router in `src/App.tsx` instead of a third-party routing library.
 
 - **Server-side SPA fallback:** Both Cloudflare (`wrangler.json` with `"not_found_handling": "single-page-application"`) and `scripts/serve.ts` serve `index.html` for non-asset routes so deep links work on reload.
-- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of five views, validating `/lesson/:slug` against `LESSON_BY_SLUG` and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding.
+- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of six routes (`/`, `/lesson/:slug`, `/stage-8`, `/next-dollar`, `/checkup`, `/glossary`), rendering `LessonView` for both `/lesson/:slug` (validated against `LESSON_BY_SLUG`) and `/stage-8` (`Stage8Article`), and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding.
 - **Link interception:** `AppLink` (`src/components/AppLink.tsx`) renders standard `<a href>` tags and only intercepts unmodified primary-button clicks (`pushState` + React state update), preserving Cmd/Ctrl-click, middle-click, and URL previews.
 - **Browser history sync:** `App` listens to `popstate` and `hashchange` to stay synchronized with browser back/forward navigation and fragment links.
 
@@ -97,8 +97,8 @@ flowchart LR
     URL["Browser URL / Link Click"] --> AppLink["AppLink / popstate / hashchange"]
     AppLink --> Parse["parseRoute(pathname) + safeDecodeHash(hash)"]
 
-    Parse -->|"Home, /#timeline, /#extracurricular, or fallback"| V1["RoadmapView"]
-    Parse -->|"/lesson/:slug (in LESSON_BY_SLUG)"| V2["LessonView"]
+    Parse -->|"Home, /#timeline, /#extracurricular, /#generosity, or fallback"| V1["RoadmapView"]
+    Parse -->|"/lesson/:slug (in LESSON_BY_SLUG) or /stage-8"| V2["LessonView"]
     Parse -->|"/next-dollar"| V3["NextDollarView"]
     Parse -->|"/checkup"| V4["CheckupView (In-Memory Only)"]
     Parse -->|"/glossary (#termId)"| V5["GlossaryView"]
@@ -168,6 +168,7 @@ erDiagram
         string title
         string ageRange
         boolean optional
+        boolean special
     }
 
     LESSON {
@@ -209,6 +210,7 @@ erDiagram
 | --- | --- | --- |
 | **Core Curriculum** | `src/data/stages/stage1.ts` – `stage6.ts` | 6 chronological life stages, 22 core decisions (`CORE_LESSONS`) tracked in roadmap progress. |
 | **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 6 deep-dive lessons (`EXTRA_LESSONS`: HSA, capital gains, RSUs, marriage taxes, childcare/529, FIRE), tracked independently of core progress. |
+| **Beyond Wealth (Special)** | `src/data/curriculum.ts`, `src/components/LessonView.tsx` | Special Stage 8 (`SPECIAL_STAGE`, `/stage-8`) rendered via `Stage8Article` and linked from the `#generosity` roadmap card and curriculum sidebar; carries zero lessons and is excluded from progress counters. |
 | **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose, costly mistake guidance, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
 | **Next-Dollar Ladder** | `src/data/nextDollar.ts`, `src/components/NextDollarView.tsx` | 8-step Money Order of Operations with Single vs. Newlywed/Couple tips, lesson deep links, and live monthly surplus allocation. |
 | **Financial Checkup** | `src/data/checkup.ts`, `src/components/CheckupView.tsx` | Ephemeral 9-step preset-range checkup (zero storage) evaluating cash flow, emergency runway, debt, and 401(k) match into a 5-pillar Bento dashboard with charts and ranked action cards. |
@@ -282,9 +284,9 @@ minty/
     ├── assets/                 # SVG logo & asset type declarations
     ├── components/
     │   ├── AppLink.tsx         # Semantic SPA anchor wrapper
-    │   ├── SiteHeader.tsx      # Top nav, global topic/glossary search, settings popover
-    │   ├── RoadmapView.tsx     # Hero, core progress bar, 6-stage timeline, Stage 7 list
-    │   ├── LessonView.tsx      # Collapsible curriculum sidebar + LessonArticle (prose, mistakes, myths, stories, primer, lab, FAQ, quiz)
+    │   ├── SiteHeader.tsx      # Top nav (Roadmap stage dropdown & Tools menu), global search, settings popover
+    │   ├── RoadmapView.tsx     # Hero, core progress bar, 6-stage timeline, Stage 7 list, Stage 8 card
+    │   ├── LessonView.tsx      # Collapsible curriculum sidebar (incl. Stage 8) + LessonArticle & Stage8Article
     │   ├── ScenarioPlayer.tsx  # Decision tabs, range/numeric & select controls, verdict, metrics, comparison table
     │   ├── Charts.tsx          # 7 custom interactive/accessible SVG charts + scrub hook
     │   ├── NextDollarView.tsx  # Interactive 8-step priority ladder & allocation bar
@@ -294,7 +296,7 @@ minty/
     │   └── stageIcons.tsx      # Inline SVG icons per stage
     ├── data/
     │   ├── types.ts            # Shared interfaces, chart specs, input normalizer
-    │   ├── curriculum.ts       # Stage definitions, core/extra splits, Map indexes
+    │   ├── curriculum.ts       # 8-stage definitions (core/optional/special), core/extra splits, Map indexes
     │   ├── glossary.ts         # 97 terms + ID/lesson Map indexes
     │   ├── nextDollar.ts       # 8-step ladder metadata
     │   ├── checkup.ts          # Guided checkup ranges & pure dashboard evaluator
@@ -333,7 +335,7 @@ flowchart LR
 - **Production Build & Preview (`bun run preview`):** Bundles `index.html` into `dist/client/` (`--production --public-path=/ --sourcemap=linked`), then serves `dist/client/` on port `4173` via `scripts/serve.ts --prod` with path-traversal protection and SPA fallback to `index.html`.
 - **Verification Gate (`bun run check`):** Chains strict TypeScript checking, zero-warning linting, the full test suite, production bundle build, and a Wrangler dry-run.
 - **Test Coverage (`bun test`):**
-  - `src/finance/math.test.ts` verifies 2026 & 2027 tax brackets, FICA caps, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
-  - `src/data/integrity.test.ts` guarantees structural integrity across all 7 stages, 28 lessons, 97 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps for both 2026 and 2027, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free outputs.
+  - `src/finance/math.test.ts` verifies 2026 & 2027 tax brackets, FICA caps, California HSA state-tax non-conformity, DCFSA Additional Medicare Tax, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
+  - `src/data/integrity.test.ts` guarantees structural integrity across all 8 stages (6 core + 1 optional + 1 special), 28 lessons (including 2 `mistakes` cards per lesson), 97 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps across both benchmark years and all 6 default states, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free, sign-clean outputs.
   - `src/data/checkup.test.ts` verifies income-scaled ranges, finite dashboard metrics/charts across all benchmark years, valid lesson slug references, and strict zero-storage compliance.
   - `src/state/progress.test.ts` validates defensive JSON parsing, route/hash decoding, `RichText` tokenization, and scenario input normalization.
