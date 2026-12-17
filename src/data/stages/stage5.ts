@@ -41,6 +41,10 @@ export function getStage5Lessons(
 					`Grab any employer match first, then pick Roth vs. Traditional based on your tax bracket. If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
 					`Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}). [[Traditional|traditional-retirement]] contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.`,
 				],
+				analogy: {
+					title: "Taxing the Seed vs. Taxing the Harvest",
+					body: "With a [[Roth IRA|roth-ira]] or Roth 401(k), the IRS takes its slice from your bag of seeds before you plant, leaving the entire grown harvest 100% tax-free. With a [[Traditional|traditional-retirement]] account, you plant the full untaxed bag (growing a bigger field) and share the same percentage at harvest—meaning equal tax rates yield the exact same crop, so Roth wins when today's bracket is lower and Traditional wins when retirement's is lower.",
+				},
 			},
 			{
 				heading: "Key Takeaways",

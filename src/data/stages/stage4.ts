@@ -646,6 +646,10 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 					"Where your mortgage payment goes each month shifts dramatically over the life of the loan. Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
 					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
 				],
+				analogy: {
+					title: "Renting a 10-Room House While Buying One Room at a Time",
+					body: `Each fixed monthly mortgage check pays "rent" (interest) on the rooms the bank still owns and puts whatever is left toward buying another room ([[principal|principal]]). In year 1 the bank owns almost all 10 rooms, so ~85% of your check goes to rent; every room you buy shrinks next month's rent so the exact same check buys rooms faster and faster—and an extra early principal payment buys a room on day one, erasing decades of rent on it.`,
+				},
 			},
 			{
 				heading: "Key Takeaways",

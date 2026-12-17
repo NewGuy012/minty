@@ -64,6 +64,10 @@ export function getStage3Lessons(
 					"Paycheck withholding is only a rough prepayment toward your actual April tax return. When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
 					"When you file Form 1040 by April 15, the IRS calculates your real tax bill and compares it against W-2 withholding. Overpaid during the year? You get a [[Tax Refund|tax-refund]] of your own cash. Underpaid (often from two jobs or side gigs)? You owe the balance.",
 				],
+				analogy: {
+					title: "Paying With a $100 Bill and Celebrating the Change",
+					body: "Handing a grocery cashier $100 for a $60 cart gets you $40 back, but the groceries weren't discounted—you just handed over too much upfront. Your [[Form W-4|w4]] sets how much cash you hand the IRS each payday, and an April [[Tax Refund|tax-refund]] is simply your own change coming back months late at 0% interest.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -268,9 +272,13 @@ export function getStage3Lessons(
 			{
 				heading: "How It Works",
 				body: [
-					"Federal tax brackets fill up sequentially like buckets—so crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
+					"Federal tax brackets apply in progressive layers—so crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
 					`Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at ${ssCap} wages in ${year}) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to ${year === 2027 ? "flat (Illinois 4.95%) or progressive (California, Colorado, New York)" : "flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York)"}.`,
 				],
+				analogy: {
+					title: "Filling a Row of Buckets in Order",
+					body: `Picture your income pouring into buckets labeled 0% (${singleStd} standard deduction), 10%, 12%, and 22%. Each bucket must fill to the brim before the overflow spills into the next one—so a raise that reaches the 22% bucket only taxes the spilled-over top dollars at your [[Marginal Tax Rate|marginal-tax-rate]], never the lower buckets already filled.`,
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -474,6 +482,10 @@ export function getStage3Lessons(
 					`Deductions work by lowering your taxable income, whereas credits cut your tax bill directly. Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
 					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, child credits, or retirement saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not.",
 				],
+				analogy: {
+					title: "A Checkout Gift Card vs. a Pre-Tax Subtotal Coupon",
+					body: `A [[Tax Credit|tax-credit]] works like a $2,000 gift card handed straight to the cashier—it cuts your final IRS bill dollar-for-dollar. A [[Tax Deduction|tax-deduction]] only trims the subtotal before your tax rate applies (saving 22¢ per dollar in the 22% bracket), and itemized receipts only beat the free automatic ${singleStd} [[Standard Deduction|standard-deduction]] coupon if your stack adds up higher than it.`,
+				},
 			},
 			{
 				heading: "Key Takeaways",

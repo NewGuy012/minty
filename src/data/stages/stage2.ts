@@ -241,6 +241,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					"Credit cards turn into silent traps in two main ways. They work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while [[principal|principal]] barely moves.",
 					"The second trap comes from retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
 				],
+				analogy: {
+					title: "A Hidden Taxi Meter Running Behind a Curtain",
+					body: "Unlike a true 0% intro APR card—where the meter is unplugged for a year—retail [[Deferred Interest|deferred-interest]] keeps a 26% meter ticking silently from day one. Clear the balance to $0 before the deadline and the driver tears up the tab; leave even $1 unpaid past midnight and the entire year's meter dumps onto your bill at once.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
