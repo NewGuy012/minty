@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { parseRoute, safeDecodeHash } from "../App.tsx";
+import { compareGlossaryTerms, getPaginationItems } from "../components/GlossaryView.tsx";
 import { parseRichText } from "../components/RichText.tsx";
 import { CORE_LESSONS } from "../data/curriculum.ts";
+import { getGlossaryIndex } from "../data/glossary.ts";
 import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
 import { parseNextDollarJson } from "./nextDollar.ts";
 import { getDefaultBenchmarkYear, parsePreferencesJson } from "./preferences.ts";
@@ -210,5 +212,42 @@ describe("routing & scenario input trust boundaries", () => {
 			household: "couple",
 			monthlySurplus: 5_000,
 		});
+	});
+});
+
+describe("glossary table sorting", () => {
+	test("sorts by stage and term ascending by default, and supports stage desc, term, and lesson sorting", () => {
+		const { byId } = getGlossaryIndex(2026);
+		const sample = [
+			byId.get("roth-ira")!, // Stage 5, Lesson 19
+			byId.get("net-pay")!, // Stage 1, Lesson 1
+			byId.get("gross-pay")!, // Stage 1, Lesson 1
+			byId.get("capital-gains")!, // Stage 7 (Extra), Lesson 24
+			byId.get("apr")!, // Stage 2, Lesson 6
+		];
+
+		expect(
+			[...sample].sort((a, b) => compareGlossaryTerms(a, b)).map((t) => t.id),
+		).toEqual(["gross-pay", "net-pay", "apr", "roth-ira", "capital-gains"]);
+
+		expect(
+			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "stage", "desc")).map((t) => t.id),
+		).toEqual(["capital-gains", "roth-ira", "apr", "gross-pay", "net-pay"]);
+
+		expect(
+			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "term", "desc")).map((t) => t.id),
+		).toEqual(["roth-ira", "net-pay", "capital-gains", "gross-pay", "apr"]);
+
+		expect(
+			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "lesson", "desc")).map((t) => t.id),
+		).toEqual(["capital-gains", "roth-ira", "apr", "gross-pay", "net-pay"]);
+	});
+
+	test("getPaginationItems returns compact page windows without single-page ellipses", () => {
+		expect(getPaginationItems(1, 5)).toEqual([1, 2, 3, 4, 5]);
+		expect(getPaginationItems(1, 10)).toEqual([1, 2, 3, 4, "ellipsis", 10]);
+		expect(getPaginationItems(5, 10)).toEqual([1, "ellipsis", 4, 5, 6, "ellipsis", 10]);
+		expect(getPaginationItems(7, 10)).toEqual([1, "ellipsis", 6, 7, 8, 9, 10]);
+		expect(getPaginationItems(10, 10)).toEqual([1, "ellipsis", 7, 8, 9, 10]);
 	});
 });

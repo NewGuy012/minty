@@ -2862,6 +2862,11 @@ select:focus-visible {
 	font-size: 0.85rem;
 	font-weight: 600;
 	cursor: pointer;
+	transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.filter-pill:hover:not(.is-active) {
+	border-color: var(--mint);
 }
 
 .filter-pill.is-active {
@@ -2871,6 +2876,7 @@ select:focus-visible {
 }
 
 .glossary-table-wrap {
+	scroll-margin-top: 5.5rem;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
@@ -2893,6 +2899,50 @@ select:focus-visible {
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	color: var(--ink-muted);
+}
+
+.glossary-table thead th.glossary-th-sortable {
+	padding: 0;
+}
+
+.glossary-sort-btn {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	width: 100%;
+	padding: 0.72rem 1rem;
+	background: none;
+	border: none;
+	text-align: left;
+	text-transform: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+	cursor: pointer;
+	transition: color 0.15s, background 0.15s;
+}
+
+.glossary-sort-btn:hover {
+	color: var(--ink);
+	background: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.04));
+}
+
+.glossary-sort-btn:focus-visible {
+	outline-offset: -2px;
+}
+
+.glossary-sort-btn.is-active {
+	color: var(--mint-strong);
+}
+
+.glossary-sort-icon {
+	flex-shrink: 0;
+	opacity: 0.45;
+	transition: opacity 0.15s;
+}
+
+.glossary-sort-btn:hover .glossary-sort-icon,
+.glossary-sort-btn.is-active .glossary-sort-icon {
+	opacity: 1;
 }
 
 .glossary-table tbody td {
@@ -2961,6 +3011,69 @@ select:focus-visible {
 
 .glossary-jump:hover {
 	text-decoration: underline;
+}
+
+.glossary-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.65rem 1rem;
+	padding: 0.72rem 1rem;
+	background: var(--surface-alt);
+	border-top: 1px solid var(--border);
+}
+
+.glossary-page-summary {
+	font-size: 0.82rem;
+	color: var(--ink-muted);
+}
+
+.glossary-page-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.glossary-page-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2rem;
+	height: 2rem;
+	padding: 0 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--ink-muted);
+	font-size: 0.82rem;
+	font-weight: 650;
+	cursor: pointer;
+	transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.glossary-page-btn:hover:not(:disabled):not(.is-active) {
+	border-color: var(--mint);
+	color: var(--ink);
+}
+
+.glossary-page-btn.is-active {
+	background: var(--mint);
+	border-color: var(--mint);
+	color: #ffffff;
+}
+
+.glossary-page-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.glossary-page-ellipsis {
+	padding: 0 0.25rem;
+	font-size: 0.82rem;
+	color: var(--ink-muted);
+	user-select: none;
 }
 
 /* Roadmap Tools & /next-dollar Priority Ladder */
@@ -4227,6 +4340,7 @@ select:focus-visible {
 	.lesson-quick-check,
 	.lesson-footer,
 	.glossary-controls,
+	.glossary-pagination,
 	.progress-continue {
 		display: none !important;
 	}
