@@ -212,7 +212,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "grace-period",
 		term: "Grace Period",
-		short: "The ~21–25 day window between a credit card statement closing and its due date when paying in full keeps interest at $0.",
+		short: "An interest-free ~21–25 day runway between a credit card statement closing and its due date where paying in full keeps APR at $0.",
 		example: "Carry even $10 past the due date and you lose your grace period, causing new purchases to accrue daily APR immediately.",
 		stageId: "stage-2",
 		lessonSlug: "credit-cards-bnpl",
@@ -228,7 +228,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "credit-utilization",
 		term: "Credit Utilization",
-		short: "The percentage of your total credit card limit currently reported as used—30% of your FICO score.",
+		short: "A monthly snapshot of how packed your credit limit looks (percentage reported as used)—driving 30% of your FICO score with no long-term memory.",
 		example: "A $900 balance on a $1,000 limit is 90% utilization, sharply hurting scores until paid down.",
 		stageId: "stage-2",
 		lessonSlug: "building-credit-score",
@@ -252,7 +252,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "subsidized-loan",
 		term: "Subsidized Federal Loan",
-		short: "A need-based federal student loan where the government pays the interest while you're in school.",
+		short: "A need-based federal student loan whose interest clock stays paused while you're in school—the government covers the interest until graduation.",
 		example: "Borrowing $4,500 subsidized freshman year means you still owe $4,500 at graduation.",
 		stageId: "stage-2",
 		lessonSlug: "college-roi-student-loans",
@@ -260,7 +260,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "idr",
 		term: "Income-Driven Repayment (IDR)",
-		short: "Federal student loan plans that cap monthly payments at a percentage of your discretionary income instead of a fixed 10-year schedule.",
+		short: "Federal student loan plans acting like an income-scaled valve—capping monthly payments at a share of discretionary income instead of a rigid 10-year bill.",
 		example: "During a low-income residency or layoff year, an IDR plan can drop federal student loan bills dramatically while private loans stay rigid.",
 		stageId: "stage-2",
 		lessonSlug: "college-roi-student-loans",
@@ -284,7 +284,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "opportunity-cost",
 		term: "Opportunity Cost",
-		short: "The guaranteed return or alternative growth you give up whenever cash goes to one choice instead of another.",
+		short: "The invisible price tag of the next-best path you give up—the guaranteed return or growth forfeited whenever cash goes to one choice instead of another.",
 		example: "Paying off a 24% APR card offers a guaranteed 24% return—beating an expected 8% stock market return.",
 		stageId: "stage-2",
 		lessonSlug: "debt-payoff-avalanche-snowball",
@@ -448,7 +448,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "closing-costs",
 		term: "Closing Costs",
-		short: "Upfront lender, appraisal, title, and agent fees when buying (2–5%) or selling (5–6%) a home.",
+		short: "The entry and exit tollbooth of real estate—upfront lender, appraisal, title, and agent fees when buying (2–5%) or selling (5–6%) a home.",
 		example: "Selling a house after 2 years often loses money because closing friction eats early appreciation.",
 		stageId: "stage-4",
 		lessonSlug: "rent-vs-buy-home",
@@ -554,7 +554,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "expense-ratio",
 		term: "Expense Ratio",
-		short: "The annual fee percentage deducted automatically from an investment fund's assets.",
+		short: "A quiet annual headwind deducted automatically from an investment fund's entire balance every year—shrinking compounding whether markets rise or fall.",
 		example: "Paying 1.00% instead of 0.04% on $400/mo over 30 years quietly drains over $90,000.",
 		stageId: "stage-5",
 		lessonSlug: "investing-stocks-index-funds",
@@ -570,7 +570,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "four-percent-rule",
 		term: "4% Withdrawal Rule",
-		short: "A retirement guideline suggesting a diversified portfolio can support ~4% initial annual spending.",
+		short: "A retirement guideline for picking ~4% of an orchard's fruit each year (adjusted for inflation) so a 25x diversified portfolio can sustain spending for 30+ years.",
 		example: "A $1,000,000 nest egg supports roughly $40,000/year before inflation adjustments.",
 		stageId: "stage-5",
 		lessonSlug: "retirement-starting-early",
@@ -578,7 +578,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "inflation",
 		term: "Inflation",
-		short: "The gradual rise in prices over time that erodes what each dollar of idle cash can buy—averaging roughly 2.5%–3% per year long-term in the US.",
+		short: "A slow, silent leak in purchasing power—the gradual ~2.5%–3% annual rise in prices that shrinks what each dollar of idle cash can buy.",
 		example: "At 3% annual inflation, $10,000 left earning 0.01% in checking loses nearly half its purchasing power over 24 years.",
 		stageId: "stage-5",
 		lessonSlug: "retirement-starting-early",
@@ -586,7 +586,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "real-return",
 		term: "Real (Inflation-Adjusted) Return",
-		short: "Your investment growth rate after subtracting inflation—showing how fast your actual purchasing power grows in today's dollars.",
+		short: "Your true forward speed after walking against the inflation treadmill—investment growth minus inflation, showing how fast real purchasing power expands.",
 		example: "A 10% nominal stock return during a 3% inflation period equals roughly a 7% real return.",
 		stageId: "stage-5",
 		lessonSlug: "retirement-starting-early",
@@ -612,7 +612,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "rebalancing",
 		term: "Rebalancing",
-		short: "Periodically trimming assets that surged past their target share and adding to underweight holdings so your portfolio risk stays aligned with your plan.",
+		short: "Trimming overgrown branches back to target—periodically selling assets that surged past their target share and adding to underweight holdings to keep risk aligned.",
 		example: "If a crypto rally grows a 5% speculative slice to 15% of your portfolio, rebalancing trims it back to 5% and locks gains into core index funds.",
 		stageId: "stage-6",
 		lessonSlug: "crypto-speculation",
@@ -750,7 +750,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "backdoor-roth",
 		term: "Backdoor Roth IRA",
-		short: `A legal two-step strategy for earners above direct Roth IRA income limits (${rothPhaseoutSingle}+ single in ${year}): make a non-deductible Traditional IRA contribution (${iraCap}), then convert it to Roth.`,
+		short: `A legal side entrance when high income closes the direct Roth IRA front door (${rothPhaseoutSingle}+ single in ${year}): make a non-deductible Traditional IRA contribution (${iraCap}), then convert it to Roth.`,
 		example: `High-earning spouses over the MFJ Roth phaseout contribute ${iraCap} each to empty Traditional IRAs and convert immediately to Roth.`,
 		stageId: "stage-7",
 		lessonSlug: "marriage-joint-taxes-finances",
