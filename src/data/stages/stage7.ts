@@ -17,7 +17,13 @@ import {
 	fmtPct,
 	fmtUSD,
 } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import {
+	getNumInput,
+	getStrInput,
+	type Lesson,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+} from "../types.ts";
 
 export function getStage7Lessons(
 	year: BenchmarkYear = 2026,
@@ -196,9 +202,9 @@ export function getStage7Lessons(
 			],
 			evaluate: (choiceId, inputs) => {
 				const coverage = getStrInput(inputs, "coverage", "self") === "family" ? "family" : "self";
-				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, 240_000);
-				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, 14_000);
-				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", selfPayrollMax), 0, famPayrollMax);
+				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, MAX_RANGE_DOLLARS);
+				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, MAX_RANGE_DOLLARS);
+				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", selfPayrollMax), 0, MAX_RANGE_DOLLARS);
 				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcHsaVsPpo({
@@ -421,9 +427,9 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const ordinaryIncome = clamp(getNumInput(inputs, "ordinaryIncome", 110_000), 30_000, 300_000);
-				const realizedGain = clamp(getNumInput(inputs, "realizedGain", 20_000), 2_000, 60_000);
-				const harvestedLoss = clamp(getNumInput(inputs, "harvestedLoss", 0), 0, 30_000);
+				const ordinaryIncome = clamp(getNumInput(inputs, "ordinaryIncome", 110_000), 30_000, MAX_RANGE_DOLLARS);
+				const realizedGain = clamp(getNumInput(inputs, "realizedGain", 20_000), 2_000, MAX_RANGE_DOLLARS);
+				const harvestedLoss = clamp(getNumInput(inputs, "harvestedLoss", 0), 0, MAX_RANGE_DOLLARS);
 				const status = getStrInput(inputs, "status", "single") === "mfj" ? "mfj" : "single";
 
 				const sim = calcCapitalGains({ ordinaryIncome, realizedGain, harvestedLoss, status, year });
@@ -444,9 +450,9 @@ export function getStage7Lessons(
 						{
 							label: hasHarvest ? "After Loss Harvest" : "Waiting 366+ Days Saves",
 							value: hasHarvest
-								? sim.harvestedTax < 0
+								? sim.harvestedTax <= -0.5
 									? `-${fmtUSD(-sim.harvestedTax)}`
-									: fmtUSD(sim.harvestedTax)
+									: fmtUSD(Math.max(0, sim.harvestedTax))
 								: fmtUSD(sim.holdingSavings),
 							hint: hasHarvest ? `Saves ${fmtUSD(sim.harvestingSavings)} vs. unharvested` : "Guaranteed tax alpha",
 						},
@@ -639,8 +645,8 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (choiceId, inputs) => {
-				const baseSalary = clamp(getNumInput(inputs, "baseSalary", 135_000), 70_000, 250_000);
-				const vestingValue = clamp(getNumInput(inputs, "vestingValue", 40_000), 10_000, 160_000);
+				const baseSalary = clamp(getNumInput(inputs, "baseSalary", 135_000), 70_000, MAX_RANGE_DOLLARS);
+				const vestingValue = clamp(getNumInput(inputs, "vestingValue", 40_000), 10_000, MAX_RANGE_DOLLARS);
 				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcRsuVesting({ baseSalary, vestingValue, stateId, year });
@@ -841,9 +847,9 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, 450_000);
-				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, 450_000);
-				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, 7_000);
+				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, MAX_RANGE_DOLLARS);
+				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, MAX_RANGE_DOLLARS);
+				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, MAX_RANGE_DOLLARS);
 				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId, year });
@@ -1055,10 +1061,10 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const partnerAIncome = clamp(getNumInput(inputs, "partnerAIncome", 115_000), 40_000, 350_000);
-				const partnerBIncome = clamp(getNumInput(inputs, "partnerBIncome", 75_000), 25_000, 250_000);
-				const annualChildcare = clamp(getNumInput(inputs, "annualChildcare", 18_000), 6_000, 36_000);
-				const monthly529 = clamp(getNumInput(inputs, "monthly529", 250), 0, 1_000);
+				const partnerAIncome = clamp(getNumInput(inputs, "partnerAIncome", 115_000), 40_000, MAX_RANGE_DOLLARS);
+				const partnerBIncome = clamp(getNumInput(inputs, "partnerBIncome", 75_000), 25_000, MAX_RANGE_DOLLARS);
+				const annualChildcare = clamp(getNumInput(inputs, "annualChildcare", 18_000), 6_000, MAX_RANGE_DOLLARS);
+				const monthly529 = clamp(getNumInput(inputs, "monthly529", 250), 0, MAX_RANGE_DOLLARS);
 				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcChildcareAnd529({
@@ -1073,8 +1079,8 @@ export function getStage7Lessons(
 
 				return {
 					verdictTitle:
-						sim.year1NetCashFromWorking >= 0
-							? `Working adds +${fmtUSD(sim.year1NetCashFromWorking)}/yr cash after care (+${fmtCompact(sim.fiveYearWorkingNet)} over 5 yrs)`
+						sim.year1NetCashFromWorking > -0.5
+							? `Working adds +${fmtUSD(Math.max(0, sim.year1NetCashFromWorking))}/yr cash after care (+${fmtCompact(sim.fiveYearWorkingNet)} over 5 yrs)`
 							: `Year-1 net cash is -${fmtUSD(-sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${sim.fiveYearWorkingNet >= 0 ? "+" : "-"}${fmtCompact(Math.abs(sim.fiveYearWorkingNet))}`,
 					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 					verdictTone:
@@ -1086,7 +1092,7 @@ export function getStage7Lessons(
 					metrics: [
 						{
 							label: "Year-1 Cash Net (2nd Income)",
-							value: `${sim.year1NetCashFromWorking >= 0 ? "+" : "-"}${fmtUSD(Math.abs(sim.year1NetCashFromWorking))}`,
+							value: `${sim.year1NetCashFromWorking > -0.5 ? "+" : "-"}${fmtUSD(Math.abs(sim.year1NetCashFromWorking))}`,
 							hint: `After tax + ${fmtUSD(annualChildcare)} care`,
 						},
 						{
@@ -1294,15 +1300,15 @@ export function getStage7Lessons(
 			],
 			controls: [
 				{ id: "afterTaxIncome", kind: "range", label: "After-Tax Annual Income", min: 40_000, max: 220_000, step: 5_000, unit: "$" },
-				{ id: "savingsRatePct", kind: "range", label: "Savings Rate (% of After-Tax Pay)", min: 10, max: 70, step: 5, unit: "%" },
+				{ id: "savingsRatePct", kind: "range", label: "Savings Rate (% of After-Tax Pay)", min: 10, max: 70, inputMax: 100, step: 5, unit: "%" },
 				{ id: "currentPortfolio", kind: "range", label: "Current Invested Portfolio", min: 0, max: 400_000, step: 10_000, unit: "$" },
 				{ id: "realReturnPct", kind: "range", label: "Real Annual Return (After Inflation)", min: 4, max: 8, step: 0.5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const afterTaxIncome = clamp(getNumInput(inputs, "afterTaxIncome", 85_000), 40_000, 220_000);
-				const savingsRatePct = clamp(getNumInput(inputs, "savingsRatePct", 45), 10, 70);
-				const currentPortfolio = clamp(getNumInput(inputs, "currentPortfolio", 20_000), 0, 400_000);
-				const realReturnPct = clamp(getNumInput(inputs, "realReturnPct", 6), 4, 8);
+				const afterTaxIncome = clamp(getNumInput(inputs, "afterTaxIncome", 85_000), 40_000, MAX_RANGE_DOLLARS);
+				const savingsRatePct = clamp(getNumInput(inputs, "savingsRatePct", 45), 10, 100);
+				const currentPortfolio = clamp(getNumInput(inputs, "currentPortfolio", 20_000), 0, MAX_RANGE_DOLLARS);
+				const realReturnPct = clamp(getNumInput(inputs, "realReturnPct", 6), 4, MAX_RANGE_PCT);
 
 				const sim = calcFireTimeline({
 					afterTaxIncome,

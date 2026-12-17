@@ -8,7 +8,7 @@ import {
 import { parseRichText } from "../components/RichText.tsx";
 import { CORE_LESSONS } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
-import { normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
+import { getRangeInputMax, normalizeScenarioInputs, type ScenarioControl } from "../data/types.ts";
 import { parseNextDollarJson } from "./nextDollar.ts";
 import { getDefaultBenchmarkYear, parsePreferencesJson } from "./preferences.ts";
 import { getContinueLesson, parseProgressJson } from "./progress.ts";
@@ -171,9 +171,10 @@ describe("routing & scenario input trust boundaries", () => {
 		expect(resolveRoadmapHash("#%E0%A4%A")).toBeNull();
 	});
 
-	test("normalizeScenarioInputs clamps numbers and falls back on invalid select options", () => {
+	test("normalizeScenarioInputs allows manual values above slider max up to inputMax and falls back on invalid select options", () => {
 		const controls: ScenarioControl[] = [
-			{ id: "amount", kind: "range", label: "Amount", min: 100, max: 500, step: 50 },
+			{ id: "amount", kind: "range", label: "Amount", min: 100, max: 500, step: 50, unit: "$" },
+			{ id: "pct", kind: "range", label: "Share", min: 0, max: 30, inputMax: 100, step: 5, unit: "%" },
 			{
 				id: "state",
 				kind: "select",
@@ -185,16 +186,26 @@ describe("routing & scenario input trust boundaries", () => {
 			},
 		];
 
-		expect(normalizeScenarioInputs(controls, { amount: 999, state: "tx" })).toEqual({
-			amount: 500,
+		expect(normalizeScenarioInputs(controls, { amount: 999, pct: 60, state: "tx" })).toEqual({
+			amount: 999,
+			pct: 60,
 			state: "tx",
 		});
-		expect(normalizeScenarioInputs(controls, { amount: "250", state: "invalid" })).toEqual({
+		expect(
+			normalizeScenarioInputs(controls, { amount: 1e12, pct: 150, state: "tx" }),
+		).toEqual({
+			amount: getRangeInputMax(controls[0] as Extract<ScenarioControl, { kind: "range" }>),
+			pct: 100,
+			state: "tx",
+		});
+		expect(normalizeScenarioInputs(controls, { amount: "250", pct: "50", state: "invalid" })).toEqual({
 			amount: 250,
+			pct: 50,
 			state: "co",
 		});
-		expect(normalizeScenarioInputs(controls, { amount: "nan" })).toEqual({
+		expect(normalizeScenarioInputs(controls, { amount: "nan", pct: -10 })).toEqual({
 			amount: 100,
+			pct: 0,
 			state: "co",
 		});
 	});

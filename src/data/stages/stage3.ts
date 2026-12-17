@@ -15,7 +15,7 @@ import {
 	fmtPct,
 	fmtUSD,
 } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import { getNumInput, getStrInput, type Lesson, MAX_RANGE_DOLLARS } from "../types.ts";
 
 export function getStage3Lessons(
 	year: BenchmarkYear = 2026,
@@ -165,8 +165,8 @@ export function getStage3Lessons(
 				{ id: "withholdingDelta", kind: "range", label: "Annual Over/Under Withholding", min: -3_600, max: 4_800, step: 300, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, 130_000);
-				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, 4_800);
+				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, MAX_RANGE_DOLLARS);
+				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, MAX_RANGE_DOLLARS);
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: defaultState, year });
 				const actualFedTax = pay.federalTax;
@@ -389,7 +389,7 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, 250_000);
+				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, MAX_RANGE_DOLLARS);
 				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: state, year });
@@ -581,8 +581,8 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "grossIncome", 70_000), 25_000, 200_000);
-				const amount = clamp(getNumInput(inputs, "amount", 2_000), 500, 10_000);
+				const gross = clamp(getNumInput(inputs, "grossIncome", 70_000), 25_000, MAX_RANGE_DOLLARS);
+				const amount = clamp(getNumInput(inputs, "amount", 2_000), 500, MAX_RANGE_DOLLARS);
 				const alreadyItemizing = getStrInput(inputs, "alreadyItemizing", "no") === "yes";
 
 				const res = calcDeductionVsCredit({
@@ -743,7 +743,7 @@ export function getStage3Lessons(
 			],
 			controls: [
 				{ id: "annualIncome", kind: "range", label: "Normal Annual Wage", min: 18_000, max: 90_000, step: 2_000, unit: "$" },
-				{ id: "monthsOff", kind: "range", label: "Months Unemployed", min: 0, max: 6, step: 1, unit: "mo" },
+				{ id: "monthsOff", kind: "range", label: "Months Unemployed", min: 0, max: 6, inputMax: 12, step: 1, unit: "mo" },
 				{
 					id: "hasChild",
 					kind: "select",
@@ -755,8 +755,8 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const annualIncome = clamp(getNumInput(inputs, "annualIncome", 42_000), 18_000, 90_000);
-				const monthsOff = clamp(getNumInput(inputs, "monthsOff", 3), 0, 6);
+				const annualIncome = clamp(getNumInput(inputs, "annualIncome", 42_000), 18_000, MAX_RANGE_DOLLARS);
+				const monthsOff = clamp(getNumInput(inputs, "monthsOff", 3), 0, 12);
 				const hasChild = getStrInput(inputs, "hasChild", "no") === "yes";
 
 				const net = calcSafetyNet({ annualIncome, monthsUnemployed: monthsOff, hasChild, year });

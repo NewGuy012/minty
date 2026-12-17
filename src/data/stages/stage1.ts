@@ -6,7 +6,14 @@ import {
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import {
+	getNumInput,
+	getStrInput,
+	type Lesson,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+	MAX_RANGE_YEARS,
+} from "../types.ts";
 
 interface CashPlanSim {
 	remainingDebt: number;
@@ -197,14 +204,14 @@ export function getStage1Lessons(
 					label: "Work State",
 					options: getStateSelectOptions(year),
 				},
-				{ id: "k401Pct", kind: "range", label: "Your 401(k) Contribution", min: 0, max: 15, step: 1, unit: "%" },
-				{ id: "matchPct", kind: "range", label: "Employer Match", min: 0, max: 6, step: 1, unit: "%" },
+				{ id: "k401Pct", kind: "range", label: "Your 401(k) Contribution", min: 0, max: 15, inputMax: 100, step: 1, unit: "%" },
+				{ id: "matchPct", kind: "range", label: "Employer Match", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, 120_000);
+				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, MAX_RANGE_DOLLARS);
 				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
-				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 15);
-				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 6);
+				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 100);
+				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 100);
 
 				const active = calcPaycheck({
 					grossAnnual: gross,
@@ -409,10 +416,10 @@ export function getStage1Lessons(
 				{ id: "cardApr", kind: "range", label: "Credit Card APR (if financed)", min: 15, max: 30, step: 1, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const cash = clamp(getNumInput(inputs, "cashSaved", 4_500), 500, 12_000);
-				const repair = clamp(getNumInput(inputs, "repairCost", 1_800), 400, 4_000);
-				const hysaApy = clamp(getNumInput(inputs, "hysaApy", 4.2), 0.5, 5.5) / 100;
-				const cardApr = clamp(getNumInput(inputs, "cardApr", 24), 15, 30) / 100;
+				const cash = clamp(getNumInput(inputs, "cashSaved", 4_500), 500, MAX_RANGE_DOLLARS);
+				const repair = clamp(getNumInput(inputs, "repairCost", 1_800), 400, MAX_RANGE_DOLLARS);
+				const hysaApy = clamp(getNumInput(inputs, "hysaApy", 4.2), 0.5, MAX_RANGE_PCT) / 100;
+				const cardApr = clamp(getNumInput(inputs, "cardApr", 24), 15, MAX_RANGE_PCT) / 100;
 
 				const remainingCash = Math.max(0, cash - repair);
 				const shortfall = Math.max(0, repair - cash);
@@ -607,10 +614,10 @@ export function getStage1Lessons(
 				{ id: "years", kind: "range", label: "Years Investing the Difference", min: 1, max: 15, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "grossMonthly", 4_500), 2_800, 9_000);
-				const solo = clamp(getNumInput(inputs, "soloCost", 1_750), 1_100, 3_000);
-				const split = clamp(getNumInput(inputs, "splitCost", 1_050), 600, 2_000);
-				const years = clamp(getNumInput(inputs, "years", 5), 1, 15);
+				const gross = clamp(getNumInput(inputs, "grossMonthly", 4_500), 2_800, MAX_RANGE_DOLLARS);
+				const solo = clamp(getNumInput(inputs, "soloCost", 1_750), 1_100, MAX_RANGE_DOLLARS);
+				const split = clamp(getNumInput(inputs, "splitCost", 1_050), 600, MAX_RANGE_DOLLARS);
+				const years = clamp(getNumInput(inputs, "years", 5), 1, MAX_RANGE_YEARS);
 
 				const monthlyDiff = Math.max(0, solo - split);
 				const invested = calcCompound({ principal: 0, monthly: monthlyDiff, annualRate: 0.07, years });
@@ -802,16 +809,16 @@ export function getStage1Lessons(
 			],
 			controls: [
 				{ id: "monthlyTakeHome", kind: "range", label: "Monthly Net Take-Home", min: 2_500, max: 10_000, step: 250, unit: "$" },
-				{ id: "fixedNeedsPct", kind: "range", label: "Fixed Needs % of Net Pay", min: 30, max: 75, step: 5, unit: "%" },
+				{ id: "fixedNeedsPct", kind: "range", label: "Fixed Needs % of Net Pay", min: 30, max: 75, inputMax: 100, step: 5, unit: "%" },
 				{ id: "sinkingMonthly", kind: "range", label: "Monthly Sinking Funds", min: 0, max: 900, step: 50, unit: "$" },
 				{ id: "annualRaisePct", kind: "range", label: "Annual Salary Raise", min: 0, max: 8, step: 1, unit: "%" },
-				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, step: 10, unit: "%" },
+				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, inputMax: 100, step: 10, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const monthlyTakeHome = clamp(getNumInput(inputs, "monthlyTakeHome", 4_800), 2_500, 10_000);
-				const fixedNeedsPct = clamp(getNumInput(inputs, "fixedNeedsPct", 50), 30, 75);
-				const sinkingMonthly = clamp(getNumInput(inputs, "sinkingMonthly", 300), 0, 900);
-				const annualRaisePct = clamp(getNumInput(inputs, "annualRaisePct", 4), 0, 8);
+				const monthlyTakeHome = clamp(getNumInput(inputs, "monthlyTakeHome", 4_800), 2_500, MAX_RANGE_DOLLARS);
+				const fixedNeedsPct = clamp(getNumInput(inputs, "fixedNeedsPct", 50), 30, 100);
+				const sinkingMonthly = clamp(getNumInput(inputs, "sinkingMonthly", 300), 0, MAX_RANGE_DOLLARS);
+				const annualRaisePct = clamp(getNumInput(inputs, "annualRaisePct", 4), 0, MAX_RANGE_PCT);
 				const saveRaisePct = clamp(getNumInput(inputs, "saveRaisePct", 50), 0, 100);
 
 				const plan = calcBudgetPlan({

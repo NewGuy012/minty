@@ -15,7 +15,13 @@ import {
 } from "./curriculum.ts";
 import { getGlossaryIndex } from "./glossary.ts";
 import { getNextDollarSteps } from "./nextDollar.ts";
-import type { ScenarioChartSpec, ScenarioInputs, ScenarioResult } from "./types.ts";
+import {
+	getRangeInputMax,
+	normalizeScenarioInputs,
+	type ScenarioChartSpec,
+	type ScenarioInputs,
+	type ScenarioResult,
+} from "./types.ts";
 
 function extractGlossaryIds(text: string): string[] {
 	const ids: string[] = [];
@@ -230,21 +236,61 @@ describe("curriculum & scenario integrity", () => {
 
 						const minInputs: ScenarioInputs = { ...choice.defaults };
 						const maxInputs: ScenarioInputs = { ...choice.defaults };
+						const manualMaxInputs: ScenarioInputs = { ...choice.defaults };
 						for (const ctrl of lesson.scenario.controls) {
 							if (ctrl.kind === "range") {
 								minInputs[ctrl.id] = ctrl.min;
 								maxInputs[ctrl.id] = ctrl.max;
+								manualMaxInputs[ctrl.id] = getRangeInputMax(ctrl);
 							} else if (ctrl.options.length > 0) {
 								minInputs[ctrl.id] = ctrl.options[0]!.value;
 								maxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
+								manualMaxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
 							}
 						}
 						assertFiniteResult(lesson.scenario.evaluate(choice.id, minInputs));
 						assertFiniteResult(lesson.scenario.evaluate(choice.id, maxInputs));
+						assertFiniteResult(lesson.scenario.evaluate(choice.id, manualMaxInputs));
 					}
 				}
 			}
 		}
+	});
+
+	test("all range controls accept manually entered values above slider max cleanly", () => {
+		for (const lesson of getCurriculum(2026, "ca").lessons) {
+			const choice = lesson.scenario.choices[0]!;
+			for (const ctrl of lesson.scenario.controls) {
+				if (ctrl.kind !== "range") continue;
+				const inputMax = getRangeInputMax(ctrl);
+				if (inputMax <= ctrl.max) continue;
+				const aboveMax = Math.min(inputMax, ctrl.max + Math.max(ctrl.step, 1));
+				const normalized = normalizeScenarioInputs(lesson.scenario.controls, {
+					...choice.defaults,
+					[ctrl.id]: aboveMax,
+				});
+				expect(normalized[ctrl.id]).toBe(aboveMax);
+				assertFiniteResult(lesson.scenario.evaluate(choice.id, normalized));
+			}
+		}
+
+		// Verify a real above-slider-max entry changes evaluation output instead of clamping to slider max.
+		const marriageLesson = LESSON_BY_SLUG.get("marriage-joint-taxes-finances")!;
+		const atSliderMax = marriageLesson.scenario.evaluate("unequal-bonus", {
+			incomeA: 450_000,
+			incomeB: 40_000,
+			sharedBills: 3_250,
+			state: "ca",
+		});
+		const aboveSliderMax = marriageLesson.scenario.evaluate("unequal-bonus", {
+			incomeA: 500_000,
+			incomeB: 40_000,
+			sharedBills: 3_250,
+			state: "ca",
+		});
+		expect(aboveSliderMax.comparison[0]?.primaryValue).not.toBe(
+			atSliderMax.comparison[0]?.primaryValue,
+		);
 	});
 
 	test("audit regressions for scenario copy, signed bars, deferred cliff, and DCFSA accuracy", () => {

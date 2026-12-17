@@ -12,7 +12,14 @@ import {
 	fmtPct,
 	fmtUSD,
 } from "../../finance/math.ts";
-import { getNumInput, type Lesson } from "../types.ts";
+import {
+	getNumInput,
+	type Lesson,
+	MAX_RANGE_COUNT,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+	MAX_RANGE_YEARS,
+} from "../types.ts";
 
 export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 	const b = getBenchmarks(year);
@@ -132,10 +139,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "years", kind: "range", label: "Years", min: 5, max: 35, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const principal = clamp(getNumInput(inputs, "principal", 5_000), 1_000, 25_000);
-				const monthly = clamp(getNumInput(inputs, "monthly", 150), 0, 800);
-				const rate = clamp(getNumInput(inputs, "ratePct", 8), 2, 14) / 100;
-				const years = clamp(getNumInput(inputs, "years", 25), 5, 35);
+				const principal = clamp(getNumInput(inputs, "principal", 5_000), 1_000, MAX_RANGE_DOLLARS);
+				const monthly = clamp(getNumInput(inputs, "monthly", 150), 0, MAX_RANGE_DOLLARS);
+				const rate = clamp(getNumInput(inputs, "ratePct", 8), 2, MAX_RANGE_PCT) / 100;
+				const years = clamp(getNumInput(inputs, "years", 25), 5, MAX_RANGE_YEARS);
 
 				const comp = calcCompound({ principal, monthly, annualRate: rate, years });
 				const simple = calcSimpleInterest({ principal, monthly, annualRate: rate, years });
@@ -343,9 +350,9 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "monthlyPay", kind: "range", label: "Monthly Payment", min: 40, max: 600, step: 10, unit: "$" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const balance = clamp(getNumInput(inputs, "balance", 3_000), 500, 10_000);
-				const apr = clamp(getNumInput(inputs, "aprPct", 24), 14, 32) / 100;
-				const monthlyPay = clamp(getNumInput(inputs, "monthlyPay", 275), 40, 600);
+				const balance = clamp(getNumInput(inputs, "balance", 3_000), 500, MAX_RANGE_DOLLARS);
+				const apr = clamp(getNumInput(inputs, "aprPct", 24), 14, MAX_RANGE_PCT) / 100;
+				const monthlyPay = clamp(getNumInput(inputs, "monthlyPay", 275), 40, MAX_RANGE_DOLLARS);
 
 				const isDeferred = choiceId === "deferred-miss" || choiceId === "pay-full";
 				const deferredSim = isDeferred
@@ -585,16 +592,16 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				},
 			],
 			controls: [
-				{ id: "onTimePct", kind: "range", label: "On-Time Payment Rate", min: 75, max: 100, step: 1, unit: "%" },
-				{ id: "utilizationPct", kind: "range", label: "Card Utilization", min: 1, max: 95, step: 1, unit: "%" },
+				{ id: "onTimePct", kind: "range", label: "On-Time Payment Rate", min: 75, max: 100, inputMax: 100, step: 1, unit: "%" },
+				{ id: "utilizationPct", kind: "range", label: "Card Utilization", min: 1, max: 95, inputMax: 100, step: 1, unit: "%" },
 				{ id: "historyYears", kind: "range", label: "Average Account Age", min: 0.5, max: 15, step: 0.5, unit: "yrs" },
 				{ id: "inquiries", kind: "range", label: "Hard Inquiries (Last 12 Mo)", min: 0, max: 8, step: 1 },
 			],
 			evaluate: (_choiceId, inputs) => {
 				const onTimePct = clamp(getNumInput(inputs, "onTimePct", 100), 75, 100);
-				const utilizationPct = clamp(getNumInput(inputs, "utilizationPct", 6), 1, 95);
-				const historyYears = clamp(getNumInput(inputs, "historyYears", 6), 0.5, 15);
-				const inquiries = clamp(getNumInput(inputs, "inquiries", 1), 0, 8);
+				const utilizationPct = clamp(getNumInput(inputs, "utilizationPct", 6), 1, 100);
+				const historyYears = clamp(getNumInput(inputs, "historyYears", 6), 0.5, MAX_RANGE_YEARS);
+				const inquiries = clamp(getNumInput(inputs, "inquiries", 1), 0, MAX_RANGE_COUNT);
 
 				const profile = calcCreditScore({ onTimePct, utilizationPct, historyYears, inquiries });
 				const prime = calcCreditScore({ onTimePct: 100, utilizationPct: 5, historyYears: 8, inquiries: 0 });
@@ -796,10 +803,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "expectedSalary", kind: "range", label: "Expected Starting Salary", min: 35_000, max: 110_000, step: 1_000, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const debt = clamp(getNumInput(inputs, "debtAmount", 22_000), 5_000, 140_000);
-				const apr = clamp(getNumInput(inputs, "loanAprPct", b.studentLoanRate * 100), 4, 13) / 100;
-				const termYears = clamp(getNumInput(inputs, "termYears", 10), 5, 20);
-				const salary = clamp(getNumInput(inputs, "expectedSalary", 56_000), 35_000, 110_000);
+				const debt = clamp(getNumInput(inputs, "debtAmount", 22_000), 5_000, MAX_RANGE_DOLLARS);
+				const apr = clamp(getNumInput(inputs, "loanAprPct", b.studentLoanRate * 100), 4, MAX_RANGE_PCT) / 100;
+				const termYears = clamp(getNumInput(inputs, "termYears", 10), 5, MAX_RANGE_YEARS);
+				const salary = clamp(getNumInput(inputs, "expectedSalary", 56_000), 35_000, MAX_RANGE_DOLLARS);
 
 				const userLoan = calcAmortizedLoan({ principal: debt, annualRate: apr, months: termYears * 12 });
 				const ccRef = calcAmortizedLoan({ principal: 22_000, annualRate: b.studentLoanRate, months: 120 });
@@ -991,11 +998,11 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "investReturnPct", kind: "range", label: "Alternative Market Return", min: 4, max: 11, step: 0.5, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const cardBalance = clamp(getNumInput(inputs, "cardBalance", 8_500), 0, 20_000);
-				const autoBalance = clamp(getNumInput(inputs, "autoBalance", 5_500), 0, 25_000);
-				const studentBalance = clamp(getNumInput(inputs, "studentBalance", 16_000), 0, 40_000);
-				const extraMonthly = clamp(getNumInput(inputs, "extraMonthly", 400), 50, 1_200);
-				const investReturn = clamp(getNumInput(inputs, "investReturnPct", 8), 4, 11) / 100;
+				const cardBalance = clamp(getNumInput(inputs, "cardBalance", 8_500), 0, MAX_RANGE_DOLLARS);
+				const autoBalance = clamp(getNumInput(inputs, "autoBalance", 5_500), 0, MAX_RANGE_DOLLARS);
+				const studentBalance = clamp(getNumInput(inputs, "studentBalance", 16_000), 0, MAX_RANGE_DOLLARS);
+				const extraMonthly = clamp(getNumInput(inputs, "extraMonthly", 400), 50, MAX_RANGE_DOLLARS);
+				const investReturn = clamp(getNumInput(inputs, "investReturnPct", 8), 4, MAX_RANGE_PCT) / 100;
 
 				const sim = calcDebtPayoffStrategies({
 					cardBalance,

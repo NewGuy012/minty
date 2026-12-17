@@ -1,14 +1,17 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+	clampRangeInput,
 	normalizeScenarioInputs,
-	type ScenarioControl,
+	type RangeControl,
 	type ScenarioInputs,
 	type ScenarioSpec,
 } from "../data/types.ts";
 import { clamp, fmtUSD } from "../finance/math.ts";
 import { ChartRenderer } from "./Charts.tsx";
 
-type RangeControl = Extract<ScenarioControl, { kind: "range" }>;
+function cleanNumericDraft(raw: string): string {
+	return raw.replace(/[$,%\s,]/g, "");
+}
 
 function formatControlBound(ctrl: RangeControl, val: number): string {
 	if (ctrl.unit === "$") return fmtUSD(val);
@@ -36,30 +39,48 @@ function RangeControlField({
 }) {
 	const [editing, setEditing] = useState(false);
 	const [draft, setDraft] = useState("");
+	const inputRef = useRef<HTMLInputElement>(null);
 	const initialValRef = useRef(value);
 	const skipBlurRef = useRef(false);
+	const selectOnMouseUpRef = useRef(false);
+
+	useLayoutEffect(() => {
+		if (editing) {
+			inputRef.current?.select();
+		}
+	}, [editing]);
 
 	const commitDraft = () => {
-		const cleaned = draft.replace(/[$,%\s]/g, "");
-		const parsed = Number(cleaned);
-		if (cleaned !== "" && Number.isFinite(parsed)) {
-			onChange(clamp(parsed, ctrl.min, ctrl.max));
+		const cleaned = cleanNumericDraft(draft);
+		if (/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(cleaned)) {
+			const parsed = Number(cleaned);
+			if (Number.isFinite(parsed)) {
+				onChange(clampRangeInput(ctrl, parsed));
+			}
 		}
 		setEditing(false);
 	};
 
 	const handleTextChange = (raw: string) => {
 		setDraft(raw);
-		const cleaned = raw.replace(/[$,%\s]/g, "");
-		if (/^-?\d+(\.\d+)?$/.test(cleaned)) {
+		const cleaned = cleanNumericDraft(raw);
+		if (/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(cleaned)) {
 			const parsed = Number(cleaned);
-			if (Number.isFinite(parsed) && parsed >= ctrl.min && parsed <= ctrl.max) {
-				onChange(parsed);
+			if (Number.isFinite(parsed) && parsed >= ctrl.min) {
+				onChange(clampRangeInput(ctrl, parsed));
 			}
 		}
 	};
 
-	const maxChars = Math.max(4, formatNumDisplay(ctrl.max).length + (ctrl.min < 0 ? 1 : 0));
+	const maxChars = Math.min(
+		16,
+		Math.max(
+			4,
+			formatNumDisplay(ctrl.max).length + (ctrl.min < 0 ? 1 : 0),
+			formatNumDisplay(value).length,
+			editing ? draft.length : 0,
+		),
+	);
 
 	return (
 		<div className="control-field">
@@ -68,18 +89,28 @@ function RangeControlField({
 				<span className="control-num-wrap">
 					{ctrl.unit === "$" ? <span className="control-unit">$</span> : null}
 					<input
+						ref={inputRef}
 						type="text"
 						inputMode="decimal"
 						className="control-num-input tnum"
 						aria-label={`${ctrl.label} numeric value`}
 						style={{ width: `${maxChars + 1.2}ch` }}
 						value={editing ? draft : formatNumDisplay(value)}
-						onFocus={(e) => {
+						onMouseDown={() => {
+							if (!editing) selectOnMouseUpRef.current = true;
+						}}
+						onMouseUp={(e) => {
+							if (selectOnMouseUpRef.current) {
+								selectOnMouseUpRef.current = false;
+								e.preventDefault();
+								e.currentTarget.select();
+							}
+						}}
+						onFocus={() => {
 							initialValRef.current = value;
 							skipBlurRef.current = false;
 							setEditing(true);
 							setDraft(String(Number(value.toFixed(4))));
-							e.currentTarget.select();
 						}}
 						onChange={(e) => handleTextChange(e.target.value)}
 						onBlur={() => {
@@ -113,7 +144,7 @@ function RangeControlField({
 				min={ctrl.min}
 				max={ctrl.max}
 				step={ctrl.step}
-				value={value}
+				value={clamp(value, ctrl.min, ctrl.max)}
 				onChange={(e) => onChange(clamp(Number(e.target.value), ctrl.min, ctrl.max))}
 			/>
 			<span className="control-bounds tnum">
@@ -228,7 +259,7 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 									const inputId = `${baseId}-${ctrl.id}`;
 									if (ctrl.kind === "range") {
 										const raw = inputs[ctrl.id];
-										const num = clamp(typeof raw === "number" ? raw : ctrl.min, ctrl.min, ctrl.max);
+										const num = clampRangeInput(ctrl, typeof raw === "number" ? raw : ctrl.min);
 										return (
 											<RangeControlField
 												key={ctrl.id}

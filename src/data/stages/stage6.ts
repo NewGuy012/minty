@@ -1,5 +1,5 @@
 import { calcCompound, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import { getNumInput, getStrInput, type Lesson, MAX_RANGE_DOLLARS } from "../types.ts";
 
 export const STAGE_6_LESSONS: Lesson[] = [
 	{
@@ -117,7 +117,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 			],
 			controls: [
 				{ id: "portfolioStart", kind: "range", label: "Starting Invested Portfolio", min: 5_000, max: 100_000, step: 5_000, unit: "$" },
-				{ id: "cryptoPct", kind: "range", label: "Speculative Crypto Allocation %", min: 0, max: 80, step: 5, unit: "%" },
+				{ id: "cryptoPct", kind: "range", label: "Speculative Crypto Allocation %", min: 0, max: 80, inputMax: 100, step: 5, unit: "%" },
 				{
 					id: "regime",
 					kind: "select",
@@ -130,8 +130,8 @@ export const STAGE_6_LESSONS: Lesson[] = [
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const start = clamp(getNumInput(inputs, "portfolioStart", 20_000), 5_000, 100_000);
-				const cryptoPct = clamp(getNumInput(inputs, "cryptoPct", 5), 0, 80) / 100;
+				const start = clamp(getNumInput(inputs, "portfolioStart", 20_000), 5_000, MAX_RANGE_DOLLARS);
+				const cryptoPct = clamp(getNumInput(inputs, "cryptoPct", 5), 0, 100) / 100;
 				const regime = getStrInput(inputs, "regime", "crash");
 
 				const coreAnnual = 0.08;

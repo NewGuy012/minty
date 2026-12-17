@@ -284,8 +284,9 @@ export function calcAmortizedLoan({ principal, annualRate, months, extraMonthly 
 		};
 	}
 
+	const growth = (1 + r) ** term;
 	const monthlyPayment =
-		r === 0 ? p / term : (p * r * (1 + r) ** term) / ((1 + r) ** term - 1);
+		r === 0 ? p / term : !Number.isFinite(growth) ? p * r : (p * r * growth) / (growth - 1);
 
 	let balance = p;
 	let totalInterest = 0;
@@ -691,7 +692,7 @@ export function calcSafetyNet({
 }) {
 	const b = getBenchmarks(year);
 	const fullIncome = Math.max(0, annualIncome);
-	const monthsOff = clamp(monthsUnemployed, 0, 6);
+	const monthsOff = clamp(monthsUnemployed, 0, 12);
 	const earnedIncome = fullIncome * ((12 - monthsOff) / 12);
 
 	const weeklyWage = fullIncome / 52;
@@ -1148,7 +1149,7 @@ function simulateFiYears(
 	realReturn: number,
 	horizonYears = 60,
 ) {
-	const sr = clamp(savingsRatePct, 1, 90) / 100;
+	const sr = clamp(savingsRatePct, 1, 100) / 100;
 	const annualSave = annualIncome * sr;
 	const annualSpend = annualIncome * (1 - sr);
 	const fiTarget = annualSpend * 25;
@@ -1196,7 +1197,7 @@ export function calcFireTimeline({
 }) {
 	const income = Math.max(0, afterTaxIncome);
 	const startBal = Math.max(0, currentPortfolio);
-	const rate = clamp(realReturn, 0.01, 0.12);
+	const rate = clamp(realReturn, 0.01, 5);
 	const yearsTo65 = Math.max(1, 65 - Math.round(currentAge));
 
 	const primary = simulateFiYears(startBal, income, savingsRatePct, rate, 55);
@@ -1247,7 +1248,7 @@ export function calcBudgetPlan({
 	annualReturn?: number;
 }) {
 	const takeHome = Math.max(0, monthlyTakeHome);
-	const needsPct = clamp(fixedNeedsPct, 25, 85);
+	const needsPct = clamp(fixedNeedsPct, 25, 100);
 	const needsMonthly = takeHome * (needsPct / 100);
 	const sinkingActual = Math.min(Math.max(0, takeHome - needsMonthly), Math.max(0, sinkingMonthly));
 	const remaining = Math.max(0, takeHome - needsMonthly - sinkingActual);
@@ -1256,7 +1257,7 @@ export function calcBudgetPlan({
 	const savingsRatePct = takeHome > 0 ? (savingsMonthly / takeHome) * 100 : 0;
 
 	const yrs = Math.max(1, Math.round(years));
-	const raiseRate = clamp(annualRaisePct, 0, 12) / 100;
+	const raiseRate = clamp(annualRaisePct, 0, 500) / 100;
 	const saveRaiseFraction = clamp(saveRaisePct, 0, 100) / 100;
 	const rMonth = Math.max(0, annualReturn) / 12;
 

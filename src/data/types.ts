@@ -51,6 +51,7 @@ export type ScenarioControl =
 			label: string;
 			min: number;
 			max: number;
+			inputMax?: number;
 			step: number;
 			unit?: "$" | "%" | "yrs" | "mo";
 	  }
@@ -60,6 +61,32 @@ export type ScenarioControl =
 			label: string;
 			options: { value: string; label: string }[];
 	  };
+
+export type RangeControl = Extract<ScenarioControl, { kind: "range" }>;
+
+export const MAX_RANGE_DOLLARS = 1_000_000_000;
+export const MAX_RANGE_PCT = 500;
+export const MAX_RANGE_YEARS = 100;
+export const MAX_RANGE_MONTHS = 120;
+export const MAX_RANGE_COUNT = 1_000;
+
+const DEFAULT_INPUT_MAX_BY_UNIT: Record<NonNullable<RangeControl["unit"]>, number> = {
+	$: MAX_RANGE_DOLLARS,
+	"%": MAX_RANGE_PCT,
+	yrs: MAX_RANGE_YEARS,
+	mo: MAX_RANGE_MONTHS,
+};
+
+/** Returns the upper bound accepted for manual numeric entry (always >= slider `max`). */
+export function getRangeInputMax(ctrl: RangeControl): number {
+	const fallback = ctrl.unit ? DEFAULT_INPUT_MAX_BY_UNIT[ctrl.unit] : MAX_RANGE_COUNT;
+	return Math.max(ctrl.max, ctrl.inputMax ?? fallback);
+}
+
+/** Clamps a numeric input to the control's manual-entry bounds `[ctrl.min, getRangeInputMax(ctrl)]`. */
+export function clampRangeInput(ctrl: RangeControl, value: number): number {
+	return clamp(value, ctrl.min, getRangeInputMax(ctrl));
+}
 
 interface ScenarioChoice {
 	id: string;
@@ -251,7 +278,7 @@ export function getStrInput(inputs: ScenarioInputs, key: string, fallback: strin
 	return typeof raw === "string" ? raw : fallback;
 }
 
-/** Coerces and clamps scenario inputs against each control's declared bounds or options. */
+/** Coerces and clamps scenario inputs against manual-entry bounds (`[min, inputMax]`) or options. */
 export function normalizeScenarioInputs(controls: ScenarioControl[], raw: ScenarioInputs): ScenarioInputs {
 	const normalized: ScenarioInputs = {};
 	for (const ctrl of controls) {
@@ -263,7 +290,7 @@ export function normalizeScenarioInputs(controls: ScenarioControl[], raw: Scenar
 					: typeof value === "string" && value.trim() !== ""
 						? Number(value)
 						: ctrl.min;
-			normalized[ctrl.id] = clamp(Number.isFinite(parsed) ? parsed : ctrl.min, ctrl.min, ctrl.max);
+			normalized[ctrl.id] = clampRangeInput(ctrl, Number.isFinite(parsed) ? parsed : ctrl.min);
 		} else {
 			const candidate = value !== undefined ? String(value) : "";
 			const valid = ctrl.options.some((opt) => opt.value === candidate);

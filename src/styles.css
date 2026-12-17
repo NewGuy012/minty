@@ -2698,9 +2698,10 @@ select:focus-visible {
 
 .control-top {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: baseline;
-	gap: 0.5rem;
+	gap: 0.2rem 0.5rem;
 }
 
 .control-num-wrap {

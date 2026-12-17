@@ -7,7 +7,14 @@ import {
 	fmtPct,
 	fmtUSD,
 } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import {
+	getNumInput,
+	getStrInput,
+	type Lesson,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+	MAX_RANGE_YEARS,
+} from "../types.ts";
 
 export function getStage5Lessons(
 	year: BenchmarkYear = 2026,
@@ -138,9 +145,9 @@ export function getStage5Lessons(
 			],
 			controls: [
 				{ id: "salary", kind: "range", label: "Annual Gross Salary", min: 35_000, max: 160_000, step: 2_500, unit: "$" },
-				{ id: "contribPct", kind: "range", label: "Your Contribution %", min: 0, max: 15, step: 1, unit: "%" },
-				{ id: "matchPct", kind: "range", label: "Employer Match Cap %", min: 0, max: 6, step: 1, unit: "%" },
-				{ id: "retireTaxPct", kind: "range", label: "Expected Tax Rate in Retirement", min: 10, max: 32, step: 1, unit: "%" },
+				{ id: "contribPct", kind: "range", label: "Your Contribution %", min: 0, max: 15, inputMax: 100, step: 1, unit: "%" },
+				{ id: "matchPct", kind: "range", label: "Employer Match Cap %", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
+				{ id: "retireTaxPct", kind: "range", label: "Expected Tax Rate in Retirement", min: 10, max: 32, inputMax: 100, step: 1, unit: "%" },
 				{
 					id: "taxType",
 					kind: "select",
@@ -152,10 +159,10 @@ export function getStage5Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const salary = clamp(getNumInput(inputs, "salary", 64_000), 35_000, 160_000);
-				const contribPct = clamp(getNumInput(inputs, "contribPct", 5), 0, 15);
-				const matchPct = clamp(getNumInput(inputs, "matchPct", 5), 0, 6);
-				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 32) / 100;
+				const salary = clamp(getNumInput(inputs, "salary", 64_000), 35_000, MAX_RANGE_DOLLARS);
+				const contribPct = clamp(getNumInput(inputs, "contribPct", 5), 0, 100);
+				const matchPct = clamp(getNumInput(inputs, "matchPct", 5), 0, 100);
+				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 100) / 100;
 				const taxType = getStrInput(inputs, "taxType", "roth");
 
 				const plan = calcRothVsTrad({
@@ -406,11 +413,11 @@ export function getStage5Lessons(
 				{ id: "years", kind: "range", label: "Investment Horizon", min: 10, max: 40, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const principal = clamp(getNumInput(inputs, "principal", 10_000), 1_000, 50_000);
-				const monthly = clamp(getNumInput(inputs, "monthly", 450), 100, 1_500);
-				const returnPct = clamp(getNumInput(inputs, "returnPct", 8), 5, 11) / 100;
-				const feePct = clamp(getNumInput(inputs, "feePct", 0.04), 0.03, 1.5) / 100;
-				const years = clamp(getNumInput(inputs, "years", 30), 10, 40);
+				const principal = clamp(getNumInput(inputs, "principal", 10_000), 1_000, MAX_RANGE_DOLLARS);
+				const monthly = clamp(getNumInput(inputs, "monthly", 450), 100, MAX_RANGE_DOLLARS);
+				const returnPct = clamp(getNumInput(inputs, "returnPct", 8), 5, MAX_RANGE_PCT) / 100;
+				const feePct = clamp(getNumInput(inputs, "feePct", 0.04), 0.03, MAX_RANGE_PCT) / 100;
+				const years = clamp(getNumInput(inputs, "years", 30), 10, MAX_RANGE_YEARS);
 
 				const userFund = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: feePct });
 				const lowCost = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: 0.0004 });
@@ -590,14 +597,14 @@ export function getStage5Lessons(
 				},
 			],
 			controls: [
-				{ id: "startAge", kind: "range", label: "Starting Age (Retire at 65)", min: 18, max: 50, step: 1, unit: "yrs" },
+				{ id: "startAge", kind: "range", label: "Starting Age (Retire at 65)", min: 18, max: 50, inputMax: 64, step: 1, unit: "yrs" },
 				{ id: "monthly", kind: "range", label: "Monthly Retirement Saving", min: 100, max: 2_000, step: 50, unit: "$" },
 				{ id: "returnPct", kind: "range", label: "Expected Annual Return", min: 5, max: 10, step: 0.5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const startAge = clamp(getNumInput(inputs, "startAge", 22), 18, 50);
-				const monthly = clamp(getNumInput(inputs, "monthly", 300), 100, 2_000);
-				const rate = clamp(getNumInput(inputs, "returnPct", 7.5), 5, 10) / 100;
+				const startAge = clamp(getNumInput(inputs, "startAge", 22), 18, 64);
+				const monthly = clamp(getNumInput(inputs, "monthly", 300), 100, MAX_RANGE_DOLLARS);
+				const rate = clamp(getNumInput(inputs, "returnPct", 7.5), 5, MAX_RANGE_PCT) / 100;
 
 				const years = Math.max(1, 65 - startAge);
 				const user = calcCompound({ principal: 0, monthly, annualRate: rate, years });

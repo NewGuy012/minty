@@ -4,7 +4,14 @@ import {
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson } from "../types.ts";
+import {
+	getNumInput,
+	getStrInput,
+	type Lesson,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+	MAX_RANGE_YEARS,
+} from "../types.ts";
 
 export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 	const defaultProp = getPropertyTaxProfile(defaultState);
@@ -136,9 +143,9 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				{ id: "leaseMonthly", kind: "range", label: "Comparable Lease Payment", min: 280, max: 650, step: 10, unit: "$" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const apr = clamp(getNumInput(inputs, "aprPct", 6.5), 3.5, 14) / 100;
-				const down = clamp(getNumInput(inputs, "downPayment", 3_000), 0, 8_000);
-				const leaseMo = clamp(getNumInput(inputs, "leaseMonthly", 410), 280, 650);
+				const apr = clamp(getNumInput(inputs, "aprPct", 6.5), 3.5, MAX_RANGE_PCT) / 100;
+				const down = clamp(getNumInput(inputs, "downPayment", 3_000), 0, MAX_RANGE_DOLLARS);
+				const leaseMo = clamp(getNumInput(inputs, "leaseMonthly", 410), 280, MAX_RANGE_DOLLARS);
 
 				const usedLoan = calcAmortizedLoan({ principal: Math.max(0, 20_000 - down), annualRate: apr, months: 36 });
 				const new36 = calcAmortizedLoan({ principal: Math.max(0, 34_000 - down), annualRate: apr, months: 36 });
@@ -333,9 +340,9 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				{ id: "deductible", kind: "range", label: "Your Collision Deductible", min: 250, max: 2_000, step: 250, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const damage = clamp(getNumInput(inputs, "otherCarDamage", 48_000), 10_000, 90_000);
+				const damage = clamp(getNumInput(inputs, "otherCarDamage", 48_000), 10_000, MAX_RANGE_DOLLARS);
 				const limitProp = clamp(Number(getStrInput(inputs, "limitProp", "100000")), 15_000, 100_000);
-				const deductible = clamp(getNumInput(inputs, "deductible", 1_000), 250, 2_000);
+				const deductible = clamp(getNumInput(inputs, "deductible", 1_000), 250, MAX_RANGE_DOLLARS);
 
 				const uncoveredLiability = Math.max(0, damage - limitProp);
 				// Annual premium model: strong liability adds $320/yr vs min; higher deductible cuts collision $140/yr per $500 step above $500
@@ -517,7 +524,7 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 			],
 			controls: [
 				{ id: "homePrice", kind: "range", label: "Home Price", min: 200_000, max: 760_000, step: 20_000, unit: "$" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 25, step: 5, unit: "%" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 25, inputMax: 100, step: 5, unit: "%" },
 				{ id: "ratePct", kind: "range", label: "30-Yr Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
 				{ id: "monthlyRent", kind: "range", label: "Comparable Monthly Rent", min: 1_200, max: 4_500, step: 100, unit: "$" },
 				{ id: "years", kind: "range", label: "Years Before Selling / Moving", min: 2, max: 20, step: 1, unit: "yrs" },
@@ -533,11 +540,11 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 760_000);
-				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 25);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
-				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, 4_500);
-				const years = clamp(getNumInput(inputs, "years", 4), 2, 20);
+				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
+				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 100);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, MAX_RANGE_DOLLARS);
+				const years = clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS);
 				const market = getStrInput(inputs, "housingMarket", "steady");
 				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
 
@@ -752,17 +759,17 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 			],
 			controls: [
 				{ id: "price", kind: "range", label: "Home Purchase Price", min: 200_000, max: 750_000, step: 25_000, unit: "$" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 3, max: 30, step: 1, unit: "%" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 3, max: 30, inputMax: 100, step: 1, unit: "%" },
 				{ id: "ratePct", kind: "range", label: "Mortgage APR", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
 				{ id: "termYears", kind: "range", label: "Loan Term", min: 15, max: 30, step: 5, unit: "yrs" },
 				{ id: "extraMonthly", kind: "range", label: "Extra Principal / Month", min: 0, max: 1_000, step: 50, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, 750_000);
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 30);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
-				const termYears = clamp(getNumInput(inputs, "termYears", 30), 15, 30);
-				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, 1_000);
+				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, MAX_RANGE_DOLLARS);
+				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 100);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const termYears = clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS);
+				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, MAX_RANGE_DOLLARS);
 
 				const loanAmt = price * (1 - downPct / 100);
 				const userLoan = calcAmortizedLoan({ principal: loanAmt, annualRate: rate, months: termYears * 12, extraMonthly: extra });
@@ -776,7 +783,10 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 					yearlyPts.length <= 6
 						? yearlyPts.map((_, i) => i)
 						: Array.from(new Set([0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => Math.round(f * (yearlyPts.length - 1)))));
-				const sampledYears = sampleIdx.map((i) => yearlyPts[i]).filter((p): p is NonNullable<typeof p> => Boolean(p));
+				const sampledYears =
+					yearlyPts.length === 0
+						? userLoan.series
+						: sampleIdx.map((i) => yearlyPts[i]).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 				return {
 					verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
@@ -976,16 +986,16 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 					options: getPropertyTaxSelectOptions(),
 				},
 				{ id: "ratePct", kind: "range", label: "Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, step: 5, unit: "%" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, inputMax: 100, step: 5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, 800_000);
+				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
 				const stateKey = getStrInput(inputs, "stateKey", defaultState);
 				const taxProfile = getPropertyTaxProfile(stateKey);
 				const benchmarkKey = stateKey === "nj" ? "ca" : "nj";
 				const benchmarkProfile = getPropertyTaxProfile(benchmarkKey);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, 8.5) / 100;
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 30);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 100);
 
 				const loanPrincipal = price * (1 - downPct / 100);
 				const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: rate, months: 360 });
