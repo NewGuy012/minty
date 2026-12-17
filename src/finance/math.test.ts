@@ -22,6 +22,7 @@ import {
 	calcRsuVesting,
 	calcSafetyNet,
 	calcSimpleInterest,
+	fmtUSD,
 } from "./math.ts";
 
 describe("2026 taxes & paycheck math", () => {
@@ -99,11 +100,16 @@ describe("loans, credit cards, compounding & housing", () => {
 	test("credit card detects negative amortization when payment <= monthly interest", () => {
 		const trapped = calcCreditCardPayoff({ balance: 5_000, apr: 0.24, monthlyPayment: 90 });
 		const paying = calcCreditCardPayoff({ balance: 5_000, apr: 0.24, monthlyPayment: 200 });
+		const overCap = calcCreditCardPayoff({ balance: 10_000, apr: 0.24, monthlyPayment: 200.001 });
 
 		expect(trapped.neverPaysOff).toBe(true);
 		expect(trapped.payoffMonths).toBeNull();
 		expect(paying.neverPaysOff).toBe(false);
 		expect(paying.payoffMonths).toBeGreaterThan(0);
+		expect(overCap.neverPaysOff).toBe(false);
+		expect(overCap.payoffMonths).toBeNull();
+		expect(fmtUSD(-0.3, 0)).toBe("$0");
+		expect(fmtUSD(-0.004, 2)).toBe("$0.00");
 	});
 
 	test("compound fee drag and rent-vs-buy holding horizon boundaries behave accurately", () => {
@@ -247,6 +253,12 @@ describe("Stage 7 advanced & extracurricular engines", () => {
 		expect(sim.employeeHsa).toBe(3_900);
 		expect(sim.hsaTaxSaved).toBeGreaterThan(3_900 * (0.22 + 0.044 + 0.0765) - 250);
 		expect(sim.hsa20YrBalance).toBeGreaterThan(sim.taxable20YrAfterTax);
+
+		// California does not conform to federal HSA income-tax exclusions.
+		const ca = calcHsaVsPpo({ grossIncome: 80_000, expectedMedical: 750, hsaEmployeeContrib: 3_900, stateId: "ca" });
+		const tx = calcHsaVsPpo({ grossIncome: 80_000, expectedMedical: 750, hsaEmployeeContrib: 3_900, stateId: "tx" });
+		expect(ca.hsaTaxSaved).toBeCloseTo(tx.hsaTaxSaved, 6);
+		expect(ca.hsaTaxSaved).toBeLessThan(sim.hsaTaxSaved);
 	});
 
 	test("calcCapitalGains stacks LTCG at 0%/15%, triggers 3.8% NIIT above $200k, and caps loss offset at $3k", () => {
@@ -435,6 +447,14 @@ describe("expanded decision engines & priority ladder", () => {
 			monthly529: 300,
 		});
 		expect(highAgiKids.ctcTwo).toBeLessThan(2_200);
+		// Above $250k MFJ, pre-tax DCFSA also excludes the 0.9% Additional Medicare Tax ($67.50 on $7,500).
+		const highCouple = calcChildcareAnd529({
+			partnerAIncome: 220_000,
+			partnerBIncome: 110_000,
+			annualChildcare: 24_000,
+			monthly529: 500,
+		});
+		expect(highCouple.dcfsaTaxSaved).toBeCloseTo(7_500 * (0.24 + 0.062 + 0.0145 + 0.009), 2);
 	});
 
 	test("calcRentVsBuy handles negative home appreciation (2008 housing crash) cleanly", () => {

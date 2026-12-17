@@ -28,7 +28,7 @@ const compactUsd = new Intl.NumberFormat("en-US", {
 });
 
 export function fmtUSD(value: number, decimals: 0 | 2 = 0): string {
-	const safe = Math.abs(value) < 0.005 ? 0 : value;
+	const safe = Math.abs(value) < (decimals === 2 ? 0.005 : 0.5) ? 0 : value;
 	return (decimals === 2 ? usd2 : usd0).format(safe);
 }
 
@@ -100,6 +100,17 @@ function calcStateTax(taxableIncome: number, stateId: StateId, year: BenchmarkYe
 	};
 }
 
+function calcSs(gross: number, year: BenchmarkYear): number {
+	const { ssWageBase, ssRate } = getBenchmarks(year).fica;
+	return Math.min(Math.max(0, gross), ssWageBase) * ssRate;
+}
+
+function calcMedicare(gross: number, status: FilingStatus, year: BenchmarkYear): number {
+	const { medicareRate, additionalMedicareRate, additionalMedicareThreshold } = getBenchmarks(year).fica;
+	const g = Math.max(0, gross);
+	return g * medicareRate + Math.max(0, g - additionalMedicareThreshold[status]) * additionalMedicareRate;
+}
+
 interface PaycheckInput {
 	grossAnnual: number;
 	stateId?: StateId;
@@ -131,10 +142,8 @@ export function calcPaycheck({
 	const state = calcStateTax(Math.max(0, gross - employee401k - stateProfile.stdDeduction), stateId, year);
 
 	// 401(k) deferrals reduce income tax, not FICA payroll taxes.
-	const socialSecurity = Math.min(gross, b.fica.ssWageBase) * b.fica.ssRate;
-	const addThreshold = b.fica.additionalMedicareThreshold[status];
-	const medicare =
-		gross * b.fica.medicareRate + Math.max(0, gross - addThreshold) * b.fica.additionalMedicareRate;
+	const socialSecurity = calcSs(gross, year);
+	const medicare = calcMedicare(gross, status, year);
 
 	const totalTax = federal.totalTax + state.tax + socialSecurity + medicare;
 	const netAnnual = Math.max(0, gross - employee401k - totalTax);
@@ -367,7 +376,7 @@ function simulateRevolvingPayoff({
 
 	return {
 		neverPaysOff,
-		payoffMonths: neverPaysOff ? null : months,
+		payoffMonths: neverPaysOff || current > 0.01 ? null : months,
 		totalInterest,
 		totalPaid,
 		firstMonthInterest,
@@ -890,18 +899,19 @@ export function calcHsaVsPpo({
 	const stateStdDed = stateProfile.stdDeduction * (isFamily ? 2 : 1);
 	const fedBefore = calcMarginalTax(Math.max(0, gross - fedStdDed), filingStatus, year).totalTax;
 	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - fedStdDed), filingStatus, year).totalTax;
-	const stateBefore = calcStateTax(Math.max(0, gross - stateStdDed), stateId, year).tax;
-	const stateAfter = calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId, year).tax;
-	const ssSaved =
-		Math.max(0, Math.min(gross, b.fica.ssWageBase) - Math.min(Math.max(0, gross - employeeHsa), b.fica.ssWageBase)) *
-		b.fica.ssRate;
-	const addMedThresh = b.fica.additionalMedicareThreshold[filingStatus];
-	const medSaved =
-		(gross * b.fica.medicareRate + Math.max(0, gross - addMedThresh) * b.fica.additionalMedicareRate) -
-		(Math.max(0, gross - employeeHsa) * b.fica.medicareRate +
-			Math.max(0, gross - employeeHsa - addMedThresh) * b.fica.additionalMedicareRate);
+	// CA does not conform to federal HSA income-tax exclusions (NJ also non-conforming, not in state list).
+	const stateSaved =
+		stateId === "ca"
+			? 0
+			: calcStateTax(Math.max(0, gross - stateStdDed), stateId, year).tax -
+				calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId, year).tax;
+	const ssSaved = Math.max(0, calcSs(gross, year) - calcSs(gross - employeeHsa, year));
+	const medSaved = Math.max(
+		0,
+		calcMedicare(gross, filingStatus, year) - calcMedicare(gross - employeeHsa, filingStatus, year),
+	);
 
-	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + (stateBefore - stateAfter) + ssSaved + medSaved);
+	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + stateSaved + ssSaved + medSaved);
 	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
 	const ppoNetCost = ppoPremium + ppoOop;
 
@@ -1520,11 +1530,8 @@ export function calcChildcareAnd529({
 	const stateTwo = calcStateTax(Math.max(0, incA + incB - mfjStateStd), stateId, year).tax;
 	const stateIncrementalB = Math.max(0, stateTwo - stateOne);
 
-	const combinedAddMed =
-		Math.max(0, incA + incB - b.fica.additionalMedicareThreshold.mfj) * b.fica.additionalMedicareRate -
-		Math.max(0, incA - b.fica.additionalMedicareThreshold.mfj) * b.fica.additionalMedicareRate;
 	const ficaIncrementalB =
-		Math.min(incB, b.fica.ssWageBase) * b.fica.ssRate + incB * b.fica.medicareRate + Math.max(0, combinedAddMed);
+		calcSs(incB, year) + Math.max(0, calcMedicare(incA + incB, "mfj", year) - calcMedicare(incA, "mfj", year));
 
 	const incrementalTaxOnB = fedIncrementalB + stateIncrementalB + ficaIncrementalB;
 
@@ -1543,12 +1550,8 @@ export function calcChildcareAnd529({
 	).totalTax;
 	const dcfsaFedSaved = Math.max(0, mfjFedTwo - mfjFedAfterDcfsa);
 	const dcfsaFicaSaved =
-		Math.max(
-			0,
-			Math.min(incB, b.fica.ssWageBase) - Math.min(Math.max(0, incB - dcfsaUsed), b.fica.ssWageBase),
-		) *
-			b.fica.ssRate +
-		dcfsaUsed * b.fica.medicareRate;
+		Math.max(0, calcSs(incB, year) - calcSs(incB - dcfsaUsed, year)) +
+		Math.max(0, calcMedicare(incA + incB, "mfj", year) - calcMedicare(incA + incB - dcfsaUsed, "mfj", year));
 	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaFicaSaved;
 
 	const ctcOne = ctcAmount(incA, mfjFedOne);
