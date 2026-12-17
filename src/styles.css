@@ -590,7 +590,7 @@ select:focus-visible {
 	width: 100%;
 	max-width: 1520px;
 	margin: 0 auto;
-	padding: 2.25rem clamp(1.25rem, 5vw, 4.5rem) 3.75rem;
+	padding: 2.25rem clamp(1.25rem, 6.5vw, 6.5rem) 3.75rem;
 }
 
 .page-container.is-lesson-page {
