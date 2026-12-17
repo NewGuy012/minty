@@ -13,6 +13,8 @@ import {
 import { LESSON_BY_SLUG } from "./curriculum.ts";
 import type { ScenarioChartSpec } from "./types.ts";
 
+const BAD_SIGN_RE = /-\$0\b|--\$|\+-\$/;
+
 function assertChartFinite(spec: ScenarioChartSpec) {
 	if (spec.kind === "gauge") {
 		expect(Number.isFinite(spec.value)).toBe(true);
@@ -100,7 +102,16 @@ describe("guided financial checkup", () => {
 				const res = evaluateCheckup(profile, year);
 				expect(res.healthScore).toBeGreaterThanOrEqual(0);
 				expect(res.healthScore).toBeLessThanOrEqual(100);
+				expect(res.verdictTitle).not.toContain("NaN");
+				expect(res.verdictTitle).not.toContain("Infinity");
+				expect(res.verdictTitle).not.toMatch(BAD_SIGN_RE);
+				expect(res.verdictBody).not.toMatch(BAD_SIGN_RE);
 				expect(res.kpis).toHaveLength(4);
+				for (const kpi of res.kpis) {
+					expect(kpi.value).not.toContain("NaN");
+					expect(kpi.value).not.toContain("Infinity");
+					expect(kpi.value).not.toMatch(BAD_SIGN_RE);
+				}
 				expect(res.pillars).toHaveLength(5);
 				expect(res.suggestions.length).toBeGreaterThanOrEqual(3);
 				expect(res.suggestions.length).toBeLessThanOrEqual(5);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { BENCHMARK_YEARS, STATE_IDS } from "../finance/benchmarks.ts";
+import { calcNextDollarAllocation } from "../finance/math.ts";
 import {
 	CORE_LESSONS,
 	CORE_STAGES,
@@ -315,6 +316,26 @@ describe("curriculum & scenario integrity", () => {
 					expect(LESSON_BY_SLUG.has(slug)).toBe(true);
 				}
 			}
+
+			const completed: string[] = [];
+			for (const step of steps) {
+				const plan = calcNextDollarAllocation({
+					completedStepIds: completed,
+					monthlySurplus: 1_000,
+					household: "single",
+					year,
+				});
+				expect<string | null>(plan.activeStepId).toBe(step.id);
+				completed.push(step.id);
+			}
+			expect(
+				calcNextDollarAllocation({
+					completedStepIds: completed,
+					monthlySurplus: 1_000,
+					household: "single",
+					year,
+				}).activeStepId,
+			).toBeNull();
 		}
 	});
 });

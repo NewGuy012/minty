@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { parseRoute, safeDecodeHash } from "../App.tsx";
-import { compareGlossaryTerms, getPaginationItems } from "../components/GlossaryView.tsx";
+import { parseRoute, resolveRoadmapHash, safeDecodeHash } from "../App.tsx";
+import {
+	compareGlossaryTerms,
+	findGlossaryTermPage,
+	getPaginationItems,
+} from "../components/GlossaryView.tsx";
 import { parseRichText } from "../components/RichText.tsx";
 import { CORE_LESSONS } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
@@ -158,6 +162,13 @@ describe("routing & scenario input trust boundaries", () => {
 		expect(safeDecodeHash("#%E0%A4%A")).toBeNull();
 		expect(safeDecodeHash("#")).toBeNull();
 		expect(safeDecodeHash("")).toBeNull();
+
+		expect(resolveRoadmapHash("#timeline")).toBe("timeline");
+		expect(resolveRoadmapHash("#generosity")).toBe("generosity");
+		expect(resolveRoadmapHash("#tools")).toBe("tools");
+		expect(resolveRoadmapHash("#extracurricular")).toBe("extracurricular");
+		expect(resolveRoadmapHash("#unknown")).toBeNull();
+		expect(resolveRoadmapHash("#%E0%A4%A")).toBeNull();
 	});
 
 	test("normalizeScenarioInputs clamps numbers and falls back on invalid select options", () => {
@@ -222,8 +233,8 @@ describe("glossary table sorting", () => {
 			byId.get("roth-ira")!, // Stage 5, Lesson 19
 			byId.get("net-pay")!, // Stage 1, Lesson 1
 			byId.get("gross-pay")!, // Stage 1, Lesson 1
-			byId.get("capital-gains")!, // Stage 7 (Extra), Lesson 24
-			byId.get("apr")!, // Stage 2, Lesson 6
+			byId.get("capital-gains")!, // Stage 7 (Extra #2)
+			byId.get("apr")!, // Stage 2, Lesson 5
 		];
 
 		expect(
@@ -249,5 +260,13 @@ describe("glossary table sorting", () => {
 		expect(getPaginationItems(5, 10)).toEqual([1, "ellipsis", 4, 5, 6, "ellipsis", 10]);
 		expect(getPaginationItems(7, 10)).toEqual([1, "ellipsis", 6, 7, 8, 9, 10]);
 		expect(getPaginationItems(10, 10)).toEqual([1, "ellipsis", 7, 8, 9, 10]);
+	});
+
+	test("findGlossaryTermPage locates terms under active sort order and falls back to page 1", () => {
+		const { terms } = getGlossaryIndex(2026);
+		expect(findGlossaryTermPage(terms, "gross-pay")).toBeGreaterThanOrEqual(1);
+		expect(findGlossaryTermPage(terms, "529-plan", "stage", "asc")).toBeGreaterThan(5);
+		expect(findGlossaryTermPage(terms, "529-plan", "stage", "desc")).toBeLessThanOrEqual(3);
+		expect(findGlossaryTermPage(terms, "nonexistent-term")).toBe(1);
 	});
 });

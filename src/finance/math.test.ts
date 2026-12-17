@@ -495,6 +495,15 @@ describe("expanded decision engines & priority ladder", () => {
 		expect(postFoundations.allocations.length).toBeGreaterThanOrEqual(2);
 		const sum = postFoundations.allocations.reduce((s, a) => s + a.monthlyAmount, 0);
 		expect(sum).toBe(2_500);
+
+		for (const badSurplus of [Number.NaN, Number.POSITIVE_INFINITY, -100]) {
+			const safe = calcNextDollarAllocation({
+				completedStepIds: [],
+				monthlySurplus: badSurplus,
+				household: "single",
+			});
+			expect(safe.allocations).toEqual([]);
+		}
 	});
 });
 
