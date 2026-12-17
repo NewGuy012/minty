@@ -27,8 +27,14 @@ const compactUsd = new Intl.NumberFormat("en-US", {
 	maximumFractionDigits: 1,
 });
 
+function fmtExtremeUSD(value: number): string {
+	return `${value < 0 ? "-" : ""}$${Math.abs(value).toExponential(1)}`;
+}
+
 export function fmtUSD(value: number, decimals: 0 | 2 = 0): string {
+	if (!Number.isFinite(value)) return "$0";
 	const safe = Math.abs(value) < (decimals === 2 ? 0.005 : 0.5) ? 0 : value;
+	if (Math.abs(safe) >= 1e15) return fmtExtremeUSD(safe);
 	return (decimals === 2 ? usd2 : usd0).format(safe);
 }
 
@@ -37,8 +43,16 @@ export function fmtPct(rate: number, decimals = 1): string {
 }
 
 export function fmtCompact(value: number): string {
+	if (!Number.isFinite(value)) return "$0";
 	const safe = Math.abs(value) < 0.5 ? 0 : value;
+	if (Math.abs(safe) >= 1e15) return fmtExtremeUSD(safe);
 	return compactUsd.format(safe);
+}
+
+export function fmtSignedUSD(value: number, compact = false): string {
+	if (!Number.isFinite(value) || Math.abs(value) < 0.5) return "$0";
+	const body = compact ? fmtCompact(Math.abs(value)) : fmtUSD(Math.abs(value));
+	return `${value > 0 ? "+" : "-"}${body}`;
 }
 
 interface TaxBucket {
@@ -985,18 +999,21 @@ export function calcCapitalGains({
 	const income = Math.max(0, ordinaryIncome);
 	const gain = Math.max(0, realizedGain);
 	const loss = Math.max(0, harvestedLoss);
-	const ordinaryTaxable = Math.max(0, income - b.standardDeduction[status]);
+	const stdDed = b.standardDeduction[status];
+	const ordinaryTaxable = Math.max(0, income - stdDed);
+	const totalTaxableWithGain = Math.max(0, income + gain - stdDed);
+	const taxableGain = Math.max(0, totalTaxableWithGain - ordinaryTaxable);
 	const niitThresh = b.niit.threshold[status];
 
 	const niitForGain = (g: number) =>
 		g > 0 ? b.niit.rate * Math.min(g, Math.max(0, income + g - niitThresh)) : 0;
 
 	const baseOrdTax = calcMarginalTax(ordinaryTaxable, status, year).totalTax;
-	const shortTermFedTax = calcMarginalTax(ordinaryTaxable + gain, status, year).totalTax - baseOrdTax;
+	const shortTermFedTax = calcMarginalTax(totalTaxableWithGain, status, year).totalTax - baseOrdTax;
 	const shortTermNiit = niitForGain(gain);
 	const shortTermTotalTax = shortTermFedTax + shortTermNiit;
 
-	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, gain, status, year);
+	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, taxableGain, status, year);
 	const longTermNiit = niitForGain(gain);
 	const longTermTotalTax = longTermFedTax + longTermNiit;
 
@@ -1004,7 +1021,8 @@ export function calcCapitalGains({
 	let harvestedTax: number;
 	let ordinaryLossOffset = 0;
 	if (netAfterLoss >= 0) {
-		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, netAfterLoss, status, year) + niitForGain(netAfterLoss);
+		const taxableNetGain = Math.max(0, Math.max(0, income + netAfterLoss - stdDed) - ordinaryTaxable);
+		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, taxableNetGain, status, year) + niitForGain(netAfterLoss);
 	} else {
 		ordinaryLossOffset = Math.min(b.niit.capitalLossOrdinaryCap, -netAfterLoss);
 		const reducedOrdTax = calcMarginalTax(Math.max(0, ordinaryTaxable - ordinaryLossOffset), status, year).totalTax;

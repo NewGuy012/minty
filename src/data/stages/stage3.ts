@@ -13,6 +13,7 @@ import {
 	calcSafetyNet,
 	clamp,
 	fmtPct,
+	fmtSignedUSD,
 	fmtUSD,
 } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson, MAX_RANGE_DOLLARS } from "../types.ts";
@@ -188,7 +189,7 @@ export function getStage3Lessons(
 					metrics: [
 						{ label: "True Federal Tax Bill", value: fmtUSD(actualFedTax), hint: "Unchanged by W-4 tweaks" },
 						{ label: "Withheld From Paychecks", value: fmtUSD(withheldFed), hint: "Shown on Form W-2 Box 2" },
-						{ label: refundOrOwed >= 0 ? "April Tax Refund" : "Owed in April", value: fmtUSD(Math.abs(refundOrOwed)), hint: `${monthlyPaycheckShift >= 0 ? "+" : ""}${fmtUSD(monthlyPaycheckShift)}/mo paycheck effect` },
+						{ label: refundOrOwed >= 0 ? "April Tax Refund" : "Owed in April", value: fmtUSD(Math.abs(refundOrOwed)), hint: `${fmtSignedUSD(monthlyPaycheckShift)}/mo paycheck effect` },
 					],
 					comparisonColumns: ["Accurate W-4", "Your W-4"],
 					comparison: [

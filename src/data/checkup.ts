@@ -1,5 +1,5 @@
 import { type BenchmarkYear, getBenchmarks } from "../finance/benchmarks.ts";
-import { calcCompound, clamp, fmtUSD } from "../finance/math.ts";
+import { calcCompound, clamp, fmtSignedUSD, fmtUSD } from "../finance/math.ts";
 import type { ScenarioChartSpec } from "./types.ts";
 
 type HouseholdAnswer = "single" | "couple-dual" | "couple-single";
@@ -901,7 +901,7 @@ export function evaluateCheckup(
 		},
 		{
 			label: surplusMonthly >= 0 ? "Est. Monthly Surplus" : "Est. Monthly Gap",
-			value: `${surplusMonthly >= 0 ? "+" : "-"}${fmtUSD(Math.abs(surplusMonthly))}/mo`,
+			value: `${fmtSignedUSD(surplusMonthly)}/mo`,
 			hint: `${savingsPct}% implied savings rate`,
 			tone: surplusMonthly < 0 ? "warn" : savingsPct >= 18 ? "good" : "caution",
 		},

@@ -1,4 +1,4 @@
-import { calcCompound, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import { calcCompound, clamp, fmtPct, fmtSignedUSD, fmtUSD } from "../../finance/math.ts";
 import { getNumInput, getStrInput, type Lesson, MAX_RANGE_DOLLARS } from "../types.ts";
 
 export const STAGE_6_LESSONS: Lesson[] = [
@@ -159,7 +159,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 					verdictTitle:
 						cryptoPct === 0
 							? `100% Core Index reaches ${fmtUSD(allCore)} regardless of crypto swings`
-							: `${fmtUSD(totalPortfolio)} total (${vsCore >= 0 ? "+" : ""}${fmtUSD(vsCore)} vs. 100% index)`,
+							: `${fmtUSD(totalPortfolio)} total (${fmtSignedUSD(vsCore)} vs. 100% index)`,
 					verdictBody:
 						regime === "crash" && cryptoPct > 0.1
 							? `In a -75% crash, putting ${fmtPct(cryptoPct, 0)} into speculative crypto drags your 5-year portfolio down by ${fmtUSD(Math.abs(vsCore))} compared to staying in core index funds.`
@@ -173,7 +173,7 @@ export const STAGE_6_LESSONS: Lesson[] = [
 					comparisonColumns: ["Portfolio Outcome", "Comparison Note"],
 					comparison: [
 						{ label: "0% Speculation (All Index)", primaryValue: fmtUSD(allCore), secondaryValue: "Steady baseline" },
-						{ label: "Your Selected Split", primaryValue: fmtUSD(totalPortfolio), secondaryValue: `${vsCore >= 0 ? "+" : ""}${fmtUSD(vsCore)} diff` },
+						{ label: "Your Selected Split", primaryValue: fmtUSD(totalPortfolio), secondaryValue: `${fmtSignedUSD(vsCore)} diff` },
 						{ label: "Speculative Gain / (Loss)", primaryValue: fmtUSD(cryptoValue - cryptoContributed), secondaryValue: `${cryptoMultiplier}x multiple`, highlight: true },
 					],
 					chart: {

@@ -147,15 +147,24 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				const down = clamp(getNumInput(inputs, "downPayment", 3_000), 0, MAX_RANGE_DOLLARS);
 				const leaseMo = clamp(getNumInput(inputs, "leaseMonthly", 410), 280, MAX_RANGE_DOLLARS);
 
-				const usedLoan = calcAmortizedLoan({ principal: Math.max(0, 20_000 - down), annualRate: apr, months: 36 });
-				const new36 = calcAmortizedLoan({ principal: Math.max(0, 34_000 - down), annualRate: apr, months: 36 });
-				const new72 = calcAmortizedLoan({ principal: Math.max(0, 34_000 - down), annualRate: apr + 0.01, months: 72 });
+				const usedDown = Math.min(20_000, down);
+				const newDown = Math.min(34_000, down);
+				const usedLoan = calcAmortizedLoan({ principal: 20_000 - usedDown, annualRate: apr, months: 36 });
+				const new36 = calcAmortizedLoan({ principal: 34_000 - newDown, annualRate: apr, months: 36 });
+				const new72 = calcAmortizedLoan({ principal: 34_000 - newDown, annualRate: apr + 0.01, months: 72 });
 
 				// Approximate 6-year residual resale values (~48% on used $20k->9.5k; ~44% on new $34k->15k)
-				const usedNet = down + usedLoan.totalPaid - 9_500;
-				const new36Net = down + new36.totalPaid - 15_000;
-				const new72Net = down + new72.totalPaid - 15_000;
+				const usedNet = usedDown + usedLoan.totalPaid - 9_500;
+				const new36Net = newDown + new36.totalPaid - 15_000;
+				const new72Net = newDown + new72.totalPaid - 15_000;
 				const leaseNet = down * 2 + leaseMo * 72 + 800; // 2 drive-offs + 72 payments + disposition fees, $0 equity
+				const usedVsLease = leaseNet - usedNet;
+				const usedVsLeaseText =
+					Math.abs(usedVsLease) < 0.5
+						? "even with leasing"
+						: usedVsLease > 0
+							? `save ${fmtUSD(usedVsLease)} buying used vs leasing`
+							: `leasing leads used by ${fmtUSD(-usedVsLease)}`;
 
 				const activeNet =
 					choiceId === "used-36"
@@ -175,7 +184,7 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 								: leaseMo;
 
 				return {
-					verdictTitle: `6-Year True Net Cost: ${fmtUSD(activeNet)} (save ${fmtUSD(leaseNet - usedNet)} buying used vs leasing)`,
+					verdictTitle: `6-Year True Net Cost: ${fmtUSD(activeNet)} (${usedVsLeaseText})`,
 					verdictBody:
 						"After 6 years, two leases leave you with $0 equity and another car needed. Buying a $20k used car leaves you payment-free for years 4–6 and still holding a ~$9,500 vehicle.",
 					verdictTone: choiceId === "used-36" ? "good" : choiceId === "lease-6yr" ? "warn" : "caution",
@@ -354,18 +363,19 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				const dedAdjust = ((500 - deductible) / 500) * 140;
 				const annualPremium = Math.max(950, baseAnnual + dedAdjust);
 				const threeYrPremium = annualPremium * 3;
-				const totalCrashHit = uncoveredLiability + deductible;
+				const ownCarHit = Math.min(deductible, 4_000);
+				const totalCrashHit = uncoveredLiability + ownCarHit;
 
 				return {
 					verdictTitle:
 						uncoveredLiability > 0
 							? `Gap Alert! You personally owe ${fmtUSD(uncoveredLiability)} out-of-pocket above your policy limit`
-							: `Fully shielded from the ${fmtUSD(damage)} liability claim (only ${fmtUSD(deductible)} deductible owed)`,
+							: `Fully shielded from the ${fmtUSD(damage)} liability claim (only ${fmtUSD(ownCarHit)} deductible owed)`,
 					verdictBody: `Raising property coverage to $100,000 costs roughly ~$320/year (~$27/mo), while choosing a ${fmtUSD(deductible)} deductible trims collision premiums if you hold emergency savings.`,
 					verdictTone: uncoveredLiability > 0 ? "warn" : deductible <= 1_000 ? "good" : "caution",
 					metrics: [
 						{ label: "Uncovered Lawsuit Debt", value: fmtUSD(uncoveredLiability), hint: `Policy limit ${fmtUSD(limitProp)}` },
-						{ label: "Your Deductible Owed", value: fmtUSD(deductible), hint: "For repairs on your car" },
+						{ label: "Your Deductible Owed", value: fmtUSD(ownCarHit), hint: "For repairs on your car" },
 						{ label: "Est. Annual Premium", value: fmtUSD(annualPremium), hint: `${fmtUSD(annualPremium / 12)}/mo` },
 					],
 					comparisonColumns: ["Your Policy", "State Minimum ($15k)"],

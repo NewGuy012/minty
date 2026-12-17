@@ -15,6 +15,7 @@ import {
 	clamp,
 	fmtCompact,
 	fmtPct,
+	fmtSignedUSD,
 	fmtUSD,
 } from "../../finance/math.ts";
 import {
@@ -438,7 +439,9 @@ export function getStage7Lessons(
 				return {
 					verdictTitle: hasHarvest
 						? `Holding >1 yr + harvesting saves ${fmtUSD(sim.holdingSavings + sim.harvestingSavings)} in federal tax`
-						: `Holding >1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
+						: sim.holdingSavings < 0.5
+							? "Both short-term and long-term federal tax are $0 under the standard deduction"
+							: `Holding >1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
 					verdictBody:
 						sim.longTermTotalTax === 0
 							? `Because your taxable ordinary income sits below the ${year} 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).`
@@ -449,11 +452,7 @@ export function getStage7Lessons(
 						{ label: "Long-Term Tax", value: fmtUSD(sim.longTermTotalTax), hint: `${fmtPct(sim.effectiveLtcgRate)} effective` },
 						{
 							label: hasHarvest ? "After Loss Harvest" : "Waiting 366+ Days Saves",
-							value: hasHarvest
-								? sim.harvestedTax <= -0.5
-									? `-${fmtUSD(-sim.harvestedTax)}`
-									: fmtUSD(Math.max(0, sim.harvestedTax))
-								: fmtUSD(sim.holdingSavings),
+							value: hasHarvest ? fmtUSD(sim.harvestedTax) : fmtUSD(sim.holdingSavings),
 							hint: hasHarvest ? `Saves ${fmtUSD(sim.harvestingSavings)} vs. unharvested` : "Guaranteed tax alpha",
 						},
 					],
@@ -866,7 +865,7 @@ export function getStage7Lessons(
 					verdictBody: `Combined federal tax moves from ${fmtUSD(sim.combinedSingleFedTax)} (2 Single) to ${fmtUSD(sim.mfjFedTax)} (MFJ). Splitting ${fmtUSD(sharedBills)}/mo proportionally (${Math.round(sim.shareA * 100)}% / ${Math.round((1 - sim.shareA) * 100)}%) leaves Partner B ${fmtUSD(sim.leftoverPropB)}/mo vs. ${fmtUSD(sim.leftover50B)}/mo under 50/50.`,
 					verdictTone: isPenalty ? "caution" : "good",
 					metrics: [
-						{ label: "MFJ vs. 2 Single Tax", value: `${sim.marriageDelta >= 0 ? "-" : "+"}${fmtUSD(Math.abs(sim.marriageDelta))}`, hint: isBonus ? "Annual tax bonus" : isPenalty ? "Annual tax penalty" : "Exact 2x brackets" },
+						{ label: "MFJ vs. 2 Single Tax", value: fmtSignedUSD(-sim.marriageDelta), hint: isBonus ? "Annual tax bonus" : isPenalty ? "Annual tax penalty" : "Exact 2x brackets" },
 						{ label: "50/50 Leftover (A / B)", value: `${fmtUSD(sim.leftover50A)} / ${fmtUSD(sim.leftover50B)}`, hint: `${fmtUSD(sharedBills / 2)} each` },
 						{ label: "Proportional Leftover (A / B)", value: `${fmtUSD(sim.leftoverPropA)} / ${fmtUSD(sim.leftoverPropB)}`, hint: `${fmtUSD(sim.propBillA)} / ${fmtUSD(sim.propBillB)} bills` },
 					],
@@ -1084,8 +1083,8 @@ export function getStage7Lessons(
 				return {
 					verdictTitle:
 						sim.year1NetCashFromWorking > -0.5
-							? `Working adds +${fmtUSD(Math.max(0, sim.year1NetCashFromWorking))}/yr cash after care (+${fmtCompact(sim.fiveYearWorkingNet)} over 5 yrs)`
-							: `Year-1 net cash is -${fmtUSD(-sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${sim.fiveYearWorkingNet >= 0 ? "+" : "-"}${fmtCompact(Math.abs(sim.fiveYearWorkingNet))}`,
+							? `Working adds ${fmtSignedUSD(Math.max(0, sim.year1NetCashFromWorking))}/yr cash after care (${fmtSignedUSD(sim.fiveYearWorkingNet, true)} over 5 yrs)`
+							: `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`,
 					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 					verdictTone:
 						sim.year1NetCashFromWorking >= 10_000
@@ -1096,7 +1095,7 @@ export function getStage7Lessons(
 					metrics: [
 						{
 							label: "Year-1 Cash Net (2nd Income)",
-							value: `${sim.year1NetCashFromWorking > -0.5 ? "+" : "-"}${fmtUSD(Math.abs(sim.year1NetCashFromWorking))}`,
+							value: fmtSignedUSD(sim.year1NetCashFromWorking),
 							hint: `After tax + ${fmtUSD(annualChildcare)} care`,
 						},
 						{
