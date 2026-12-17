@@ -50,7 +50,9 @@ export function GlossaryView({
 	return (
 		<div>
 			<header className="glossary-header">
-				<span className="pill pill-mint">{glossary.terms.length} Plain-English Terms · {taxYear} Rules</span>
+				<span className="pill pill-mint">
+					{filtered.length} Plain-English {filtered.length === 1 ? "Term" : "Terms"} · {taxYear} Rules
+				</span>
 				<h1>Personal Finance Glossary</h1>
 				<p>Every financial acronym and piece of fine print translated into everyday English with real examples.</p>
 			</header>
