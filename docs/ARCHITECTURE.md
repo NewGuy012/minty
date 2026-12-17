@@ -88,7 +88,7 @@ flowchart TB
 Minty uses a custom History API router in `src/App.tsx` instead of a third-party routing library.
 
 - **Server-side SPA fallback:** Both Cloudflare (`wrangler.json` with `"not_found_handling": "single-page-application"`) and `scripts/serve.ts` serve `index.html` for non-asset routes so deep links work on reload.
-- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of six routes (`/`, `/lesson/:slug`, `/stage-8`, `/next-dollar`, `/checkup`, `/glossary`), rendering `LessonView` for both `/lesson/:slug` (validated against `LESSON_BY_SLUG`) and `/stage-8` (`Stage8Article`), and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding.
+- **Route resolution:** `parseRoute(pathname)` maps incoming paths to one of six routes (`/`, `/lesson/:slug`, `/stage-8`, `/next-dollar`, `/checkup`, `/glossary`), rendering `LessonView` for both `/lesson/:slug` (validated against `LESSON_BY_SLUG`) and `/stage-8` (`Stage8Article`), and falling back to the roadmap for unrecognized paths. `safeDecodeHash(hash)` safely decodes anchor fragments without throwing on malformed URI encoding, and `resolveRoadmapHash(hash)` resolves `#tools`, `#timeline`, `#extracurricular`, and `#generosity` scroll targets.
 - **Link interception:** `AppLink` (`src/components/AppLink.tsx`) renders standard `<a href>` tags and only intercepts unmodified primary-button clicks (`pushState` + React state update), preserving Cmd/Ctrl-click, middle-click, and URL previews.
 - **Browser history sync:** `App` listens to `popstate` and `hashchange` to stay synchronized with browser back/forward navigation and fragment links.
 
@@ -97,7 +97,7 @@ flowchart LR
     URL["Browser URL / Link Click"] --> AppLink["AppLink / popstate / hashchange"]
     AppLink --> Parse["parseRoute(pathname) + safeDecodeHash(hash)"]
 
-    Parse -->|"Home, /#timeline, /#extracurricular, /#generosity, or fallback"| V1["RoadmapView"]
+    Parse -->|"Home, /#tools, /#timeline, /#extracurricular, /#generosity, or fallback"| V1["RoadmapView"]
     Parse -->|"/lesson/:slug (in LESSON_BY_SLUG) or /stage-8"| V2["LessonView"]
     Parse -->|"/next-dollar"| V3["NextDollarView"]
     Parse -->|"/checkup"| V4["CheckupView (In-Memory Only)"]
@@ -221,7 +221,7 @@ erDiagram
 ## Financial Calculation Engine (`src/finance/`)
 
 - **`benchmarks.ts`** centralizes 2026 & 2027 US financial parameters (`getBenchmarks(year)`): federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions (`$16,100`/`$32,200` in 2026; `$16,600`/`$33,200` in 2027), FICA rates & Social Security wage base (`$184,500` / `$192,300`), 401(k) (`$24,500` / `$25,500`) and IRA (`$7,500`) limits, HSA caps (`$4,400`/`$8,750` vs. `$4,500`/`$9,000`), Child Tax Credit (`$2,200` / `$2,300`) & DCFSA (`$7,500`), NIIT (`3.8%`), supplemental withholding (`22%`), EITC, student loan rate (`6.52%`), representative state income tax schedules (`tx`, `fl`, `co`, `il`, `ca`, `ny`, defaulting to `ca`, including Colorado's 2027 Amendment 87 progressive shift and NY's 2027 rate reductions), and property tax profiles.
-- **`math.ts`** exports formatting utilities (`clamp`, `fmtUSD`, `fmtPct`, `fmtCompact`) and 20 pure financial engines covering:
+- **`math.ts`** exports formatting utilities (`clamp`, `fmtUSD`, `fmtPct`, `fmtCompact`) and 21 pure financial engines covering:
   - **Taxes & Paychecks:** `calcMarginalTax`, `calcPaycheck`, `calcDeductionVsCredit`, `calcSafetyNet`, `calcCapitalGains`, `calcRsuVesting`, `calcMarriageTaxes`.
   - **Compounding, Debt & Credit:** `calcCompound`, `calcSimpleInterest`, `calcAmortizedLoan`, `calcCreditCardPayoff`, `calcDeferredInterestPayoff`, `calcCreditScore`, `calcDebtPayoffStrategies`.
   - **Housing, Retirement & Life Goals:** `calcRentVsBuy`, `calcRothVsTrad`, `calcHsaVsPpo`, `calcFireTimeline`, `calcBudgetPlan`, `calcChildcareAnd529`.
@@ -231,7 +231,7 @@ erDiagram
 
 ## Client State, Persistence & Theming
 
-State is scoped to lightweight React hooks in `src/state/`, each backed by a versioned `localStorage` key and a pure JSON parser that discards corrupt or out-of-range data and degrades gracefully under private-mode or quota errors.
+State is scoped to lightweight React hooks in `src/state/`, each backed by a versioned `localStorage` key, a pure JSON parser that discards corrupt or out-of-range data, and `usePersistStorage` (`storage.ts`), which writes lazily only after state mutates (keeping untouched visits such as `/checkup` completely storage-free) and degrades gracefully under private-mode or quota errors.
 
 ```mermaid
 flowchart LR
@@ -285,13 +285,13 @@ minty/
     ├── components/
     │   ├── AppLink.tsx         # Semantic SPA anchor wrapper
     │   ├── SiteHeader.tsx      # Top nav (Roadmap stage dropdown & Tools menu), global search, settings popover
-    │   ├── RoadmapView.tsx     # Hero, core progress bar, 6-stage timeline, Stage 7 list, Stage 8 card
+    │   ├── RoadmapView.tsx     # Hero, core progress bar, Tools cards, 6-stage timeline, Stage 7 list, Stage 8 card
     │   ├── LessonView.tsx      # Collapsible curriculum sidebar (incl. Stage 8) + LessonArticle & Stage8Article
     │   ├── ScenarioPlayer.tsx  # Decision tabs, range/numeric & select controls, verdict, metrics, comparison table
     │   ├── Charts.tsx          # 7 custom interactive/accessible SVG charts + scrub hook
     │   ├── NextDollarView.tsx  # Interactive 8-step priority ladder & allocation bar
     │   ├── CheckupView.tsx     # Ephemeral 9-step preset wizard & Bento dashboard (zero storage)
-    │   ├── GlossaryView.tsx    # Searchable, stage-filterable glossary table with hash highlight
+    │   ├── GlossaryView.tsx    # Searchable, sortable, paginated, stage-filterable glossary table with hash highlight
     │   ├── RichText.tsx        # [[term-id]] / [[Display|term-id]] parser & inline popover
     │   └── stageIcons.tsx      # Inline SVG icons per stage
     ├── data/
@@ -305,14 +305,14 @@ minty/
     │   └── integrity.test.ts   # Cross-reference & extreme-input fuzz tests
     ├── finance/
     │   ├── benchmarks.ts       # 2026 & 2027 IRS, FICA, state, and property tax constants
-    │   ├── math.ts             # 20 pure financial engines + currency/percent formatters
+    │   ├── math.ts             # 21 pure financial engines + currency/percent formatters
     │   └── math.test.ts        # Quantitative & edge-case unit tests
     └── state/
-        ├── storage.ts          # Shared JSON record parser and safe localStorage helpers
+        ├── storage.ts          # Shared JSON record parser and lazy/safe localStorage persistence
         ├── progress.ts         # Lesson completion & continue-target hook
         ├── nextDollar.ts       # Priority ladder checklist & surplus hook
         ├── preferences.ts      # Theme, font size, tax year & default state hook
-        └── progress.test.ts    # Storage parsers, RichText, routing & input boundary tests
+        └── progress.test.ts    # Storage parsers, RichText, routing, glossary & input boundary tests
 ```
 
 ---
@@ -338,4 +338,4 @@ flowchart LR
   - `src/finance/math.test.ts` verifies 2026 & 2027 tax brackets, FICA caps, California HSA state-tax non-conformity, DCFSA Additional Medicare Tax, loan amortization, negative amortization / deferred-interest cliffs, credit scores, Roth vs. Traditional crossover, Stage 7 calculators, and the Next-Dollar waterfall.
   - `src/data/integrity.test.ts` guarantees structural integrity across all 8 stages (6 core + 1 optional + 1 special), 28 lessons (including 2 `mistakes` cards per lesson), 97 glossary terms (zero broken or unreferenced `[[term]]` markers), and 8 Next-Dollar steps across both benchmark years and all 6 default states, and evaluates every scenario choice across default, minimum, and maximum input extremes to ensure finite, `NaN`-free, sign-clean outputs.
   - `src/data/checkup.test.ts` verifies income-scaled ranges, finite dashboard metrics/charts across all benchmark years, valid lesson slug references, and strict zero-storage compliance.
-  - `src/state/progress.test.ts` validates defensive JSON parsing, route/hash decoding, `RichText` tokenization, and scenario input normalization.
+  - `src/state/progress.test.ts` validates defensive JSON parsing, route/hash decoding, `RichText` tokenization, glossary table sorting/pagination/page lookup, and scenario input normalization.
