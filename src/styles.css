@@ -954,7 +954,8 @@ select:focus-visible {
 }
 
 .tools-section,
-.stages-overview {
+.stages-overview,
+#generosity {
 	scroll-margin-top: 5.5rem;
 }
 

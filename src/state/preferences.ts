@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { type BenchmarkYear, parseStateId, type StateId } from "../finance/benchmarks.ts";
-import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
+import { parseJsonRecord, readStorage, usePersistStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_preferences_v1";
 
@@ -89,9 +89,9 @@ export function usePreferences() {
 		} else {
 			root.dataset.fontSize = preferences.fontSize;
 		}
+	}, [preferences.theme, preferences.fontSize]);
 
-		writeStorage(STORAGE_KEY, preferences);
-	}, [preferences]);
+	usePersistStorage(STORAGE_KEY, preferences);
 
 	const setTheme = useCallback((theme: ThemeMode) => {
 		setPreferences((prev) => (prev.theme === theme ? prev : { ...prev, theme }));

@@ -19,6 +19,13 @@ export function safeDecodeHash(hash: string): string | null {
 	}
 }
 
+const ROADMAP_HASH_TARGETS = new Set(["tools", "timeline", "extracurricular", "generosity"]);
+
+export function resolveRoadmapHash(hash: string): string | null {
+	const decoded = safeDecodeHash(hash);
+	return decoded && ROADMAP_HASH_TARGETS.has(decoded) ? decoded : null;
+}
+
 export function parseRoute(pathname: string) {
 	if (pathname === "/glossary" || pathname === "/glossary/") {
 		return { view: "glossary" as const, slug: null };
@@ -64,10 +71,7 @@ export function App() {
 		route.view === "lesson" && route.slug ? curriculum.lessonBySlug.get(route.slug) : undefined;
 	const isStage8 = route.view === "stage-8";
 	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
-	const scrollTarget =
-		route.view === "roadmap" && (location.hash === "#timeline" || location.hash === "#extracurricular")
-			? location.hash.slice(1)
-			: null;
+	const scrollTarget = route.view === "roadmap" ? resolveRoadmapHash(location.hash) : null;
 	const activeNav =
 		route.view === "roadmap" ? (scrollTarget === "timeline" ? "roadmap" : "home") : route.view;
 	const activeStageId = activeLesson?.stageId ?? (isStage8 ? "stage-8" : null);

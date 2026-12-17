@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "../data/curriculum.ts";
 import type { Lesson } from "../data/types.ts";
-import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
+import { parseJsonRecord, readStorage, usePersistStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_progress_v1";
 
@@ -44,9 +44,7 @@ export function useProgress() {
 		readStorage(STORAGE_KEY, parseProgressJson, EMPTY_PROGRESS),
 	);
 
-	useEffect(() => {
-		writeStorage(STORAGE_KEY, progress);
-	}, [progress]);
+	usePersistStorage(STORAGE_KEY, progress);
 
 	const markCompleted = useCallback((slug: string) => {
 		setProgress((prev) =>

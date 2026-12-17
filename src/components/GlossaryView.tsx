@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { formatLessonTag, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { GlossaryTerm, StageId } from "../data/types.ts";
@@ -50,6 +50,19 @@ export function compareGlossaryTerms(
 		(STAGE_BY_ID.get(a.stageId)?.number ?? 99) - (STAGE_BY_ID.get(b.stageId)?.number ?? 99);
 	if (stageDiff !== 0) return stageDiff * dir;
 	return a.term.localeCompare(b.term);
+}
+
+/** Returns the 1-based glossary page containing `termId` under the given sort order. */
+export function findGlossaryTermPage(
+	terms: readonly GlossaryTerm[],
+	termId: string,
+	sortKey: GlossarySortKey = "stage",
+	sortDir: SortDirection = "asc",
+): number {
+	const index = [...terms]
+		.sort((a, b) => compareGlossaryTerms(a, b, sortKey, sortDir))
+		.findIndex((term) => term.id === termId);
+	return index >= 0 ? Math.floor(index / GLOSSARY_PAGE_SIZE) + 1 : 1;
 }
 
 /** Builds compact page numbers and ellipses for pagination controls. */
@@ -118,7 +131,7 @@ export function GlossaryView({
 	const [sortDir, setSortDir] = useState<SortDirection>("asc");
 	const [page, setPage] = useState(1);
 	const tableWrapRef = useRef<HTMLDivElement>(null);
-	const pendingScrollIdRef = useRef<string | null>(null);
+	const pendingScrollRef = useRef<{ id: string; page: number } | null>(null);
 	const taxYear = useTaxYear();
 	const glossary = getGlossaryIndex(taxYear);
 
@@ -171,26 +184,26 @@ export function GlossaryView({
 	);
 	const pageItems = useMemo(() => getPaginationItems(safePage, totalPages), [safePage, totalPages]);
 
-	useEffect(() => {
-		if (!activeTargetId || highlightKey < 0) return;
-		const targetIndex = [...glossary.terms]
-			.sort((a, b) => compareGlossaryTerms(a, b, sortKey, sortDir))
-			.findIndex((term) => term.id === activeTargetId);
-		pendingScrollIdRef.current = activeTargetId;
-		setSelectedStages(new Set());
+	const jumpToTarget = useEffectEvent((targetId: string) => {
+		const targetPage = findGlossaryTermPage(glossary.terms, targetId, sortKey, sortDir);
+		pendingScrollRef.current = { id: targetId, page: targetPage };
+		setSelectedStages((prev) => (prev.size === 0 ? prev : new Set()));
 		setQuery("");
-		if (targetIndex >= 0) {
-			setPage(Math.floor(targetIndex / GLOSSARY_PAGE_SIZE) + 1);
-		}
-	}, [activeTargetId, highlightKey, glossary.terms, sortKey, sortDir]);
+		setPage(targetPage);
+	});
 
 	useEffect(() => {
-		const targetId = pendingScrollIdRef.current;
-		if (!targetId) return;
-		const el = document.getElementById(`term-${targetId}`);
+		if (!activeTargetId || highlightKey < 0) return;
+		jumpToTarget(activeTargetId);
+	}, [activeTargetId, highlightKey]);
+
+	useEffect(() => {
+		const pending = pendingScrollRef.current;
+		if (!pending || safePage !== pending.page || query !== "" || selectedStages.size > 0) return;
+		const el = document.getElementById(`term-${pending.id}`);
 		if (!el) return;
-		pendingScrollIdRef.current = null;
 		const raf = requestAnimationFrame(() => {
+			pendingScrollRef.current = null;
 			el.scrollIntoView({ behavior: "smooth", block: "center" });
 		});
 		return () => cancelAnimationFrame(raf);

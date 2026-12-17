@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 export function parseJsonRecord(raw: string | null): Record<string, unknown> | null {
 	if (!raw) return null;
 	try {
@@ -23,4 +25,14 @@ export function writeStorage(key: string, value: unknown): void {
 	} catch {
 		// Ignore storage quota or private-mode restrictions.
 	}
+}
+
+/** Persists `value` to `localStorage` only after it changes from its initial value. */
+export function usePersistStorage(key: string, value: unknown): void {
+	const lastPersistedRef = useRef(value);
+	useEffect(() => {
+		if (Object.is(lastPersistedRef.current, value)) return;
+		lastPersistedRef.current = value;
+		writeStorage(key, value);
+	}, [key, value]);
 }

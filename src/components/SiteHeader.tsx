@@ -1,4 +1,4 @@
-import { Fragment, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type FormEvent, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
 import { formatLessonTag, getCurriculum, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
@@ -111,6 +111,9 @@ function SettingsGroup<T extends string | number>({
 	);
 }
 
+type HeaderMenu = "search" | "settings" | "tools" | "roadmap";
+type HoverMenu = "tools" | "roadmap";
+
 export function SiteHeader({
 	activeNav,
 	activeStageId = null,
@@ -127,33 +130,41 @@ export function SiteHeader({
 	onNavigate,
 }: SiteHeaderProps) {
 	const [query, setQuery] = useState("");
-	const [searchOpen, setSearchOpen] = useState(false);
-	const [settingsOpen, setSettingsOpen] = useState(false);
-	const [toolsOpen, setToolsOpen] = useState(false);
-	const [toolsHover, setToolsHover] = useState(false);
-	const [roadmapOpen, setRoadmapOpen] = useState(false);
-	const [roadmapHover, setRoadmapHover] = useState(false);
+	const [openMenu, setOpenMenu] = useState<HeaderMenu | null>(null);
+	const [hoverMenu, setHoverMenu] = useState<HoverMenu | null>(null);
 	const searchWrapRef = useRef<HTMLDivElement>(null);
 	const settingsWrapRef = useRef<HTMLDivElement>(null);
 	const toolsWrapRef = useRef<HTMLDivElement>(null);
 	const roadmapWrapRef = useRef<HTMLDivElement>(null);
 
-	const showToolsMenu = toolsOpen || toolsHover;
-	const showRoadmapMenu = roadmapOpen || roadmapHover;
+	const showToolsMenu = openMenu === "tools" || hoverMenu === "tools";
+	const showRoadmapMenu = openMenu === "roadmap" || hoverMenu === "roadmap";
+	const settingsOpen = openMenu === "settings";
 	const isToolActive = TOOL_ITEMS.some((item) => item.nav === activeNav);
 
-	const closeAllMenus = (except?: "search" | "settings" | "tools" | "roadmap") => {
-		if (except !== "search") setSearchOpen(false);
-		if (except !== "settings") setSettingsOpen(false);
-		if (except !== "tools") {
-			setToolsOpen(false);
-			setToolsHover(false);
-		}
-		if (except !== "roadmap") {
-			setRoadmapOpen(false);
-			setRoadmapHover(false);
-		}
+	const closeAllMenus = () => {
+		setOpenMenu(null);
+		setHoverMenu(null);
 	};
+
+	const toggleMenu = (menu: Exclude<HeaderMenu, "search">) => {
+		setHoverMenu(null);
+		setOpenMenu((prev) => (prev === menu ? null : menu));
+	};
+
+	const dropdownHoverProps = (menu: HoverMenu) => ({
+		onPointerEnter: (e: React.PointerEvent<HTMLDivElement>) => {
+			if (e.pointerType === "mouse") {
+				setOpenMenu((prev) => (prev === menu ? prev : null));
+				setHoverMenu(menu);
+			}
+		},
+		onPointerLeave: (e: React.PointerEvent<HTMLDivElement>) => {
+			if (e.pointerType === "mouse") {
+				setHoverMenu((prev) => (prev === menu ? null : prev));
+			}
+		},
+	});
 
 	const normalizedQuery = query.trim().toLowerCase();
 
@@ -183,44 +194,44 @@ export function SiteHeader({
 		return { lessonMatches: matchedLessons, glossaryMatches: matchedGlossary };
 	}, [normalizedQuery, taxYear, defaultState]);
 
-	const showResults = searchOpen && normalizedQuery.length > 0;
+	const showResults = openMenu === "search" && normalizedQuery.length > 0;
 
 	useEffect(() => {
-		if (!searchOpen && !settingsOpen && !showToolsMenu && !showRoadmapMenu) return;
+		if (!openMenu && !hoverMenu) return;
+
+		const wrapRefs: Record<HeaderMenu, RefObject<HTMLDivElement | null>> = {
+			search: searchWrapRef,
+			settings: settingsWrapRef,
+			tools: toolsWrapRef,
+			roadmap: roadmapWrapRef,
+		};
 
 		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				closeAllMenus();
-			}
+			if (e.key === "Escape") closeAllMenus();
 		};
-		const handlePointerDown = (e: PointerEvent) => {
-			const target = e.target as Node;
-			if (searchOpen && searchWrapRef.current && !searchWrapRef.current.contains(target)) {
-				setSearchOpen(false);
+		const handleOutside = (e: Event) => {
+			const target = e.target as Node | null;
+			if (!target) return;
+			if (openMenu && !wrapRefs[openMenu].current?.contains(target)) {
+				setOpenMenu(null);
 			}
-			if (settingsOpen && settingsWrapRef.current && !settingsWrapRef.current.contains(target)) {
-				setSettingsOpen(false);
-			}
-			if (showToolsMenu && toolsWrapRef.current && !toolsWrapRef.current.contains(target)) {
-				setToolsOpen(false);
-				setToolsHover(false);
-			}
-			if (showRoadmapMenu && roadmapWrapRef.current && !roadmapWrapRef.current.contains(target)) {
-				setRoadmapOpen(false);
-				setRoadmapHover(false);
+			if (hoverMenu && !wrapRefs[hoverMenu].current?.contains(target)) {
+				setHoverMenu(null);
 			}
 		};
 
 		window.addEventListener("keydown", handleKey);
-		window.addEventListener("pointerdown", handlePointerDown);
+		window.addEventListener("pointerdown", handleOutside);
+		window.addEventListener("focusin", handleOutside);
 		return () => {
 			window.removeEventListener("keydown", handleKey);
-			window.removeEventListener("pointerdown", handlePointerDown);
+			window.removeEventListener("pointerdown", handleOutside);
+			window.removeEventListener("focusin", handleOutside);
 		};
-	}, [searchOpen, settingsOpen, showToolsMenu, showRoadmapMenu]);
+	}, [openMenu, hoverMenu]);
 
 	const closeAndClearSearch = () => {
-		setSearchOpen(false);
+		closeAllMenus();
 		setQuery("");
 	};
 
@@ -260,17 +271,7 @@ export function SiteHeader({
 						<div
 							className="nav-dropdown-wrap"
 							ref={toolsWrapRef}
-							onPointerEnter={(e) => {
-								if (e.pointerType === "mouse") {
-									closeAllMenus("tools");
-									setToolsHover(true);
-								}
-							}}
-							onPointerLeave={(e) => {
-								if (e.pointerType === "mouse") {
-									setToolsHover(false);
-								}
-							}}
+							{...dropdownHoverProps("tools")}
 						>
 							<button
 								type="button"
@@ -278,15 +279,7 @@ export function SiteHeader({
 								aria-expanded={showToolsMenu}
 								aria-haspopup="menu"
 								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
-								onClick={() => {
-									closeAllMenus("tools");
-									if (toolsOpen) {
-										setToolsOpen(false);
-										setToolsHover(false);
-									} else {
-										setToolsOpen(true);
-									}
-								}}
+								onClick={() => toggleMenu("tools")}
 							>
 								<span>Tools</span>
 								<span className="nav-dropdown-caret" aria-hidden="true">
@@ -315,17 +308,7 @@ export function SiteHeader({
 						<div
 							className="nav-dropdown-wrap"
 							ref={roadmapWrapRef}
-							onPointerEnter={(e) => {
-								if (e.pointerType === "mouse") {
-									closeAllMenus("roadmap");
-									setRoadmapHover(true);
-								}
-							}}
-							onPointerLeave={(e) => {
-								if (e.pointerType === "mouse") {
-									setRoadmapHover(false);
-								}
-							}}
+							{...dropdownHoverProps("roadmap")}
 						>
 							<div
 								className={`nav-link nav-split-pill${activeNav === "roadmap" ? " is-active" : ""}${showRoadmapMenu ? " is-open" : ""}`}
@@ -345,15 +328,7 @@ export function SiteHeader({
 									aria-expanded={showRoadmapMenu}
 									aria-haspopup="menu"
 									aria-controls={showRoadmapMenu ? "header-roadmap-menu" : undefined}
-									onClick={() => {
-										closeAllMenus("roadmap");
-										if (roadmapOpen) {
-											setRoadmapOpen(false);
-											setRoadmapHover(false);
-										} else {
-											setRoadmapOpen(true);
-										}
-									}}
+									onClick={() => toggleMenu("roadmap")}
 								>
 									<span className="nav-dropdown-caret" aria-hidden="true">
 										▾
@@ -438,19 +413,21 @@ export function SiteHeader({
 								</svg>
 								<input
 									type="search"
+									role="combobox"
+									aria-autocomplete="list"
 									placeholder="Search topics..."
 									value={query}
 									aria-expanded={showResults}
 									aria-controls={showResults ? "header-search-results" : undefined}
 									onFocus={() => {
-										closeAllMenus("search");
-										if (query.trim()) setSearchOpen(true);
+										setHoverMenu(null);
+										setOpenMenu(query.trim() ? "search" : null);
 									}}
 									onChange={(e) => {
 										const next = e.target.value;
 										setQuery(next);
-										setSearchOpen(next.trim().length > 0);
-										closeAllMenus("search");
+										setHoverMenu(null);
+										setOpenMenu(next.trim().length > 0 ? "search" : null);
 									}}
 								/>
 							</label>
@@ -517,10 +494,7 @@ export function SiteHeader({
 							aria-label="Settings"
 							aria-expanded={settingsOpen}
 							aria-haspopup="dialog"
-							onClick={() => {
-								closeAllMenus("settings");
-								setSettingsOpen((prev) => !prev);
-							}}
+							onClick={() => toggleMenu("settings")}
 						>
 							<svg
 								viewBox="0 0 24 24"

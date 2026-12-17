@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { NEXT_DOLLAR_STEP_IDS, NEXT_DOLLAR_STEPS } from "../data/nextDollar.ts";
 import { clamp } from "../finance/math.ts";
-import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
+import { parseJsonRecord, readStorage, usePersistStorage } from "./storage.ts";
 
 const STORAGE_KEY = "minty_next_dollar_v1";
 
@@ -43,9 +43,7 @@ export function useNextDollar() {
 		readStorage(STORAGE_KEY, parseNextDollarJson, DEFAULT_NEXT_DOLLAR),
 	);
 
-	useEffect(() => {
-		writeStorage(STORAGE_KEY, state);
-	}, [state]);
+	usePersistStorage(STORAGE_KEY, state);
 
 	const toggleStep = useCallback((stepId: string) => {
 		if (!NEXT_DOLLAR_STEP_IDS.has(stepId)) return;

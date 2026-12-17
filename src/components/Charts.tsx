@@ -397,13 +397,14 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const ys = allPoints.map((p) => p.y);
 	const yMinRaw = ys.length > 0 ? Math.min(0, ...ys) : 0;
 	const yMaxRaw = ys.length > 0 ? Math.max(1, ...ys) : 1;
-	const yRange = Math.max(1, yMaxRaw * 1.15 - yMinRaw);
+	const yMin = yMinRaw < 0 ? yMinRaw * 1.15 : 0;
+	const yRange = Math.max(1, yMaxRaw * 1.15 - yMin);
 
 	const uniqueXs = Array.from(new Set(allPoints.map((p) => p.x))).sort((a, b) => a - b);
 	const { xMin, xMax, xRange, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
 
 	const mapX = (x: number) => pad.left + ((x - xMin) / xRange) * innerW;
-	const mapY = (y: number) => pad.top + innerH - ((y - yMinRaw) / yRange) * innerH;
+	const mapY = (y: number) => pad.top + innerH - ((y - yMin) / yRange) * innerH;
 	const formatLineVal = (y: number) => (spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100));
 
 	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
@@ -411,7 +412,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const primarySeries = spec.series[0];
 	const secondSeries = spec.series[1];
 	const primaryColor = primarySeries?.color ?? PALETTE[0] ?? "#0f766e";
-	const baseZeroY = mapY(yMinRaw < 0 ? 0 : yMinRaw);
+	const baseZeroY = mapY(yMin < 0 ? 0 : yMin);
 	const primaryAreaPts =
 		!spec.highlightSpread && primarySeries && primarySeries.points.length > 0
 			? [
@@ -499,7 +500,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 				</defs>
 
 				<ChartYGrid
-					min={yMinRaw}
+					min={yMin}
 					range={yRange}
 					mapY={mapY}
 					x1={pad.left}
@@ -507,7 +508,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					formatLabel={(val) => (spec.yFormat === "$" ? fmtCompact(val) : `${Math.round(val)}%`)}
 				/>
 
-				{yMinRaw < 0 ? (
+				{yMin < 0 ? (
 					<line x1={pad.left} x2={width - pad.right} y1={mapY(0)} y2={mapY(0)} className="chart-zero-line" />
 				) : null}
 

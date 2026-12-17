@@ -1644,7 +1644,7 @@ export function calcNextDollarAllocation({
 	year?: BenchmarkYear;
 }) {
 	const b = getBenchmarks(year);
-	const surplus = Math.max(0, Math.round(monthlySurplus));
+	const surplus = Number.isFinite(monthlySurplus) ? Math.max(0, Math.round(monthlySurplus)) : 0;
 	const completed = new Set(completedStepIds);
 	const firstUncheckedIdx = ORDERED_LADDER_IDS.findIndex((id) => !completed.has(id));
 	const activeStepId = firstUncheckedIdx >= 0 ? ORDERED_LADDER_IDS[firstUncheckedIdx]! : null;
