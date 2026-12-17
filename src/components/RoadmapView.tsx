@@ -216,7 +216,7 @@ export function RoadmapView({
 			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
 				<div className="stages-overview-head">
 					<h2 id="stages-overview-title" className="stages-overview-title">
-						Life Money Timeline
+						Life Money Roadmap
 					</h2>
 					<p className="stages-overview-sub">
 						Follow the milestones chronologically—open any stage to test decisions in the interactive lab.
