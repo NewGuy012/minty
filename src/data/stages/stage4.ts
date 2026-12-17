@@ -21,21 +21,21 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: leasing vs. buying a car",
+				heading: "What & Why",
 				body: [
 					"Leasing a car is basically a long-term rental: you pay to drive a new vehicle for a few years, then hand the keys back. Buying with a car loan costs more upfront or per month, but once the loan is paid off, you own the car outright and the monthly payments stop.",
-					"Looking beyond the monthly payment matters because cars lose value quickly and are one of the easiest ways to lock away hundreds of dollars a month. Comparing the full multi-year cost can easily save you $10,000 or more.",
+					"Looking beyond the monthly payment matters because cars lose value quickly and are one of the easiest ways to lock away hundreds of dollars a month. Comparing the full multi-year cost of leasing vs. buying can easily save you $10,000 or more.",
 				],
 			},
 			{
-				heading: "How it works: focus on 6-year net cost, not monthly payments",
+				heading: "How It Works",
 				body: [
-					"Dealers stretch car loans to 72 or 84 months—or pitch an [[Auto Lease|auto-lease]]—to shrink the monthly payment while hiding total cost. Back-to-back leases leave you with $0 equity after six years of payments, while brand-new cars absorb the steepest [[Depreciation|depreciation]] drop during years 1–3.",
+					"Focus on 6-year net cost, not monthly payments. Dealers stretch car loans to 72 or 84 months—or pitch an [[Auto Lease|auto-lease]]—to shrink the monthly payment while hiding total cost. Back-to-back leases leave you with $0 equity after six years of payments, while brand-new cars absorb the steepest [[Depreciation|depreciation]] drop during years 1–3.",
 					"Buying a reliable 3-to-4-year-old used car on a short 36- or 48-month loan lets the first owner take the steepest depreciation hit while leaving you payment-free with a valuable asset after year 4.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Compare vehicles on 6-year net cost (down payment + all loan/lease payments minus estimated resale equity).",
@@ -220,21 +220,21 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: car insurance coverage and deductibles",
+				heading: "What & Why",
 				body: [
 					"Auto insurance protects you financially if you cause a crash or your car is damaged. Liability coverage pays for injuries and property damage you cause to others, while a deductible is the amount you agree to pay out of pocket before insurance covers repairs to your own car.",
 					"Setting these numbers wisely matters because a major accident can cost far more than most people earn in a year. Strong liability limits shield your paycheck and savings from lawsuits, while picking the right deductible keeps your monthly bill reasonable.",
 				],
 			},
 			{
-				heading: "How it works: insure catastrophic lawsuits, self-insure scratches",
+				heading: "How It Works",
 				body: [
-					"Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings. If an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
+					"Insure catastrophic lawsuits and self-insure minor scratches. Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings: if an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
 					"The smart way to cut [[premiums|insurance-premium]] without risking financial ruin is keeping strong liability limits (100/300/100) while raising your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—backed by your [[Emergency Fund|emergency-fund]].",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Minimum property damage limits ($10k–$25k) haven't kept up with $45k+ average new vehicle prices.",
@@ -411,21 +411,21 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: deciding whether to rent or buy a home",
+				heading: "What & Why",
 				body: [
 					"Renting means paying a landlord for a place to live with flexibility to move and no repair bills. Buying means taking ownership—usually with a down payment and a home loan—so you build equity over time while taking on taxes, upkeep, and selling costs.",
-					"Running the real numbers matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
+					"Running the real numbers before deciding whether to rent or buy matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
 				],
 			},
 			{
-				heading: "How it works: unrecoverable costs exist on both sides",
+				heading: "How It Works",
 				body: [
-					"Renting isn't automatically 'throwing money away'—because homeownership carries steep unrecoverable costs too: mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
+					"Unrecoverable costs exist on both sides: renting isn't automatically 'throwing money away,' because homeownership carries steep sunk costs too—mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
 					"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
@@ -634,21 +634,21 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: mortgages and how home loans get paid off",
+				heading: "What & Why",
 				body: [
 					"A mortgage is a long-term loan—usually 15 or 30 years—used to buy a house, where the home itself serves as security for the lender. Amortization is simply the schedule showing how each monthly payment splits between paying interest to the bank and shrinking what you actually owe.",
-					"Understanding this matters because a home loan is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
+					"Understanding how home loans get paid off matters because a mortgage is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
 				],
 			},
 			{
-				heading: "How it works: where your mortgage payment goes each month",
+				heading: "How It Works",
 				body: [
-					"Under fixed-rate [[Amortization|amortization]], your monthly [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
+					"Where your mortgage payment goes each month shifts dramatically over the life of the loan. Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
 					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
@@ -860,21 +860,21 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: property taxes and the ongoing costs of owning",
+				heading: "What & Why",
 				body: [
-					"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the real cost of owning a house beyond the loan itself.",
+					"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the ongoing cost of owning a house beyond the loan itself.",
 					"Budgeting for these costs matters because a house payment is never just the loan—and property taxes, insurance, and upkeep never go away, even after the mortgage is paid off. Knowing the full monthly total keeps you from buying a home that stretches your budget too far.",
 				],
 			},
 			{
-				heading: "How it works: PITI + maintenance is the true cost of owning",
+				heading: "How It Works",
 				body: [
-					"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
+					"PITI plus maintenance is the true cost of owning—mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
 					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",

@@ -129,9 +129,9 @@ describe("curriculum & scenario integrity", () => {
 			for (const lesson of curriculum.lessons) {
 				expect(STAGE_BY_ID.has(lesson.stageId)).toBe(true);
 				expect(lesson.sections).toHaveLength(3);
-				expect(lesson.sections[0]?.heading.startsWith("What & why:")).toBe(true);
-				expect(lesson.sections[1]?.heading.startsWith("How it works:")).toBe(true);
-				expect(lesson.sections[2]?.heading).toBe("Key takeaways");
+				expect(lesson.sections[0]?.heading).toBe("What & Why");
+				expect(lesson.sections[1]?.heading).toBe("How It Works");
+				expect(lesson.sections[2]?.heading).toBe("Key Takeaways");
 				expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
 				expect((glossary.byLesson.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
 				expect(lesson.mistakes).toHaveLength(2);

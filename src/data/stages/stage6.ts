@@ -11,21 +11,21 @@ export const STAGE_6_LESSONS: Lesson[] = [
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: cryptocurrency and high-risk bets",
+				heading: "What & Why",
 				body: [
 					"Cryptocurrency is digital money or a digital asset that runs on a shared network of computers—called a blockchain—rather than a bank or government. People buy coins like Bitcoin, Ethereum, or smaller tokens through apps and digital wallets, without FDIC bank protection or a way to reverse mistaken transfers.",
 					"Knowing what you're buying matters because crypto prices can double or plunge dramatically in a short time. Treating it as a high-risk side bet—never money you need for bills or core savings—lets you explore it safely or skip it altogether without risking your future.",
 				],
 			},
 			{
-				heading: "How it works: size high-volatility bets so crashes can't break your plan",
+				heading: "How It Works",
 				body: [
-					"Unlike productive businesses inside a broad [[Index Fund|index-fund]], speculative crypto tokens, meme stocks, and leveraged trades produce no earnings or cash flows—their price moves purely on buyer sentiment, causing extreme [[Volatility|volatility]].",
+					"Size high-volatility bets so crashes can't break your plan. Unlike productive businesses inside a broad [[Index Fund|index-fund]], speculative crypto tokens, meme stocks, and leveraged trades produce no earnings or cash flows—their price moves purely on buyer sentiment, causing extreme [[Volatility|volatility]].",
 					"If you decide to speculate after funding your emergency cushion and employer retirement match, disciplined [[Position Sizing|position-sizing]] caps risky bets at 0%–5% of your total portfolio. At 5%, a -75% crash trims total wealth by ~3.8%; at 50%, a crash erases years of saving.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Treat 0% speculation as a completely valid strategy—broad index funds already compound steadily to wealth.",

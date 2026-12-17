@@ -60,21 +60,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: health plans and Health Savings Accounts (HSAs)",
+				heading: "What & Why",
 				body: [
 					"Health insurance protects you from huge medical bills: you pay a fixed monthly fee (a premium), and share costs up to a yearly limit if you need care. Some lower-premium plans let you open a Health Savings Account (HSA)—a personal account for medical expenses that you own forever and can even invest.",
 					"Understanding how they pair matters because the plan with the lowest doctor co-pay isn't always the cheapest overall. When it fits your health needs, an HSA saves you taxes going in, while growing, and coming out for medical bills—making it one of the most powerful accounts in US finance.",
 				],
 			},
 			{
-				heading: "How it works: total annual cost + the only triple-tax-free account",
+				heading: "How It Works",
 				body: [
-					`Comparing health insurance solely by deductible ignores guaranteed monthly [[premiums|insurance-premium]]. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] (${maxOopSelf} self max in ${year}), while unlocking access to a [[Health Savings Account (HSA)|hsa]].`,
-					`For ${year}, the IRS lets you and your employer contribute up to ${selfHsa} self (${famHsa} family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever.`,
+					`Focus on total annual cost—not just deductibles—because guaranteed monthly [[premiums|insurance-premium]] often drive most of what you spend. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] (${maxOopSelf} self max in ${year}), while unlocking access to a [[Health Savings Account (HSA)|hsa]].`,
+					`For ${year}, the IRS lets you and your employer contribute up to ${selfHsa} self (${famHsa} family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever, making it the only triple-tax-free account.`,
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), not just co-pays.",
@@ -294,21 +294,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: taxable brokerage accounts and capital gains",
+				heading: "What & Why",
 				body: [
 					"A taxable brokerage account is a regular investing account with no yearly contribution limit and no age restriction on taking your money out. When you sell an investment for more than you paid, the profit is called a capital gain and gets taxed.",
 					"Learning the rules matters because simple timing—like waiting just over a year before selling—can dramatically cut the tax rate on your profits. Knowing how dividends, holding periods, and market losses work lets you keep more of what you invest outside retirement accounts.",
 				],
 			},
 			{
-				heading: "How it works: stacking capital gains on top of your paycheck",
+				heading: "How It Works",
 				body: [
-					"Once you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
+					"When you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]—with those capital gains stacking on top of your paycheck income. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
 					`Hold for 366 days or longer, and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Waiting until day 366 before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
@@ -518,21 +518,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: company stock pay (RSUs and options)",
+				heading: "What & Why",
 				body: [
 					"Some companies pay part of your compensation in company stock instead of cash. RSUs (Restricted Stock Units) are shares granted to you on a schedule as you stay at the job, while stock options give you the right to buy shares later at a preset price.",
 					"Managing equity pay carefully matters for two big reasons: taxes can sneak up on you if too little is withheld, and keeping too much of your wealth in the same company that pays your paycheck puts both your job and your savings at risk if the company stumbles.",
 				],
 			},
 			{
-				heading: "How it works: vesting creates W-2 income (often under-withheld at 22%)",
+				heading: "How It Works",
 				body: [
 					"[[Restricted Stock Units (RSUs)|rsu]] aren't tax-free gifts waiting for a capital gain—each slice on your [[Vesting Schedule|vesting-schedule]] is taxed as ordinary W-2 wages on the day shares land in your account. Your cost basis resets to that vesting-day market price, so selling immediately owes $0 extra capital gains tax.",
 					"The hidden trap is tax withholding: most payroll systems withhold only a flat 22% federal supplemental rate (up to $1M). If your combined salary + RSUs puts you in the 24%, 32%, or 35% marginal bracket, you owe the leftover gap come April—and keeping the remaining shares stacks [[Concentration Risk|concentration-risk]] right on top of your paycheck.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Ask yourself: 'If my employer handed me $40,000 cash today, would I immediately spend 100% buying my own company's stock?' If not, sell RSUs at vest and diversify.",
@@ -715,21 +715,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: married taxes and sharing household bills",
+				heading: "What & Why",
 				body: [
 					"Getting married lets two people file one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets. It also means deciding how to split rent, groceries, and savings goals as a team.",
 					"Talking through both matters because marriage can change your tax bill by thousands of dollars, and money habits are one of the biggest sources of relationship stress. A clear, fair plan for taxes and shared expenses keeps both partners secure and on the same page.",
 				],
 			},
 			{
-				heading: "How it works: MFJ tax brackets and household cash splitting",
+				heading: "How It Works",
 				body: [
 					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 24% bracket (${mfj24Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
 					"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses ${mfj35Cap} into the compressed 37% top bracket.`,
@@ -922,21 +922,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: childcare costs, family tax breaks, and 529 plans",
+				heading: "What & Why",
 				body: [
 					"Having a child brings major new expenses—especially full-time childcare—alongside helpful tax breaks and 529 plans, which are special investment accounts where money for education grows tax-free.",
 					"Looking at the full picture matters because comparing daycare costs to a second paycheck isn't as simple as it looks once taxes, retirement matches, and future career growth are counted. Planning early for both childcare and college takes the guesswork out of big family decisions.",
 				],
 			},
 			{
-				heading: "How it works: why the second paycheck is taxed at the household margin",
+				heading: "How It Works",
 				body: [
-					`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, Partner B's wages stack on top of Partner A's—getting hit immediately at your household's marginal federal/state rate plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
+					`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, the second paycheck is taxed at the household margin—Partner B's wages stack on top of Partner A's, getting hit immediately at your top federal/state bracket plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
 					"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. And under SECURE 2.0 rules, up to $35,000 of unused 529 funds can even roll into the child's Roth IRA after 15 years—removing the old fear of 'trapped' college money.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Always evaluate childcare over a 5-year career horizon (lost 401(k) match + missed raises), not just Year-1 cash net.",
@@ -1168,21 +1168,21 @@ export function getStage7Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: early retirement (FIRE) and your savings rate",
+				heading: "What & Why",
 				body: [
 					"FIRE stands for Financial Independence, Retire Early—the point where your investments generate enough income to cover your living costs so working becomes optional. Your savings rate is simply the percentage of your take-home pay that you save and invest each year.",
 					"Focusing on your savings rate matters because how much you keep—not just how big your salary is—decides how quickly you gain financial freedom. Even if you never want to retire at 40, saving a higher share buys you security, flexibility, and control over your time.",
 				],
 			},
 			{
-				heading: "How it works: the double power of your savings rate",
+				heading: "How It Works",
 				body: [
-					"Your [[Savings Rate|savings-rate]] pulls two levers at once: every dollar you save accelerates portfolio growth AND permanently lowers the annual spending your nest egg must cover. Under the 4% rule, [[Financial Independence (FI)|fire]] arrives once your investments reach 25x annual living expenses.",
+					"Your [[Savings Rate|savings-rate]] has double power, pulling two levers at once: every dollar you save accelerates portfolio growth AND permanently lowers the annual spending your nest egg must cover. Under the 4% rule, [[Financial Independence (FI)|fire]] arrives once your investments reach 25x annual living expenses.",
 					"Because that ratio cancels income size out of the math, someone earning $85,000 and saving 45% hits FI decades sooner than someone earning $200,000 while saving 10%. Even before full FI, hitting [[Coast FIRE|coast-fire]] means your existing investments alone compound past 25x spending by age 65 even if you never save another dollar.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Boosting savings rate from 15% to 45% shrinks the starting-from-zero timeline from ~40 years to under 20 years.",

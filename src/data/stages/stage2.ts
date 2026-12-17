@@ -28,21 +28,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: interest that grows on itself",
+				heading: "What & Why",
 				body: [
-					"Interest is the fee charged for borrowing money—or the reward paid to you for saving and investing it. Simple interest is calculated only on your starting amount, while compound interest adds past interest onto your balance so the growth snowballs over time.",
+					"Interest is the fee charged for borrowing money—or the reward paid to you for saving and investing it. Simple interest is calculated only on your starting amount, while compound interest adds past interest onto your balance so interest grows on itself and snowballs over time.",
 					"Understanding this matters because compounding is the strongest force in personal finance. When you save early, it quietly builds wealth for you; when you carry unpaid debt, that same snowball works against you.",
 				],
 			},
 			{
-				heading: "How it works: why interest on interest bends the curve",
+				heading: "How It Works",
 				body: [
-					"[[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
+					"Interest on interest is what bends the growth curve upward over time. [[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
 					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your [[net worth|net-worth]] dramatically.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Compare savings accounts by APY and loans by APR + compounding frequency so rates stay apples-to-apples.",
@@ -229,21 +229,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: credit cards and buy-now-pay-later plans",
+				heading: "What & Why",
 				body: [
 					"A credit card lets you borrow money for everyday purchases and pay it back once a month. Buy Now, Pay Later (BNPL) apps split a single checkout into smaller payments over a few weeks or months.",
 					"Using them carefully matters because borrowing feels painless at the register, yet unpaid balances can snowball with steep interest or surprise fees. Paid on time and in full, a credit card is a helpful tool—carried month to month, it becomes one of the costliest debts you can hold.",
 				],
 			},
 			{
-				heading: "How it works: two ways credit cards turn into silent traps",
+				heading: "How It Works",
 				body: [
-					"Credit cards work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while [[principal|principal]] barely moves.",
-					"Watch closely for retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
+					"Credit cards turn into silent traps in two main ways. They work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while [[principal|principal]] barely moves.",
+					"The second trap comes from retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Set autopay to 'Statement Balance' so a busy week never triggers 24%–29% APR charges.",
@@ -467,21 +467,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: your credit score",
+				heading: "What & Why",
 				body: [
 					"A credit score is a three-digit report card—usually from 300 to 850—that tells lenders how reliably you pay back borrowed money. Banks, landlords, and even some insurers check it before deciding whether to approve you and what rate to charge.",
 					"Building a strong score matters because it acts like a lifelong discount pass. A higher score can save you tens of thousands of dollars in lower interest on future car loans and mortgages, and makes renting an apartment much easier.",
 				],
 			},
 			{
-				heading: "How it works: what drives your 300–850 FICO score",
+				heading: "How It Works",
 				body: [
-					"Your [[Credit Score (FICO)|credit-score]] boils down to five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
+					"Your 300–850 [[Credit Score (FICO)|credit-score]] is driven by five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
 					"Length of credit history (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) fill in the rest. Crossing from 640 into the 760+ tier cuts auto loan APRs roughly in half and saves tens of thousands on a mortgage.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Utilization has no long-term memory—paying down a high card balance before the statement closes boosts scores within ~30 days.",
@@ -671,21 +671,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: weighing college cost and student loans",
+				heading: "What & Why",
 				body: [
 					"Student loans let you borrow money to pay for college tuition and living costs, then pay it back with interest after you leave school. Federal loans come from the government with built-in protections, while private loans come from banks with fewer safety nets.",
 					"Comparing your options upfront matters because the price of the exact same career path can vary by tens of thousands of dollars depending on where you enroll. Keeping debt realistic compared to your expected pay lets you graduate with freedom instead of decades of heavy monthly payments.",
 				],
 			},
 			{
-				heading: "How it works: pricing a degree against starting pay",
+				heading: "How It Works",
 				body: [
-					`A reliable ceiling is keeping total graduation debt below your realistic first-year starting salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (${studentRatePct}% undergrad rate ${year === 2027 ? "for 2026–27" : "in 2026"}) where the government covers interest while you're enrolled.`,
+					`Price a degree against your expected starting pay: a reliable ceiling is keeping total graduation debt below your realistic first-year salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (${studentRatePct}% undergrad rate ${year === 2027 ? "for 2026–27" : "in 2026"}) where the government covers interest while you're enrolled.`,
 					"Starting at a community college for two years before transferring to an in-state public university delivers the exact same bachelor's diploma at a fraction of out-of-state or private tuition—while avoiding expensive private student loans.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Max out scholarships, work-study, and federal subsidized loans before ever considering private cosigned debt.",
@@ -865,21 +865,21 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: choosing which debt to pay off first",
+				heading: "What & Why",
 				body: [
 					"When you owe money on more than one account—like a credit card, a car loan, and a student loan—you still pay the minimum on each, then aim any extra cash at one target debt at a time.",
 					"Having a clear payoff order matters because spreading extra money randomly—or putting off high-interest debt—drains thousands in avoidable interest. Picking a strategy that fits both the math and your motivation gets you debt-free faster and shows you when to start investing too.",
 				],
 			},
 			{
-				heading: "How it works: mathematically optimal vs. behavioral momentum",
+				heading: "How It Works",
 				body: [
-					"Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a 6.52% student loan. After paying required minimums on every account, you face two payoff orders: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (mathematically minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.",
+					"Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a 6.52% student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.",
 					"Just as critical is comparing debt payoff against investing via [[Opportunity Cost|opportunity-cost]]: paying off a 24% card delivers an instant, tax-free 24% guaranteed return that stock markets cannot touch. Below ~6%–7%, investing in a 401(k) match or broad index funds often pulls ahead—above ~8%, crushing the debt wins.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Capture any 100% employer 401(k) match first, then unleash Avalanche on anything above 8% APR.",

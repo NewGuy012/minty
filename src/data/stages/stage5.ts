@@ -29,21 +29,21 @@ export function getStage5Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: retirement accounts and free employer matches",
+				heading: "What & Why",
 				body: [
 					"A 401(k) is a retirement investing account offered through your job, and an IRA is one you open yourself. Both give you special tax breaks that regular brokerage accounts don't, and many employers add free matching money when you contribute.",
 					"Using these accounts matters because they supercharge your savings in two ways: free employer money boosts your balance immediately, and sheltering investments from taxes lets you keep far more of your growth over decades.",
 				],
 			},
 			{
-				heading: "How it works: grab the match first, then pick Roth vs. Traditional",
+				heading: "How It Works",
 				body: [
-					`If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
+					`Grab any employer match first, then pick Roth vs. Traditional based on your tax bracket. If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
 					`Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}). [[Traditional|traditional-retirement]] contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.`,
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
@@ -274,21 +274,21 @@ export function getStage5Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: stocks and index funds",
+				heading: "What & Why",
 				body: [
 					"Buying a stock means owning a tiny slice of a single company—when the business grows and earns profits, your share can become more valuable. An index fund is a ready-made bundle that lets you own small pieces of hundreds or thousands of companies all at once.",
 					"Investing in broad, low-fee funds matters because cash in a savings account barely outpaces rising prices over the long run. Owning a wide slice of the whole market lets everyday people build long-term wealth without having to guess which individual company will win.",
 				],
 			},
 			{
-				heading: "How it works: own the whole haystack and cut the fee drag",
+				heading: "How It Works",
 				body: [
-					"Betting on one hot stock leaves your savings vulnerable if that single company falters. A broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
+					"Instead of hunting for one winning needle, own the whole haystack and cut the fee drag. Betting on one hot stock leaves your savings vulnerable if that single company falters, whereas a broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
 					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index [[ETF|etf]].",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Look for broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
@@ -481,21 +481,21 @@ export function getStage5Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: starting retirement savings early",
+				heading: "What & Why",
 				body: [
 					"Saving for retirement means gradually building an investment nest egg so that one day your money can cover your living expenses when you stop working. The earlier you put money in, the more decades it gets to grow on top of its own growth.",
 					"Starting early matters because time does more heavy lifting than a huge paycheck. Small, steady contributions in your twenties can grow into more money than much larger contributions started in your forties—making future retirement far easier to afford.",
 				],
 			},
 			{
-				heading: "How it works: why time in the market beats monthly dollar size",
+				heading: "How It Works",
 				body: [
-					"Because [[Compound Interest|compound-interest]] accelerates fastest in its final decade, waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
+					"Time in the market beats monthly dollar size because [[Compound Interest|compound-interest]] accelerates fastest in its final decade—waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
 					"To turn a final nest egg into a sustainable annual retirement paycheck, planners commonly reference the [[4% Withdrawal Rule|four-percent-rule]]: dividing target annual retirement spending by 0.04 (25x annual expenses) estimates the portfolio required.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo despite investing $120k+ less out of pocket.",

@@ -53,21 +53,21 @@ export function getStage3Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: paycheck tax withholding and tax returns",
+				heading: "What & Why",
 				body: [
 					"Instead of asking workers for one giant tax bill every April, employers hold back an estimated slice of each paycheck and send it to the government throughout the year. Filing a tax return is simply your yearly check-in to settle up the exact amount you owed.",
-					"Understanding this matters so you don't treat a big refund like bonus cash—or get blindsided by an unexpected bill. Setting your withholding accurately keeps more of your own money in your pocket all year without owing a surprise lump sum in April.",
+					"Understanding paycheck withholding and tax returns matters so you don't treat a big refund like bonus cash—or get blindsided by an unexpected bill. Setting your withholding accurately keeps more of your own money in your pocket all year without owing a surprise lump sum in April.",
 				],
 			},
 			{
-				heading: "How it works: withholding vs. your actual April tax return",
+				heading: "How It Works",
 				body: [
-					"When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
+					"Paycheck withholding is only a rough prepayment toward your actual April tax return. When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
 					"When you file Form 1040 by April 15, the IRS calculates your real tax bill and compares it against W-2 withholding. Overpaid during the year? You get a [[Tax Refund|tax-refund]] of your own cash. Underpaid (often from two jobs or side gigs)? You owe the balance.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
@@ -260,21 +260,21 @@ export function getStage3Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: tax brackets and federal vs. state taxes",
+				heading: "What & Why",
 				body: [
 					"In the US, income taxes work in layers called brackets—meaning higher tax rates apply only to the top portion of your income, not every dollar you earned. On top of federal income tax, workers also pay payroll taxes for Social Security and Medicare, plus state income tax in most states.",
 					"Knowing how brackets work matters because a raise never makes you take home less money. It also helps you compare job offers in different states honestly, since where you live can change your take-home pay by thousands a year.",
 				],
 			},
 			{
-				heading: "How it works: tax brackets fill up like buckets",
+				heading: "How It Works",
 				body: [
-					"Crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
+					"Federal tax brackets fill up sequentially like buckets—so crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
 					`Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at ${ssCap} wages in ${year}) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to ${year === 2027 ? "flat (Illinois 4.95%) or progressive (California, Colorado, New York)" : "flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York)"}.`,
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
@@ -463,21 +463,21 @@ export function getStage3Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: tax deductions vs. tax credits",
+				heading: "What & Why",
 				body: [
 					"Tax deductions and tax credits are the two main ways the tax code lowers what you owe—but they work very differently. A deduction shrinks the portion of your income that gets taxed, while a credit shrinks your actual tax bill dollar for dollar.",
 					"Knowing the difference matters because two breaks with the exact same dollar label can have wildly different values. Spotting real credits—and knowing when the automatic standard deduction already beats itemizing—keeps you from overpaying or chasing bad tax tips.",
 				],
 			},
 			{
-				heading: "How it works: lowering taxable income vs. cutting the bill directly",
+				heading: "How It Works",
 				body: [
-					`Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
+					`Deductions work by lowering your taxable income, whereas credits cut your tax bill directly. Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
 					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, child credits, or retirement saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves at most $100–$370 (or $0 if under the standard deduction).",
@@ -633,21 +633,21 @@ export function getStage3Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: where your tax dollars go and public safety nets",
+				heading: "What & Why",
 				body: [
 					"Every payday, a share of your paycheck helps fund public services and safety-net programs—like retirement benefits, healthcare coverage, unemployment pay after a layoff, and tax credits for lower-wage workers.",
-					"Knowing what these programs are matters because you already pay into them every week. If you ever face a layoff or a lean income year, understanding what support exists can help you bridge the gap without draining retirement savings or taking on high-interest debt.",
+					"Knowing where your tax dollars go and what public safety nets exist matters because you already pay into them every week. If you ever face a layoff or a lean income year, understanding what support exists can help you bridge the gap without draining retirement savings or taking on high-interest debt.",
 				],
 			},
 			{
-				heading: "How it works: the social safety net you fund every payday",
+				heading: "How It Works",
 				body: [
-					"Your federal income and payroll withholdings pool into major national programs rather than sitting in one giant welfare pot. Over half of combined federal and payroll spending funds Social Security (24%) and healthcare via Medicare and Medicaid (28%), alongside defense, debt interest, and economic stabilization.",
+					"Your federal income and payroll withholdings pool into major national programs—including the social safety net you fund every payday—rather than sitting in one giant welfare pot. Over half of combined federal and payroll spending funds Social Security (24%) and healthcare via Medicare and Medicaid (28%), alongside defense, debt interest, and economic stabilization.",
 					"When layoffs hit or wages drop, state [[unemployment insurance (UI)|unemployment-insurance]] temporarily replaces part of lost paychecks, while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Roughly 52¢ of every combined federal/payroll dollar funds Healthcare & Medicare (28%) and Social Security (24%).",

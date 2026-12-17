@@ -95,21 +95,21 @@ export function getStage1Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: your salary vs. your paycheck",
+				heading: "What & Why",
 				body: [
 					"A job offer usually quotes your yearly salary—the total pay before anything is taken out. Your paycheck is what is left after taxes and job benefits are automatically subtracted.",
 					"Knowing the difference matters because you pay rent and groceries with what lands in your bank account, not the big number on your offer letter. Comparing total take-home pay and benefits helps you pick the job that actually leaves you better off.",
 				],
 			},
 			{
-				heading: "How it works: why your first paycheck feels smaller than expected",
+				heading: "How It Works",
 				body: [
-					`If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to ${ssCap} plus 1.45% Medicare).`,
+					`Your first paycheck often feels smaller than expected because of how payroll deductions stack up. If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to ${ssCap} plus 1.45% Medicare).`,
 					"What actually lands in your bank account is your [[Net Pay|net-pay]]. Meanwhile, a slightly lower salary with a 401(k) [[employer match|employer-match]] or lower state taxes often builds more first-year wealth than a flashier headline number.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Compare total compensation (net pay + employee 401(k) + employer match), not base salary alone.",
@@ -308,21 +308,21 @@ export function getStage1Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: everyday checking vs. an emergency fund",
+				heading: "What & Why",
 				body: [
 					"A checking account is your everyday spending hub for paychecks, bills, and debit card purchases. An emergency fund is a separate pile of safe cash set aside strictly for real surprises like a car repair, medical bill, or sudden job loss.",
 					"Separating the two matters because backup cash sitting in regular checking earns almost nothing and is too easy to accidentally spend. Keeping an emergency cushion in a high-yield savings account lets your cash earn real interest while protecting you from expensive debt when life happens.",
 				],
 			},
 			{
-				heading: "How it works: checking is for bills; HYSA is for backup cash",
+				heading: "How It Works",
 				body: [
-					"Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for daily bills—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
+					"Checking is for daily bills; an HYSA is for backup cash. Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for everyday spending—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
 					"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same [[FDIC protection|fdic-insurance]]—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
@@ -506,21 +506,21 @@ export function getStage1Lessons(
 		readMinutes: 3,
 		sections: [
 			{
-				heading: "What & why: choosing how you rent",
+				heading: "What & Why",
 				body: [
 					"When you move out, you sign a lease agreeing to pay monthly rent plus shared living costs like electricity, internet, and upfront move-in fees. Choosing whether to live alone or split a place with roommates is the biggest decision in that budget.",
 					"This choice matters because rent is a locked-in bill you owe every single month, good month or bad. Keeping housing affordable gives you room to save, enjoy life, and handle surprises without feeling stretched thin.",
 				],
 			},
 			{
-				heading: "How it works: housing sets the ceiling on everything else",
+				heading: "How It Works",
 				body: [
-					"Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
+					"Housing sets the ceiling on everything else in your budget. Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
 					"Renting a solo studio early in your career often consumes 40%–50% of take-home pay. Splitting a 2-bedroom apartment cuts rent, power, and internet simultaneously, freeing $500–$800 every month for emergency savings and retirement.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
@@ -698,21 +698,21 @@ export function getStage1Lessons(
 		readMinutes: 4,
 		sections: [
 			{
-				heading: "What & why: budgeting and guarding against lifestyle creep",
+				heading: "What & Why",
 				body: [
 					"A budget is simply a rough plan for where your money goes each month—covering bills, fun, upcoming irregular costs, and savings. Lifestyle creep is the slow habit of spending more every time your paycheck grows.",
-					"Having a simple plan matters because without one, extra income quietly vanishes into upgrades and subscriptions. A light framework lets you enjoy your money guilt-free while still moving closer to your goals.",
+					"Having a simple plan and guarding against lifestyle creep matters because without guardrails, extra income quietly vanishes into upgrades and subscriptions. A light framework lets you enjoy your money guilt-free while still moving closer to your goals.",
 				],
 			},
 			{
-				heading: "How it works: give every paycheck dollar a job before it leaks",
+				heading: "How It Works",
 				body: [
-					"The [[50/30/20 Budget|fifty-thirty-twenty]] keeps budgeting simple without tracking every coffee: aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
+					"Give every paycheck dollar a job before it leaks. The [[50/30/20 Budget|fifty-thirty-twenty]] keeps budgeting simple without tracking every coffee: aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
 					"Most budgets break for two predictable reasons: forgetting irregular costs like car tires and annual insurance (solved by sinking funds) and [[Lifestyle Creep|lifestyle-creep]]—upgrading rent, cars, and subscriptions by 100% of every raise so your savings stays stuck at year-one levels.",
 				],
 			},
 			{
-				heading: "Key takeaways",
+				heading: "Key Takeaways",
 				body: [],
 				bullets: [
 					"Automate savings and sinking-fund transfers the morning after payday so spending adapts to what remains.",
