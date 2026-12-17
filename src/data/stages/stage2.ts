@@ -42,13 +42,27 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Compare savings accounts by APY and loans by APR + compounding frequency so rates stay apples-to-apples.",
 					"Compounding starts gently in years 1–5 and bends steeply upward in years 15–30—time matters more than timing.",
 					"High-APR revolving debt uses the exact same exponential curve in reverse if balances stay unpaid.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Resetting the Curve",
+				mistake: "Cashing out long-term investments early for a non-emergency upgrade or scary headline.",
+				instead:
+					"Keep goals under 3–5 years in cash so you never interrupt the steep back-end of [[Compound Interest|compound-interest]] where most wealth grows.",
+			},
+			{
+				stakes: "Post-Promo Rate Jump",
+				mistake: "Chasing a teaser rate without checking ongoing APR, daily compounding, or monthly fees.",
+				instead:
+					"Read the account disclosure for the regular [[APR|apr]] and any maintenance fee that can quietly wipe out [[APY|apy]] on smaller balances.",
 			},
 		],
 		myths: [
@@ -229,13 +243,27 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Set autopay to 'Statement Balance' so a busy week never triggers 24%–29% APR charges.",
 					"If a payment fails to cover month 1's interest charge, negative amortization causes your balance to climb.",
 					"Divide any deferred-interest balance by 11 months (never 12) so the promo clears before the cliff date.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Revokes Grace Period",
+				mistake: "Leaving even $10 unpaid past the due date and triggering interest on every new swipe.",
+				instead:
+					"Carrying any balance usually kills your [[Grace Period|grace-period]] immediately—pay the full [[Statement Balance|statement-balance]] two consecutive cycles to restore it.",
+			},
+			{
+				stakes: "~30% Instant APR",
+				mistake: "Funding P2P apps, crypto, or ATM cash with a credit card.",
+				instead:
+					"Cash advances charge a 3%–5% upfront fee and compound daily with zero grace period—fund bank transfers and ATM withdrawals from checking.",
 			},
 		],
 		myths: [
@@ -453,13 +481,27 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Utilization has no long-term memory—paying down a high card balance before the statement closes boosts scores within ~30 days.",
 					"Even one 30-day late payment lingers for up to 7 years; put minimums on autopay as a safety net.",
 					"Keep your oldest zero-fee credit card open so your average account age keeps climbing.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "90% Reported Utilization",
+				mistake: "Maxing out a $500 starter card—even if you pay in full by the due date.",
+				instead:
+					"Issuers typically report balances on the statement closing date; pay down before closing or request a no-hard-pull limit increase to keep [[Credit Utilization|credit-utilization]] low.",
+			},
+			{
+				stakes: "100% Debt Exposure",
+				mistake: "Cosigning a friend's or partner's auto loan or lease without being ready to pay it.",
+				instead:
+					"Cosigning puts the entire loan and any late marks directly on your [[Credit Score|credit-score]] report—only cosign if you could gladly cover it yourself.",
 			},
 		],
 		myths: [
@@ -643,13 +685,27 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Max out scholarships, work-study, and federal subsidized loans before ever considering private cosigned debt.",
 					"Check median starting salaries for your specific major rather than campus-wide averages before borrowing.",
 					"Every extra $10,000 borrowed at 6.5% adds ~$114/month for 10 years right when you're trying to move out.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Accruing In-School Interest",
+				mistake: "Ignoring unsubsidized interest piling up across four years of school.",
+				instead:
+					"Unlike a [[Subsidized Federal Loan|subsidized-loan]], unsubsidized and private loans accrue interest from day one—even $25–$50/mo during school trims graduation balances.",
+			},
+			{
+				stakes: "Missed Grant Pools",
+				mistake: "Forgetting to re-file the FAFSA every year or missing priority state deadlines.",
+				instead:
+					"[[FAFSA|fafsa]] isn't one-and-done—set an annual fall reminder when the form opens because state and school grants often run out first-come, first-served.",
 			},
 		],
 		myths: [
@@ -823,13 +879,27 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Capture any 100% employer 401(k) match first, then unleash Avalanche on anything above 8% APR.",
 					"Roll every freed minimum payment automatically into the next debt rather than absorbing it into lifestyle spending.",
 					"If motivation is your biggest hurdle and the APR gap is tiny, Snowball beats quitting—just don't ignore a 24% card for a slightly smaller 6% loan.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "\"Paid Ahead\" Trap",
+				mistake: "Sending extra loan payments without specifying \"apply to principal only.\"",
+				instead:
+					"Many servicers default to advancing next month's due date instead of shrinking balance—set extra payments to hit principal directly under [[Debt Avalanche|debt-avalanche]] or [[Debt Snowball|debt-snowball]].",
+			},
+			{
+				stakes: "Double-Debt Rebound",
+				mistake: "Consolidating credit cards with a loan or 0% transfer—then running the cleared cards back up.",
+				instead:
+					"Fix monthly cash flow first, remove cleared cards from saved checkouts, and factor in any 3%–5% transfer fee before moving balances.",
 			},
 		],
 		myths: [

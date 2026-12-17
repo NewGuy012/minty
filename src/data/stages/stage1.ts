@@ -109,13 +109,27 @@ export function getStage1Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Compare total compensation (net pay + employee 401(k) + employer match), not base salary alone.",
 					"FICA deducts 7.65% from every dollar of gross wages—even dollars deferred into a [[traditional 401(k)|traditional-retirement]].",
 					"High-tax states reduce every paycheck immediately; leaving an employer match unclaimed forfeits an instant 100% return.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "22% Tax + Clawback",
+				mistake: "Spending a signing bonus before checking withholding and repayment clauses.",
+				instead:
+					"Expect ~22% federal supplemental tax plus [[FICA|fica]] and state tax, and check whether leaving within 12–24 months triggers repayment.",
+			},
+			{
+				stakes: "30-Day Hard Deadline",
+				mistake: "Missing your new-hire benefits enrollment window.",
+				instead:
+					"Calendar HR's 30-day deadline on day one to enroll in health coverage and set your [[401(k)|401k]] contribution to capture the full [[Employer Match|employer-match]].",
 			},
 		],
 		myths: [
@@ -308,13 +322,27 @@ export function getStage1Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
 					"Turn off 'courtesy overdraft' on debit cards so declining at the register replaces $35 bank fees.",
 					"Separate checking from HYSA so emergency reserves stay out of sight until a genuine shock hits.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Direct Checking Risk",
+				mistake: "Using a debit card for hotels, rental cars, or unfamiliar online checkouts.",
+				instead:
+					"Holds and fraud on a [[Debit Card|debit-card]] freeze your rent checking account—use a credit card paid in full or a separate spending account.",
+			},
+			{
+				stakes: "Market & Rate Drift",
+				mistake: "Investing emergency cash in stocks—or ignoring a bank that quietly slashes your APY.",
+				instead:
+					"Keep your [[Emergency Fund|emergency-fund]] in an [[FDIC-insured|fdic-insurance]] [[HYSA|hysa]] and verify once a year that your rate hasn't dropped after a promo.",
 			},
 		],
 		myths: [
@@ -492,13 +520,27 @@ export function getStage1Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
 					"Sign clear roommate agreements covering lease dates, split bills, and guest/cleaning expectations.",
 					"Automate the monthly rent savings directly into an HYSA or brokerage on payday so lifestyle creep never eats it.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "100% Joint Liability",
+				mistake: "Signing a shared lease without realizing you owe the full rent if a roommate bails.",
+				instead:
+					"Most joint leases carry joint-and-several liability—vet roommates' income carefully, ask about individual-room leases, and hold extra buffer cash.",
+			},
+			{
+				stakes: "Forfeited Deposit",
+				mistake: "Skipping move-in photos and getting billed for pre-existing wear at move-out.",
+				instead:
+					"Record a timestamped video walkthrough on day one and email existing defects to your landlord to protect your [[Security Deposit|security-deposit]].",
 			},
 		],
 		myths: [
@@ -670,13 +712,27 @@ export function getStage1Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Automate savings and sinking-fund transfers the morning after payday so spending adapts to what remains.",
 					"Pre-commit to banking at least 50% of every future raise or bonus—you still enjoy half the lifestyle upgrade immediately.",
 					"When fixed Needs climb past 60%–65% of net pay (high rent + car payment), discretionary cuts barely move the needle—focus on big fixed costs.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Autopay Leaks",
+				mistake: "Letting free trials, stacked apps, and annual renewals silently drain checking.",
+				instead:
+					"Audit 90 days of statements each quarter, cancel unused subscriptions immediately, and set calendar alerts 3 days before free trials convert.",
+			},
+			{
+				stakes: "Fixed-Cost Lock-In",
+				mistake: "Upgrading rent and car payments the week a promotion or bonus hits.",
+				instead:
+					"Wait 90 days to see your true after-tax pay before raising fixed bills so temporary [[Lifestyle Creep|lifestyle-creep]] doesn't lock in permanent stress.",
 			},
 		],
 		myths: [

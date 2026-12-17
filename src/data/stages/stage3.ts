@@ -67,13 +67,27 @@ export function getStage3Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
 					"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
 					"Update your W-4 whenever you start a second job or add [[1099 freelance income|form-1099]] to avoid an April surprise bill.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "$100–$200+ Filing Fees",
+				mistake: "Paying steep software upsells or taking a \"refund advance\" loan on a simple W-2 return.",
+				instead:
+					"With straightforward [[Form W-2|w2]] wages, use IRS Free File or low-cost filing and wait 2–3 weeks for direct deposit of your [[Tax Refund|tax-refund]].",
+			},
+			{
+				stakes: "Late-Payment Penalties",
+				mistake: "Treating an April 15 filing extension as an extension to pay—or skipping quarterly 1099 taxes.",
+				instead:
+					"Extensions only move paperwork to Oct 15, not payment—pay estimated tax due by April 15 and set aside 25%–30% of [[Form 1099|form-1099]] net profit.",
 			},
 		],
 		myths: [
@@ -260,13 +274,27 @@ export function getStage3Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
 					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction before brackets start.`,
 					"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Withholding Confusion",
+				mistake: "Mistaking higher paycheck withholding on a bonus or overtime week for a permanent tax hike.",
+				instead:
+					"Payroll often withholds bonuses at 22% supplemental or extrapolates one big check—excess withholding refunds at filing since bonuses use your regular [[Marginal Tax Rate|marginal-tax-rate]].",
+			},
+			{
+				stakes: "Two-State Tax Surprises",
+				mistake: "Working remotely across state lines or moving mid-year without tracking residency dates.",
+				instead:
+					"Update HR's physical work address promptly, log exact move dates, and check part-year returns and credits for taxes paid to another state.",
 			},
 		],
 		myths: [
@@ -449,13 +477,27 @@ export function getStage3Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves at most $100–$370 (or $0 if under the standard deduction).",
 					"Never spend $1 just to get a 'tax deduction'—paying $1 to save 22¢ still leaves you 78¢ poorer.",
 					"Above-the-line deductions like [[Traditional 401(k)|traditional-retirement]] and HSA contributions lower taxable pay on top of your standard deduction.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Up to $2,500 Missed",
+				mistake: "Skipping education or saver's credits because you assume you \"don't itemize.\"",
+				instead:
+					"[[Tax Credits|tax-credit]] like the American Opportunity Tax Credit stack right on top of the [[Standard Deduction|standard-deduction]]—save Form 1098-T and course receipts.",
+			},
+			{
+				stakes: "Phaseout Cliffs",
+				mistake: "Losing credit or IRA deduction eligibility from a small bump in AGI.",
+				instead:
+					"Track your [[Adjusted Gross Income (AGI)|agi]] near phaseout cutoffs; pre-tax 401(k) or HSA contributions directly lower AGI to preserve eligibility.",
 			},
 		],
 		myths: [
@@ -605,13 +647,27 @@ export function getStage3Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Roughly 52¢ of every combined federal/payroll dollar funds Healthcare & Medicare (28%) and Social Security (24%).",
 					"Another ~20¢ supports safety-net programs, education, and veteran benefits; ~14¢ funds Defense and ~14¢ pays Debt Interest.",
 					"UI benefits are temporary, capped weekly by each state, and count as taxable income—making an HYSA emergency fund essential.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Lost Benefit Weeks",
+				mistake: "Waiting weeks after a layoff to file for Unemployment Insurance—or missing weekly certifications.",
+				instead:
+					"[[Unemployment Insurance|unemployment-insurance]] rarely pays retroactively for delayed weeks; apply immediately after job loss and submit weekly logs on time.",
+			},
+			{
+				stakes: "Unclaimed Refunds",
+				mistake: "Skipping a tax return in a low-income year because wages fell below the filing threshold.",
+				instead:
+					"You only get back withheld paycheck taxes or refundable credits like the [[EITC|eitc]] if you file—use IRS Free File or VITA to claim cash you earned.",
 			},
 		],
 		myths: [
