@@ -84,12 +84,7 @@ export function RoadmapView({
 			<section className="hero-section">
 				<div className="hero-head">
 					<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />
-					<div>
-						<span className="glance-eyebrow">
-							{CORE_LESSONS.length} Real-World Decisions · {taxYear} US Rules · {STATE_LABELS[defaultState]}
-						</span>
-						<h1 className="hero-title">Money decisions, played out before they cost you.</h1>
-					</div>
+					<h1 className="hero-title">Minty</h1>
 				</div>
 				<div className="hero-copy">
 					<p>
@@ -101,6 +96,13 @@ export function RoadmapView({
 						auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, test trade-offs with live sliders,
 						and bust common myths.
 					</p>
+				</div>
+
+				<div className="hero-banner">
+					<span className="glance-eyebrow">
+						{CORE_LESSONS.length} Real-World Decisions · {taxYear} US Rules · {STATE_LABELS[defaultState]}
+					</span>
+					<p className="hero-banner-title">Money decisions, played out before they cost you.</p>
 				</div>
 
 				<div className="progress-panel" aria-label="Learning progress">
