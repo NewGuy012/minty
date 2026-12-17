@@ -239,6 +239,10 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 					"Insure catastrophic lawsuits and self-insure minor scratches. Buying bare state-minimum [[Liability Coverage|liability-insurance]] (often $25k bodily injury / $15k property damage) exposes your future wages and savings: if an at-fault crash totals a $48,000 SUV or injures another driver, you personally owe every dollar above your policy cap.",
 					"The smart way to cut [[premiums|insurance-premium]] without risking financial ruin is keeping strong liability limits (100/300/100) while raising your collision [[Insurance Deductible|deductible]] from $500 to $1,000 or $1,500—backed by your [[Emergency Fund|emergency-fund]].",
 				],
+				analogy: {
+					title: "Building a Hurricane Wall Instead of Insuring Against Scratches",
+					body: "Pairing bare state-minimum [[Liability Coverage|liability-insurance]] with a tiny $250 [[deductible|deductible]] is backward—it pays steep [[premiums|insurance-premium]] to cover minor fender scratches while leaving your paycheck exposed to a $100,000 lawsuit storm. Flip the shield: keep strong liability limits for rare financial hurricanes, and raise your deductible so your [[Emergency Fund|emergency-fund]] handles the small scrapes.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -430,6 +434,10 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 					"Unrecoverable costs exist on both sides: renting isn't automatically 'throwing money away,' because homeownership carries steep sunk costs too—mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
 					"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
 				],
+				analogy: {
+					title: "Renting a Roof vs. Renting the Money—Plus an 8% Tollbooth",
+					body: "Renters pay a landlord to rent shelter, while buyers \"rent\" money from the bank (interest), pay property taxes, and fund upkeep—so both paths carry unrecoverable monthly costs. Buying also puts an 8%–9% round-trip [[Closing Costs|closing-costs]] tollbooth at the entrance and exit, which is why moving within 3–5 years rarely gives [[Home Equity|equity]] enough time to clear the toll.",
+				},
 			},
 			{
 				heading: "Key Takeaways",

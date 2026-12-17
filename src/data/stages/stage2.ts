@@ -47,6 +47,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					"Interest on interest is what bends the growth curve upward over time. [[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
 					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your [[net worth|net-worth]] dramatically.",
 				],
+				analogy: {
+					title: "Hiring Workers Who Hire Their Own Workers",
+					body: "With [[Simple Interest|simple-interest]], your original dollars work alone—generating the exact same flat paycheck every year. With [[Compound Interest|compound-interest]], each dollar of interest stays on the payroll and hires its own helpers, bending growth upward every month—which is why a rate's compounded [[APY|apy]] outpaces its base [[APR|apr]], and why unpaid card debt snowballs faster the longer it sits.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -500,6 +504,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					"Your 300–850 [[Credit Score (FICO)|credit-score]] is driven by five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
 					"Length of credit history (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) fill in the rest. Crossing from 640 into the 760+ tier cuts auto loan APRs roughly in half and saves tens of thousands on a mortgage.",
 				],
+				analogy: {
+					title: "A Monthly Photo of How Packed Your Backpack Is",
+					body: "[[Credit Utilization|credit-utilization]] works like a snapshot your card issuer takes on the statement closing date—not the payment due date—showing how stuffed your credit limit looks. Showing 85% full makes lenders nervous even if you pay it to $0 a week later, yet because utilization keeps no long-term memory, paying the balance down before next month's photo resets that 30% slice of your [[Credit Score|credit-score]] right away.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -898,6 +906,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					"Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a 6.52% student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.",
 					"Just as critical is comparing debt payoff against investing via [[Opportunity Cost|opportunity-cost]]: paying off a 24% card delivers an instant, tax-free 24% guaranteed return that stock markets cannot touch. Below ~6%–7%, investing in a 401(k) match or broad index funds often pulls ahead—above ~8%, crushing the debt wins.",
 				],
+				analogy: {
+					title: "Plugging a Firehose Leak Before Filling the Tank",
+					body: "Investing extra cash at an expected ~8% return while carrying a 24% credit card is like filling a tank with a firehose-sized hole in the bottom—the [[Opportunity Cost|opportunity-cost]] drains water three times faster than you pour it in. The [[Debt Avalanche|debt-avalanche]] patches the widest leak first to save the most cash, while the [[Debt Snowball|debt-snowball]] plugs the smallest hole first for fast visible wins.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
