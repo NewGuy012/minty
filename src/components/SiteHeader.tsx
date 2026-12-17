@@ -1,7 +1,8 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { formatLessonTag, getCurriculum, STAGE_BY_ID } from "../data/curriculum.ts";
+import { formatLessonTag, getCurriculum, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
+import type { StageId } from "../data/types.ts";
 import {
 	BENCHMARK_YEARS,
 	type BenchmarkYear,
@@ -11,9 +12,11 @@ import {
 } from "../finance/benchmarks.ts";
 import { type FontSize, type ThemeMode } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
+import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface SiteHeaderProps {
 	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson" | "stage-8";
+	activeStageId?: StageId | null;
 	completedCount: number;
 	totalLessons: number;
 	theme: ThemeMode;
@@ -71,6 +74,7 @@ const TOOL_ITEMS = [
 
 export function SiteHeader({
 	activeNav,
+	activeStageId = null,
 	completedCount,
 	totalLessons,
 	theme,
@@ -87,11 +91,25 @@ export function SiteHeader({
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [toolsOpen, setToolsOpen] = useState(false);
+	const [roadmapOpen, setRoadmapOpen] = useState(false);
+	const [roadmapHover, setRoadmapHover] = useState(false);
 	const searchWrapRef = useRef<HTMLDivElement>(null);
 	const settingsWrapRef = useRef<HTMLDivElement>(null);
 	const toolsWrapRef = useRef<HTMLDivElement>(null);
+	const roadmapWrapRef = useRef<HTMLDivElement>(null);
 
+	const showRoadmapMenu = roadmapOpen || roadmapHover;
 	const isToolActive = TOOL_ITEMS.some((item) => item.nav === activeNav);
+
+	const closeAllMenus = (except?: "search" | "settings" | "tools" | "roadmap") => {
+		if (except !== "search") setSearchOpen(false);
+		if (except !== "settings") setSettingsOpen(false);
+		if (except !== "tools") setToolsOpen(false);
+		if (except !== "roadmap") {
+			setRoadmapOpen(false);
+			setRoadmapHover(false);
+		}
+	};
 
 	const normalizedQuery = query.trim().toLowerCase();
 
@@ -124,13 +142,11 @@ export function SiteHeader({
 	const showResults = searchOpen && normalizedQuery.length > 0;
 
 	useEffect(() => {
-		if (!searchOpen && !settingsOpen && !toolsOpen) return;
+		if (!searchOpen && !settingsOpen && !toolsOpen && !showRoadmapMenu) return;
 
 		const handleKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
-				setSearchOpen(false);
-				setSettingsOpen(false);
-				setToolsOpen(false);
+				closeAllMenus();
 			}
 		};
 		const handlePointerDown = (e: PointerEvent) => {
@@ -144,6 +160,10 @@ export function SiteHeader({
 			if (toolsOpen && toolsWrapRef.current && !toolsWrapRef.current.contains(target)) {
 				setToolsOpen(false);
 			}
+			if (showRoadmapMenu && roadmapWrapRef.current && !roadmapWrapRef.current.contains(target)) {
+				setRoadmapOpen(false);
+				setRoadmapHover(false);
+			}
 		};
 
 		window.addEventListener("keydown", handleKey);
@@ -152,7 +172,7 @@ export function SiteHeader({
 			window.removeEventListener("keydown", handleKey);
 			window.removeEventListener("pointerdown", handlePointerDown);
 		};
-	}, [searchOpen, settingsOpen, toolsOpen]);
+	}, [searchOpen, settingsOpen, toolsOpen, showRoadmapMenu]);
 
 	const closeAndClearSearch = () => {
 		setSearchOpen(false);
@@ -178,7 +198,7 @@ export function SiteHeader({
 		<header className="site-header">
 			<div className="header-inner">
 				<div className="header-left">
-					<AppLink to="/" className="brand-btn" onNavigate={onNavigate}>
+					<AppLink to="/" className="brand-btn" onClick={() => closeAllMenus()} onNavigate={onNavigate}>
 						<img src={mintyLogo} alt="" width={28} height={28} />
 						<span className="brand-name">Minty</span>
 					</AppLink>
@@ -187,17 +207,114 @@ export function SiteHeader({
 						<AppLink
 							to="/"
 							className={`nav-link${activeNav === "home" ? " is-active" : ""}`}
+							onClick={() => closeAllMenus()}
 							onNavigate={onNavigate}
 						>
 							Home
 						</AppLink>
-						<AppLink
-							to="/#timeline"
-							className={`nav-link${activeNav === "roadmap" ? " is-active" : ""}`}
-							onNavigate={onNavigate}
+						<div
+							className="nav-dropdown-wrap"
+							ref={roadmapWrapRef}
+							onPointerEnter={(e) => {
+								if (e.pointerType === "mouse") {
+									closeAllMenus("roadmap");
+									setRoadmapHover(true);
+								}
+							}}
+							onPointerLeave={(e) => {
+								if (e.pointerType === "mouse") {
+									setRoadmapHover(false);
+								}
+							}}
 						>
-							Roadmap
-						</AppLink>
+							<div
+								className={`nav-link nav-split-pill${activeNav === "roadmap" ? " is-active" : ""}${showRoadmapMenu ? " is-open" : ""}`}
+							>
+								<AppLink
+									to="/#timeline"
+									className="nav-split-link"
+									onClick={() => closeAllMenus()}
+									onNavigate={onNavigate}
+								>
+									Roadmap
+								</AppLink>
+								<button
+									type="button"
+									className="nav-split-toggle"
+									aria-label="Roadmap stages menu"
+									aria-expanded={showRoadmapMenu}
+									aria-haspopup="menu"
+									aria-controls={showRoadmapMenu ? "header-roadmap-menu" : undefined}
+									onClick={() => {
+										closeAllMenus("roadmap");
+										if (roadmapOpen) {
+											setRoadmapOpen(false);
+											setRoadmapHover(false);
+										} else {
+											setRoadmapOpen(true);
+										}
+									}}
+								>
+									<span className="nav-dropdown-caret" aria-hidden="true">
+										▾
+									</span>
+								</button>
+							</div>
+
+							{showRoadmapMenu ? (
+								<div
+									id="header-roadmap-menu"
+									className="nav-dropdown-menu nav-roadmap-menu"
+									role="menu"
+									aria-label="Roadmap stages"
+								>
+									<div className="nav-roadmap-list">
+										{STAGES.map((stage, idx) => {
+											const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
+											const firstLesson = stageLessons[0];
+											const to = stage.special
+												? "/stage-8"
+												: firstLesson
+													? `/lesson/${firstLesson.slug}`
+													: null;
+											if (!to) return null;
+
+											const countLabel = `${stageLessons.length} ${stageLessons.length === 1 ? "decision" : "decisions"}`;
+											const subText = stage.special
+												? `Stage ${stage.number} · ${stage.ageRange}`
+												: stage.optional
+													? `Stage ${stage.number} · Optional · ${countLabel}`
+													: `Stage ${stage.number} · ${stage.ageRange} · ${countLabel}`;
+											const showDivider =
+												!stage.optional && !stage.special && STAGES[idx + 1]?.optional;
+
+											return (
+												<Fragment key={stage.id}>
+													<AppLink
+														to={to}
+														role="menuitem"
+														className={`nav-dropdown-item nav-roadmap-item${activeStageId === stage.id ? " is-active" : ""}`}
+														onClick={() => closeAllMenus()}
+														onNavigate={onNavigate}
+													>
+														<span className="nav-roadmap-icon" aria-hidden="true">
+															{STAGE_ICONS[stage.id]}
+														</span>
+														<span className="nav-roadmap-text">
+															<span className="nav-dropdown-title">{stage.title}</span>
+															<span className="nav-dropdown-sub">{subText}</span>
+														</span>
+													</AppLink>
+													{showDivider ? (
+														<div className="nav-dropdown-divider" aria-hidden="true" />
+													) : null}
+												</Fragment>
+											);
+										})}
+									</div>
+								</div>
+							) : null}
+						</div>
 						<div className="nav-dropdown-wrap" ref={toolsWrapRef}>
 							<button
 								type="button"
@@ -206,8 +323,7 @@ export function SiteHeader({
 								aria-haspopup="menu"
 								aria-controls={toolsOpen ? "header-tools-menu" : undefined}
 								onClick={() => {
-									setSearchOpen(false);
-									setSettingsOpen(false);
+									closeAllMenus("tools");
 									setToolsOpen((prev) => !prev);
 								}}
 							>
@@ -263,16 +379,14 @@ export function SiteHeader({
 									aria-expanded={showResults}
 									aria-controls={showResults ? "header-search-results" : undefined}
 									onFocus={() => {
-										setSettingsOpen(false);
-										setToolsOpen(false);
+										closeAllMenus("search");
 										if (query.trim()) setSearchOpen(true);
 									}}
 									onChange={(e) => {
 										const next = e.target.value;
 										setQuery(next);
 										setSearchOpen(next.trim().length > 0);
-										setSettingsOpen(false);
-										setToolsOpen(false);
+										closeAllMenus("search");
 									}}
 								/>
 							</label>
@@ -340,8 +454,7 @@ export function SiteHeader({
 							aria-expanded={settingsOpen}
 							aria-haspopup="dialog"
 							onClick={() => {
-								setSearchOpen(false);
-								setToolsOpen(false);
+								closeAllMenus("settings");
 								setSettingsOpen((prev) => !prev);
 							}}
 						>

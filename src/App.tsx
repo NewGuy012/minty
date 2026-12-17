@@ -69,6 +69,7 @@ export function App() {
 			: null;
 	const activeNav =
 		route.view === "roadmap" ? (scrollTarget === "timeline" ? "roadmap" : "home") : route.view;
+	const activeStageId = activeLesson?.stageId ?? (isStage8 ? "stage-8" : null);
 	const completedCoreCount = progress.completedSlugs.filter((slug) => {
 		const item = LESSON_BY_SLUG.get(slug);
 		return item !== undefined && !isExtraLesson(item);
@@ -117,6 +118,7 @@ export function App() {
 				<div className="app-shell">
 					<SiteHeader
 						activeNav={activeNav}
+						activeStageId={activeStageId}
 						completedCount={completedCoreCount}
 						totalLessons={CORE_LESSONS.length}
 						theme={theme}
