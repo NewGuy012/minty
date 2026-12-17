@@ -5,7 +5,7 @@ Minty is a static, client-side personal finance learning web application built w
 ## Design Principles
 
 - **Static SPA, zero backend:** All content, 2026 & 2027 US tax/IRS benchmarks, and interactive calculations run locally in the browser; user learning/preference state persists in `localStorage`, while the `/checkup` diagnostic runs strictly in ephemeral React component memory with zero persistence.
-- **Data-driven curriculum:** Lessons, scenarios, myths, FAQs, real-world case studies, glossary terms, and the Next-Dollar ladder are authored as strongly typed TypeScript modules and indexed in memory via `Map` lookups.
+- **Data-driven curriculum:** Lessons, scenarios, costly mistakes, myths, FAQs, real-world case studies, glossary terms, and the Next-Dollar ladder are authored as strongly typed TypeScript modules and indexed in memory via `Map` lookups.
 - **Pure calculation core:** Financial math (`src/finance/math.ts`) and 2026/2027 regulatory constants (`src/finance/benchmarks.ts`) are pure functions completely decoupled from React components.
 - **Declarative UI specifications:** Scenario evaluators return structured `ScenarioResult` objects—including declarative `ScenarioChartSpec` payloads—that `ScenarioPlayer` and `ChartRenderer` render without embedding math inside UI components.
 - **Defensive trust boundaries:** URL routes/hashes, `localStorage` JSON payloads, scenario inputs, and static preview file paths are all validated and clamped before use.
@@ -209,7 +209,7 @@ erDiagram
 | --- | --- | --- |
 | **Core Curriculum** | `src/data/stages/stage1.ts` – `stage6.ts` | 6 chronological life stages, 22 core decisions (`CORE_LESSONS`) tracked in roadmap progress. |
 | **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 6 deep-dive lessons (`EXTRA_LESSONS`: HSA, capital gains, RSUs, marriage taxes, childcare/529, FIRE), tracked independently of core progress. |
-| **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
+| **Glossary & Inline RichText** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose, costly mistake guidance, myth realities, FAQs, and real-world stories embed `[[term-id]]` or `[[Display Text|term-id]]` tokens; `RichText` parses them into accessible, viewport-clamped inline definition popovers that deep-link to `/glossary#<id>`. |
 | **Next-Dollar Ladder** | `src/data/nextDollar.ts`, `src/components/NextDollarView.tsx` | 8-step Money Order of Operations with Single vs. Newlywed/Couple tips, lesson deep links, and live monthly surplus allocation. |
 | **Financial Checkup** | `src/data/checkup.ts`, `src/components/CheckupView.tsx` | Ephemeral 9-step preset-range checkup (zero storage) evaluating cash flow, emergency runway, debt, and 401(k) match into a 5-pillar Bento dashboard with charts and ranked action cards. |
 | **Global Search** | `src/components/SiteHeader.tsx` | In-memory case-insensitive filtering across all 28 lessons (title, subtitle, tag, stage) and 97 glossary terms, returning up to 6 lessons and 4 terms instantaneously. |
@@ -284,7 +284,7 @@ minty/
     │   ├── AppLink.tsx         # Semantic SPA anchor wrapper
     │   ├── SiteHeader.tsx      # Top nav, global topic/glossary search, settings popover
     │   ├── RoadmapView.tsx     # Hero, core progress bar, 6-stage timeline, Stage 7 list
-    │   ├── LessonView.tsx      # Collapsible curriculum sidebar + LessonArticle (prose, myths, stories, primer, lab, FAQ, quiz)
+    │   ├── LessonView.tsx      # Collapsible curriculum sidebar + LessonArticle (prose, mistakes, myths, stories, primer, lab, FAQ, quiz)
     │   ├── ScenarioPlayer.tsx  # Decision tabs, range/numeric & select controls, verdict, metrics, comparison table
     │   ├── Charts.tsx          # 7 custom interactive/accessible SVG charts + scrub hook
     │   ├── NextDollarView.tsx  # Interactive 8-step priority ladder & allocation bar
