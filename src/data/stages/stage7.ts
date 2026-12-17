@@ -72,6 +72,10 @@ export function getStage7Lessons(
 					`Focus on total annual cost—not just deductibles—because guaranteed monthly [[premiums|insurance-premium]] often drive most of what you spend. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] (${maxOopSelf} self max in ${year}), while unlocking access to a [[Health Savings Account (HSA)|hsa]].`,
 					`For ${year}, the IRS lets you and your employer contribute up to ${selfHsa} self (${famHsa} family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever, making it the only triple-tax-free account.`,
 				],
+				analogy: {
+					title: "A Club Fee With a Spending Floor and a Fireproof Ceiling",
+					body: `Your monthly [[premium|insurance-premium]] is the membership fee just to stay covered, your deductible is the initial floor of bills you pay yourself, and coinsurance splits costs with the insurer after that. Above it all sits your [[Out-of-Pocket Maximum|out-of-pocket-max]]—a fireproof ceiling (${maxOopSelf} self max in ${year}) where the insurer takes over 100% of covered in-network care.`,
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -306,6 +310,10 @@ export function getStage7Lessons(
 					"When you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]—with those capital gains stacking on top of your paycheck income. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
 					`Hold for 366 days or longer, and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
 				],
+				analogy: {
+					title: "Trading a Temporarily Dented Camry for an Accord",
+					body: "[[Tax-Loss Harvesting|tax-loss-harvesting]] an S&P 500 ETF during a dip and immediately buying a Total US Market ETF is like swapping a dipped Camry for an Accord at the exact same price: you stay on the road for the recovery while locking in the paper loss to cut your taxes. The 30-day [[Wash-Sale Rule|wash-sale-rule]] simply blocks the write-off if you buy back the exact same car within 30 days.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -530,6 +538,10 @@ export function getStage7Lessons(
 					"[[Restricted Stock Units (RSUs)|rsu]] aren't tax-free gifts waiting for a capital gain—each slice on your [[Vesting Schedule|vesting-schedule]] is taxed as ordinary W-2 wages on the day shares land in your account. Your cost basis resets to that vesting-day market price, so selling immediately owes $0 extra capital gains tax.",
 					"The hidden trap is tax withholding: most payroll systems withhold only a flat 22% federal supplemental rate (up to $1M). If your combined salary + RSUs puts you in the 24%, 32%, or 35% marginal bracket, you owe the leftover gap come April—and keeping the remaining shares stacks [[Concentration Risk|concentration-risk]] right on top of your paycheck.",
 				],
+				analogy: {
+					title: "A Cash Bonus That Auto-Buys Your Employer's Stock",
+					body: "The IRS treats an [[RSU|rsu]] vest identically to handing you a cash bonus, withholding 22% federal tax, and immediately spending the rest on your employer's shares at that morning's price. That is why selling at vest owes ~$0 extra capital gains—and why holding is the exact same bet as taking a cash bonus and choosing to buy only company stock.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -727,6 +739,10 @@ export function getStage7Lessons(
 					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 24% bracket (${mfj24Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
 					"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
 				],
+				analogy: {
+					title: "Pouring Overflow Into Your Spouse's Empty Lower Buckets",
+					body: "Remember how single tax brackets fill up like sequential buckets? When a $120,000 earner and a $40,000 earner file [[Married Filing Jointly|mfj]], their buckets merge to double width—letting the higher earner's top dollars spill out of the 22%–24% buckets down into the lower earner's unused 10% and 12% space.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
@@ -1180,6 +1196,10 @@ export function getStage7Lessons(
 					"Your [[Savings Rate|savings-rate]] has double power, pulling two levers at once: every dollar you save accelerates portfolio growth AND permanently lowers the annual spending your nest egg must cover. Under the 4% rule, [[Financial Independence (FI)|fire]] arrives once your investments reach 25x annual living expenses.",
 					"Because that ratio cancels income size out of the math, someone earning $85,000 and saving 45% hits FI decades sooner than someone earning $200,000 while saving 10%. Even before full FI, hitting [[Coast FIRE|coast-fire]] means your existing investments alone compound past 25x spending by age 65 even if you never save another dollar.",
 				],
+				analogy: {
+					title: "Building a Bridge From Both Shores at Once",
+					body: "Every extra dollar you save instead of spend doesn't just add another brick to your portfolio—it also proves you live on $1 less per year, pulling the 25x [[FIRE|fire]] finish line $25 closer at the same time. That double pull is why raising your [[Savings Rate|savings-rate]] from 15% to 45% cuts the timeline roughly in half regardless of salary.",
+				},
 			},
 			{
 				heading: "Key Takeaways",

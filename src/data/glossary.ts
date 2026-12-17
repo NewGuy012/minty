@@ -188,7 +188,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "minimum-payment",
 		term: "Minimum Payment",
-		short: "The tiny monthly amount that keeps an account current while leaving most debt accruing high APR.",
+		short: "The tiny monthly amount that keeps an account current while leaving most debt accruing high APR—like bailing a leaking boat barely fast enough to stay afloat (or slower, letting the balance grow).",
 		example: "Paying only $110 on a $4,000 balance at 24% APR takes years and costs thousands in interest.",
 		stageId: "stage-2",
 		lessonSlug: "credit-cards-bnpl",
@@ -456,7 +456,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "amortization",
 		term: "Amortization",
-		short: "Paying off a loan in fixed installments where early payments go mostly to interest and later ones to principal.",
+		short: "Paying off a loan in fixed installments whose split shifts like a seesaw—early checks go mostly to interest while later payments wipe out principal.",
 		example: "Month 1 of a $300k 6.5% mortgage puts $1,625 to interest and only $271 toward principal.",
 		stageId: "stage-4",
 		lessonSlug: "mortgages-amortization",
@@ -480,7 +480,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "escrow",
 		term: "Escrow Account",
-		short: "A monthly reserve collected with your mortgage payment so your lender pays property tax and home insurance bills.",
+		short: "A lender-managed bill-paying piggy bank collected with your mortgage each month so annual property tax and home insurance bills get paid on time.",
 		example: "When county property taxes jump, your monthly escrow portion automatically increases too.",
 		stageId: "stage-4",
 		lessonSlug: "property-tax",
@@ -646,7 +646,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "fsa",
 		term: "Flexible Spending Account (FSA)",
-		short: "A pre-tax employer healthcare account that skips federal and FICA taxes on medical bills—but generally follows 'use-it-or-lose-it' rules at year-end and can't be invested like an HSA.",
+		short: "A pre-tax employer healthcare account that skips federal and FICA taxes—acting like a melting ice cube under 'use-it-or-lose-it' year-end rules rather than an investable HSA.",
 		example: "Funding a healthcare FSA with $1,200 for planned dental or vision care saves taxes, but unused funds beyond small rollover caps expire.",
 		stageId: "stage-7",
 		lessonSlug: "health-insurance-hsa",
@@ -654,7 +654,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "capital-gains",
 		term: "Long-Term vs. Short-Term Capital Gains",
-		short: "Profits on investments held over 1 year get 0%/15%/20% LTCG tax rates; assets sold within 1 year are taxed as ordinary pay.",
+		short: "Profits stacked like a second floor on top of your paycheck: holdings kept over 1 year get 0%/15%/20% LTCG rates, while sales within 1 year are taxed as ordinary pay.",
 		example: "Selling stock at month 11 instead of month 13 can jump your federal tax on gains from 15% to 22%–32%.",
 		stageId: "stage-7",
 		lessonSlug: "capital-gains-taxable-brokerage",
@@ -662,7 +662,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "cost-basis",
 		term: "Cost Basis",
-		short: "What you originally paid for an investment (plus reinvested dividends), subtracted from the sale price to find taxable gain.",
+		short: "Your original purchase receipt (what you paid plus reinvested dividends), subtracted from the sale price so only your actual profit gets taxed.",
 		example: "Selling $15,000 of ETF shares bought for $10,000 creates $5,000 in capital gains—not $15,000.",
 		stageId: "stage-7",
 		lessonSlug: "capital-gains-taxable-brokerage",
@@ -718,7 +718,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "concentration-risk",
 		term: "Concentration Risk",
-		short: "Overexposure to one company—especially risky when both your paycheck and net worth depend on the same employer.",
+		short: "Putting both your paycheck and your net worth on the same boat—overexposure to one company so a single downturn hits your job and savings together.",
 		example: "Holding $120,000 of vested employer stock while earning your salary there means one downturn hits twice.",
 		stageId: "stage-7",
 		lessonSlug: "equity-comp-rsus-options",
@@ -726,7 +726,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "stock-options",
 		term: "Stock Options (ISOs & NSOs)",
-		short: "Employer equity grants giving you the right to buy company shares at a fixed strike price; unlike RSUs, exercising requires cash and can trigger ordinary tax (NSOs) or AMT (ISOs).",
+		short: "Employer equity grants acting like a locked-in rain check to buy company shares at a fixed strike price; unlike RSUs, exercising requires cash and can trigger ordinary tax (NSOs) or AMT (ISOs).",
 		example: "Exercising 1,000 options with a $10 strike when shares trade at $35 creates a $25,000 spread—with potential tax owed even if private shares can't be sold yet.",
 		stageId: "stage-7",
 		lessonSlug: "equity-comp-rsus-options",
@@ -790,7 +790,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "coast-fire",
 		term: "Coast FIRE",
-		short: "The portfolio milestone where your existing investments alone can grow to 25x spending by age 65 with $0 more saved.",
+		short: "The 'cruising altitude' milestone where existing investments alone compound to 25x spending by age 65 with $0 more saved.",
 		example: "Having $185,000 invested by age 30 at 6% real return compounds past $1.5M by 65 without adding another dime.",
 		stageId: "stage-7",
 		lessonSlug: "fire-savings-rate",
@@ -806,7 +806,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "sequence-of-returns-risk",
 		term: "Sequence-of-Returns Risk",
-		short: "The danger that a steep market crash right before or in the first years of retirement forces you to sell shares at depressed prices—permanently shrinking portfolio longevity.",
+		short: "The danger of hitting a market storm right at takeoff—a steep crash just before or early in retirement forces selling depressed shares, permanently shrinking portfolio longevity.",
 		example: "Two retirees averaging 7% returns over 30 years can face vastly different outcomes if one suffers a -30% bear market in Year 1 instead of Year 20.",
 		stageId: "stage-7",
 		lessonSlug: "fire-savings-rate",
