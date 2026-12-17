@@ -362,9 +362,6 @@ export function GlossaryView({
 					</table>
 					{totalPages > 1 ? (
 						<nav className="glossary-pagination" aria-label="Glossary pages">
-							<span className="glossary-page-summary tnum">
-								Showing {pageStart + 1}–{pageStart + pagedTerms.length} of {filtered.length}
-							</span>
 							<div className="glossary-page-nav">
 								<button
 									type="button"
@@ -401,6 +398,9 @@ export function GlossaryView({
 									Next
 								</button>
 							</div>
+							<span className="glossary-page-summary tnum">
+								Showing {pageStart + 1}–{pageStart + pagedTerms.length} of {filtered.length}
+							</span>
 						</nav>
 					) : null}
 				</div>

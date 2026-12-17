@@ -3033,10 +3033,9 @@ select:focus-visible {
 }
 
 .glossary-pagination {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: center;
-	justify-content: space-between;
 	gap: 0.65rem 1rem;
 	padding: 0.72rem 1rem;
 	background: var(--surface-alt);
@@ -3046,13 +3045,18 @@ select:focus-visible {
 .glossary-page-summary {
 	font-size: 0.82rem;
 	color: var(--ink-muted);
+	grid-column: 3;
+	justify-self: end;
 }
 
 .glossary-page-nav {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: center;
 	gap: 0.3rem;
+	grid-column: 2;
+	justify-self: center;
 }
 
 .glossary-page-btn {
@@ -4117,6 +4121,17 @@ select:focus-visible {
 		left: 0;
 		right: auto;
 		width: min(380px, calc(100vw - 2.5rem));
+	}
+
+	.glossary-pagination {
+		grid-template-columns: 1fr;
+		justify-items: center;
+	}
+
+	.glossary-page-summary,
+	.glossary-page-nav {
+		grid-column: 1;
+		justify-self: center;
 	}
 }
 
