@@ -53,6 +53,7 @@ export function App() {
 	const [location, setLocation] = useState(() => ({
 		pathname: window.location.pathname,
 		hash: window.location.hash,
+		navSeq: 0,
 	}));
 	const { progress, markCompleted, setLastVisited, resetProgress } = useProgress();
 	const { theme, fontSize, taxYear, defaultState, setTheme, setFontSize, setTaxYear, setDefaultState } = usePreferences();
@@ -77,7 +78,11 @@ export function App() {
 
 	useEffect(() => {
 		const handlePop = () =>
-			setLocation({ pathname: window.location.pathname, hash: window.location.hash });
+			setLocation((prev) => ({
+				pathname: window.location.pathname,
+				hash: window.location.hash,
+				navSeq: prev.navSeq + 1,
+			}));
 		window.addEventListener("popstate", handlePop);
 		window.addEventListener("hashchange", handlePop);
 		return () => {
@@ -98,17 +103,12 @@ export function App() {
 		const currFull = `${window.location.pathname}${window.location.hash}`;
 		if (nextFull !== currFull) {
 			window.history.pushState(null, "", nextFull);
-			setLocation({ pathname, hash });
+			setLocation((prev) => ({ pathname, hash, navSeq: prev.navSeq + 1 }));
+		} else if (hash) {
+			setLocation((prev) => ({ ...prev, navSeq: prev.navSeq + 1 }));
 		}
 		if (!hash) {
 			window.scrollTo({ top: 0, behavior: "smooth" });
-		} else if (nextFull === currFull) {
-			const targetId = safeDecodeHash(hash);
-			if (targetId) {
-				const el =
-					document.getElementById(targetId) ?? document.getElementById(`term-${targetId}`);
-				el?.scrollIntoView({ behavior: "smooth", block: "start" });
-			}
 		}
 	}, []);
 
@@ -141,7 +141,11 @@ export function App() {
 								onMarkComplete={markCompleted}
 							/>
 						) : route.view === "glossary" ? (
-							<GlossaryView highlightTermId={highlightTermId} onNavigate={navigate} />
+							<GlossaryView
+								highlightTermId={highlightTermId}
+								highlightKey={location.navSeq}
+								onNavigate={navigate}
+							/>
 						) : route.view === "next-dollar" ? (
 							<NextDollarView onNavigate={navigate} />
 						) : route.view === "checkup" ? (
@@ -150,6 +154,7 @@ export function App() {
 							<RoadmapView
 								progress={progress}
 								scrollTarget={scrollTarget}
+								scrollKey={location.navSeq}
 								onNavigate={navigate}
 								onResetProgress={resetProgress}
 							/>

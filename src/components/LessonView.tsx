@@ -409,6 +409,7 @@ export function LessonView({
 	const lessonsByStage = getCurriculum(taxYear, defaultState).lessonsByStage;
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 	const showFullSidebar = desktopExpanded || drawerOpen;
+	const hasTooltip = tooltip !== null;
 
 	useEffect(() => {
 		if (!lesson) return;
@@ -421,7 +422,22 @@ export function LessonView({
 	}, [lesson]);
 
 	useEffect(() => {
-		if (!tooltip) return;
+		if (!drawerOpen) return;
+		const mql = window.matchMedia?.("(min-width: 901px)");
+		if (!mql) return;
+		if (mql.matches) {
+			setDrawerOpen(false);
+			return;
+		}
+		const onChange = (e: MediaQueryListEvent) => {
+			if (e.matches) setDrawerOpen(false);
+		};
+		mql.addEventListener("change", onChange);
+		return () => mql.removeEventListener("change", onChange);
+	}, [drawerOpen]);
+
+	useEffect(() => {
+		if (!hasTooltip) return;
 		const clear = () => setTooltip(null);
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") clear();
@@ -432,7 +448,7 @@ export function LessonView({
 			window.removeEventListener("keydown", onKey);
 			window.removeEventListener("resize", clear);
 		};
-	}, [tooltip]);
+	}, [hasTooltip]);
 
 	const showTooltip = (el: HTMLElement, label: string, meta?: string) => {
 		if (showFullSidebar) return;

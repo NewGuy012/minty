@@ -7,9 +7,11 @@ import { AppLink } from "./AppLink.tsx";
 
 export function GlossaryView({
 	highlightTermId,
+	highlightKey = 0,
 	onNavigate,
 }: {
 	highlightTermId?: string | null;
+	highlightKey?: number;
 	onNavigate: (path: string) => void;
 }) {
 	const [query, setQuery] = useState("");
@@ -20,7 +22,7 @@ export function GlossaryView({
 	const activeTargetId = highlightTermId && glossary.byId.has(highlightTermId) ? highlightTermId : null;
 
 	useEffect(() => {
-		if (!activeTargetId) return;
+		if (!activeTargetId || highlightKey < 0) return;
 		setStageFilter("all");
 		setQuery("");
 		const raf = requestAnimationFrame(() => {
@@ -30,7 +32,7 @@ export function GlossaryView({
 			});
 		});
 		return () => cancelAnimationFrame(raf);
-	}, [activeTargetId]);
+	}, [activeTargetId, highlightKey]);
 
 	const normalized = query.trim().toLowerCase();
 	const filtered = useMemo(() => {

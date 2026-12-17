@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { type BenchmarkYear, parseStateId, type StateId } from "../finance/benchmarks.ts";
 import { parseJsonRecord, readStorage, writeStorage } from "./storage.ts";
 
@@ -76,7 +76,7 @@ export function usePreferences() {
 		return () => mql.removeEventListener("change", onChange);
 	}, []);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const root = document.documentElement;
 		if (preferences.theme) {
 			root.dataset.theme = preferences.theme;

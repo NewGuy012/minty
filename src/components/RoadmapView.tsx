@@ -18,6 +18,7 @@ import { STAGE_ICONS } from "./stageIcons.tsx";
 interface RoadmapViewProps {
 	progress: ProgressState;
 	scrollTarget?: string | null;
+	scrollKey?: number;
 	onNavigate: (path: string) => void;
 	onResetProgress: () => void;
 }
@@ -34,6 +35,7 @@ const STAGE_SHORT_LABELS: Partial<Record<StageId, string>> = {
 export function RoadmapView({
 	progress,
 	scrollTarget = null,
+	scrollKey = 0,
 	onNavigate,
 	onResetProgress,
 }: RoadmapViewProps) {
@@ -42,7 +44,7 @@ export function RoadmapView({
 	const defaultState = useDefaultState();
 
 	useEffect(() => {
-		if (!scrollTarget) return;
+		if (!scrollTarget || scrollKey < 0) return;
 		const raf = requestAnimationFrame(() => {
 			document.getElementById(scrollTarget)?.scrollIntoView({
 				behavior: "smooth",
@@ -50,7 +52,7 @@ export function RoadmapView({
 			});
 		});
 		return () => cancelAnimationFrame(raf);
-	}, [scrollTarget]);
+	}, [scrollTarget, scrollKey]);
 	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
 	const completedCount = CORE_LESSONS.filter((l) => completedSet.has(l.slug)).length;
 	const extraDoneCount = EXTRA_LESSONS.filter((l) => completedSet.has(l.slug)).length;
