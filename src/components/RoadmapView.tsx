@@ -96,6 +96,17 @@ export function RoadmapView({
 					auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, then stress-test the numbers.
 				</p>
 
+				<section className="about-section" aria-labelledby="about-minty-title">
+					<span className="glance-eyebrow">About Minty</span>
+					<h2 id="about-minty-title" className="about-title">
+						Built to improve financial literacy in young adults in an interactive, fun, and educational way.
+					</h2>
+					<p className="about-copy">
+						Instead of dry spreadsheets or guesswork, Minty lets you test real money trade-offs with live sliders,
+						bust common myths, and see the math play out before real dollars are on the line.
+					</p>
+				</section>
+
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
 						<div className="progress-meta-info">
@@ -341,19 +352,6 @@ export function RoadmapView({
 						Open Stage {SPECIAL_STAGE?.number ?? 8} →
 					</span>
 				</AppLink>
-			</section>
-
-			<hr className="md-rule roadmap-rule" />
-
-			<section className="about-section" aria-labelledby="about-minty-title">
-				<span className="glance-eyebrow">About Minty</span>
-				<h2 id="about-minty-title" className="about-title">
-					Built to improve financial literacy in young adults in an interactive, fun, and educational way.
-				</h2>
-				<p className="about-copy">
-					Instead of dry spreadsheets or guesswork, Minty lets you test real money trade-offs with live sliders,
-					bust common myths, and see the math play out before real dollars are on the line.
-				</p>
 			</section>
 		</div>
 	);

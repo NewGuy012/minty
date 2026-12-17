@@ -617,7 +617,7 @@ select:focus-visible {
 }
 
 .footer-verse {
-	margin: 0;
+	margin: 0.75rem 0.75rem 0.35rem;
 	font-style: italic;
 }
 
@@ -1271,6 +1271,11 @@ select:focus-visible {
 
 .about-section {
 	padding-bottom: 0.5rem;
+}
+
+.hero-section .about-section {
+	margin-bottom: 1.55rem;
+	padding-bottom: 0;
 }
 
 .about-title {
