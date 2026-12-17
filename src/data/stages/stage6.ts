@@ -25,13 +25,27 @@ export const STAGE_6_LESSONS: Lesson[] = [
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Treat 0% speculation as a completely valid strategy—broad index funds already compound steadily to wealth.",
 					"Never put emergency cash, rent money, or borrowed margin funds into volatile assets.",
 					"[[Rebalance|rebalancing]] back to your cap after big rallies so a lucky run doesn't silently turn into 40% [[concentration risk|concentration-risk]].",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Surprise Tax Bill",
+				mistake: "Swapping one token for another without realizing every trade is a taxable event.",
+				instead:
+					"Trading Coin A for Coin B or spending crypto triggers [[Capital Gains|capital-gains]] even without cashing out to USD—log dates and [[Cost Basis|cost-basis]] as you go.",
+			},
+			{
+				stakes: "Total Loss Risk",
+				mistake: "Parking large balances on unregulated yield apps or falling for seed-phrase scams.",
+				instead:
+					"Crypto exchanges aren't [[FDIC-insured|fdic-insurance]]; never share a recovery phrase, use app/hardware 2FA over SMS, and cap exposure via [[Position Sizing|position-sizing]].",
 			},
 		],
 		myths: [

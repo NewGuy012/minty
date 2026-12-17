@@ -35,13 +35,27 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Compare vehicles on 6-year net cost (down payment + all loan/lease payments minus estimated resale equity).",
 					"Keep auto loan terms to 36–48 months so you never owe more than the car is worth ('[[upside down|negative-equity]]').",
 					"Once your car loan ends, keep paying half of that old payment into an HYSA for your next car in cash.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Hidden Add-On Padding",
+				mistake: "Negotiating by \"monthly payment\" at the dealer and signing finance-office bundles.",
+				instead:
+					"Bring a credit-union pre-approval, negotiate strictly on itemized out-the-door price, and decline overpriced paint protection, VIN etching, and extended warranties.",
+			},
+			{
+				stakes: "Deeper Underwater",
+				mistake: "Rolling negative equity from a trade-in into a new loan—or ignoring lease mileage fees.",
+				instead:
+					"Carrying [[Negative Equity|negative-equity]] puts you upside down on day one, and [[Auto Lease|auto-lease]] overages run $0.15–$0.30/mile plus turn-in fees.",
 			},
 		],
 		myths: [
@@ -220,13 +234,27 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Minimum property damage limits ($10k–$25k) haven't kept up with $45k+ average new vehicle prices.",
 					"Higher liability coverage typically costs ~$20–$30/mo extra while shielding tens of thousands in personal liability.",
 					"Match your collision deductible to cash you already hold comfortably in your HYSA.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Multi-Year Surcharges",
+				mistake: "Letting auto coverage lapse for even a few days—or skipping GAP on a low-down-payment loan.",
+				instead:
+					"Keep continuous coverage to avoid rate spikes, and add affordable GAP through your insurer (not the dealer) if you put under 20% down on a newer car.",
+			},
+			{
+				stakes: "Lost Safe-Driver Discount",
+				mistake: "Filing minor scratch claims just above your deductible.",
+				instead:
+					"Compare a cash body-shop quote against your [[Deductible|deductible]] plus 3–5 years of [[Insurance Premium|insurance-premium]] hikes, and re-shop rates every 1–2 years.",
 			},
 		],
 		myths: [
@@ -397,13 +425,27 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
 					"Renting only wins financially if you invest the down payment and monthly cost difference rather than spending it.",
 					"Plan to stay at least 5–7+ years in one home before buying unless price-to-rent ratios are unusually low.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "House-Poor Day One",
+				mistake: "Draining your entire emergency fund just to hit the down payment and closing costs.",
+				instead:
+					"Budget 2%–5% for [[Closing Costs|closing-costs]] and moving while keeping 3–6 months of cash intact so a year-one furnace repair doesn't hit a credit card.",
+			},
+			{
+				stakes: "$15k–$40k Surprises",
+				mistake: "Waiving an independent inspection or skipping HOA reserve reviews in a bidding war.",
+				instead:
+					"Hire your own licensed inspector to check roof, sewer, and foundation—and inspect HOA reserve studies for looming special assessments before committing.",
 			},
 		],
 		myths: [
@@ -606,13 +648,27 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
 					"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
 					"Keep an adequate emergency fund before locking extra cash into home equity, since home equity isn't liquid.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "0.25%–0.50% Rate Gap",
+				mistake: "Accepting the first lender's quote—or paying upfront points without checking break-even time.",
+				instead:
+					"Compare 3–4 Loan Estimates inside a 14–45 day shopping window (one credit pull) and calculate points break-even in case you move or refinance early.",
+			},
+			{
+				stakes: "Extra PMI & Loan Delays",
+				mistake: "Assuming PMI drops automatically at 20% equity—or opening new debt before closing.",
+				instead:
+					"Request [[PMI|pmi]] removal in writing at 80% LTV (auto-cancellation waits until 78%), and avoid new car loans or job changes during underwriting.",
 			},
 		],
 		myths: [
@@ -818,13 +874,27 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",
 					"Expect monthly escrow payments to climb over time as home assessments and homeowners insurance premiums rise.",
 					"Set aside ~1% of home value per year for roof, HVAC, water heater, and appliance replacements.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Year-Two Escrow Shock",
+				mistake: "Budgeting around the seller's old tax bill instead of the post-sale reassessed value.",
+				instead:
+					"Purchase-price reassessments—especially on new builds taxed initially as bare land—spike [[Property Tax|property-tax]] and cause [[Escrow|escrow]] shortages; model taxes off your purchase price.",
+			},
+			{
+				stakes: "Missed Tax Exemption",
+				mistake: "Forgetting to file your county homestead exemption—or overlooking rising HOA dues.",
+				instead:
+					"File your homestead exemption right after moving in to cut annual property taxes, and review two years of HOA minutes for deferred maintenance.",
 			},
 		],
 		myths: [

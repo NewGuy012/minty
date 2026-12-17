@@ -43,13 +43,27 @@ export function getStage5Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
 					"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
 					"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Lost Match Months",
+				mistake: "Maxing out your 401(k) too early in the year when your employer lacks a \"true-up\" match.",
+				instead:
+					`Per-paycheck matching stops once you hit the ${year} ${k401Cap} IRS cap—check HR's plan doc and pace deferrals across all 26 paychecks to keep every dollar of [[Employer Match|employer-match]].`,
+			},
+			{
+				stakes: "10% Penalty + Tax",
+				mistake: "Cashing out a small 401(k) when switching jobs—or ignoring a forced sub-$7,000 rollover.",
+				instead:
+					"Cashing out a [[401(k)|401k]] triggers income tax plus a 10% penalty, while forced rollovers sit in cash—initiate a direct rollover into your new plan or IRA.",
 			},
 		],
 		myths: [
@@ -274,13 +288,27 @@ export function getStage5Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Look for broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
 					"Single-stock losses hurt asymmetrically: a -50% drop requires a +100% rebound just to break even.",
 					"Stay invested through routine market dips—missing just a few recovery months crushes long-term returns.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "False Diversification",
+				mistake: "Thinking owning five US large-cap or tech ETFs spreads out your risk.",
+				instead:
+					"S&P 500, Nasdaq-100, and growth funds hold nearly the same mega-cap stocks—keep [[Diversification|diversification]] clean with 1–3 broad total-market [[Index Funds|index-fund]] or a [[Target-Date Fund|target-date-fund]].",
+			},
+			{
+				stakes: "Buy-High / Sell-Low Gap",
+				mistake: "Chasing last year's hottest sector fund or panic-selling during a routine 15%–20% dip.",
+				instead:
+					"Automate fixed monthly buys and pick a stock/bond mix you can hold through a -30% drop without flinching.",
 			},
 		],
 		myths: [
@@ -467,13 +495,27 @@ export function getStage5Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo despite investing $120k+ less out of pocket.",
 					"Automate monthly transfers right after payday so compounding works in the background without willpower.",
 					"Your 4% rule target shrinks significantly if Social Security or paid-off housing covers part of fixed expenses.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Stuck at 3% Default",
+				mistake: "Leaving auto-enrollment at 3% for years—or forgetting to update account beneficiaries.",
+				instead:
+					"Raise your deferral 1%–2% with every raise toward 15%+, and review beneficiary forms after life events because they override your will.",
+			},
+			{
+				stakes: "Missing Sale Prices",
+				mistake: "Pausing automated retirement contributions during a scary market downturn.",
+				instead:
+					"Stopping payroll deferrals in a dip forfeits [[Employer Match|employer-match]] and cheap share prices—keep contributions running so recoveries compound faster.",
 			},
 		],
 		myths: [
