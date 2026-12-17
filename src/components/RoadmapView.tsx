@@ -299,7 +299,7 @@ export function RoadmapView({
 
 			<section id="extracurricular" className="extra-section" aria-labelledby="extra-section-title">
 				<p className="lesson-doc-meta tnum">
-					<span>Stage 7 · Optional Extracurricular</span>
+					<span>Stage {EXTRA_STAGE?.number ?? 7} · Optional Extracurricular</span>
 					<span aria-hidden="true">·</span>
 					<span>
 						{extraDoneCount}/{EXTRA_LESSONS.length} explored

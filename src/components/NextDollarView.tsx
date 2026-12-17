@@ -109,8 +109,8 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 					</span>
 					<h2 id="next-dollar-plan-title" className="next-dollar-plan-title">
 						{activeStep
-							? `Next ${fmtUSD(state.monthlySurplus)}/mo Plan -> ${activeStep.title}`
-							: `Full ${fmtUSD(state.monthlySurplus)}/mo Surplus -> Wealth Acceleration`}
+							? `Next ${fmtUSD(state.monthlySurplus)}/mo Plan → ${activeStep.title}`
+							: `Full ${fmtUSD(state.monthlySurplus)}/mo Surplus → Wealth Acceleration`}
 					</h2>
 				</div>
 

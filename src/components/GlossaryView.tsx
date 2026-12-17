@@ -273,7 +273,7 @@ export function GlossaryView({
 			</div>
 
 			{filtered.length === 0 ? (
-				<div className="empty-state">No glossary terms matched "{query}".</div>
+				<div className="empty-state">No glossary terms matched "{query.trim()}".</div>
 			) : (
 				<div className="glossary-table-wrap" ref={tableWrapRef}>
 					<table className="glossary-table">

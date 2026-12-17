@@ -327,27 +327,16 @@ function formatScaledBadge(
 /** Returns preset options for a step, dynamically scaling Needs & Wants dollar ranges to Step 2 income. */
 export function getStepOptions(stepId: CheckupStepId, answers: CheckupAnswers): CheckupOption[] {
 	const incomeMid = INCOME_MIDPOINTS[answers.income ?? "4000-6000"].midpoint;
+	const scaledTiers =
+		stepId === "needs" ? NEEDS_TIERS : stepId === "wants" ? WANTS_TIERS : null;
 
-	if (stepId === "needs") {
-		return (Object.entries(NEEDS_TIERS) as [NeedsAnswer, (typeof NEEDS_TIERS)[NeedsAnswer]][]).map(
-			([id, tier]) => ({
-				id,
-				label: tier.label,
-				description: tier.desc,
-				badge: formatScaledBadge(tier, incomeMid),
-			}),
-		);
-	}
-
-	if (stepId === "wants") {
-		return (Object.entries(WANTS_TIERS) as [WantsAnswer, (typeof WANTS_TIERS)[WantsAnswer]][]).map(
-			([id, tier]) => ({
-				id,
-				label: tier.label,
-				description: tier.desc,
-				badge: formatScaledBadge(tier, incomeMid),
-			}),
-		);
+	if (scaledTiers) {
+		return Object.entries(scaledTiers).map(([id, tier]) => ({
+			id,
+			label: tier.label,
+			description: tier.desc,
+			badge: formatScaledBadge(tier, incomeMid),
+		}));
 	}
 
 	return STATIC_STEP_OPTIONS[stepId] ?? [];

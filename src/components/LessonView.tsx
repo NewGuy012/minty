@@ -575,7 +575,7 @@ export function LessonView({
 						const stageLabel = isSpecial
 							? `Stage ${stage.number} (Special): ${stage.title}`
 							: stage.optional
-								? `Stage 7 (Optional): ${stage.title}`
+								? `Stage ${stage.number} (Optional): ${stage.title}`
 								: `Stage ${stage.number}: ${stage.title}`;
 						const tooltipMeta = isSpecial ? undefined : `${doneCount}/${items.length}`;
 						const tooltipProps = {
@@ -600,7 +600,7 @@ export function LessonView({
 												{isSpecial
 													? `Special · Stage ${stage.number}`
 													: stage.optional
-														? "Optional · Stage 7"
+														? `Optional · Stage ${stage.number}`
 														: `Stage ${stage.number}`}
 											</span>
 											<span className="sidebar-stage-title">{stage.title}</span>

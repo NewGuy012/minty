@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction, useId, useRef, useState } from "react";
 import type { ScenarioChartSpec } from "../data/types.ts";
 import { clamp, fmtCompact, fmtPct, fmtUSD } from "../finance/math.ts";
 
@@ -13,6 +13,26 @@ function interactiveHandlers(idx: number, setActiveIdx: Dispatch<SetStateAction<
 		onBlur: () => setActiveIdx(null),
 		onClick: () => setActiveIdx((prev) => (prev === idx ? null : idx)),
 	};
+}
+
+function ChartHeader({
+	title,
+	subtitle,
+	children,
+}: {
+	title: string;
+	subtitle?: string;
+	children?: ReactNode;
+}) {
+	return (
+		<figcaption className="chart-header">
+			<div>
+				<h4 className="chart-title">{title}</h4>
+				{subtitle ? <p className="chart-subtitle">{subtitle}</p> : null}
+			</div>
+			{children}
+		</figcaption>
+	);
 }
 
 function ChartYGrid({
@@ -104,6 +124,8 @@ function useChartScrub(uniqueXs: number[], width: number, padLeft: number, inner
 	const xMin = uniqueXs[0] ?? 0;
 	const xMax = uniqueXs[uniqueXs.length - 1] ?? 1;
 	const xRange = Math.max(1, xMax - xMin);
+	const mapX = (x: number) => padLeft + ((x - xMin) / xRange) * innerW;
+	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 	const activeIdx =
 		hoverIdx !== null && hoverIdx < uniqueXs.length ? hoverIdx : Math.max(0, uniqueXs.length - 1);
 	const activeX = uniqueXs[activeIdx] ?? xMax;
@@ -164,7 +186,7 @@ function useChartScrub(uniqueXs: number[], width: number, padLeft: number, inner
 		},
 	};
 
-	return { xMin, xMax, xRange, activeX, svgScrubProps };
+	return { xMin, xMax, mapX, xTicks, activeX, svgScrubProps };
 }
 
 type BarSpec = Extract<ScenarioChartSpec, { kind: "bar" }>;
@@ -219,11 +241,7 @@ function BarChart({ spec }: { spec: BarSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				{legendItems.size > 1 ? (
 					<div className="chart-legend" aria-hidden="true">
 						{Array.from(legendItems.entries()).map(([name, color]) => (
@@ -234,7 +252,7 @@ function BarChart({ spec }: { spec: BarSpec }) {
 						))}
 					</div>
 				) : null}
-			</figcaption>
+			</ChartHeader>
 
 			{inspectedItem ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
@@ -401,13 +419,10 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const yRange = Math.max(1, yMaxRaw * 1.15 - yMin);
 
 	const uniqueXs = Array.from(new Set(allPoints.map((p) => p.x))).sort((a, b) => a - b);
-	const { xMin, xMax, xRange, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
+	const { xMin, xMax, mapX, xTicks, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
 
-	const mapX = (x: number) => pad.left + ((x - xMin) / xRange) * innerW;
 	const mapY = (y: number) => pad.top + innerH - ((y - yMin) / yRange) * innerH;
 	const formatLineVal = (y: number) => (spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100));
-
-	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const primarySeries = spec.series[0];
 	const secondSeries = spec.series[1];
@@ -455,11 +470,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<div className="chart-header-right">
 					<span className="chart-x-badge tnum">{formatXBadge(spec.xLabel, activeX)}</span>
 					{spreadDelta !== null ? (
@@ -482,7 +493,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 						})}
 					</div>
 				</div>
-			</figcaption>
+			</ChartHeader>
 			<svg
 				{...svgScrubProps}
 				viewBox={`0 0 ${width} ${height}`}
@@ -613,12 +624,7 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
-			</figcaption>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle} />
 			<div className="breakdown-layout">
 				<svg viewBox={`0 0 ${size} ${size}`} className="donut-svg" role="img" aria-label={spec.title}>
 					<desc>
@@ -743,12 +749,7 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
-			</figcaption>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle} />
 
 			{inspected ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
@@ -894,11 +895,7 @@ function GaugeChart({ spec }: { spec: GaugeSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<div className="chart-legend" aria-hidden="true">
 					{spec.zones.map((z) => (
 						<span key={z.label} className="legend-chip">
@@ -907,7 +904,7 @@ function GaugeChart({ spec }: { spec: GaugeSpec }) {
 						</span>
 					))}
 				</div>
-			</figcaption>
+			</ChartHeader>
 
 			<svg viewBox={`0 0 ${width} ${height}`} className="chart-svg gauge-svg" role="img" aria-label={`${spec.title}: ${spec.valueLabel}`}>
 				<desc>
@@ -968,7 +965,7 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 	const uniqueXs = Array.from(
 		new Set(spec.series.flatMap((s) => s.points.map((p) => p.x))),
 	).sort((a, b) => a - b);
-	const { xMin, xMax, xRange, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
+	const { mapX, xTicks, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
 
 	const layers: {
 		name: string;
@@ -991,9 +988,7 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 
 	const yMaxRaw = Math.max(1, ...runningTotals);
 	const yMax = yMaxRaw * 1.15;
-	const mapX = (x: number) => pad.left + ((x - xMin) / xRange) * innerW;
 	const mapY = (y: number) => pad.top + innerH - (y / yMax) * innerH;
-	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
 
 	const activeIdxInUnique = Math.max(0, uniqueXs.indexOf(activeX));
 	const activeTotal = runningTotals[activeIdxInUnique] ?? 0;
@@ -1003,11 +998,7 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<div className="chart-header-right">
 					<span className="chart-x-badge tnum">
 						{formatXBadge(spec.xLabel, activeX)} · {fmtUSD(activeTotal)}
@@ -1022,7 +1013,7 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 						))}
 					</div>
 				</div>
-			</figcaption>
+			</ChartHeader>
 
 			<svg
 				{...svgScrubProps}
@@ -1109,22 +1100,18 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 
 	return (
 		<figure className="chart-figure">
-			<figcaption className="chart-header">
-				<div>
-					<h4 className="chart-title">{spec.title}</h4>
-					{spec.subtitle ? <p className="chart-subtitle">{spec.subtitle}</p> : null}
-				</div>
+			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<span className="chart-x-badge tnum">
 					Taxable: {fmtUSD(spec.taxableIncome)} · Marginal {fmtPct(spec.marginalRate, 0)}
 				</span>
-			</figcaption>
+			</ChartHeader>
 
 			{inspected ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
 					<strong>{inspected.label} Bucket:</strong>{" "}
 					{fmtUSD(inspected.filled)} filled
 					{inspected.capacity !== null ? ` of ${fmtUSD(inspected.capacity)} capacity` : " (no cap)"}
-					{" -> "}
+					{" → "}
 					<strong>{fmtUSD(inspected.tax)} tax</strong>
 				</div>
 			) : null}
