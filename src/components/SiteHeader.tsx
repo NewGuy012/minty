@@ -130,6 +130,7 @@ export function SiteHeader({
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [toolsOpen, setToolsOpen] = useState(false);
+	const [toolsHover, setToolsHover] = useState(false);
 	const [roadmapOpen, setRoadmapOpen] = useState(false);
 	const [roadmapHover, setRoadmapHover] = useState(false);
 	const searchWrapRef = useRef<HTMLDivElement>(null);
@@ -137,13 +138,17 @@ export function SiteHeader({
 	const toolsWrapRef = useRef<HTMLDivElement>(null);
 	const roadmapWrapRef = useRef<HTMLDivElement>(null);
 
+	const showToolsMenu = toolsOpen || toolsHover;
 	const showRoadmapMenu = roadmapOpen || roadmapHover;
 	const isToolActive = TOOL_ITEMS.some((item) => item.nav === activeNav);
 
 	const closeAllMenus = (except?: "search" | "settings" | "tools" | "roadmap") => {
 		if (except !== "search") setSearchOpen(false);
 		if (except !== "settings") setSettingsOpen(false);
-		if (except !== "tools") setToolsOpen(false);
+		if (except !== "tools") {
+			setToolsOpen(false);
+			setToolsHover(false);
+		}
 		if (except !== "roadmap") {
 			setRoadmapOpen(false);
 			setRoadmapHover(false);
@@ -181,7 +186,7 @@ export function SiteHeader({
 	const showResults = searchOpen && normalizedQuery.length > 0;
 
 	useEffect(() => {
-		if (!searchOpen && !settingsOpen && !toolsOpen && !showRoadmapMenu) return;
+		if (!searchOpen && !settingsOpen && !showToolsMenu && !showRoadmapMenu) return;
 
 		const handleKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
@@ -196,8 +201,9 @@ export function SiteHeader({
 			if (settingsOpen && settingsWrapRef.current && !settingsWrapRef.current.contains(target)) {
 				setSettingsOpen(false);
 			}
-			if (toolsOpen && toolsWrapRef.current && !toolsWrapRef.current.contains(target)) {
+			if (showToolsMenu && toolsWrapRef.current && !toolsWrapRef.current.contains(target)) {
 				setToolsOpen(false);
+				setToolsHover(false);
 			}
 			if (showRoadmapMenu && roadmapWrapRef.current && !roadmapWrapRef.current.contains(target)) {
 				setRoadmapOpen(false);
@@ -211,7 +217,7 @@ export function SiteHeader({
 			window.removeEventListener("keydown", handleKey);
 			window.removeEventListener("pointerdown", handlePointerDown);
 		};
-	}, [searchOpen, settingsOpen, toolsOpen, showRoadmapMenu]);
+	}, [searchOpen, settingsOpen, showToolsMenu, showRoadmapMenu]);
 
 	const closeAndClearSearch = () => {
 		setSearchOpen(false);
@@ -354,16 +360,35 @@ export function SiteHeader({
 								</div>
 							) : null}
 						</div>
-						<div className="nav-dropdown-wrap" ref={toolsWrapRef}>
+						<div
+							className="nav-dropdown-wrap"
+							ref={toolsWrapRef}
+							onPointerEnter={(e) => {
+								if (e.pointerType === "mouse") {
+									closeAllMenus("tools");
+									setToolsHover(true);
+								}
+							}}
+							onPointerLeave={(e) => {
+								if (e.pointerType === "mouse") {
+									setToolsHover(false);
+								}
+							}}
+						>
 							<button
 								type="button"
-								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${toolsOpen ? " is-open" : ""}`}
-								aria-expanded={toolsOpen}
+								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${showToolsMenu ? " is-open" : ""}`}
+								aria-expanded={showToolsMenu}
 								aria-haspopup="menu"
-								aria-controls={toolsOpen ? "header-tools-menu" : undefined}
+								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
 								onClick={() => {
 									closeAllMenus("tools");
-									setToolsOpen((prev) => !prev);
+									if (toolsOpen) {
+										setToolsOpen(false);
+										setToolsHover(false);
+									} else {
+										setToolsOpen(true);
+									}
 								}}
 							>
 								<span>Tools</span>
@@ -372,7 +397,7 @@ export function SiteHeader({
 								</span>
 							</button>
 
-							{toolsOpen ? (
+							{showToolsMenu ? (
 								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
 									{TOOL_ITEMS.map((item) => (
 										<AppLink
@@ -380,7 +405,7 @@ export function SiteHeader({
 											to={item.to}
 											role="menuitem"
 											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
-											onClick={() => setToolsOpen(false)}
+											onClick={() => closeAllMenus()}
 											onNavigate={onNavigate}
 										>
 											<span className="nav-dropdown-title">{item.label}</span>
