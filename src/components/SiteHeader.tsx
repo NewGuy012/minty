@@ -259,6 +259,61 @@ export function SiteHeader({
 						</AppLink>
 						<div
 							className="nav-dropdown-wrap"
+							ref={toolsWrapRef}
+							onPointerEnter={(e) => {
+								if (e.pointerType === "mouse") {
+									closeAllMenus("tools");
+									setToolsHover(true);
+								}
+							}}
+							onPointerLeave={(e) => {
+								if (e.pointerType === "mouse") {
+									setToolsHover(false);
+								}
+							}}
+						>
+							<button
+								type="button"
+								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${showToolsMenu ? " is-open" : ""}`}
+								aria-expanded={showToolsMenu}
+								aria-haspopup="menu"
+								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
+								onClick={() => {
+									closeAllMenus("tools");
+									if (toolsOpen) {
+										setToolsOpen(false);
+										setToolsHover(false);
+									} else {
+										setToolsOpen(true);
+									}
+								}}
+							>
+								<span>Tools</span>
+								<span className="nav-dropdown-caret" aria-hidden="true">
+									▾
+								</span>
+							</button>
+
+							{showToolsMenu ? (
+								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
+									{TOOL_ITEMS.map((item) => (
+										<AppLink
+											key={item.nav}
+											to={item.to}
+											role="menuitem"
+											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
+											onClick={() => closeAllMenus()}
+											onNavigate={onNavigate}
+										>
+											<span className="nav-dropdown-title">{item.label}</span>
+											<span className="nav-dropdown-sub">{item.sub}</span>
+										</AppLink>
+									))}
+								</div>
+							) : null}
+						</div>
+						<div
+							className="nav-dropdown-wrap"
 							ref={roadmapWrapRef}
 							onPointerEnter={(e) => {
 								if (e.pointerType === "mouse") {
@@ -357,61 +412,6 @@ export function SiteHeader({
 											);
 										})}
 									</div>
-								</div>
-							) : null}
-						</div>
-						<div
-							className="nav-dropdown-wrap"
-							ref={toolsWrapRef}
-							onPointerEnter={(e) => {
-								if (e.pointerType === "mouse") {
-									closeAllMenus("tools");
-									setToolsHover(true);
-								}
-							}}
-							onPointerLeave={(e) => {
-								if (e.pointerType === "mouse") {
-									setToolsHover(false);
-								}
-							}}
-						>
-							<button
-								type="button"
-								className={`nav-link nav-dropdown-btn${isToolActive ? " is-active" : ""}${showToolsMenu ? " is-open" : ""}`}
-								aria-expanded={showToolsMenu}
-								aria-haspopup="menu"
-								aria-controls={showToolsMenu ? "header-tools-menu" : undefined}
-								onClick={() => {
-									closeAllMenus("tools");
-									if (toolsOpen) {
-										setToolsOpen(false);
-										setToolsHover(false);
-									} else {
-										setToolsOpen(true);
-									}
-								}}
-							>
-								<span>Tools</span>
-								<span className="nav-dropdown-caret" aria-hidden="true">
-									▾
-								</span>
-							</button>
-
-							{showToolsMenu ? (
-								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
-									{TOOL_ITEMS.map((item) => (
-										<AppLink
-											key={item.nav}
-											to={item.to}
-											role="menuitem"
-											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
-											onClick={() => closeAllMenus()}
-											onNavigate={onNavigate}
-										>
-											<span className="nav-dropdown-title">{item.label}</span>
-											<span className="nav-dropdown-sub">{item.sub}</span>
-										</AppLink>
-									))}
 								</div>
 							) : null}
 						</div>

@@ -183,8 +183,14 @@ export function RoadmapView({
 						)}
 					</div>
 				</div>
+			</section>
 
-				<div className="hero-teasers">
+			<section id="tools" className="tools-section" aria-labelledby="tools-section-title">
+				<h2 id="tools-section-title" className="stages-overview-title">
+					Tools
+				</h2>
+
+				<div className="tools-grid">
 					<AppLink to="/checkup" className="next-dollar-teaser" onNavigate={onNavigate}>
 						<div>
 							<span className="glance-eyebrow">Guided Checkup · Nothing Stored</span>

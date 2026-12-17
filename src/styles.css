@@ -283,48 +283,6 @@ select:focus-visible {
 	height: 10px;
 }
 
-.nav-roadmap-menu {
-	width: min(330px, calc(100vw - 2rem));
-}
-
-.nav-roadmap-list {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-	max-height: calc(100vh - 5.5rem);
-	overflow-y: auto;
-}
-
-.nav-roadmap-item {
-	flex-direction: row;
-	align-items: flex-start;
-	gap: 0.6rem;
-}
-
-.nav-roadmap-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 20px;
-	height: 20px;
-	margin-top: 0.1rem;
-	flex-shrink: 0;
-	color: var(--mint-strong);
-}
-
-.nav-roadmap-text {
-	display: flex;
-	flex-direction: column;
-	gap: 0.1rem;
-	min-width: 0;
-}
-
-.nav-dropdown-divider {
-	height: 1px;
-	background: var(--border);
-	margin: 0.2rem 0.4rem;
-}
-
 .nav-dropdown-item {
 	display: flex;
 	flex-direction: column;
@@ -355,6 +313,50 @@ select:focus-visible {
 	font-size: 0.76rem;
 	line-height: 1.35;
 	color: var(--ink-muted);
+}
+
+.nav-dropdown-divider {
+	height: 1px;
+	background: var(--border);
+	margin: 0.15rem 0.4rem;
+}
+
+.nav-roadmap-menu {
+	width: max-content;
+	min-width: min(25rem, calc(100vw - 2rem));
+	max-width: calc(100vw - 2rem);
+}
+
+.nav-roadmap-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	max-height: calc(100vh - 5.5rem);
+	overflow-y: auto;
+}
+
+.nav-roadmap-item {
+	flex-direction: row;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.42rem 0.65rem;
+}
+
+.nav-roadmap-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+	color: var(--mint-strong);
+}
+
+.nav-roadmap-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.08rem;
+	min-width: 0;
 }
 
 .header-search-wrap {
@@ -696,7 +698,8 @@ select:focus-visible {
 }
 
 /* Roadmap */
-.hero-section {
+.hero-section,
+.tools-section {
 	margin-bottom: 2.75rem;
 }
 
@@ -948,6 +951,7 @@ select:focus-visible {
 	font-size: 0.96rem;
 }
 
+.tools-section,
 .stages-overview {
 	scroll-margin-top: 5.5rem;
 }
@@ -2959,15 +2963,15 @@ select:focus-visible {
 	text-decoration: underline;
 }
 
-/* Roadmap Next-Dollar & Checkup Teasers + /next-dollar Priority Ladder */
-.hero-teasers {
+/* Roadmap Tools & /next-dollar Priority Ladder */
+.tools-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0.9rem;
 	margin-top: 0.9rem;
 }
 
-.hero-teasers .next-dollar-teaser {
+.tools-grid .next-dollar-teaser {
 	height: 100%;
 }
 
@@ -3999,7 +4003,7 @@ select:focus-visible {
 		width: 100%;
 	}
 
-	.hero-teasers {
+	.tools-grid {
 		grid-template-columns: 1fr;
 	}
 
@@ -4081,6 +4085,8 @@ select:focus-visible {
 	}
 
 	.header-left {
+		position: relative;
+		flex: 1 1 100%;
 		gap: 0.45rem;
 	}
 
@@ -4107,6 +4113,10 @@ select:focus-visible {
 
 	.nav-split-toggle {
 		padding: 0.22rem 0.42rem 0.22rem 0.16rem;
+	}
+
+	.nav-dropdown-wrap {
+		position: static;
 	}
 
 	.nav-dropdown-menu {
