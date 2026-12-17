@@ -620,6 +620,7 @@ export function getStage1Lessons(
 				const soloRatio = solo / gross;
 				const splitRatio = split / gross;
 				const activeRatio = choiceId === "roommates" ? splitRatio : soloRatio;
+				const activePct = Math.round(activeRatio * 100);
 
 				return {
 					verdictTitle:
@@ -627,7 +628,7 @@ export function getStage1Lessons(
 							? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo -> ${fmtUSD(invested.finalBalance)} in ${years} yrs`
 							: `Solo studio eats ${fmtPct(soloRatio, 0)} of gross income (${fmtUSD(monthlyDiff)}/mo opportunity cost)`,
 					verdictBody: `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Splitting rent keeps housing at ${fmtPct(splitRatio, 0)} and turns ${fmtUSD(monthlyDiff)}/mo of savings into ${fmtUSD(invested.finalBalance)} at 7% annual return.`,
-					verdictTone: activeRatio <= 0.3 ? "good" : activeRatio <= 0.36 ? "caution" : "warn",
+					verdictTone: activePct <= 30 ? "good" : activePct <= 38 ? "caution" : "warn",
 					metrics: [
 						{ label: "Your Housing Ratio", value: fmtPct(activeRatio, 0), hint: "Target <= 30% of gross" },
 						{ label: "Monthly Cash Freed", value: fmtUSD(monthlyDiff), hint: "Solo minus split" },
@@ -665,11 +666,11 @@ export function getStage1Lessons(
 							kind: "gauge",
 							title: "Your Housing Ratio vs. 30% Rule Ceiling",
 							subtitle: choiceId === "roommates" ? "Splitting a 2-bedroom" : "Renting solo studio",
-							value: Math.round(activeRatio * 100),
+							value: activePct,
 							min: 10,
 							max: 60,
-							valueLabel: fmtPct(activeRatio, 0),
-							subLabel: activeRatio <= 0.3 ? "Healthy Margin" : activeRatio <= 0.36 ? "Tight Fit" : "Housing Squeeze",
+							valueLabel: `${activePct}%`,
+							subLabel: activePct <= 30 ? "Healthy Margin" : activePct <= 38 ? "Tight Fit" : "Housing Squeeze",
 							zones: [
 								{ upTo: 30, label: "<= 30% Target", color: "#0f766e" },
 								{ upTo: 38, label: "31–38% Tight", color: "#d97706" },

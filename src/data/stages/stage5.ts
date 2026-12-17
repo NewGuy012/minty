@@ -186,7 +186,7 @@ export function getStage5Lessons(
 						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
 						{
 							label: "Monthly Paycheck Impact",
-							value: `-${fmtUSD(paycheckDropAnnual / 12)}`,
+							value: fmtUSD(-paycheckDropAnnual / 12),
 							hint: isRoth ? "After-tax Roth dollars" : `Saves ${fmtUSD(plan.taxSavedNow / 12)}/mo tax now (reinvested)`,
 						},
 						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Opposite bucket: ${fmtCompact(oppositeAfterTax)}` },

@@ -215,7 +215,7 @@ export function getStage7Lessons(
 						: `${winnerLabel} Year 1 by ${fmtUSD(Math.abs(sim.annualSavingsVsPpo))} (${coverage === "family" ? "Family" : "Self"})`,
 					verdictBody:
 						sim.annualSavingsVsPpo >= 0
-							? `After ${fmtUSD(sim.employerSeed)} employer seed and ${fmtUSD(sim.hsaTaxSaved)} immediate payroll tax savings (capped at ${fmtUSD(sim.irsLimit)} total HSA), HDHP+HSA costs ${fmtUSD(sim.hdhpNetCost)} net vs. ${fmtUSD(sim.ppoNetCost)} on the PPO—while building ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`
+							? `After ${fmtUSD(sim.employerSeed)} employer seed and ${fmtUSD(sim.hsaTaxSaved)} immediate ${stateId === "ca" ? "federal + FICA payroll tax savings (CA taxes HSA contributions; " : "payroll tax savings ("}capped at ${fmtUSD(sim.irsLimit)} total HSA), HDHP+HSA costs ${fmtUSD(sim.hdhpNetCost)} net vs. ${fmtUSD(sim.ppoNetCost)} on the PPO—while building ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`
 							: `At ${fmtUSD(expectedMedical)} in medical bills, the PPO edges ahead by ${fmtUSD(-sim.annualSavingsVsPpo)} on Year-1 cash cost (${fmtUSD(sim.ppoNetCost)} vs. ${fmtUSD(sim.hdhpNetCost)}). Investing ${fmtUSD(sim.totalHsaContrib)}/yr in the HSA still builds ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`,
 					verdictTone: (!isPpoChoice && sim.annualSavingsVsPpo >= 0) || (isPpoChoice && sim.annualSavingsVsPpo < 0) ? "good" : "caution",
 					metrics: [
@@ -227,7 +227,7 @@ export function getStage7Lessons(
 					comparison: [
 						{ label: "Annual Premiums", primaryValue: fmtUSD(sim.hdhpPremium), secondaryValue: fmtUSD(sim.ppoPremium) },
 						{ label: "Out-of-Pocket Care", primaryValue: fmtUSD(sim.hdhpOop), secondaryValue: fmtUSD(sim.ppoOop) },
-						{ label: "Employer Seed + Tax Break", primaryValue: `-${fmtUSD(sim.employerSeed + sim.hsaTaxSaved)}`, secondaryValue: "$0" },
+						{ label: "Employer Seed + Tax Break", primaryValue: fmtUSD(-(sim.employerSeed + sim.hsaTaxSaved)), secondaryValue: "$0" },
 						{ label: "Total 1-Yr Net Health Cost", primaryValue: fmtUSD(sim.hdhpNetCost), secondaryValue: fmtUSD(sim.ppoNetCost), highlight: true },
 					],
 					chartLabel: "1-Yr Net Cost Comparison",

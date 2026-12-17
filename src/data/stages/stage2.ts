@@ -356,6 +356,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				const retroactiveHit = deferredSim?.retroactiveHit ?? 0;
 				const triggeredDeferred = deferredSim?.triggeredDeferred ?? false;
 				const effectiveInterest = sim.totalInterest;
+				const overCap = !sim.neverPaysOff && sim.payoffMonths === null;
+				const payoffLabel = sim.neverPaysOff ? "Never" : overCap ? "> 600 mo" : `${sim.payoffMonths} mo`;
+				const payoffText = overCap ? "over 600 months" : `${sim.payoffMonths} months`;
+				const fastLabel = `${fast.payoffMonths ?? 12}-Mo Fast Payoff`;
 
 				const annotations =
 					deferredSim && triggeredDeferred
@@ -385,22 +389,24 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							? `Missed 12-mo deadline triggers ${fmtUSD(retroactiveHit)} retroactive back-interest!`
 							: isDeferred
 								? `Cleared inside 12-mo promo with $0 deferred interest!`
-								: `Paid off in ${sim.payoffMonths} months (${fmtUSD(effectiveInterest)} total interest)`,
+								: overCap
+									? `Over 50 yrs (600+ mo) to pay off (${fmtUSD(effectiveInterest)}+ interest)`
+									: `Paid off in ${sim.payoffMonths} months (${fmtUSD(effectiveInterest)} total interest)`,
 					verdictBody: sim.neverPaysOff
 						? `${triggeredDeferred ? "After the month-12 deferred cliff, monthly" : "First-month"} interest reaches ${fmtUSD(sim.firstMonthInterest, 2)}. Paying ${fmtUSD(monthlyPay)}/mo causes your balance to grow forever.`
 						: triggeredDeferred
-							? `Leaving a balance past month 12 added ${fmtUSD(retroactiveHit)} of accrued promo interest at month 12, stretching payoff to ${sim.payoffMonths} months and ${fmtUSD(effectiveInterest)} total interest.`
-							: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest across ${sim.payoffMonths} months. Paying statement balances in full—or clearing promos early—keeps interest at zero.`,
-					verdictTone: sim.neverPaysOff || effectiveInterest > balance * 0.25 || triggeredDeferred ? "warn" : effectiveInterest > 200 ? "caution" : "good",
+							? `Leaving a balance past month 12 added ${fmtUSD(retroactiveHit)} of accrued promo interest at month 12, stretching payoff to ${payoffText} and ${fmtUSD(effectiveInterest)} total interest.`
+							: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest across ${payoffText}. Paying statement balances in full—or clearing promos early—keeps interest at zero.`,
+					verdictTone: sim.neverPaysOff || overCap || effectiveInterest > balance * 0.25 || triggeredDeferred ? "warn" : effectiveInterest > 200 ? "caution" : "good",
 					metrics: [
-						{ label: "Payoff Time", value: sim.payoffMonths === null ? "Never" : `${sim.payoffMonths} mo`, hint: sim.neverPaysOff ? "Negative amortization" : `${((sim.payoffMonths ?? 0) / 12).toFixed(1)} yrs` },
+						{ label: "Payoff Time", value: payoffLabel, hint: sim.neverPaysOff ? "Negative amortization" : overCap ? "> 50 yrs" : `${((sim.payoffMonths ?? 0) / 12).toFixed(1)} yrs` },
 						{ label: "Total Interest", value: fmtUSD(effectiveInterest), hint: triggeredDeferred ? `Includes ${fmtUSD(retroactiveHit)} cliff` : isDeferred ? "Cleared inside promo" : `${fmtPct(apr, 0)} APR` },
 						{ label: isDeferred && !triggeredDeferred ? "Promo Safe Payment" : "Monthly Interest Floor", value: fmtUSD(isDeferred && !triggeredDeferred ? Math.ceil(balance / 12) : sim.firstMonthInterest, 2), hint: isDeferred && !triggeredDeferred ? "Clears balance by mo 12" : "Must exceed to shrink debt" },
 					],
-					comparisonColumns: ["Your Plan", "11-Mo Fast Payoff"],
+					comparisonColumns: ["Your Plan", fastLabel],
 					comparison: [
 						{ label: "Your Monthly Payment", primaryValue: fmtUSD(monthlyPay), secondaryValue: fmtUSD(fastPay) },
-						{ label: "Months to Zero", primaryValue: sim.payoffMonths === null ? "Never" : `${sim.payoffMonths} mo`, secondaryValue: `${fast.payoffMonths ?? 12} mo` },
+						{ label: "Months to Zero", primaryValue: payoffLabel, secondaryValue: `${fast.payoffMonths ?? 12} mo` },
 						{ label: "Total Paid", primaryValue: fmtUSD(sim.totalPaid), secondaryValue: fmtUSD(fast.totalPaid), highlight: true },
 					],
 					chartLabel: "Balance Over Time",
@@ -411,8 +417,8 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						yFormat: "$",
 						annotations,
 						series: [
-							{ name: "Your Balance", color: sim.neverPaysOff || triggeredDeferred ? "#dc2626" : "#d97706", points: sim.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
-							{ name: "11-Month Payoff", color: "#0f766e", points: fast.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
+							{ name: "Your Balance", color: sim.neverPaysOff || overCap || triggeredDeferred ? "#dc2626" : "#d97706", points: sim.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
+							{ name: fastLabel, color: "#0f766e", points: fast.series.map((p) => ({ x: p.month, y: Math.round(p.balance) })) },
 						],
 					},
 					alternateChart: {
@@ -420,7 +426,11 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						chart: {
 							kind: "bar",
 							title: "Total Cost Breakdown: Principal vs. Interest",
-							subtitle: sim.neverPaysOff ? "60-month snapshot (balance still growing)" : undefined,
+							subtitle: sim.neverPaysOff
+								? "60-month snapshot (balance still growing)"
+								: overCap
+									? "600-month snapshot (balance still unpaid)"
+									: undefined,
 							unit: "$",
 							stacked: true,
 							items: [
@@ -428,11 +438,11 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 									label: "Your Plan",
 									values: [
 										{ name: "Original Purchase", value: Math.round(balance), color: "#0f766e" },
-										{ name: "Total Interest", value: Math.round(effectiveInterest), color: sim.neverPaysOff || triggeredDeferred ? "#dc2626" : "#d97706" },
+										{ name: "Total Interest", value: Math.round(effectiveInterest), color: sim.neverPaysOff || overCap || triggeredDeferred ? "#dc2626" : "#d97706" },
 									],
 								},
 								{
-									label: "11-Mo Fast Payoff",
+									label: fastLabel,
 									values: [
 										{ name: "Original Purchase", value: Math.round(balance), color: "#0f766e" },
 										{ name: "Total Interest", value: Math.round(fast.totalInterest), color: "#10b981" },

@@ -81,13 +81,22 @@ function assertFiniteChart(chart: ScenarioChartSpec) {
 	}
 }
 
+const BAD_SIGN_RE = /-\$0\b|--\$|\+-\$/;
+
 function assertFiniteResult(res: ScenarioResult) {
 	expect(res.verdictTitle.length).toBeGreaterThan(0);
+	expect(res.verdictTitle).not.toMatch(BAD_SIGN_RE);
+	expect(res.verdictBody).not.toMatch(BAD_SIGN_RE);
 	expect(res.metrics.length).toBeGreaterThan(0);
 	expect(res.comparison.length).toBeGreaterThan(0);
 	for (const m of res.metrics) {
 		expect(m.value).not.toContain("NaN");
 		expect(m.value).not.toContain("Infinity");
+		expect(m.value).not.toMatch(BAD_SIGN_RE);
+	}
+	for (const row of res.comparison) {
+		expect(row.primaryValue).not.toMatch(BAD_SIGN_RE);
+		if (row.secondaryValue) expect(row.secondaryValue).not.toMatch(BAD_SIGN_RE);
 	}
 	assertFiniteChart(res.chart);
 	if (res.alternateChart) {

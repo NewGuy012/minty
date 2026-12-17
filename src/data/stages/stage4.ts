@@ -554,7 +554,7 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				const breakEvenPt = sim.series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth);
 				const probeBreakEven =
 					breakEvenPt ??
-					(years < 20 && homeAppreciationRate > 0
+					(years < 20 && homeAppreciationRate >= 0
 						? calcRentVsBuy({
 								homePrice,
 								downPaymentPct: downPct,

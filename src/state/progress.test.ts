@@ -127,6 +127,7 @@ describe("RichText inline glossary parser", () => {
 		expect(std2027[1]).toMatchObject({ kind: "term", term: { id: "standard-deduction" } });
 		if (std2027[1]?.kind === "term") {
 			expect(std2027[1].term.short).toContain("$16,600");
+			expect(std2027[1].term.example).toContain("$33,400");
 		}
 	});
 });

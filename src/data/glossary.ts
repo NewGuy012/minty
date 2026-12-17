@@ -343,7 +343,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		id: "standard-deduction",
 		term: "Standard Deduction",
 		short: `A flat tax-free income shield (${singleStd} single / ${mfjStd} joint in ${year}) everyone can claim.`,
-		example: "If you earn $50,000 single, only $33,900 is federal taxable income.",
+		example: `If you earn $50,000 single, only ${fmtUSD(50_000 - b.standardDeduction.single)} is federal taxable income.`,
 		stageId: "stage-3",
 		lessonSlug: "deductions-vs-credits",
 	},

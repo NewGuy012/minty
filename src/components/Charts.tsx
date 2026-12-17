@@ -1147,6 +1147,7 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 								? clamp(bucket.filled / 120_000, 0.2, 0.92)
 								: 0;
 					const fillH = fillRatio * bucketH;
+					const rectH = fillH > 0 ? Math.max(4, fillH) : 0;
 					const isMarginal = bucket.rate === spec.marginalRate && bucket.filled > 0;
 					const isDimmed = activeIdx !== null && activeIdx !== idx;
 					const color = isMarginal ? "#0f766e" : bucket.filled > 0 ? "#10b981" : "#64748b";
@@ -1159,12 +1160,12 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 							{...interactiveHandlers(idx, setActiveIdx)}
 						>
 							<rect x={x} y={pad.top} width={boxW} height={bucketH} rx={8} className="bucket-shell" />
-							{fillH > 0 ? (
+							{rectH > 0 ? (
 								<rect
 									x={x + 2}
-									y={pad.top + bucketH - fillH}
+									y={pad.top + bucketH - rectH}
 									width={boxW - 4}
-									height={Math.max(4, fillH)}
+									height={rectH}
 									rx={6}
 									fill={color}
 									className="chart-bar-rect"
