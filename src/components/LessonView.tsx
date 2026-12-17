@@ -403,7 +403,7 @@ function StageTocArticle({
 								onNavigate={onNavigate}
 							>
 								<span className="extra-row-left">
-									<span className="extra-row-node stage-toc-node tnum">
+									<span className="extra-row-node tnum">
 										{done ? "✓" : isOptional ? `E${item.number}` : item.number}
 									</span>
 									<span className="stage-toc-text">
@@ -567,6 +567,17 @@ export function LessonView({
 		setTooltip({ label, meta, top: rect.top + rect.height / 2, left: rect.right + 10 });
 	};
 
+	const tooltipPropsFor = (label: string, meta?: string) => ({
+		onMouseEnter: (e: MouseEvent<HTMLElement>) => showTooltip(e.currentTarget, label, meta),
+		onMouseLeave: () => setTooltip(null),
+		onFocus: (e: FocusEvent<HTMLElement>) => {
+			if (e.currentTarget.matches(":focus-visible")) {
+				showTooltip(e.currentTarget, label, meta);
+			}
+		},
+		onBlur: () => setTooltip(null),
+	});
+
 	const toggleStageExpanded = (stageId: StageId) => {
 		setTooltip(null);
 		setExpandedStages((prev) => {
@@ -616,14 +627,7 @@ export function LessonView({
 						aria-expanded={desktopExpanded}
 						aria-label={desktopExpanded ? "Collapse curriculum sidebar" : "Expand curriculum sidebar"}
 						onClick={handleToggleDesktop}
-						onMouseEnter={(e) => showTooltip(e.currentTarget, "Expand sidebar")}
-						onMouseLeave={() => setTooltip(null)}
-						onFocus={(e) => {
-							if (e.currentTarget.matches(":focus-visible")) {
-								showTooltip(e.currentTarget, "Expand sidebar");
-							}
-						}}
-						onBlur={() => setTooltip(null)}
+						{...tooltipPropsFor("Expand sidebar")}
 					>
 						<span className="sidebar-toggle-icon" aria-hidden="true">
 							<svg
@@ -665,16 +669,7 @@ export function LessonView({
 								? `Stage ${stageItem.number} (Optional): ${stageItem.title}`
 								: `Stage ${stageItem.number}: ${stageItem.title}`;
 						const tooltipMeta = isSpecial ? undefined : `${doneCount}/${items.length}`;
-						const tooltipProps = {
-							onMouseEnter: (e: MouseEvent<HTMLElement>) => showTooltip(e.currentTarget, stageLabel, tooltipMeta),
-							onMouseLeave: () => setTooltip(null),
-							onFocus: (e: FocusEvent<HTMLElement>) => {
-								if (e.currentTarget.matches(":focus-visible")) {
-									showTooltip(e.currentTarget, stageLabel, tooltipMeta);
-								}
-							},
-							onBlur: () => setTooltip(null),
-						};
+						const tooltipProps = tooltipPropsFor(stageLabel, tooltipMeta);
 						const stageLinkContent = (
 							<>
 								<span className="sidebar-stage-icon" aria-hidden="true">

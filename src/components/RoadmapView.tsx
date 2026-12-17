@@ -8,7 +8,7 @@ import {
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
 import { STATE_LABELS } from "../finance/benchmarks.ts";
-import { useDefaultState, useTaxYear } from "../state/preferences.ts";
+import { getScrollBehavior, useDefaultState, useTaxYear } from "../state/preferences.ts";
 import { getContinueLesson, type ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
@@ -46,7 +46,7 @@ export function RoadmapView({
 		if (!scrollTarget || scrollKey < 0) return;
 		const raf = requestAnimationFrame(() => {
 			document.getElementById(scrollTarget)?.scrollIntoView({
-				behavior: "smooth",
+				behavior: getScrollBehavior(),
 				block: "start",
 			});
 		});

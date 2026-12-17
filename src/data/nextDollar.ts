@@ -130,13 +130,11 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 	];
 }
 
-const NEXT_DOLLAR_BY_YEAR = new Map<BenchmarkYear, readonly NextDollarStep[]>([
-	[2026, buildNextDollarSteps(2026)],
-	[2027, buildNextDollarSteps(2027)],
-]);
+const NEXT_DOLLAR_2026 = buildNextDollarSteps(2026);
+const NEXT_DOLLAR_2027 = buildNextDollarSteps(2027);
 
 export function getNextDollarSteps(year: BenchmarkYear = 2026): readonly NextDollarStep[] {
-	return NEXT_DOLLAR_BY_YEAR.get(year) ?? NEXT_DOLLAR_BY_YEAR.get(2026)!;
+	return year === 2027 ? NEXT_DOLLAR_2027 : NEXT_DOLLAR_2026;
 }
 
 export const NEXT_DOLLAR_STEPS: readonly NextDollarStep[] = getNextDollarSteps(2026);

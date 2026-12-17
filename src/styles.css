@@ -1238,8 +1238,8 @@ select:focus-visible {
 
 .extra-row-node {
 	flex-shrink: 0;
-	width: 1.35rem;
-	height: 1.35rem;
+	width: 1.55rem;
+	height: 1.55rem;
 	border-radius: 999px;
 	background: var(--surface-alt);
 	color: var(--ink-muted);
@@ -1259,11 +1259,6 @@ select:focus-visible {
 	font-weight: 650;
 	font-size: 0.95rem;
 	line-height: 1.35;
-}
-
-.stage-toc-node {
-	width: 1.55rem;
-	height: 1.55rem;
 }
 
 .stage-toc-text {
@@ -3156,20 +3151,15 @@ select:focus-visible {
 	margin-top: 0.9rem;
 }
 
-.tools-grid .next-dollar-teaser {
-	height: 100%;
-	flex-direction: column;
-	align-items: flex-start;
-}
-
 .next-dollar-teaser {
+	height: 100%;
 	padding: 0.9rem 1.1rem;
 	border: 1px solid var(--mint-border);
 	background: var(--mint-soft);
 	border-radius: var(--radius);
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: 0.65rem 1rem;
 	text-decoration: none;
@@ -4422,7 +4412,12 @@ select:focus-visible {
 	.lesson-footer,
 	.glossary-controls,
 	.glossary-pagination,
-	.progress-continue {
+	.progress-continue,
+	.next-dollar-controls,
+	.dash-chips-panel,
+	.dash-topbar .btn-secondary,
+	.dash-actions-head .segmented-control,
+	.btn-reset-link {
 		display: none !important;
 	}
 

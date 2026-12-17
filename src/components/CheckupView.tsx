@@ -10,11 +10,17 @@ import {
 	type SpendLeakId,
 } from "../data/checkup.ts";
 import { formatLessonTag, LESSON_BY_SLUG } from "../data/curriculum.ts";
-import { useTaxYear } from "../state/preferences.ts";
+import { getScrollBehavior, useTaxYear } from "../state/preferences.ts";
 import { ChartRenderer } from "./Charts.tsx";
 
 type CashFlowTab = "benchmark" | "waterfall" | "mix";
 type ActionFilter = "all" | "spending" | "planning";
+
+const CASH_FLOW_TABS: ReadonlyArray<{ id: CashFlowTab; label: string }> = [
+	{ id: "benchmark", label: "vs. 50/30/20" },
+	{ id: "waterfall", label: "Cash Bridge" },
+	{ id: "mix", label: "Spend Mix" },
+];
 
 const CATEGORY_LABELS = {
 	urgent: "Urgent",
@@ -40,25 +46,15 @@ export function CheckupView() {
 		[answers, taxYear, viewMode],
 	);
 
-	const hasAnyAnswer = useMemo(
-		() =>
-			answers.household !== null ||
-			answers.income !== null ||
-			answers.needs !== null ||
-			answers.wants !== null ||
-			answers.leaks.length > 0 ||
-			answers.emergency !== null ||
-			answers.debt !== null ||
-			answers.match !== null ||
-			answers.goal !== null,
-		[answers],
+	const hasAnyAnswer = Object.values(answers).some((v) =>
+		Array.isArray(v) ? v.length > 0 : v !== null,
 	);
 
 	const isStepValid =
 		currentStep.kind === "multi" || answers[currentStep.id] !== null;
 
 	const scrollToTop = () => {
-		window.scrollTo({ top: 0, behavior: "smooth" });
+		window.scrollTo({ top: 0, behavior: getScrollBehavior() });
 	};
 
 	const selectOption = (optionId: string) => {
@@ -288,30 +284,17 @@ export function CheckupView() {
 						<div className="dash-chart-toolbar">
 							<span className="glance-eyebrow">Monthly Cash-Flow Lens</span>
 							<div className="segmented-control" role="group" aria-label="Cash-flow chart view">
-								<button
-									type="button"
-									className={`segment-btn${cashFlowTab === "benchmark" ? " is-active" : ""}`}
-									aria-pressed={cashFlowTab === "benchmark"}
-									onClick={() => setCashFlowTab("benchmark")}
-								>
-									vs. 50/30/20
-								</button>
-								<button
-									type="button"
-									className={`segment-btn${cashFlowTab === "waterfall" ? " is-active" : ""}`}
-									aria-pressed={cashFlowTab === "waterfall"}
-									onClick={() => setCashFlowTab("waterfall")}
-								>
-									Cash Bridge
-								</button>
-								<button
-									type="button"
-									className={`segment-btn${cashFlowTab === "mix" ? " is-active" : ""}`}
-									aria-pressed={cashFlowTab === "mix"}
-									onClick={() => setCashFlowTab("mix")}
-								>
-									Spend Mix
-								</button>
+								{CASH_FLOW_TABS.map((tab) => (
+									<button
+										key={tab.id}
+										type="button"
+										className={`segment-btn${cashFlowTab === tab.id ? " is-active" : ""}`}
+										aria-pressed={cashFlowTab === tab.id}
+										onClick={() => setCashFlowTab(tab.id)}
+									>
+										{tab.label}
+									</button>
+								))}
 							</div>
 						</div>
 						<ChartRenderer spec={activeCashFlowChart} />
@@ -336,30 +319,23 @@ export function CheckupView() {
 							</p>
 						</div>
 						<div className="segmented-control" role="group" aria-label="Filter suggestions by category">
-							<button
-								type="button"
-								className={`segment-btn${actionFilter === "all" ? " is-active" : ""}`}
-								aria-pressed={actionFilter === "all"}
-								onClick={() => setActionFilter("all")}
-							>
-								All ({evaluation.suggestions.length})
-							</button>
-							<button
-								type="button"
-								className={`segment-btn${actionFilter === "spending" ? " is-active" : ""}`}
-								aria-pressed={actionFilter === "spending"}
-								onClick={() => setActionFilter("spending")}
-							>
-								Spending ({spendingSuggestions.length})
-							</button>
-							<button
-								type="button"
-								className={`segment-btn${actionFilter === "planning" ? " is-active" : ""}`}
-								aria-pressed={actionFilter === "planning"}
-								onClick={() => setActionFilter("planning")}
-							>
-								Planning ({planningSuggestions.length})
-							</button>
+							{(
+								[
+									{ id: "all", label: `All (${evaluation.suggestions.length})` },
+									{ id: "spending", label: `Spending (${spendingSuggestions.length})` },
+									{ id: "planning", label: `Planning (${planningSuggestions.length})` },
+								] as const
+							).map((opt) => (
+								<button
+									key={opt.id}
+									type="button"
+									className={`segment-btn${actionFilter === opt.id ? " is-active" : ""}`}
+									aria-pressed={actionFilter === opt.id}
+									onClick={() => setActionFilter(opt.id)}
+								>
+									{opt.label}
+								</button>
+							))}
 						</div>
 					</div>
 

@@ -8,7 +8,12 @@ import { SiteHeader } from "./components/SiteHeader.tsx";
 import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID } from "./data/curriculum.ts";
 import type { StageId } from "./data/types.ts";
 import { STATE_LABELS } from "./finance/benchmarks.ts";
-import { DefaultStateContext, TaxYearContext, usePreferences } from "./state/preferences.ts";
+import {
+	DefaultStateContext,
+	getScrollBehavior,
+	TaxYearContext,
+	usePreferences,
+} from "./state/preferences.ts";
 import { useProgress } from "./state/progress.ts";
 
 export function safeDecodeHash(hash: string): string | null {
@@ -101,11 +106,12 @@ export function App() {
 		};
 	}, []);
 
+	const activeLessonSlug = activeLesson?.slug;
 	useEffect(() => {
-		if (activeLesson) {
-			setLastVisited(activeLesson.slug);
+		if (activeLessonSlug) {
+			setLastVisited(activeLessonSlug);
 		}
-	}, [activeLesson, setLastVisited]);
+	}, [activeLessonSlug, setLastVisited]);
 
 	const navigate = useCallback((nextPath: string) => {
 		const { pathname, hash } = splitPathAndHash(nextPath);
@@ -118,7 +124,7 @@ export function App() {
 			setLocation((prev) => ({ ...prev, navSeq: prev.navSeq + 1 }));
 		}
 		if (!hash) {
-			window.scrollTo({ top: 0, behavior: "smooth" });
+			window.scrollTo({ top: 0, behavior: getScrollBehavior() });
 		}
 	}, []);
 

@@ -254,7 +254,7 @@ export function SiteHeader({
 		<header className="site-header">
 			<div className="header-inner">
 				<div className="header-left">
-					<AppLink to="/" className="brand-btn" onClick={() => closeAllMenus()} onNavigate={onNavigate}>
+					<AppLink to="/" className="brand-btn" onClick={closeAllMenus} onNavigate={onNavigate}>
 						<img src={mintyLogo} alt="" width={28} height={28} />
 						<span className="brand-name">Minty</span>
 					</AppLink>
@@ -263,7 +263,7 @@ export function SiteHeader({
 						<AppLink
 							to="/"
 							className={`nav-link${activeNav === "home" ? " is-active" : ""}`}
-							onClick={() => closeAllMenus()}
+							onClick={closeAllMenus}
 							onNavigate={onNavigate}
 						>
 							Home
@@ -279,7 +279,7 @@ export function SiteHeader({
 								<AppLink
 									to="/#timeline"
 									className="nav-split-link"
-									onClick={() => closeAllMenus()}
+									onClick={closeAllMenus}
 									onNavigate={onNavigate}
 								>
 									Roadmap
@@ -327,7 +327,7 @@ export function SiteHeader({
 														to={to}
 														role="menuitem"
 														className={`nav-dropdown-item nav-roadmap-item${activeStageId === stage.id ? " is-active" : ""}`}
-														onClick={() => closeAllMenus()}
+														onClick={closeAllMenus}
 														onNavigate={onNavigate}
 													>
 														<span className="nav-roadmap-icon" aria-hidden="true">
@@ -375,7 +375,7 @@ export function SiteHeader({
 											to={item.to}
 											role="menuitem"
 											className={`nav-dropdown-item${activeNav === item.nav ? " is-active" : ""}`}
-											onClick={() => closeAllMenus()}
+											onClick={closeAllMenus}
 											onNavigate={onNavigate}
 										>
 											<span className="nav-dropdown-title">{item.label}</span>

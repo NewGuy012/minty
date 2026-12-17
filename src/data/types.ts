@@ -67,7 +67,7 @@ export type RangeControl = Extract<ScenarioControl, { kind: "range" }>;
 export const MAX_RANGE_DOLLARS = 1_000_000_000;
 export const MAX_RANGE_PCT = 500;
 export const MAX_RANGE_YEARS = 100;
-export const MAX_RANGE_MONTHS = 120;
+const MAX_RANGE_MONTHS = 120;
 export const MAX_RANGE_COUNT = 1_000;
 
 const DEFAULT_INPUT_MAX_BY_UNIT: Record<NonNullable<RangeControl["unit"]>, number> = {

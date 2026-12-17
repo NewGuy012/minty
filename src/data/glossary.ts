@@ -835,11 +835,9 @@ function buildGlossaryIndex(year: BenchmarkYear): GlossaryIndex {
 	return { terms, byId, byLesson };
 }
 
-const GLOSSARY_INDEX_BY_YEAR = new Map<BenchmarkYear, GlossaryIndex>([
-	[2026, buildGlossaryIndex(2026)],
-	[2027, buildGlossaryIndex(2027)],
-]);
+const GLOSSARY_INDEX_2026 = buildGlossaryIndex(2026);
+const GLOSSARY_INDEX_2027 = buildGlossaryIndex(2027);
 
 export function getGlossaryIndex(year: BenchmarkYear = 2026): GlossaryIndex {
-	return GLOSSARY_INDEX_BY_YEAR.get(year) ?? GLOSSARY_INDEX_BY_YEAR.get(2026)!;
+	return year === 2027 ? GLOSSARY_INDEX_2027 : GLOSSARY_INDEX_2026;
 }

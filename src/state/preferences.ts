@@ -54,6 +54,14 @@ export function parsePreferencesJson(raw: string | null): PreferencesState {
 	return { theme, fontSize, taxYear, defaultState };
 }
 
+export function getScrollBehavior(): ScrollBehavior {
+	try {
+		return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+	} catch {
+		return "smooth";
+	}
+}
+
 function getSystemTheme(): ThemeMode {
 	try {
 		return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light";

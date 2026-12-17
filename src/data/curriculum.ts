@@ -69,8 +69,6 @@ export const STAGES: Stage[] = [
 	},
 ];
 
-export const CORE_STAGES: Stage[] = STAGES.filter((s) => !s.optional && !s.special);
-export const EXTRA_STAGE: Stage | undefined = STAGES.find((s) => s.optional);
 export const SPECIAL_STAGE: Stage | undefined = STAGES.find((s) => s.special);
 
 interface YearCurriculum {

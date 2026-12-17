@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { formatLessonTag, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { GlossaryTerm, StageId } from "../data/types.ts";
-import { useTaxYear } from "../state/preferences.ts";
+import { getScrollBehavior, useTaxYear } from "../state/preferences.ts";
 import { AppLink } from "./AppLink.tsx";
 
 type GlossarySortKey = "stage" | "term" | "lesson";
@@ -206,7 +206,7 @@ export function GlossaryView({
 		if (!el) return;
 		const raf = requestAnimationFrame(() => {
 			pendingScrollRef.current = null;
-			el.scrollIntoView({ behavior: "smooth", block: "center" });
+			el.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
 		});
 		return () => cancelAnimationFrame(raf);
 	}, [activeTargetId, highlightKey, safePage, selectedStages, query]);
@@ -218,7 +218,7 @@ export function GlossaryView({
 		setPage(clamped);
 		const wrap = tableWrapRef.current;
 		if (wrap && wrap.getBoundingClientRect().top < 72) {
-			wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+			wrap.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
 		}
 	};
 

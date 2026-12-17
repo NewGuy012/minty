@@ -3,9 +3,7 @@ import { BENCHMARK_YEARS, STATE_IDS } from "../finance/benchmarks.ts";
 import { calcNextDollarAllocation } from "../finance/math.ts";
 import {
 	CORE_LESSONS,
-	CORE_STAGES,
 	EXTRA_LESSONS,
-	EXTRA_STAGE,
 	getCurriculum,
 	LESSONS_BY_STAGE,
 	LESSON_BY_SLUG,
@@ -114,8 +112,8 @@ function assertFiniteResult(res: ScenarioResult) {
 describe("curriculum & scenario integrity", () => {
 	test("8 stages (6 core + 1 optional + 1 special), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
 		expect(STAGES).toHaveLength(8);
-		expect(CORE_STAGES).toHaveLength(6);
-		expect(EXTRA_STAGE?.optional).toBe(true);
+		expect(STAGES.filter((s) => !s.optional && !s.special)).toHaveLength(6);
+		expect(STAGES.find((s) => s.optional)?.optional).toBe(true);
 		expect(SPECIAL_STAGE?.special).toBe(true);
 		expect(CORE_LESSONS).toHaveLength(22);
 		expect(EXTRA_LESSONS).toHaveLength(6);

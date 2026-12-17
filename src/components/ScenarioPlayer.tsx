@@ -10,7 +10,7 @@ import { clamp, fmtUSD } from "../finance/math.ts";
 import { ChartRenderer } from "./Charts.tsx";
 
 function cleanNumericDraft(raw: string): string {
-	return raw.replace(/[$,%\s,]/g, "");
+	return raw.replace(/[$,%\s]/g, "");
 }
 
 function formatControlBound(ctrl: RangeControl, val: number): string {

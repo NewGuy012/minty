@@ -19,7 +19,7 @@ export function readStorage<T>(key: string, parse: (raw: string | null) => T, fa
 	}
 }
 
-export function writeStorage(key: string, value: unknown): void {
+function writeStorage(key: string, value: unknown): void {
 	try {
 		window.localStorage.setItem(key, JSON.stringify(value));
 	} catch {
