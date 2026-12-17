@@ -1,17 +1,26 @@
-import { type Dispatch, type ReactNode, type SetStateAction, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import type { ScenarioChartSpec } from "../data/types.ts";
-import { clamp, fmtCompact, fmtPct, fmtUSD } from "../finance/math.ts";
+import { clamp, fmtCompact, fmtPct, fmtSignedUSD, fmtUSD } from "../finance/math.ts";
 
 const PALETTE = ["#0f766e", "#10b981", "#0284c7", "#d97706", "#64748b", "#dc2626"];
 const Y_TICKS = [0, 0.25, 0.5, 0.75, 1] as const;
 
-function interactiveHandlers(idx: number, setActiveIdx: Dispatch<SetStateAction<number | null>>) {
+function useChartSelection(count: number) {
+	const [rawIdx, setRawIdx] = useState<number | null>(null);
+	const activeIdx = rawIdx !== null && rawIdx < count ? rawIdx : null;
+	const handlers = (idx: number) => ({
+		onMouseEnter: () => setRawIdx(idx),
+		onMouseLeave: () => setRawIdx(null),
+		onFocus: () => setRawIdx(idx),
+		onBlur: () => setRawIdx(null),
+		onClick: () => setRawIdx(idx),
+	});
 	return {
-		onMouseEnter: () => setActiveIdx(idx),
-		onMouseLeave: () => setActiveIdx(null),
-		onFocus: () => setActiveIdx(idx),
-		onBlur: () => setActiveIdx(null),
-		onClick: () => setActiveIdx((prev) => (prev === idx ? null : idx)),
+		activeIdx,
+		inspectedIdx: activeIdx ?? 0,
+		isDimmed: (idx: number) => activeIdx !== null && activeIdx !== idx,
+		handlers,
+		setRawIdx,
 	};
 }
 
@@ -204,7 +213,7 @@ function BarChart({ spec }: { spec: BarSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const innerH = height - pad.top - pad.bottom;
 
-	const [activeIdx, setActiveIdx] = useState<number | null>(null);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.items.length);
 
 	const rawMin = spec.stacked
 		? 0
@@ -233,7 +242,6 @@ function BarChart({ spec }: { spec: BarSpec }) {
 		});
 	}
 
-	const inspectedIdx = activeIdx !== null && activeIdx < spec.items.length ? activeIdx : 0;
 	const inspectedItem = spec.items[inspectedIdx];
 	const inspectedTotal = inspectedItem
 		? inspectedItem.values.reduce((sum, v) => sum + (spec.stacked ? Math.max(0, v.value) : v.value), 0)
@@ -298,7 +306,6 @@ function BarChart({ spec }: { spec: BarSpec }) {
 					const groupCenter = pad.left + slotW * (idx + 0.5);
 					const totalH = (v: number) => (Math.max(0, v) / valRange) * innerH;
 					const lines = wrapLabelLines(item.label, groupCount >= 4 ? 13 : 16);
-					const isDimmed = activeIdx !== null && activeIdx !== idx;
 					const subCount = Math.max(1, item.values.length);
 					const barW = spec.stacked
 						? Math.min(64, slotW * 0.56)
@@ -310,9 +317,9 @@ function BarChart({ spec }: { spec: BarSpec }) {
 					return (
 						<g
 							key={item.label}
-							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
+							className={`chart-bar-group${isDimmed(idx) ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							{...interactiveHandlers(idx, setActiveIdx)}
+							{...handlers(idx)}
 						>
 							<rect
 								x={pad.left + slotW * idx}
@@ -475,8 +482,10 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					<span className="chart-x-badge tnum">{formatXBadge(spec.xLabel, activeX)}</span>
 					{spreadDelta !== null ? (
 						<span className="chart-spread-badge tnum">
-							Gap: {spreadDelta >= 0 ? "+" : "-"}
-							{formatLineVal(Math.abs(spreadDelta))}
+							Gap:{" "}
+							{spec.yFormat === "$"
+								? fmtSignedUSD(spreadDelta)
+								: `${Math.abs(spreadDelta) < 0.05 ? "" : spreadDelta > 0 ? "+" : "-"}${formatLineVal(Math.abs(spreadDelta))}`}
 						</span>
 					) : null}
 					<div className="chart-legend">
@@ -595,7 +604,7 @@ function LineChart({ spec }: { spec: LineSpec }) {
 }
 
 function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
-	const [activeIdx, setActiveIdx] = useState<number | null>(null);
+	const { activeIdx, isDimmed, handlers, setRawIdx } = useChartSelection(spec.items.length);
 	const total = Math.max(1, spec.items.reduce((sum, item) => sum + Math.max(0, item.value), 0));
 	const size = 196;
 	const cx = size / 2;
@@ -639,7 +648,6 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 					<circle cx={cx} cy={cy} r={r} fill="none" className="donut-track" strokeWidth={24} />
 					{segments.map((seg, idx) => {
 						const isActive = activeIdx === idx;
-						const isDimmed = activeIdx !== null && !isActive;
 						return (
 							<circle
 								key={seg.label}
@@ -650,13 +658,13 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 								className="donut-slice"
 								stroke={seg.color}
 								strokeWidth={isActive ? 28 : 24}
-								opacity={isDimmed ? 0.48 : 1}
+								opacity={isDimmed(idx) ? 0.48 : 1}
 								strokeDasharray={`${seg.dash} ${circumference}`}
 								strokeDashoffset={seg.offset}
 								transform={`rotate(-90 ${cx} ${cy})`}
-								onMouseEnter={() => setActiveIdx(idx)}
-								onMouseLeave={() => setActiveIdx(null)}
-								onClick={() => setActiveIdx((prev) => (prev === idx ? null : idx))}
+								onMouseEnter={() => setRawIdx(idx)}
+								onMouseLeave={() => setRawIdx(null)}
+								onClick={() => setRawIdx(idx)}
 							/>
 						);
 					})}
@@ -682,7 +690,7 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 							key={seg.label}
 							className={`breakdown-row${activeIdx === idx ? " is-active" : ""}`}
 							tabIndex={0}
-							{...interactiveHandlers(idx, setActiveIdx)}
+							{...handlers(idx)}
 						>
 							<span className="breakdown-label">
 								<span className="legend-dot" style={{ backgroundColor: seg.color }} />
@@ -707,7 +715,7 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const innerH = height - pad.top - pad.bottom;
 
-	const [activeIdx, setActiveIdx] = useState<number | null>(null);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.steps.length);
 
 	let running = 0;
 	const boxes = spec.steps.map((step) => {
@@ -745,7 +753,7 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 	const stepCount = Math.max(1, boxes.length);
 	const slotW = innerW / stepCount;
 	const barW = Math.min(54, slotW * 0.62);
-	const inspected = boxes[activeIdx !== null && activeIdx < boxes.length ? activeIdx : 0];
+	const inspected = boxes[inspectedIdx];
 
 	return (
 		<figure className="chart-figure">
@@ -754,9 +762,7 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 			{inspected ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
 					<strong>{inspected.label}:</strong>{" "}
-					{inspected.isTotal
-						? fmtUSD(inspected.value)
-						: `${inspected.value >= 0 ? "+" : "-"}${fmtUSD(Math.abs(inspected.value))}`}
+					{inspected.isTotal ? fmtUSD(inspected.value) : fmtSignedUSD(inspected.value)}
 					{!inspected.isTotal ? (
 						<span className="chart-inspect-total"> (Running: {fmtUSD(inspected.runningAfter)})</span>
 					) : null}
@@ -787,21 +793,18 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 					const topY = mapY(Math.max(box.start, box.end));
 					const botY = mapY(Math.min(box.start, box.end));
 					const h = Math.max(2, botY - topY);
-					const isDimmed = activeIdx !== null && activeIdx !== idx;
 					const lines = wrapLabelLines(box.label, stepCount >= 5 ? 11 : 14);
 					const next = boxes[idx + 1];
 					const endY = mapY(box.end);
-					const valStr = box.isTotal
-						? fmtCompact(box.value)
-						: `${box.value >= 0 ? "+" : "-"}${fmtCompact(Math.abs(box.value))}`;
+					const valStr = box.isTotal ? fmtCompact(box.value) : fmtSignedUSD(box.value, true);
 					const labelY = box.end < box.start && box.end < 0 ? botY + 13 : Math.max(14, topY - 6);
 
 					return (
 						<g
 							key={`${box.label}-${idx}`}
-							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
+							className={`chart-bar-group${isDimmed(idx) ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							{...interactiveHandlers(idx, setActiveIdx)}
+							{...handlers(idx)}
 						>
 							<rect x={pad.left + slotW * idx} y={pad.top} width={slotW} height={innerH} fill="transparent" />
 							{next ? (
@@ -1091,11 +1094,10 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const bucketH = height - pad.top - pad.bottom;
 
-	const [activeIdx, setActiveIdx] = useState<number | null>(null);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.buckets.length);
 	const count = Math.max(1, spec.buckets.length);
 	const slotW = innerW / count;
 	const boxW = Math.min(82, slotW * 0.72);
-	const inspectedIdx = activeIdx !== null && activeIdx < spec.buckets.length ? activeIdx : 0;
 	const inspected = spec.buckets[inspectedIdx];
 
 	return (
@@ -1137,15 +1139,14 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 					const fillH = fillRatio * bucketH;
 					const rectH = fillH > 0 ? Math.max(4, fillH) : 0;
 					const isMarginal = bucket.rate === spec.marginalRate && bucket.filled > 0;
-					const isDimmed = activeIdx !== null && activeIdx !== idx;
 					const color = isMarginal ? "#0f766e" : bucket.filled > 0 ? "#10b981" : "#64748b";
 
 					return (
 						<g
 							key={bucket.label}
-							className={`chart-bar-group${isDimmed ? " is-dimmed" : ""}`}
+							className={`chart-bar-group${isDimmed(idx) ? " is-dimmed" : ""}`}
 							tabIndex={0}
-							{...interactiveHandlers(idx, setActiveIdx)}
+							{...handlers(idx)}
 						>
 							<rect x={x} y={pad.top} width={boxW} height={bucketH} rx={8} className="bucket-shell" />
 							{rectH > 0 ? (

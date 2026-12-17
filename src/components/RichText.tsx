@@ -81,16 +81,19 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 		const handleKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") closePopover();
 		};
-		const handleClickOutside = (e: PointerEvent) => {
-			if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+		const handleOutside = (e: Event) => {
+			const target = e.target as Node | null;
+			if (target && wrapRef.current && !wrapRef.current.contains(target)) {
 				closePopover();
 			}
 		};
 		window.addEventListener("keydown", handleKey);
-		window.addEventListener("pointerdown", handleClickOutside);
+		window.addEventListener("pointerdown", handleOutside);
+		window.addEventListener("focusin", handleOutside);
 		return () => {
 			window.removeEventListener("keydown", handleKey);
-			window.removeEventListener("pointerdown", handleClickOutside);
+			window.removeEventListener("pointerdown", handleOutside);
+			window.removeEventListener("focusin", handleOutside);
 		};
 	}, [open, closePopover]);
 

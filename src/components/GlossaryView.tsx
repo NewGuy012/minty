@@ -138,6 +138,7 @@ export function GlossaryView({
 	const activeTargetId = highlightTermId && glossary.byId.has(highlightTermId) ? highlightTermId : null;
 
 	const handleSort = (key: GlossarySortKey) => {
+		pendingScrollRef.current = null;
 		if (sortKey === key) {
 			setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
 		} else {
@@ -148,6 +149,7 @@ export function GlossaryView({
 	};
 
 	const toggleStage = (stageId: StageId) => {
+		pendingScrollRef.current = null;
 		setSelectedStages((prev) => {
 			const next = new Set(prev);
 			if (next.has(stageId)) {
@@ -210,6 +212,7 @@ export function GlossaryView({
 	}, [activeTargetId, highlightKey, safePage, selectedStages, query]);
 
 	const handlePageChange = (nextPage: number) => {
+		pendingScrollRef.current = null;
 		const clamped = Math.max(1, Math.min(totalPages, nextPage));
 		if (clamped === safePage) return;
 		setPage(clamped);
@@ -237,6 +240,7 @@ export function GlossaryView({
 						placeholder="Search terms (e.g. APR, FICA, escrow, Roth, deductible)..."
 						value={query}
 						onChange={(e) => {
+							pendingScrollRef.current = null;
 							setQuery(e.target.value);
 							setPage(1);
 						}}
@@ -249,6 +253,7 @@ export function GlossaryView({
 						className={`filter-pill${selectedStages.size === 0 ? " is-active" : ""}`}
 						aria-pressed={selectedStages.size === 0}
 						onClick={() => {
+							pendingScrollRef.current = null;
 							setSelectedStages(new Set());
 							setPage(1);
 						}}
