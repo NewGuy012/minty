@@ -18,6 +18,8 @@
 	--red: light-dark(#b91c1c, #fca5a5);
 	--red-soft: light-dark(#fef2f2, rgba(185, 28, 28, 0.2));
 	--red-border: light-dark(#fecaca, #7f1d1d);
+	--sky: light-dark(#0369a1, #38bdf8);
+	--sky-soft: light-dark(#f0f9ff, rgba(2, 132, 199, 0.18));
 	--popover-bg: light-dark(#172026, #0b1115);
 	--popover-ink: #f8fafc;
 	--popover-muted: #cbd5e1;
@@ -1841,6 +1843,38 @@ select:focus-visible {
 
 .guide-bullets li::marker {
 	color: var(--mint);
+}
+
+/* Inline Analogy Callout inside How It Works */
+.analogy-callout {
+	margin: 1rem 0 0;
+	padding: 0.7rem 1rem;
+	border-left: 3px solid var(--sky);
+	background: var(--sky-soft);
+	border-radius: 0 6px 6px 0;
+}
+
+.guide-section .analogy-title {
+	margin: 0 0 0.3rem;
+	font-weight: 700;
+	font-size: 0.96rem;
+	color: var(--ink);
+}
+
+.analogy-tag {
+	font-size: 0.72rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--sky);
+	margin-right: 0.4rem;
+}
+
+.guide-section .analogy-body {
+	margin: 0;
+	font-size: 0.92rem;
+	line-height: 1.55;
+	color: var(--ink);
 }
 
 .lesson-section-block {
@@ -4321,6 +4355,8 @@ select:focus-visible {
 		--mint-strong: #0f766e;
 		--mint-soft: #f0fdfa;
 		--mint-border: #99f6e4;
+		--sky: #0369a1;
+		--sky-soft: #f0f9ff;
 		--chart-grid: #cbd5e1;
 	}
 
@@ -4367,6 +4403,7 @@ select:focus-visible {
 	.lesson-doc-header,
 	.lesson-glance,
 	.guide-section,
+	.analogy-callout,
 	.concept-entry,
 	.mistake-card,
 	.myth-callout,

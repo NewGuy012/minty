@@ -29,10 +29,16 @@ export interface Stage {
 	special?: boolean;
 }
 
+interface LessonAnalogy {
+	title: string;
+	body: string;
+}
+
 interface LessonSection {
 	heading: string;
 	body: string[];
 	bullets?: string[];
+	analogy?: LessonAnalogy;
 }
 
 type ScenarioInputValue = number | string;

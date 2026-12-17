@@ -113,6 +113,16 @@ function LessonArticle({
 								<RichText text={paragraph} onNavigate={onNavigate} />
 							</p>
 						))}
+						{section.analogy ? (
+							<aside className="analogy-callout" aria-label={`Analogy: ${section.analogy.title}`}>
+								<p className="analogy-title">
+									<span className="analogy-tag">Think of It Like</span> {section.analogy.title}
+								</p>
+								<p className="analogy-body">
+									<RichText text={section.analogy.body} onNavigate={onNavigate} />
+								</p>
+							</aside>
+						) : null}
 						{section.bullets && section.bullets.length > 0 ? (
 							<ul className="guide-bullets">
 								{section.bullets.map((bullet, bIdx) => (
