@@ -120,6 +120,7 @@ describe("curriculum & scenario integrity", () => {
 			const curriculum = getCurriculum(year);
 			const glossary = getGlossaryIndex(year);
 			const referencedTerms = new Set<string>();
+			let analogyCount = 0;
 
 			expect(curriculum.coreLessons).toHaveLength(22);
 			expect(curriculum.extraLessons).toHaveLength(6);
@@ -158,8 +159,21 @@ describe("curriculum & scenario integrity", () => {
 					expect(story.takeaway.length).toBeGreaterThan(0);
 				}
 
+				for (const s of lesson.sections) {
+					if (s.analogy) {
+						expect(s.analogy.title.trim().length).toBeGreaterThan(0);
+						expect(s.analogy.title).not.toContain("[[");
+						expect(s.analogy.body.trim().length).toBeGreaterThan(0);
+						analogyCount++;
+					}
+				}
+
 				const allCopy = [
-					...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
+					...lesson.sections.flatMap((s) => [
+						...s.body,
+						...(s.bullets ?? []),
+						...(s.analogy ? [s.analogy.body] : []),
+					]),
 					...lesson.mistakes.map((m) => m.instead),
 					...lesson.myths.map((m) => m.reality),
 					...lesson.faqs.map((f) => f.answer),
@@ -172,6 +186,8 @@ describe("curriculum & scenario integrity", () => {
 					}
 				}
 			}
+
+			expect(analogyCount).toBe(11);
 
 			for (const term of glossary.terms) {
 				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
