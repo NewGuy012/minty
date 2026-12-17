@@ -109,8 +109,7 @@ select:focus-visible {
 }
 
 .header-inner {
-	max-width: 1220px;
-	margin: 0 auto;
+	width: 100%;
 	padding: 0.5rem 1.25rem;
 	display: flex;
 	align-items: center;
@@ -589,9 +588,9 @@ select:focus-visible {
 .page-container {
 	flex: 1;
 	width: 100%;
-	max-width: 1220px;
+	max-width: 1520px;
 	margin: 0 auto;
-	padding: 2.25rem 1.25rem 3.75rem;
+	padding: 2.25rem clamp(1.25rem, 2.5vw, 2.25rem) 3.75rem;
 }
 
 .page-container.is-lesson-page {
@@ -612,7 +611,7 @@ select:focus-visible {
 }
 
 .footer-inner {
-	max-width: 1220px;
+	max-width: 1520px;
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -725,7 +724,7 @@ select:focus-visible {
 
 .hero-copy {
 	margin: 0 0 1.45rem;
-	max-width: 72ch;
+	max-width: 100ch;
 	line-height: 1.65;
 	color: var(--ink-muted);
 }
@@ -1318,7 +1317,7 @@ select:focus-visible {
 
 .about-copy {
 	margin: 0;
-	max-width: 72ch;
+	max-width: 100ch;
 	color: var(--ink-muted);
 	font-size: 0.95rem;
 	line-height: 1.65;
@@ -1633,7 +1632,7 @@ select:focus-visible {
 
 .lesson-main {
 	width: 100%;
-	max-width: 74ch;
+	max-width: 1440px;
 	margin: 0 auto;
 	min-width: 0;
 	line-height: 1.68;
@@ -2320,8 +2319,8 @@ select:focus-visible {
 
 .scenario-workbench {
 	display: grid;
-	grid-template-columns: minmax(215px, 245px) minmax(0, 1fr);
-	gap: 1.5rem;
+	grid-template-columns: minmax(225px, 290px) minmax(0, 1fr);
+	gap: 1.75rem;
 	align-items: start;
 }
 
@@ -3146,7 +3145,7 @@ select:focus-visible {
 }
 
 .next-dollar-page {
-	max-width: 880px;
+	max-width: 1240px;
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -3451,7 +3450,7 @@ select:focus-visible {
 
 /* Guided Financial Checkup (/checkup) */
 .checkup-wizard {
-	max-width: 700px;
+	max-width: 1040px;
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -3616,7 +3615,7 @@ select:focus-visible {
 
 /* Modern Bento Dashboard (/checkup results) */
 .checkup-dashboard {
-	max-width: 1080px;
+	max-width: 1440px;
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
