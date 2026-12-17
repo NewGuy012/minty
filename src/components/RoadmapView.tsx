@@ -91,21 +91,17 @@ export function RoadmapView({
 						<h1 className="hero-title">Money decisions, played out before they cost you.</h1>
 					</div>
 				</div>
-				<p className="hero-copy">
-					Explore major financial decisions in life chronologically—from your first paycheck and splitting rent to tax brackets,
-					auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, then stress-test the numbers.
-				</p>
-
-				<section className="about-section" aria-labelledby="about-minty-title">
-					<span className="glance-eyebrow">About Minty</span>
-					<h2 id="about-minty-title" className="about-title">
-						Built to improve financial literacy in young adults in an interactive, fun, and educational way.
-					</h2>
-					<p className="about-copy">
-						Instead of dry spreadsheets or guesswork, Minty lets you test real money trade-offs with live sliders,
-						bust common myths, and see the math play out before real dollars are on the line.
+				<div className="hero-copy">
+					<p>
+						Minty is an interactive personal finance app built to improve financial literacy in young adults in a fun,
+						educational way—without dry spreadsheets or guesswork.
 					</p>
-				</section>
+					<p>
+						Explore major financial decisions chronologically—from your first paycheck and splitting rent to tax brackets,
+						auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, test trade-offs with live sliders,
+						and bust common myths.
+					</p>
+				</div>
 
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
