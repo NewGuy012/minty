@@ -737,17 +737,13 @@ select:focus-visible {
 	display: flex;
 	align-items: center;
 	gap: 1.5rem;
-	margin-bottom: 1.35rem;
-	padding: 1.1rem 1.35rem;
-	background: linear-gradient(135deg, var(--mint-soft), var(--surface));
-	border: 1px solid var(--mint-border);
-	border-radius: var(--radius);
+	margin-bottom: 1.15rem;
 }
 
 .hero-banner-tagline {
 	min-width: 0;
 	padding-left: 1.5rem;
-	border-left: 1px solid var(--mint-border);
+	border-left: 1px solid var(--border);
 }
 
 .hero-banner-title {
@@ -3999,7 +3995,7 @@ select:focus-visible {
 		padding-left: 0;
 		padding-top: 0.85rem;
 		border-left: none;
-		border-top: 1px solid var(--mint-border);
+		border-top: 1px solid var(--border);
 		width: 100%;
 	}
 
