@@ -31,7 +31,8 @@ Minty uses a custom History API router in `src/App.tsx`. Both Cloudflare (`wrang
 
 | Route | View | Purpose |
 | --- | --- | --- |
-| `/` | `RoadmapView` | Hero, core progress bar, tools, 6-stage timeline, and Stage 7 & 8 cards (`#tools`, `#timeline`, `#extracurricular`, `#generosity`) |
+| `/` | `RoadmapView` | Hero, core progress bar, 8-stage timeline (Stages 1–6 + `#extracurricular` Stage 7 & `#generosity` Stage 8), and `#tools` grid (`#timeline`, `#extracurricular`, `#generosity`, `#tools`) |
+| `/stage-1`–`/stage-7` | `LessonView` | Collapsible curriculum sidebar and stage table of contents (`StageTocArticle`) listing all decisions in that stage |
 | `/lesson/:slug` | `LessonView` | Collapsible curriculum sidebar, reading guide, interactive scenario lab, and Quick Check (`LessonArticle`) |
 | `/stage-8` | `LessonView` | Special *Beyond Wealth* reflection (`Stage8Article`), excluded from progress counters |
 | `/next-dollar` | `NextDollarView` | 8-step priority checklist with Single/Couple tips and live monthly surplus allocation |
@@ -51,8 +52,8 @@ flowchart LR
     Result --> Chart["ChartRenderer (7 accessible SVG charts)"]
 ```
 
-1. **Primer on load:** `LessonArticle` evaluates `primerChoiceId` (or the first choice) with normalized defaults to render the top *At a Glance* summary card.
-2. **Live recalculation:** Inside `ScenarioPlayer`, selecting a choice tab or adjusting sliders, exact numbers, or dropdowns clamps inputs via `normalizeScenarioInputs()` and recomputes `ScenarioResult` inside `useMemo`.
+1. **Primer on load:** `LessonArticle` evaluates `primerChoiceId` (or the first choice) with normalized defaults to render the *At a Glance* summary card right above `ScenarioPlayer`.
+2. **Live recalculation:** Inside `ScenarioPlayer`, selecting a choice tab or adjusting sliders, manual numeric inputs (accepted above slider `max` up to `inputMax`), or dropdowns clamps inputs via `normalizeScenarioInputs()` and recomputes `ScenarioResult` inside `useMemo`.
 3. **Custom SVG charts:** `ChartRenderer` (`src/components/Charts.tsx`) renders 7 bespoke chart types (`bar`, `line`, `area`, `waterfall`, `breakdown`, `gauge`, `buckets`) with pointer/keyboard scrubbing (`ArrowLeft`/`ArrowRight`/`Home`/`End`), `<desc>` summaries, and `sr-only` data tables.
 
 ## Content & Domain Modules
@@ -69,7 +70,7 @@ flowchart LR
 ## Financial Engine (`src/finance/`)
 
 - **`benchmarks.ts`:** Centralizes 2026 and 2027 US parameters (`getBenchmarks(year)`): federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions, FICA caps, 401(k)/IRA/HSA limits, Child Tax Credit, DCFSA, NIIT, EITC, student loan baseline, property tax profiles, and 6 representative state tax schedules (`ca` default, `tx`, `fl`, `co`, `il`, `ny`).
-- **`math.ts`:** Exports display formatters (`fmtUSD`, `fmtPct`, `fmtCompact`, `clamp`) and 21 pure calculators covering:
+- **`math.ts`:** Exports display formatters (`fmtUSD`, `fmtSignedUSD`, `fmtPct`, `fmtCompact`, `clamp`) and 21 pure calculators covering:
   - **Taxes & paychecks:** marginal brackets, W-2 withholding, credits vs. deductions, safety nets, capital gains, RSU vesting, marriage taxes.
   - **Debt, credit & compounding:** compound vs. simple interest, loan amortization, credit card & deferred-interest cliffs, credit score factors, Avalanche vs. Snowball payoff.
   - **Life goals & allocation:** rent vs. buy, Roth vs. Traditional, HSA vs. PPO, FIRE timelines, budgeting, childcare/529s, and the Next-Dollar sequential + waterfall allocator.
