@@ -74,13 +74,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), not just co-pays.",
 					"If cash flow allows, invest your HSA in index funds and save medical receipts—there is no deadline to reimburse yourself.",
 					"HSA dollars never expire at year-end (unlike an [[FSA|fsa]]), and after age 65 non-medical withdrawals simply pay ordinary income tax like a [[Traditional IRA|traditional-retirement]].",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "6% Excess Tax Penalty",
+				mistake: "Enrolling in a general-purpose Healthcare FSA (even via a spouse) in an HSA year.",
+				instead:
+					"A standard medical [[FSA|fsa]] legally disqualifies [[HSA|hsa]] contributions all year—pair an [[HDHP|hdhp]] only with a Limited-Purpose FSA (dental/vision).",
+			},
+			{
+				stakes: "0.1% Idle Cash Trap",
+				mistake: "Leaving HSA deposits uninvested in a cash sweep—or overlooking CA/NJ state tax rules.",
+				instead:
+					"Log in to invest HSA balances above the custodian minimum into low-cost index funds, and track state-level basis if you live in California or New Jersey.",
 			},
 		],
 		myths: [
@@ -294,13 +308,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Waiting until day 366 before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
 					"If harvested losses exceed your realized gains, you can deduct up to $3,000/yr against ordinary salary and carry extra losses forward forever.",
 					"Watch the 30-day [[Wash-Sale Rule|wash-sale-rule]]: wait 31 days—or swap into a non-identical index [[ETF|etf]]—when harvesting a loss.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Disallowed Tax Loss",
+				mistake: "Triggering accidental wash sales via DRIP—or buying mutual funds right before December payouts.",
+				instead:
+					"Pause automatic dividend reinvestment before [[Tax-Loss Harvesting|tax-loss-harvesting]] to avoid the 30-day [[Wash-Sale Rule|wash-sale-rule]], and check year-end distribution dates before buying mutual funds.",
+			},
+			{
+				stakes: "Higher Taxed Gain",
+				mistake: "Selling shares under default FIFO (\"First-In, First-Out\") instead of Specific Identification.",
+				instead:
+					"FIFO sells your oldest, lowest-[[Cost Basis|cost-basis]] lots first—switch your brokerage method to Specific Identification (SpecID) to select high-basis or long-term lots.",
 			},
 		],
 		myths: [
@@ -504,13 +532,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Ask yourself: 'If my employer handed me $40,000 cash today, would I immediately spend 100% buying my own company's stock?' If not, sell RSUs at vest and diversify.",
 					"Set aside the April tax gap (your marginal federal rate minus 22%) into an HYSA or pay quarterly estimated taxes whenever you're above the 22% bracket.",
 					"[[Stock options (ISOs/NSOs)|stock-options]] require upfront cash to exercise and carry AMT or ordinary spread risk—never exercise blind without modeling worst-case illiquidity.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Double Taxation",
+				mistake: "Paying tax twice on sold RSUs because your broker's Form 1099-B reports a $0 cost basis.",
+				instead:
+					"Your W-2 already taxed the [[RSU|rsu]] vest—pull the supplemental equity statement and enter the adjusted [[Cost Basis|cost-basis]] on Form 8949.",
+			},
+			{
+				stakes: "Expired Election / Options",
+				mistake: "Missing the 30-day 83(b) window on early-exercised options—or a 90-day post-departure clock.",
+				instead:
+					"IRS 83(b) deadlines for early-exercised [[Stock Options|stock-options]] cannot be extended, and verify your plan's post-termination exercise window before resigning.",
 			},
 		],
 		myths: [
@@ -687,13 +729,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses ${mfj35Cap} into the compressed 37% top bracket.`,
 					"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ—joint [[AGI|agi]] raises IDR payments.",
 					"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "April Tax Shock",
+				mistake: "Switching both spouses' W-4s to \"Married Filing Jointly\" without checking Step 2 (\"Multiple Jobs\").",
+				instead:
+					"Omitting Step 2 on [[Form W-4|w4]] tells each payroll system your spouse earns $0—keep both set to Single/MFJ-with-Step-2 or run the IRS Withholding Estimator.",
+			},
+			{
+				stakes: "Pro-Rata Tax Bill",
+				mistake: "Attempting a Backdoor Roth IRA while holding pre-tax Traditional or Rollover IRA balances.",
+				instead:
+					"Roll pre-tax IRAs into a workplace 401(k) before using a [[Backdoor Roth IRA|backdoor-roth]], and use your 30-day wedding window to compare both employers' health plans.",
 			},
 		],
 		myths: [
@@ -880,13 +936,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Always evaluate childcare over a 5-year career horizon (lost 401(k) match + missed raises), not just Year-1 cash net.",
 					"Don't sacrifice your own retirement savings or emergency fund to overfund a 529—students can borrow for tuition, retirees cannot.",
 					`Use the ${year} ${dcfsa} DCFSA whenever both spouses have earned income and your employer sponsors one.`,
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "30-Day Cutoff & Forfeiture",
+				mistake: "Missing the 30-day birth window for health insurance—or leaving unspent DCFSA funds at year-end.",
+				instead:
+					"Contact HR right after birth to enroll your newborn within 30 days, and only elect [[Dependent Care FSA|dependent-care-fsa]] dollars you are certain to spend that calendar year.",
+			},
+			{
+				stakes: "Unprotected Family",
+				mistake: "Delaying term life insurance and wills—or naming a minor directly as a 401(k) beneficiary.",
+				instead:
+					"Lock in affordable level-term life insurance once a child depends on your income, draft guardianship wills, and use a trust or UTMA custodian instead of naming minors directly.",
 			},
 		],
 		myths: [
@@ -1112,13 +1182,27 @@ export function getStage7Lessons(
 				],
 			},
 			{
-				heading: "Key takeaways & watch-outs",
+				heading: "Key takeaways",
 				body: [],
 				bullets: [
 					"Boosting savings rate from 15% to 45% shrinks the starting-from-zero timeline from ~40 years to under 20 years.",
 					"Always run long-term [[FIRE|fire]] math using [[real (inflation-adjusted) returns|real-return]]—around 5%–7%—so your target reflects today's purchasing power.",
 					"Coast FIRE unlocks massive career flexibility early: once reached, you only need to earn enough to cover current bills—no retirement savings pressure.",
 				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Understated Spending",
+				mistake: "Omitting post-employer health insurance (ACA) and withdrawal taxes from your FIRE budget.",
+				instead:
+					"Include realistic ACA marketplace premiums, out-of-pocket medical buffers, and taxes before multiplying annual spending by 25x–30x for your [[FIRE|fire]] target.",
+			},
+			{
+				stakes: "Locked Until 59½",
+				mistake: "Putting 100% of assets in 401(k)/IRAs without planning a penalty-free early-access bridge.",
+				instead:
+					"Combine a taxable brokerage bridge, [[Roth IRA|roth-ira]] contribution withdrawals, a 5-year Roth ladder, or Rule of 55—plus 1–2 years of cash for [[Sequence-of-Returns Risk|sequence-of-returns-risk]].",
 			},
 		],
 		myths: [

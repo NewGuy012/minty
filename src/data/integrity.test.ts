@@ -131,8 +131,15 @@ describe("curriculum & scenario integrity", () => {
 				expect(lesson.sections).toHaveLength(3);
 				expect(lesson.sections[0]?.heading.startsWith("What & why:")).toBe(true);
 				expect(lesson.sections[1]?.heading.startsWith("How it works:")).toBe(true);
+				expect(lesson.sections[2]?.heading).toBe("Key takeaways");
 				expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
 				expect((glossary.byLesson.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
+				expect(lesson.mistakes).toHaveLength(2);
+				for (const item of lesson.mistakes) {
+					expect(item.stakes.length).toBeGreaterThan(0);
+					expect(item.mistake.length).toBeGreaterThan(0);
+					expect(item.instead.length).toBeGreaterThan(0);
+				}
 				expect(lesson.myths.length).toBeGreaterThanOrEqual(2);
 				expect(lesson.faqs.length).toBeGreaterThanOrEqual(2);
 				expect(lesson.quickCheck.length).toBeGreaterThanOrEqual(1);
@@ -146,6 +153,7 @@ describe("curriculum & scenario integrity", () => {
 
 				const allCopy = [
 					...lesson.sections.flatMap((s) => [...s.body, ...(s.bullets ?? [])]),
+					...lesson.mistakes.map((m) => m.instead),
 					...lesson.myths.map((m) => m.reality),
 					...lesson.faqs.map((f) => f.answer),
 					...(lesson.stories ?? []).flatMap((s) => [s.summary, s.takeaway]),

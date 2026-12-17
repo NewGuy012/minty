@@ -227,7 +227,7 @@ export interface Lesson {
 	subtitle: string;
 	readMinutes: number;
 	sections: LessonSection[];
-	mistakes?: MistakeItem[];
+	mistakes: MistakeItem[];
 	myths: MythItem[];
 	stories?: RealWorldStory[];
 	faqs: FaqItem[];
