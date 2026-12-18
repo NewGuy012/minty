@@ -179,11 +179,11 @@ export function CheckupView() {
 			<div className="checkup-dashboard">
 				<header className="dash-topbar">
 					<div>
+						<h1 className="dash-title">Your Financial Checkup Dashboard</h1>
 						<div className="dash-badges">
 							<span className="pill pill-mint">Private · Nothing Stored (In-Memory Only)</span>
 							<span className="pill pill-neutral tnum">{taxYear} US Rules</span>
 						</div>
-						<h1 className="dash-title">Your Financial Checkup Dashboard</h1>
 						<p className="dash-subtitle">
 							Built strictly in memory from your selected ranges — refresh or leave this page anytime to wipe everything.
 						</p>
@@ -421,8 +421,8 @@ export function CheckupView() {
 	return (
 		<div className="checkup-wizard">
 			<header className="glossary-header checkup-wizard-header">
-				<span className="pill pill-mint">Private · Nothing Stored — In-Memory Only</span>
 				<h1>Guided Financial Checkup</h1>
+				<span className="pill pill-mint">Private · Nothing Stored — In-Memory Only</span>
 				<p>
 					Pick the ranges that fit you best — zero typing required. Your answers stay in temporary browser memory and clear the moment you refresh or leave.
 				</p>

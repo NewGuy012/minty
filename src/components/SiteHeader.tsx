@@ -62,7 +62,7 @@ const TOOL_ITEMS = [
 		nav: "next-dollar" as const,
 		to: "/next-dollar",
 		label: "Next Dollar",
-		sub: "8-step money order of operations",
+		sub: "8-step priority ladder for your next dollar",
 	},
 	{
 		nav: "glossary" as const,

@@ -88,17 +88,12 @@ export function RoadmapView({
 						<p className="hero-banner-title">Money decisions, played out before they cost you.</p>
 					</div>
 				</div>
-				<div className="hero-copy">
-					<p>
-						Minty is an interactive personal finance app built to improve financial literacy in young adults in a fun,
-						educational way—without dry spreadsheets or guesswork.
-					</p>
-					<p>
-						Explore major financial decisions chronologically—from your first paycheck and roommates to taxes, side
-						hustles, debt payoff, job benefits, cars, marriage, homes, kids, and retirement investing. Make a choice
-						first, test trade-offs with live sliders, and bust common myths.
-					</p>
-				</div>
+				<p className="hero-copy">
+					Minty is an interactive personal finance app built for young adults to explore major money decisions
+					chronologically—from first paychecks and roommates to taxes, side hustles, debt, benefits, cars, marriage,
+					homes, kids, and investing. Make a choice first, test trade-offs with live sliders, and bust common myths
+					without dry spreadsheets or guesswork.
+				</p>
 
 				<div className="progress-panel" aria-label="Learning progress">
 					<div className="progress-meta">
@@ -273,35 +268,34 @@ export function RoadmapView({
 				</h2>
 
 				<div className="tools-grid">
-					<AppLink to="/checkup" className="next-dollar-teaser" onNavigate={onNavigate}>
-						<div>
-							<span className="glance-eyebrow">Guided Checkup · Nothing Stored</span>
-							<strong className="next-dollar-teaser-title">
-								Want spending &amp; planning tips? Get your 60-second preset dashboard
-							</strong>
-						</div>
-						<span className="next-dollar-teaser-cta">Start Checkup →</span>
-					</AppLink>
-
-					<AppLink to="/next-dollar" className="next-dollar-teaser" onNavigate={onNavigate}>
-						<div>
-							<span className="glance-eyebrow">Money Order of Operations</span>
-							<strong className="next-dollar-teaser-title">
-								Not sure what to fund next? Check off your 8-step Next-Dollar Priority Ladder
-							</strong>
-						</div>
-						<span className="next-dollar-teaser-cta">Open Next Dollar →</span>
-					</AppLink>
-
-					<AppLink to="/glossary" className="next-dollar-teaser" onNavigate={onNavigate}>
-						<div>
-							<span className="glance-eyebrow tnum">{glossaryCount} Plain-English Terms</span>
-							<strong className="next-dollar-teaser-title">
-								Stuck on financial jargon? Browse plain-English terms with real examples
-							</strong>
-						</div>
-						<span className="next-dollar-teaser-cta">Open Glossary →</span>
-					</AppLink>
+					{[
+						{
+							to: "/checkup",
+							title: "Checkup",
+							desc: "60-second financial dashboard—nothing stored.",
+							cta: "Start →",
+						},
+						{
+							to: "/next-dollar",
+							title: "Next Dollar",
+							desc: "8-step priority ladder for your next dollar.",
+							cta: "Open →",
+						},
+						{
+							to: "/glossary",
+							title: "Glossary",
+							desc: `${glossaryCount} plain-English terms with examples.`,
+							cta: "Browse →",
+						},
+					].map((tool) => (
+						<AppLink key={tool.to} to={tool.to} className="tool-card" onNavigate={onNavigate}>
+							<div>
+								<strong className="tool-card-title">{tool.title}</strong>
+								<p className="tool-card-desc tnum">{tool.desc}</p>
+							</div>
+							<span className="tool-card-cta">{tool.cta}</span>
+						</AppLink>
+					))}
 				</div>
 			</section>
 		</div>

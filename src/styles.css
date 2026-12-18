@@ -734,14 +734,6 @@ select:focus-visible {
 	color: var(--ink-muted);
 }
 
-.hero-copy p {
-	margin: 0 0 0.65rem;
-}
-
-.hero-copy p:last-child {
-	margin-bottom: 0;
-}
-
 .hero-banner {
 	display: flex;
 	align-items: center;
@@ -2910,8 +2902,12 @@ select:focus-visible {
 }
 
 .glossary-header h1 {
-	margin: 0.45rem 0 0.35rem;
+	margin: 0 0 0.45rem;
 	font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.glossary-header .pill {
+	margin-bottom: 0.55rem;
 }
 
 .glossary-header p {
@@ -3166,9 +3162,9 @@ select:focus-visible {
 	margin-top: 0.9rem;
 }
 
-.next-dollar-teaser {
+.tool-card {
 	height: 100%;
-	padding: 0.9rem 1.1rem;
+	padding: 1rem 1.15rem;
 	border: 1px solid var(--mint-border);
 	background: var(--mint-soft);
 	border-radius: var(--radius);
@@ -3176,25 +3172,33 @@ select:focus-visible {
 	flex-direction: column;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 0.65rem 1rem;
+	gap: 0.75rem;
 	text-decoration: none;
 	color: inherit;
 	transition: transform 0.15s, border-color 0.15s;
 }
 
-.next-dollar-teaser:hover {
+.tool-card:hover {
 	border-color: var(--mint);
 	transform: translateY(-1px);
 }
 
-.next-dollar-teaser-title {
+.tool-card-title {
 	display: block;
-	font-size: 0.96rem;
-	line-height: 1.38;
+	font-size: 1.05rem;
+	font-weight: 750;
+	line-height: 1.3;
 	color: var(--ink);
 }
 
-.next-dollar-teaser-cta {
+.tool-card-desc {
+	margin: 0.3rem 0 0;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	color: var(--ink-muted);
+}
+
+.tool-card-cta {
 	font-size: 0.85rem;
 	font-weight: 750;
 	color: var(--mint-strong);
@@ -3205,6 +3209,80 @@ select:focus-visible {
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
+}
+
+.next-dollar-overview {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	overflow-x: auto;
+	box-shadow: var(--shadow-sm);
+}
+
+.next-dollar-table {
+	width: 100%;
+	min-width: 560px;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+}
+
+.next-dollar-table thead th {
+	background: var(--surface-alt);
+	border-bottom: 1px solid var(--border);
+	padding: 0.62rem 0.9rem;
+	text-align: left;
+	font-size: 0.74rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--ink-muted);
+}
+
+.next-dollar-table tbody td {
+	padding: 0.62rem 0.9rem;
+	vertical-align: top;
+	line-height: 1.45;
+}
+
+.next-dollar-table tbody tr + tr td {
+	border-top: 1px solid var(--border);
+}
+
+.next-dollar-table tbody tr.is-active {
+	background: var(--mint-soft);
+	box-shadow: inset 3px 0 0 var(--mint);
+}
+
+.next-dollar-table tbody tr.is-done {
+	background: var(--surface-alt);
+}
+
+.next-dollar-col-step {
+	width: 1%;
+	white-space: nowrap;
+}
+
+.next-dollar-table td.next-dollar-col-step {
+	font-weight: 800;
+	color: var(--mint-strong);
+}
+
+.next-dollar-col-priority {
+	width: 34%;
+}
+
+.next-dollar-table td.next-dollar-col-priority {
+	font-weight: 650;
+	color: var(--ink);
+}
+
+.next-dollar-col-target {
+	color: var(--ink-muted);
+}
+
+.next-dollar-col-status {
+	width: 1%;
+	white-space: nowrap;
 }
 
 .next-dollar-controls,
@@ -3685,7 +3763,7 @@ select:focus-visible {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.45rem;
-	margin-bottom: 0.45rem;
+	margin: 0.5rem 0;
 }
 
 .dash-title {
@@ -3696,7 +3774,7 @@ select:focus-visible {
 }
 
 .dash-subtitle {
-	margin: 0.25rem 0 0;
+	margin: 0;
 	color: var(--ink-muted);
 	font-size: 0.92rem;
 }
@@ -3864,25 +3942,27 @@ select:focus-visible {
 }
 
 .dash-pillar-card {
+	min-width: 0;
 	padding: 0.8rem 0.9rem;
 	border-radius: 12px;
 	border: 1px solid var(--border);
 	background: var(--surface-alt);
 	display: flex;
 	flex-direction: column;
-	gap: 0.4rem;
+	gap: 0.45rem;
 }
 
 .dash-pillar-top {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.4rem;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.3rem;
 }
 
 .dash-pillar-name {
 	font-size: 0.8rem;
 	font-weight: 700;
+	line-height: 1.3;
 	color: var(--ink-muted);
 }
 

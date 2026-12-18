@@ -38,13 +38,57 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 	return (
 		<div className="next-dollar-page">
 			<header className="glossary-header">
-				<span className="pill pill-mint">Money Order of Operations · {taxYear} Rules</span>
-				<h1>Where Does Your Next Dollar Go?</h1>
+				<h1>Next-Dollar Priority Ladder</h1>
+				<span className="pill pill-mint tnum">8 Steps · {taxYear} Rules</span>
 				<p>
 					Check off the milestones you already have covered to see your mathematical priority—and simulate where
 					every spare monthly dollar belongs.
 				</p>
 			</header>
+
+			<section className="next-dollar-overview" aria-label="8-step overview">
+				<table className="next-dollar-table">
+					<thead>
+						<tr>
+							<th scope="col" className="next-dollar-col-step">
+								Step
+							</th>
+							<th scope="col" className="next-dollar-col-priority">
+								Priority
+							</th>
+							<th scope="col">Target</th>
+							<th scope="col" className="next-dollar-col-status">
+								Status
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{steps.map((step) => {
+							const isDone = completedSet.has(step.id);
+							const isActive = plan.activeStepId === step.id;
+							const statusText = isDone ? "Done" : isActive ? "Current Focus" : "Up Next";
+
+							return (
+								<tr
+									key={step.id}
+									className={isDone ? "is-done" : isActive ? "is-active" : undefined}
+								>
+									<td className="next-dollar-col-step tnum">{step.number}</td>
+									<td className="next-dollar-col-priority">{step.title}</td>
+									<td className="next-dollar-col-target tnum">{step.targetSummary}</td>
+									<td className="next-dollar-col-status">
+										<span
+											className={`ladder-status-pill${isDone ? " is-done" : isActive ? " is-active" : ""}`}
+										>
+											{statusText}
+										</span>
+									</td>
+								</tr>
+							);
+						})}
+					</tbody>
+				</table>
+			</section>
 
 			<section className="next-dollar-controls" aria-label="Household and monthly surplus settings">
 				<div className="next-dollar-ctrl-row">
@@ -143,7 +187,7 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 
 			<section className="next-dollar-ladder" aria-labelledby="ladder-steps-heading">
 				<h2 id="ladder-steps-heading" className="md-h2">
-					The 8-Step Priority Ladder
+					Step-by-Step Checklist
 				</h2>
 				<ol className="ladder-list">
 					{steps.map((step) => {

@@ -28,7 +28,7 @@ Plus ⭐ **3 Miscellaneous Deep Dives** (going solo & starting a business, early
 
 ### 🧰 Built-In Tools
 - 🩺 **Financial Checkup** — 9-question private snapshot with tailored next steps (nothing stored)
-- 🎯 **Next-Dollar Ladder** — 8-step checklist for extra monthly cash, with single & couple tips
+- 🎯 **Next-Dollar Priority Ladder** — 8-step checklist for extra monthly cash, with single & couple tips
 - 📖 **Plain-English Glossary** — 105 searchable definitions with real examples
 
 ## 💻 Run Locally

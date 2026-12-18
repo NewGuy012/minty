@@ -1642,7 +1642,7 @@ const ORDERED_LADDER_IDS = [
 	"wealth-acceleration",
 ] as const;
 
-/** Computes the active priority rung and monthly surplus waterfall across the 8-step Money Order of Operations. */
+/** Computes the active priority rung and monthly surplus waterfall across the 8-step Next-Dollar Priority Ladder. */
 export function calcNextDollarAllocation({
 	completedStepIds,
 	monthlySurplus,
