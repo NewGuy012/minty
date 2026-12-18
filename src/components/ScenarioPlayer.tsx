@@ -43,6 +43,8 @@ function RangeControlField({
 	const initialValRef = useRef(value);
 	const skipBlurRef = useRef(false);
 	const selectOnMouseUpRef = useRef(false);
+	const aboveMaxPointerRef = useRef(false);
+	const isAboveMax = value > ctrl.max;
 
 	useLayoutEffect(() => {
 		if (editing) {
@@ -82,11 +84,16 @@ function RangeControlField({
 		),
 	);
 
+	const maxBoundLabel = formatControlBound(ctrl, ctrl.max);
+
 	return (
-		<div className="control-field">
+		<div className={`control-field${isAboveMax ? " is-above-max" : ""}`}>
 			<div className="control-top">
 				<label htmlFor={inputId}>{ctrl.label}</label>
-				<span className="control-num-wrap">
+				<span
+					className="control-num-wrap"
+					title={isAboveMax ? `Exceeds slider max (${maxBoundLabel})` : undefined}
+				>
 					{ctrl.unit === "$" ? <span className="control-unit">$</span> : null}
 					<input
 						ref={inputRef}
@@ -94,6 +101,7 @@ function RangeControlField({
 						inputMode="decimal"
 						className="control-num-input tnum"
 						aria-label={`${ctrl.label} numeric value`}
+						aria-description={isAboveMax ? `Above slider max of ${maxBoundLabel}` : undefined}
 						style={{ width: `${maxChars + 1.2}ch` }}
 						value={editing ? draft : formatNumDisplay(value)}
 						onMouseDown={() => {
@@ -145,11 +153,31 @@ function RangeControlField({
 				max={ctrl.max}
 				step={ctrl.step}
 				value={clamp(value, ctrl.min, ctrl.max)}
-				onChange={(e) => onChange(clamp(Number(e.target.value), ctrl.min, ctrl.max))}
+				onPointerDown={() => {
+					aboveMaxPointerRef.current = isAboveMax;
+				}}
+				onPointerCancel={() => {
+					aboveMaxPointerRef.current = false;
+				}}
+				onChange={(e) => {
+					aboveMaxPointerRef.current = false;
+					onChange(clamp(Number(e.target.value), ctrl.min, ctrl.max));
+				}}
+				onClick={() => {
+					if (aboveMaxPointerRef.current) {
+						aboveMaxPointerRef.current = false;
+						onChange(ctrl.max);
+					}
+				}}
 			/>
 			<span className="control-bounds tnum">
 				<span>{formatControlBound(ctrl, ctrl.min)}</span>
-				<span>{formatControlBound(ctrl, ctrl.max)}</span>
+				<span
+					className={isAboveMax ? "control-bound-max is-above" : undefined}
+					title={isAboveMax ? `Entered value exceeds ${maxBoundLabel}; drag slider or click right end to return` : undefined}
+				>
+					{isAboveMax ? `${maxBoundLabel}+` : maxBoundLabel}
+				</span>
 			</span>
 		</div>
 	);

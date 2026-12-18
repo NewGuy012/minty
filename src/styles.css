@@ -2788,11 +2788,24 @@ select:focus-visible {
 	cursor: pointer;
 }
 
+.control-field.is-above-max .control-num-wrap {
+	border-bottom-color: var(--sky);
+}
+
+.control-field.is-above-max input[type="range"] {
+	accent-color: var(--sky);
+}
+
 .control-bounds {
 	display: flex;
 	justify-content: space-between;
 	font-size: 0.73rem;
 	color: var(--ink-muted);
+}
+
+.control-bound-max.is-above {
+	color: var(--sky);
+	font-weight: 700;
 }
 
 .control-select {
