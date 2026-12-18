@@ -389,23 +389,25 @@ function BarChart({ spec }: { spec: BarSpec }) {
 				})}
 			</svg>
 
-			<table className="sr-only">
-				<caption>{spec.title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Category</th>
-						<th scope="col">Values</th>
-					</tr>
-				</thead>
-				<tbody>
-					{spec.items.map((item) => (
-						<tr key={item.label}>
-							<th scope="row">{item.label}</th>
-							<td>{item.values.map((v) => `${v.name}: ${formatMetric(v.value, spec.unit)}`).join(", ")}</td>
+			<div className="sr-only">
+				<table>
+					<caption>{spec.title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Category</th>
+							<th scope="col">Values</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{spec.items.map((item) => (
+							<tr key={item.label}>
+								<th scope="row">{item.label}</th>
+								<td>{item.values.map((v) => `${v.name}: ${formatMetric(v.value, spec.unit)}`).join(", ")}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</figure>
 	);
 }
@@ -576,29 +578,31 @@ function LineChart({ spec }: { spec: LineSpec }) {
 				})}
 			</svg>
 
-			<table className="sr-only">
-				<caption>{spec.title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Series</th>
-						<th scope="col">Start</th>
-						<th scope="col">End</th>
-					</tr>
-				</thead>
-				<tbody>
-					{spec.series.map((s) => {
-						const first = s.points[0];
-						const last = s.points[s.points.length - 1];
-						return (
-							<tr key={s.name}>
-								<th scope="row">{s.name}</th>
-								<td>{first ? formatLineVal(first.y) : "-"}</td>
-								<td>{last ? formatLineVal(last.y) : "-"}</td>
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
+			<div className="sr-only">
+				<table>
+					<caption>{spec.title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Series</th>
+							<th scope="col">Start</th>
+							<th scope="col">End</th>
+						</tr>
+					</thead>
+					<tbody>
+						{spec.series.map((s) => {
+							const first = s.points[0];
+							const last = s.points[s.points.length - 1];
+							return (
+								<tr key={s.name}>
+									<th scope="row">{s.name}</th>
+									<td>{first ? formatLineVal(first.y) : "-"}</td>
+									<td>{last ? formatLineVal(last.y) : "-"}</td>
+								</tr>
+							);
+						})}
+					</tbody>
+				</table>
+			</div>
 		</figure>
 	);
 }
@@ -840,25 +844,27 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 				})}
 			</svg>
 
-			<table className="sr-only">
-				<caption>{spec.title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Step</th>
-						<th scope="col">Amount</th>
-						<th scope="col">Running Total</th>
-					</tr>
-				</thead>
-				<tbody>
-					{boxes.map((b) => (
-						<tr key={b.label}>
-							<th scope="row">{b.label}</th>
-							<td>{fmtUSD(b.value)}</td>
-							<td>{fmtUSD(b.runningAfter)}</td>
+			<div className="sr-only">
+				<table>
+					<caption>{spec.title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Step</th>
+							<th scope="col">Amount</th>
+							<th scope="col">Running Total</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{boxes.map((b, idx) => (
+							<tr key={`${b.label}-${idx}`}>
+								<th scope="row">{b.label}</th>
+								<td>{fmtUSD(b.value)}</td>
+								<td>{fmtUSD(b.runningAfter)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</figure>
 	);
 }
@@ -1064,25 +1070,27 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 				<line x1={mapX(activeX)} x2={mapX(activeX)} y1={pad.top} y2={pad.top + innerH} className="chart-crosshair" />
 			</svg>
 
-			<table className="sr-only">
-				<caption>{spec.title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Series</th>
-						<th scope="col">Start</th>
-						<th scope="col">End</th>
-					</tr>
-				</thead>
-				<tbody>
-					{layers.map((l) => (
-						<tr key={l.name}>
-							<th scope="row">{l.name}</th>
-							<td>{fmtUSD(l.pts[0]?.val ?? 0)}</td>
-							<td>{fmtUSD(l.pts[l.pts.length - 1]?.val ?? 0)}</td>
+			<div className="sr-only">
+				<table>
+					<caption>{spec.title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Series</th>
+							<th scope="col">Start</th>
+							<th scope="col">End</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{layers.map((l) => (
+							<tr key={l.name}>
+								<th scope="row">{l.name}</th>
+								<td>{fmtUSD(l.pts[0]?.val ?? 0)}</td>
+								<td>{fmtUSD(l.pts[l.pts.length - 1]?.val ?? 0)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</figure>
 	);
 }
@@ -1174,25 +1182,27 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 				})}
 			</svg>
 
-			<table className="sr-only">
-				<caption>{spec.title}</caption>
-				<thead>
-					<tr>
-						<th scope="col">Bracket</th>
-						<th scope="col">Income in Bucket</th>
-						<th scope="col">Tax</th>
-					</tr>
-				</thead>
-				<tbody>
-					{spec.buckets.map((b) => (
-						<tr key={b.label}>
-							<th scope="row">{b.label}</th>
-							<td>{fmtUSD(b.filled)}</td>
-							<td>{fmtUSD(b.tax)}</td>
+			<div className="sr-only">
+				<table>
+					<caption>{spec.title}</caption>
+					<thead>
+						<tr>
+							<th scope="col">Bracket</th>
+							<th scope="col">Income in Bucket</th>
+							<th scope="col">Tax</th>
 						</tr>
-					))}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						{spec.buckets.map((b) => (
+							<tr key={b.label}>
+								<th scope="row">{b.label}</th>
+								<td>{fmtUSD(b.filled)}</td>
+								<td>{fmtUSD(b.tax)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</figure>
 	);
 }

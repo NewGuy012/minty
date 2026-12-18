@@ -408,8 +408,6 @@ export function SiteHeader({
 								</svg>
 								<input
 									type="search"
-									role="combobox"
-									aria-autocomplete="list"
 									placeholder="Search topics..."
 									value={query}
 									aria-expanded={showResults}

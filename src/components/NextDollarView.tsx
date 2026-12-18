@@ -163,7 +163,7 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 						<div
 							key={alloc.stepId}
 							className="alloc-bar-seg"
-							style={{ width: `${Math.max(4, alloc.sharePct)}%`, backgroundColor: alloc.color }}
+							style={{ flex: `${alloc.sharePct} 1 0%`, backgroundColor: alloc.color }}
 							title={`${alloc.title}: ${fmtUSD(alloc.monthlyAmount)}/mo`}
 						/>
 					))}
