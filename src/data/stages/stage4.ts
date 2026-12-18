@@ -73,7 +73,7 @@ export function getStage4Lessons(
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
+					"Never leave employer matching dollars unclaimed (check both spouses' plans first if married)—it beats paying extra on low-rate loans or holding idle cash.",
 					"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
 					"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
 				],
@@ -124,7 +124,7 @@ export function getStage4Lessons(
 			{
 				question: "Are there income limits on contributing to a Roth IRA?",
 				answer:
-					`Yes—above ~${rothStartK} [[modified adjusted gross income|agi]] (single in ${year}), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.`,
+					`Yes—above ~${rothStartK} [[modified adjusted gross income|agi]] (single in ${year}), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap (and married couples can use a Spousal IRA if one parent steps out of paid work).`,
 			},
 		],
 		stories: [
@@ -322,7 +322,7 @@ export function getStage4Lessons(
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), not just co-pays.",
+					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), and use your 30-day marriage or birth life-event window to compare both spouses' plans and family HSA caps.",
 					"If cash flow allows, invest your HSA in index funds and save medical receipts—there is no deadline to reimburse yourself.",
 					"HSA dollars never expire at year-end (unlike an [[FSA|fsa]]), and after age 65 non-medical withdrawals simply pay ordinary income tax like a [[Traditional IRA|traditional-retirement]].",
 				],
@@ -970,7 +970,7 @@ export function getStage4Lessons(
 				body: [],
 				bullets: [
 					"Minimum property damage limits ($10k–$25k) haven't kept up with $45k+ average new vehicle prices.",
-					"Higher liability coverage typically costs ~$20–$30/mo extra while shielding tens of thousands in personal liability.",
+					"Higher liability coverage typically costs ~$20–$30/mo extra while shielding tens of thousands in personal or family assets—and check multi-car bundling if you combine households.",
 					"Match your collision deductible to cash you already hold comfortably in your HYSA.",
 				],
 			},

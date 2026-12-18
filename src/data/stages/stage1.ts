@@ -478,7 +478,7 @@ export function getStage1Lessons(
 			{
 				heading: "How It Works",
 				body: [
-					"Give every paycheck dollar a job before it leaks. The [[50/30/20 Budget|fifty-thirty-twenty]] keeps budgeting simple without tracking every coffee: aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
+					"Give every paycheck dollar a job before it leaks. When living at home with low fixed expenses, the [[50/30/20 Budget|fifty-thirty-twenty]] lets you bank far more than 20% for future independence—and once bills kick in, aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
 					"Most budgets break for two predictable reasons: forgetting irregular costs like car tires and annual insurance (solved by sinking funds) and [[Lifestyle Creep|lifestyle-creep]]—upgrading rent, cars, and subscriptions by 100% of every raise so your savings stays stuck at year-one levels.",
 				],
 			},
@@ -537,7 +537,7 @@ export function getStage1Lessons(
 			{
 				question: "What should go into a sinking fund vs. my regular emergency fund?",
 				answer:
-					"Keep your [[Emergency Fund|emergency-fund]] strictly for true shocks (layoffs, medical bills, major breakdowns), while a [[Sinking Fund|sinking-fund]] covers known upcoming expenses like auto maintenance, travel, pet vet bills, and gifts.",
+					"Keep your [[Emergency Fund|emergency-fund]] strictly for true shocks (layoffs, medical bills, major breakdowns), while a [[Sinking Fund|sinking-fund]] covers known upcoming expenses like auto maintenance, travel, weddings, future moving costs, and gifts.",
 			},
 			{
 				question: "What if living in a high-cost metro pushes my Needs above 50% of take-home pay?",

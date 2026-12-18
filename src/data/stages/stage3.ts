@@ -83,7 +83,7 @@ export function getStage3Lessons(
 				bullets: [
 					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
 					"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
-					"Update your W-4 whenever you start a second job or add [[1099 freelance income|form-1099]] to avoid an April surprise bill.",
+					"Update your W-4 whenever you get married (check Step 2 for dual incomes), start a second job, or add [[1099 freelance income|form-1099]] to avoid an April surprise bill.",
 				],
 			},
 		],
@@ -127,7 +127,7 @@ export function getStage3Lessons(
 			{
 				question: "When does working two W-2 jobs cause a surprise tax bill?",
 				answer:
-					`Each employer withholds taxes as if that job is your only income—giving you the ${singleStd} standard deduction twice unless you check the 'Multiple Jobs' box on [[Form W-4|w4]].`,
+					`Each employer withholds taxes as if that job is your only income—giving you the ${singleStd} standard deduction twice unless you check the 'Multiple Jobs or Spouse Works' box in Step 2 on [[Form W-4|w4]].`,
 			},
 			{
 				question: "Do I pay a penalty if I owe money in April?",
@@ -293,7 +293,7 @@ export function getStage3Lessons(
 				body: [],
 				bullets: [
 					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
-					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction before brackets start.`,
+					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction—and filing [[Married Filing Jointly|mfj]] later doubles brackets up through the 24% tier.`,
 					"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
 				],
 			},
@@ -488,7 +488,7 @@ export function getStage3Lessons(
 				heading: "How It Works",
 				body: [
 					`Deductions work by lowering your taxable income, whereas credits cut your tax bill directly. Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
-					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, child credits, or retirement saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not.",
+					"By contrast, a [[Tax Credit|tax-credit]]—like education credits, the [[Child Tax Credit|child-tax-credit]], or saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not, while pre-tax accounts like a [[Dependent Care FSA|dependent-care-fsa]] trim taxable wages upfront.",
 				],
 				analogy: {
 					title: "A Checkout Gift Card vs. a Pre-Tax Subtotal Coupon",
@@ -871,7 +871,7 @@ export function getStage3Lessons(
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Capture any 100% employer 401(k) match first, then unleash Avalanche on anything above 8% APR.",
+					"After graduation or combining finances with a partner, capture any 100% employer 401(k) match first, then unleash Avalanche on whichever balance carries the highest APR above 8%.",
 					"Roll every freed minimum payment automatically into the next debt rather than absorbing it into lifestyle spending.",
 					"If motivation is your biggest hurdle and the APR gap is tiny, Snowball beats quitting—just don't ignore a 24% card for a slightly smaller 6% loan.",
 				],

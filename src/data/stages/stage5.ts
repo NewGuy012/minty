@@ -57,8 +57,8 @@ export function getStage5Lessons(
 			{
 				heading: "What & Why",
 				body: [
-					"Getting married lets two people file one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets. It also means deciding how to split rent, groceries, and savings goals as a team.",
-					"Talking through both matters because marriage can change your tax bill by thousands of dollars, and money habits are one of the biggest sources of relationship stress. A clear, fair plan for taxes and shared expenses keeps both partners secure and on the same page.",
+					"Long before a wedding, dating seriously or moving in together means aligning on existing debts, spending habits, and how to split rent, groceries, and savings fairly. Getting married then adds one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets.",
+					"Talking through money early matters because hidden debt and mismatched expectations are top sources of relationship stress, and marriage can change your tax bill by thousands of dollars. A clear, fair plan for shared expenses and taxes keeps both partners secure and on the same page.",
 				],
 			},
 			{
@@ -328,7 +328,7 @@ export function getStage5Lessons(
 			{
 				question: "How long should I plan to stay before buying makes financial sense?",
 				answer:
-					"In most US metros, buying typically needs 5–8+ years to overcome upfront and selling [[Closing Costs|closing-costs]] unless price-to-rent ratios are unusually low.",
+					"In most US metros, buying typically needs 5–8+ years to overcome upfront and selling [[Closing Costs|closing-costs]] unless price-to-rent ratios are unusually low—so factor in partner career stability and future family space needs before buying.",
 			},
 			{
 				question: "What makes renting + investing actually work in real life?",
@@ -516,7 +516,7 @@ export function getStage5Lessons(
 				bullets: [
 					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
 					"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
-					"Keep an adequate emergency fund before locking extra cash into home equity, since home equity isn't liquid.",
+					"Keep an adequate emergency fund before locking extra cash into home equity, and stress-test payments on one paycheck in case one parent pauses work for childcare later.",
 				],
 			},
 		],

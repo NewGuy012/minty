@@ -497,7 +497,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				stakes: "Stuck at 3% Default",
 				mistake: "Leaving auto-enrollment at 3% for years—or forgetting to update account beneficiaries.",
 				instead:
-					"Raise your deferral 1%–2% with every raise toward 15%+, and review beneficiary forms after life events because they override your will.",
+					"Raise your deferral 1%–2% with every raise toward 15%+, and update 401(k)/IRA beneficiary forms right after getting married or having kids because they override your will.",
 			},
 			{
 				stakes: "Missing Sale Prices",

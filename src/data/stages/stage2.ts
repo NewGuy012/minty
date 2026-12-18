@@ -107,7 +107,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				body: [],
 				bullets: [
 					"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
-					"Sign clear roommate agreements covering lease dates, split bills, and guest/cleaning expectations.",
+					"Sign clear roommate or partner agreements covering lease dates, proportional bill splits when incomes differ, and guest/cleaning expectations.",
 					"Automate the monthly rent savings directly into an HYSA or brokerage on payday so lifestyle creep never eats it.",
 				],
 			},
@@ -340,7 +340,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 			{
 				question: "How big should my starter emergency fund be?",
 				answer:
-					"Start with $1,000–$2,000 in an [[HYSA|hysa]] to stop minor car or medical shocks from hitting credit cards, then build up to 3–6 months of core living expenses.",
+					"Start with $1,000–$2,000 in an [[HYSA|hysa]] to stop minor car or medical shocks from hitting credit cards, then build up to 3–4 months of core expenses for stable dual-income couples—or 6 months if relying on one paycheck or planning for kids.",
 			},
 			{
 				question: "Are high-yield online savings accounts actually safe?",
@@ -770,7 +770,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				stakes: "100% Debt Exposure",
 				mistake: "Cosigning a friend's or partner's auto loan or lease without being ready to pay it.",
 				instead:
-					"Cosigning puts the entire loan and any late marks directly on your [[Credit Score|credit-score]] report—only cosign if you could gladly cover it yourself.",
+					"Cosigning puts the entire loan and any late marks directly on your [[Credit Score|credit-score]] report—and even after marriage, partners keep separate individual scores (though joint mortgages price off the lower middle score).",
 			},
 		],
 		myths: [
@@ -957,7 +957,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Max out scholarships, work-study, and federal subsidized loans before ever considering private cosigned debt.",
+					"Max out scholarships, work-study, [[529 plans|529-plan]], and federal subsidized loans before ever considering private cosigned debt.",
 					"Check median starting salaries for your specific major rather than campus-wide averages before borrowing.",
 					"Every extra $10,000 borrowed at 6.5% adds ~$114/month for 10 years right when you're trying to move out.",
 				],
@@ -981,7 +981,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 			{
 				myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
 				reality:
-					"Federal loans include fixed rates, [[income-driven repayment|idr]] caps, and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
+					"Federal loans include fixed rates, [[income-driven repayment|idr]] caps (watch how filing [[Married Filing Jointly|mfj]] affects joint IDR later), and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
 			},
 			{
 				myth: "Employers care way more about which name-brand private school you attended than your major or skills.",
