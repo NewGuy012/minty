@@ -156,7 +156,7 @@ export function getStage7Lessons(
 				{ id: "soloRevenue", kind: "range", label: "Projected Solo Gross Revenue", min: 40_000, max: 350_000, step: 5_000, unit: "$" },
 				{ id: "expensePct", kind: "range", label: "Business Expenses (% of Revenue)", min: 0, max: 45, inputMax: 90, step: 5, unit: "%" },
 				{ id: "soloHealthAnnual", kind: "range", label: "Annual Self-Paid Health Insurance", min: 0, max: 15_000, step: 500, unit: "$" },
-				{ id: "solo401kContrib", kind: "range", label: `Target Solo 401(k) (${year} Cap ${solo401kCap})`, min: 0, max: 50_000, inputMax: 75_000, step: 1_000, unit: "$" },
+				{ id: "solo401kContrib", kind: "range", label: `Target Solo 401(k) (${year} Cap ${solo401kCap})`, min: 0, max: 50_000, inputMax: b.retirement.solo401kTotal, step: 1_000, unit: "$" },
 				{
 					id: "state",
 					kind: "select",

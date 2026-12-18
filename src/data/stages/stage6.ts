@@ -164,11 +164,12 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				const monthly = clamp(getNumInput(inputs, "monthly", 450), 100, MAX_RANGE_DOLLARS);
 				const returnPct = clamp(getNumInput(inputs, "returnPct", 8), 5, MAX_RANGE_PCT) / 100;
 				const feePct = clamp(getNumInput(inputs, "feePct", 0.04), 0.03, MAX_RANGE_PCT) / 100;
-				const years = clamp(getNumInput(inputs, "years", 30), 10, MAX_RANGE_YEARS);
+				const years = Math.round(clamp(getNumInput(inputs, "years", 30), 10, MAX_RANGE_YEARS));
 
 				const userFund = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: feePct });
 				const lowCost = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: 0.0004 });
 				const singleStockCrash = lowCost.finalBalance * 0.42;
+				const vsIndex = lowCost.finalBalance - userFund.finalBalance;
 
 				return {
 					verdictTitle:
@@ -178,7 +179,11 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					verdictBody:
 						choiceId === "single-stock"
 							? "Individual companies can go bankrupt or lag for decades even when the overall market climbs. Keeping core wealth in diversified index funds protects you from single-stock disasters."
-							: `Over ${years} years, keeping fees at 0.04% grows to ${fmtUSD(lowCost.finalBalance)}, whereas your selected ${fmtPct(feePct, 2)} fee leaves ${fmtUSD(userFund.finalBalance)} (${fmtUSD(userFund.feeDrag)} lost to fees).`,
+							: Math.abs(vsIndex) < 0.5
+								? `Over ${years} years, your ${fmtPct(feePct, 2)} index fund matches the 0.04% benchmark at ${fmtUSD(userFund.finalBalance)} (${fmtUSD(userFund.feeDrag)} total fee drag vs. 0% gross).`
+								: vsIndex > 0
+									? `Over ${years} years, keeping fees at 0.04% grows to ${fmtUSD(lowCost.finalBalance)}, whereas your ${fmtPct(feePct, 2)} fee leaves ${fmtUSD(userFund.finalBalance)} (${fmtUSD(vsIndex)} behind the 0.04% index).`
+									: `Over ${years} years, your ${fmtPct(feePct, 2)} fee grows to ${fmtUSD(userFund.finalBalance)}—${fmtUSD(-vsIndex)} ahead of a 0.04% index fund (${fmtUSD(userFund.feeDrag)} total fee drag vs. 0% gross).`,
 					verdictTone: choiceId === "single-stock" ? "warn" : feePct <= 0.002 ? "good" : "caution",
 					metrics: [
 						{ label: "Ending Portfolio", value: fmtUSD(userFund.finalBalance), hint: `Contributed ${fmtUSD(userFund.totalContributed)}` },
@@ -198,12 +203,12 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						yFormat: "$",
 						highlightSpread: true,
 						annotations:
-							feePct > 0.001 && userFund.feeDrag > 500
+							vsIndex > 500
 								? [
 										{
 											x: years,
 											y: Math.round(userFund.finalBalance),
-											label: `-${fmtCompact(userFund.feeDrag)} fee drag`,
+											label: `-${fmtCompact(vsIndex)} vs. 0.04%`,
 											color: "#d97706",
 										},
 									]
@@ -332,7 +337,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					id: "ltcg-zero",
 					label: "0% LTCG Sweet Spot ($55k Income)",
 					summary: "Shows how lower-income gap years let you realize gains at 0% federal tax.",
-					defaults: { ordinaryIncome: 55_000, realizedGain: 12_000, harvestedLoss: 0, status: "single" },
+					defaults: { ordinaryIncome: 55_000, realizedGain: 10_000, harvestedLoss: 0, status: "single" },
 				},
 				{
 					id: "mid-ltcg",
@@ -369,6 +374,10 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 
 				const sim = calcCapitalGains({ ordinaryIncome, realizedGain, harvestedLoss, status, year });
 				const hasHarvest = harvestedLoss > 0;
+				const lossOffsetNote =
+					sim.ordinaryLossOffset > 0
+						? ` Extra harvested losses also trimmed ${fmtUSD(sim.ordinaryLossOffset)} of ordinary wages (up to ${fmtUSD(b.niit.capitalLossOrdinaryCap)} cap).`
+						: "";
 
 				return {
 					verdictTitle: hasHarvest
@@ -378,8 +387,8 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							: `Holding >1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
 					verdictBody:
 						sim.longTermTotalTax === 0
-							? `Because your taxable ordinary income sits below the ${year} 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).`
-							: `Long-term treatment drops your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${sim.ordinaryLossOffset > 0 ? ` Extra harvested losses also trimmed ${fmtUSD(sim.ordinaryLossOffset)} of ordinary wages (up to $${b.niit.capitalLossOrdinaryCap.toLocaleString()} cap).` : ""}`,
+							? `Because your taxable ordinary income sits below the ${year} 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).${lossOffsetNote}`
+							: `Long-term treatment drops your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${lossOffsetNote}`,
 					verdictTone: sim.longTermTotalTax === 0 || sim.holdingSavings + sim.harvestingSavings > 1_000 ? "good" : "caution",
 					metrics: [
 						{ label: "Short-Term Tax", value: fmtUSD(sim.shortTermTotalTax), hint: "Sold <= 1 year" },
@@ -396,7 +405,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						{ label: "Tax If Held Long-Term (>1 yr)", primaryValue: fmtUSD(sim.longTermTotalTax), secondaryValue: `${fmtUSD(sim.netProceedsLongTerm)} kept` },
 						{
 							label: "Long-Term + Harvested Losses",
-							primaryValue: sim.harvestedTax < 0 ? `Tax credit: ${fmtUSD(-sim.harvestedTax)}` : fmtUSD(sim.harvestedTax),
+							primaryValue: sim.harvestedTax < 0 ? `Wage tax saved: ${fmtUSD(-sim.harvestedTax)}` : fmtUSD(sim.harvestedTax),
 							secondaryValue: `${fmtUSD(sim.netProceedsHarvested)} kept`,
 							highlight: true,
 						},
@@ -579,7 +588,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "returnPct", kind: "range", label: "Expected Annual Return", min: 5, max: 10, step: 0.5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const startAge = clamp(getNumInput(inputs, "startAge", 22), 18, 64);
+				const startAge = Math.round(clamp(getNumInput(inputs, "startAge", 22), 18, 64));
 				const monthly = clamp(getNumInput(inputs, "monthly", 300), 100, MAX_RANGE_DOLLARS);
 				const rate = clamp(getNumInput(inputs, "returnPct", 7.5), 5, MAX_RANGE_PCT) / 100;
 

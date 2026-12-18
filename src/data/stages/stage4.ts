@@ -160,7 +160,7 @@ export function getStage4Lessons(
 				},
 			],
 			controls: [
-				{ id: "salary", kind: "range", label: "Annual Gross Salary", min: 35_000, max: 160_000, step: 2_500, unit: "$" },
+				{ id: "salary", kind: "range", label: "Annual Gross Salary", min: 35_000, max: 160_000, step: 1_000, unit: "$" },
 				{ id: "contribPct", kind: "range", label: "Your Contribution %", min: 0, max: 15, inputMax: 100, step: 1, unit: "%" },
 				{ id: "matchPct", kind: "range", label: "Employer Match Cap %", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
 				{ id: "retireTaxPct", kind: "range", label: "Expected Tax Rate in Retirement", min: 10, max: 32, inputMax: 100, step: 1, unit: "%" },
@@ -197,18 +197,32 @@ export function getStage4Lessons(
 				const paycheckDropAnnual = isRoth
 					? plan.employeeAnnual
 					: Math.max(0, plan.employeeAnnual - plan.taxSavedNow);
-				const betterBucket = plan.rothAfterTax >= plan.tradAfterTax ? "Roth" : "Traditional";
+				const missedMatch = Math.max(0, plan.fullMatchAnnual - plan.matchAnnual);
+				const bucketDiff = plan.rothAfterTax - plan.tradAfterTax;
+				const isTie = Math.abs(bucketDiff) < 0.5;
+				const betterBucket = bucketDiff >= 0 ? "Roth" : "Traditional";
 
 				return {
 					verdictTitle:
 						contribPct === 0
-							? `0% contribution forfeits ${fmtUSD(plan.fullMatchAnnual)}/yr in free match`
-							: `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (${betterBucket} leads by ${fmtCompact(Math.abs(plan.rothAfterTax - plan.tradAfterTax))})`,
+							? plan.fullMatchAnnual >= 0.5
+								? `0% contribution forfeits ${fmtUSD(plan.fullMatchAnnual)}/yr in free match`
+								: "0% contribution builds $0 in your 401(k) (even without an employer match)"
+							: isTie
+								? `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (Roth & Traditional tie)`
+								: `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (${betterBucket} leads by ${fmtCompact(Math.abs(bucketDiff))})`,
 					verdictBody:
-						contribPct < matchPct
-							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
-							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
-					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
+						missedMatch >= 0.5
+							? `You're leaving ${fmtUSD(missedMatch)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
+							: contribPct === 0
+								? "Even with a 0% employer match, starting a 401(k) or Roth IRA early unlocks decades of tax-advantaged compounding."
+								: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} blended marginal rate (${fmtPct(plan.effectiveFedSavedRate, 1)} fed + ${fmtPct(plan.effectiveStateSavedRate, 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement ${isTie ? "breaks even between Roth and Traditional" : `favors ${betterBucket}`}.`,
+					verdictTone:
+						missedMatch < 0.5 && contribPct > 0
+							? "good"
+							: contribPct === 0
+								? "warn"
+								: "caution",
 					metrics: [
 						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
 						{
@@ -483,7 +497,7 @@ export function getStage4Lessons(
 						items: [
 							{
 								label: "HDHP + HSA",
-								values: [{ name: "1-Yr Net Cost", value: Math.max(0, Math.round(sim.hdhpNetCost)), color: "#0f766e" }],
+								values: [{ name: "1-Yr Net Cost", value: Math.round(sim.hdhpNetCost), color: "#0f766e" }],
 							},
 							{
 								label: "Low-Deductible PPO",
@@ -667,7 +681,7 @@ export function getStage4Lessons(
 						choiceId === "sell-diversify"
 							? `Selling immediately locks in ${fmtUSD(sim.netAfterTax)} after-tax (growing to ~${fmtUSD(sim.diversified3Yr)} in 3 yrs at 7.5%) with zero employer crash exposure.${hasAprilGap ? ` Keep ${fmtUSD(sim.aprilFedGap)} in cash since 22% withholding trails your actual federal bracket.` : ""}`
 							: `Holding concentrated employer stock leaves ${fmtUSD(sim.netAfterTax)} exposed: a -50% downturn cuts it to ${fmtUSD(sim.heldCrash3Yr)} while your career is at risk too.${hasAprilGap ? ` Plus, April taxes still owe ${fmtUSD(sim.aprilFedGap)} above 22% withholding.` : ""}`,
-					verdictTone: choiceId === "sell-diversify" && !hasAprilGap ? "good" : hasAprilGap || choiceId === "hold-employer" ? "caution" : "good",
+					verdictTone: hasAprilGap || choiceId === "hold-employer" ? "caution" : "good",
 					metrics: [
 						{ label: "Net After-Tax Value", value: fmtUSD(sim.netAfterTax), hint: `${fmtPct(sim.effectiveVestTaxRate)} total vest tax` },
 						{
@@ -704,9 +718,9 @@ export function getStage4Lessons(
 							steps: [
 								{ label: "Gross Vest", value: Math.round(sim.vestingValue), isTotal: true, color: "#0284c7" },
 								{ label: "22% Fed Withheld", value: -Math.round(sim.withheldFed), color: "#d97706" },
-								...(sim.aprilFedGap > 50
+								...(Math.round(sim.aprilFedGap) > 0
 									? [{ label: "April Fed Gap", value: -Math.round(sim.aprilFedGap), color: "#dc2626" }]
-									: sim.aprilFedGap < -50
+									: Math.round(sim.aprilFedGap) < 0
 										? [{ label: "April Fed Refund", value: Math.round(-sim.aprilFedGap), color: "#10b981" }]
 										: []),
 								{ label: "State + FICA", value: -Math.round(sim.actualStateTax + sim.actualFicaTax), color: "#64748b" },
@@ -869,7 +883,8 @@ export function getStage4Lessons(
 				const usedNet = usedDown + usedLoan.totalPaid - 9_500;
 				const new36Net = newDown + new36.totalPaid - 15_000;
 				const new72Net = newDown + new72.totalPaid - 15_000;
-				const leaseNet = down * 2 + leaseMo * 72 + 800; // 2 drive-offs + 72 payments + disposition fees, $0 equity
+				const leaseDown = Math.min(down, 8_000);
+				const leaseNet = leaseDown * 2 + leaseMo * 72 + 800; // 2 drive-offs + 72 payments + disposition fees, $0 equity
 				const usedVsLease = leaseNet - usedNet;
 				const usedVsLeaseText =
 					Math.abs(usedVsLease) < 0.5
@@ -898,8 +913,19 @@ export function getStage4Lessons(
 				return {
 					verdictTitle: `6-Year True Net Cost: ${fmtUSD(activeNet)} (${usedVsLeaseText})`,
 					verdictBody:
-						"After 6 years, two leases leave you with $0 equity and another car needed. Buying a $20k used car leaves you payment-free for years 4–6 and still holding a ~$9,500 vehicle.",
-					verdictTone: choiceId === "used-36" ? "good" : choiceId === "lease-6yr" ? "warn" : "caution",
+						usedVsLease < -0.5
+							? `At ${fmtPct(apr, 1)} loan APR vs. a ${fmtUSD(leaseMo)}/mo lease, leasing costs less over 6 years here—though you finish year 6 with $0 equity while buying used leaves a ~$9,500 vehicle and zero payments in years 4–6.`
+							: "After 6 years, two leases leave you with $0 equity and another car needed. Buying a $20k used car leaves you payment-free for years 4–6 and still holding a ~$9,500 vehicle.",
+					verdictTone:
+						usedVsLease < -0.5
+							? choiceId === "lease-6yr"
+								? "caution"
+								: "warn"
+							: choiceId === "used-36"
+								? "good"
+								: choiceId === "lease-6yr"
+									? "warn"
+									: "caution",
 					metrics: [
 						{ label: "Monthly Payment", value: fmtUSD(activeMo), hint: choiceId === "used-36" || choiceId === "new-36" ? "Stops after 36 mo" : "Runs all 72 mo" },
 						{ label: "6-Yr Net Cost", value: fmtUSD(activeNet), hint: "Cash paid minus resale value" },
@@ -908,6 +934,7 @@ export function getStage4Lessons(
 					comparisonColumns: ["Monthly Payment", "6-Yr Net Cost"],
 					comparison: [
 						{ label: "Used $20k (36 mo)", primaryValue: `${fmtUSD(usedLoan.monthlyPayment)}/mo`, secondaryValue: `${fmtUSD(usedNet)} net` },
+						{ label: "New $34k (36 mo)", primaryValue: `${fmtUSD(new36.monthlyPayment)}/mo`, secondaryValue: `${fmtUSD(new36Net)} net` },
 						{ label: "New $34k (72 mo)", primaryValue: `${fmtUSD(new72.monthlyPayment)}/mo`, secondaryValue: `${fmtUSD(new72Net)} net` },
 						{ label: "Two 36-Mo Leases", primaryValue: `${fmtUSD(leaseMo)}/mo`, secondaryValue: `${fmtUSD(leaseNet)} net`, highlight: true },
 					],
@@ -1046,7 +1073,7 @@ export function getStage4Lessons(
 				{
 					id: "state-min",
 					label: "State Minimum (25/50/15) + $500 Deductible",
-					summary: "Saves ~$35/mo on premiums, caps property payout at $15,000.",
+					summary: "Saves ~$15–$27/mo on premiums, caps property payout at $15,000.",
 					defaults: { otherCarDamage: 48_000, deductible: 500, limitProp: "15000" },
 				},
 			],
@@ -1113,7 +1140,11 @@ export function getStage4Lessons(
 								label: "100/300/100 + $1k Ded",
 								values: [
 									{ name: "3-Yr Premiums", value: Math.round((1_680 - 140) * 3), color: "#0f766e" },
-									{ name: "Crash Out-of-Pocket", value: 1_000, color: "#10b981" },
+									{
+										name: "Crash Out-of-Pocket",
+										value: Math.round(Math.max(0, damage - 100_000) + 1_000),
+										color: damage > 100_000 ? "#dc2626" : "#10b981",
+									},
 								],
 							},
 						],

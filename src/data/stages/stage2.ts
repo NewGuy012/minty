@@ -47,8 +47,10 @@ function simulateEmergencyCashPlan({
 	let cardInterest = 0;
 	let payoffMonths: number | null = initialDebt <= 0.01 ? 0 : null;
 
+	const monthlySavingsRate = (1 + Math.max(0, savingsApy)) ** (1 / 12) - 1;
+
 	for (let m = 1; m <= months; m++) {
-		const interestEarned = cash * (savingsApy / 12);
+		const interestEarned = cash * monthlySavingsRate;
 		cash += interestEarned;
 		savingsInterest += interestEarned;
 
@@ -196,9 +198,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				const gross = clamp(getNumInput(inputs, "grossMonthly", 4_500), 2_800, MAX_RANGE_DOLLARS);
 				const solo = clamp(getNumInput(inputs, "soloCost", 1_750), 1_100, MAX_RANGE_DOLLARS);
 				const split = clamp(getNumInput(inputs, "splitCost", 1_050), 600, MAX_RANGE_DOLLARS);
-				const years = clamp(getNumInput(inputs, "years", 5), 1, MAX_RANGE_YEARS);
+				const years = Math.round(clamp(getNumInput(inputs, "years", 5), 1, MAX_RANGE_YEARS));
 
-				const monthlyDiff = Math.max(0, solo - split);
+				const rawDiff = solo - split;
+				const monthlyDiff = Math.max(0, rawDiff);
 				const invested = calcCompound({ principal: 0, monthly: monthlyDiff, annualRate: 0.07, years });
 				const soloRatio = solo / gross;
 				const splitRatio = split / gross;
@@ -207,10 +210,15 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 
 				return {
 					verdictTitle:
-						choiceId === "roommates"
-							? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo -> ${fmtUSD(invested.finalBalance)} in ${years} yrs`
-							: `Solo studio eats ${fmtPct(soloRatio, 0)} of gross income (${fmtUSD(monthlyDiff)}/mo opportunity cost)`,
-					verdictBody: `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Splitting rent keeps housing at ${fmtPct(splitRatio, 0)} and turns ${fmtUSD(monthlyDiff)}/mo of savings into ${fmtUSD(invested.finalBalance)} at 7% annual return.`,
+						rawDiff < 0
+							? `Splitting costs ${fmtUSD(-rawDiff)}/mo more than solo here—solo is cheaper`
+							: choiceId === "roommates"
+								? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo -> ${fmtUSD(invested.finalBalance)} in ${years} yrs`
+								: `Solo studio eats ${fmtPct(soloRatio, 0)} of gross income (${fmtUSD(monthlyDiff)}/mo opportunity cost)`,
+					verdictBody:
+						rawDiff < 0
+							? `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Because your shared 2-bed cost (${fmtUSD(split)}/mo) exceeds the solo studio (${fmtUSD(solo)}/mo), living solo actually saves ${fmtUSD(-rawDiff)}/mo.`
+							: `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Splitting rent keeps housing at ${fmtPct(splitRatio, 0)} and turns ${fmtUSD(monthlyDiff)}/mo of savings into ${fmtUSD(invested.finalBalance)} at 7% annual return.`,
 					verdictTone: activePct <= 30 ? "good" : activePct <= 38 ? "caution" : "warn",
 					metrics: [
 						{ label: "Your Housing Ratio", value: fmtPct(activeRatio, 0), hint: "Target <= 30% of gross" },
@@ -250,7 +258,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							title: "Your Housing Ratio vs. 30% Rule Ceiling",
 							subtitle: choiceId === "roommates" ? "Splitting a 2-bedroom" : "Renting solo studio",
 							value: activePct,
-							min: 10,
+							min: 0,
 							max: 60,
 							valueLabel: `${activePct}%`,
 							subLabel: activePct <= 30 ? "Healthy Margin" : activePct <= 38 ? "Tight Fit" : "Housing Squeeze",
@@ -419,7 +427,9 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							: `Financing the repair wastes ${fmtUSD(cardPlan.cardInterest)} on interest and trails by ${fmtUSD(advantage)}`,
 					verdictBody:
 						choiceId === "hysa-buffer"
-							? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
+							? shortfall === 0
+								? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
+								: `Paying ${fmtUSD(cash)} in cash leaves a ${fmtUSD(shortfall)} shortfall on the ${fmtPct(cardApr, 0)} card—burning ${fmtUSD(hysaPlan.cardInterest)} in interest${hysaPlan.payoffMonths === null ? ` (${fmtUSD(hysaPlan.remainingDebt)} still unpaid after 60 months)` : ` over ${hysaPlan.payoffMonths} months`} and ending at ${fmtUSD(hysaPlan.netWorth)} net cash.`
 							: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card ${cardPlan.payoffMonths === null ? `still leaves ${fmtUSD(cardPlan.remainingDebt)} unpaid after 60 months` : `takes ${cardPlan.payoffMonths} months`} and burns ${fmtUSD(cardPlan.cardInterest)} in interest${cardPlan.payoffMonths === null ? "" : " before savings resume"}—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
 					verdictTone: choiceId === "hysa-buffer" && shortfall === 0 ? "good" : "warn",
 					metrics: [
@@ -583,15 +593,15 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				},
 				{
 					id: "deferred-miss",
-					label: "Miss 12-Mo Deferred Promo by $200 ($233/mo)",
-					summary: "Pays $2,800 in year 1—still owes full retroactive back-interest!",
-					defaults: { balance: 3_000, aprPct: 26, monthlyPay: 233 },
+					label: "Miss 12-Mo Deferred Promo by $180 ($235/mo)",
+					summary: "Pays $2,820 in year 1—still owes full retroactive back-interest!",
+					defaults: { balance: 3_000, aprPct: 26, monthlyPay: 235 },
 				},
 			],
 			controls: [
 				{ id: "balance", kind: "range", label: "Card / Purchase Balance", min: 500, max: 10_000, step: 250, unit: "$" },
 				{ id: "aprPct", kind: "range", label: "Card APR", min: 14, max: 32, step: 1, unit: "%" },
-				{ id: "monthlyPay", kind: "range", label: "Monthly Payment", min: 40, max: 600, step: 10, unit: "$" },
+				{ id: "monthlyPay", kind: "range", label: "Monthly Payment", min: 40, max: 600, step: 5, unit: "$" },
 			],
 			evaluate: (choiceId, inputs) => {
 				const balance = clamp(getNumInput(inputs, "balance", 3_000), 500, MAX_RANGE_DOLLARS);
@@ -603,7 +613,12 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					? calcDeferredInterestPayoff({ balance, apr, monthlyPayment: monthlyPay, promoMonths: 12 })
 					: null;
 				const sim = deferredSim ?? calcCreditCardPayoff({ balance, apr, monthlyPayment: monthlyPay });
-				const fastPay = Math.max(monthlyPay, Math.ceil(balance / 11));
+				const fastPay = isDeferred
+					? Math.max(monthlyPay, Math.ceil(balance / 11))
+					: Math.max(
+							monthlyPay,
+							Math.ceil(calcAmortizedLoan({ principal: balance, annualRate: apr, months: 11 }).monthlyPayment),
+						);
 				const fast = isDeferred
 					? calcDeferredInterestPayoff({ balance, apr, monthlyPayment: fastPay, promoMonths: 12 })
 					: calcCreditCardPayoff({ balance, apr, monthlyPayment: fastPay });
@@ -614,7 +629,12 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				const overCap = !sim.neverPaysOff && sim.payoffMonths === null;
 				const payoffLabel = sim.neverPaysOff ? "Never" : overCap ? "> 600 mo" : `${sim.payoffMonths} mo`;
 				const payoffText = overCap ? "over 600 months" : `${sim.payoffMonths} months`;
-				const fastLabel = `${fast.payoffMonths ?? 12}-Mo Fast Payoff`;
+				const fastMonthsLabel = fast.neverPaysOff
+					? "Never"
+					: fast.payoffMonths === null
+						? "> 600 mo"
+						: `${fast.payoffMonths} mo`;
+				const fastLabel = fast.payoffMonths !== null ? `${fast.payoffMonths}-Mo Fast Payoff` : "Fast Payoff";
 
 				const annotations =
 					deferredSim && triggeredDeferred
@@ -661,7 +681,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					comparisonColumns: ["Your Plan", fastLabel],
 					comparison: [
 						{ label: "Your Monthly Payment", primaryValue: fmtUSD(monthlyPay), secondaryValue: fmtUSD(fastPay) },
-						{ label: "Months to Zero", primaryValue: payoffLabel, secondaryValue: `${fast.payoffMonths ?? 12} mo` },
+						{ label: "Months to Zero", primaryValue: payoffLabel, secondaryValue: fastMonthsLabel },
 						{ label: "Total Paid", primaryValue: fmtUSD(sim.totalPaid), secondaryValue: fmtUSD(fast.totalPaid), highlight: true },
 					],
 					chartLabel: "Balance Over Time",
@@ -866,7 +886,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						lifetimePenalty <= 1_000
 							? `Excellent habits unlock prime rates (~${fmtPct(profile.autoApr)} auto, ${fmtPct(profile.mortgageApr)} mortgage), saving tens of thousands over subprime borrowers.`
 							: `Compared to a 760+ prime profile, these rates add roughly ${fmtUSD(lifetimePenalty)} in extra interest across a $24k car loan + $320k mortgage.`,
-					verdictTone: profile.score >= 740 ? "good" : profile.score >= 670 ? "caution" : "warn",
+					verdictTone: profile.score >= 760 ? "good" : profile.score >= 660 ? "caution" : "warn",
 					metrics: [
 						{ label: "Credit Score Tier", value: `${profile.score} · ${profile.tier}`, hint: "300–850 scale" },
 						{ label: "Est. Auto APR (60 mo)", value: fmtPct(profile.autoApr), hint: `${fmtUSD(userAuto.monthlyPayment)}/mo on $24k` },
@@ -1028,14 +1048,14 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					id: "cc-transfer",
 					label: "2-Yr Community College + 2-Yr In-State",
-					summary: "Lowest tuition ($22k borrowed at 6.52% federal).",
-					defaults: { debtAmount: 22_000, loanAprPct: 6.52, termYears: 10, expectedSalary: 56_000 },
+					summary: `Lowest tuition ($22k borrowed at ${studentRatePct}% federal).`,
+					defaults: { debtAmount: 22_000, loanAprPct: studentRatePct, termYears: 10, expectedSalary: 56_000 },
 				},
 				{
 					id: "in-state",
 					label: "4-Yr In-State Public University",
-					summary: "Moderate debt ($36k borrowed at 6.52% federal).",
-					defaults: { debtAmount: 36_000, loanAprPct: 6.52, termYears: 10, expectedSalary: 58_000 },
+					summary: `Moderate debt ($36k borrowed at ${studentRatePct}% federal).`,
+					defaults: { debtAmount: 36_000, loanAprPct: studentRatePct, termYears: 10, expectedSalary: 58_000 },
 				},
 				{
 					id: "private-high",
@@ -1045,15 +1065,15 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				},
 			],
 			controls: [
-				{ id: "debtAmount", kind: "range", label: "Total Borrowed at Graduation", min: 5_000, max: 140_000, step: 2_500, unit: "$" },
-				{ id: "loanAprPct", kind: "range", label: "Loan Interest Rate", min: 4, max: 13, step: 0.25, unit: "%" },
+				{ id: "debtAmount", kind: "range", label: "Total Borrowed at Graduation", min: 5_000, max: 140_000, step: 1_000, unit: "$" },
+				{ id: "loanAprPct", kind: "range", label: "Loan Interest Rate", min: 4, max: 13, step: 0.01, unit: "%" },
 				{ id: "termYears", kind: "range", label: "Repayment Term", min: 5, max: 20, step: 1, unit: "yrs" },
 				{ id: "expectedSalary", kind: "range", label: "Expected Starting Salary", min: 35_000, max: 110_000, step: 1_000, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
 				const debt = clamp(getNumInput(inputs, "debtAmount", 22_000), 5_000, MAX_RANGE_DOLLARS);
 				const apr = clamp(getNumInput(inputs, "loanAprPct", b.studentLoanRate * 100), 4, MAX_RANGE_PCT) / 100;
-				const termYears = clamp(getNumInput(inputs, "termYears", 10), 5, MAX_RANGE_YEARS);
+				const termYears = Math.round(clamp(getNumInput(inputs, "termYears", 10), 5, MAX_RANGE_YEARS));
 				const salary = clamp(getNumInput(inputs, "expectedSalary", 56_000), 35_000, MAX_RANGE_DOLLARS);
 
 				const userLoan = calcAmortizedLoan({ principal: debt, annualRate: apr, months: termYears * 12 });

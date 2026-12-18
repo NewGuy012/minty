@@ -186,7 +186,7 @@ export function getStage1Lessons(
 						choiceId === "offer-a"
 							? `Your Offer builds ${fmtUSD(activeTotalWealth)}/yr in cash + retirement`
 							: `Your Offer pays ${fmtUSD(active.netBiweekly)} biweekly (${fmtPct(active.effectiveTaxRate)} effective tax)`,
-					verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${wealthDiff === 0 ? "even" : `${fmtUSD(Math.abs(wealthDiff))}/yr ${wealthDiff > 0 ? "ahead" : "behind"}`} in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
+					verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${Math.abs(wealthDiff) < 0.5 ? "even" : `${fmtUSD(Math.abs(wealthDiff))}/yr ${wealthDiff > 0 ? "ahead" : "behind"}`} in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
 					verdictTone: active.employerMatch > 0 ? "good" : "caution",
 					metrics: [
 						{ label: "Biweekly Take-Home", value: fmtUSD(active.netBiweekly), hint: "26 paychecks / year" },
@@ -375,7 +375,7 @@ export function getStage1Lessons(
 				const principal = clamp(getNumInput(inputs, "principal", 5_000), 1_000, MAX_RANGE_DOLLARS);
 				const monthly = clamp(getNumInput(inputs, "monthly", 150), 0, MAX_RANGE_DOLLARS);
 				const rate = clamp(getNumInput(inputs, "ratePct", 8), 2, MAX_RANGE_PCT) / 100;
-				const years = clamp(getNumInput(inputs, "years", 25), 5, MAX_RANGE_YEARS);
+				const years = Math.round(clamp(getNumInput(inputs, "years", 25), 5, MAX_RANGE_YEARS));
 
 				const comp = calcCompound({ principal, monthly, annualRate: rate, years });
 				const simple = calcSimpleInterest({ principal, monthly, annualRate: rate, years });
@@ -574,11 +574,11 @@ export function getStage1Lessons(
 				},
 			],
 			controls: [
-				{ id: "monthlyTakeHome", kind: "range", label: "Monthly Net Take-Home", min: 2_500, max: 10_000, step: 250, unit: "$" },
+				{ id: "monthlyTakeHome", kind: "range", label: "Monthly Net Take-Home", min: 2_500, max: 10_000, step: 100, unit: "$" },
 				{ id: "fixedNeedsPct", kind: "range", label: "Fixed Needs % of Net Pay", min: 30, max: 75, inputMax: 100, step: 5, unit: "%" },
 				{ id: "sinkingMonthly", kind: "range", label: "Monthly Sinking Funds", min: 0, max: 900, step: 50, unit: "$" },
 				{ id: "annualRaisePct", kind: "range", label: "Annual Salary Raise", min: 0, max: 8, step: 1, unit: "%" },
-				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, inputMax: 100, step: 10, unit: "%" },
+				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, inputMax: 100, step: 5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
 				const monthlyTakeHome = clamp(getNumInput(inputs, "monthlyTakeHome", 4_800), 2_500, MAX_RANGE_DOLLARS);
@@ -598,10 +598,12 @@ export function getStage1Lessons(
 
 				return {
 					verdictTitle:
-						saveRaisePct === 0
-							? `Lifestyle creep leaves ${fmtUSD(plan.savingsMonthly)}/mo saving flat for 10 years`
+						saveRaisePct === 0 || annualRaisePct === 0
+							? annualRaisePct === 0
+								? `At 0% annual raises, saving stays at ${fmtUSD(plan.savingsMonthly)}/mo (${fmtUSD(plan.smartEndWealth)} in 10 yrs)`
+								: `Lifestyle creep leaves ${fmtUSD(plan.savingsMonthly)}/mo saving flat for 10 years`
 							: `${fmtUSD(plan.savingsMonthly)}/mo Year-1 investing -> ${fmtUSD(plan.smartEndWealth)} in 10 yrs (+${fmtUSD(plan.creepOpportunityCost)})`,
-					verdictBody: `After ${fmtUSD(plan.needsMonthly)}/mo Needs (${fixedNeedsPct}%) and ${fmtUSD(plan.sinkingActual)}/mo Sinking Funds, you have ${fmtUSD(plan.wantsMonthly)}/mo Wants and ${fmtUSD(plan.savingsMonthly)}/mo Savings (${plan.savingsRatePct.toFixed(0)}%). Directing ${saveRaisePct}% of ${annualRaisePct}% annual raises to investments lifts Year-10 saving to ${fmtUSD(plan.finalMonthlySmartSave)}/mo.`,
+					verdictBody: `After ${fmtUSD(plan.needsMonthly)}/mo Needs (${fixedNeedsPct}%) and ${fmtUSD(plan.sinkingActual)}/mo Sinking Funds, you have ${fmtUSD(plan.wantsMonthly)}/mo Wants and ${fmtUSD(plan.savingsMonthly)}/mo Savings (${plan.savingsRatePct.toFixed(0)}%). ${annualRaisePct === 0 ? `With 0% raises, monthly saving remains ${fmtUSD(plan.savingsMonthly)}/mo across all 10 years.` : `Directing ${saveRaisePct}% of ${annualRaisePct}% annual raises to investments lifts Year-10 saving to ${fmtUSD(plan.finalMonthlySmartSave)}/mo.`}`,
 					verdictTone: plan.savingsRatePct >= 18 && saveRaisePct >= 40 ? "good" : plan.savingsRatePct >= 10 ? "caution" : "warn",
 					metrics: [
 						{ label: "Year-1 Monthly Saving", value: fmtUSD(plan.savingsMonthly), hint: `${plan.savingsRatePct.toFixed(0)}% of net pay` },

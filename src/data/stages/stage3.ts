@@ -296,7 +296,7 @@ export function getStage3Lessons(
 				body: [],
 				bullets: [
 					"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
-					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction—and filing [[Married Filing Jointly|mfj]] later doubles brackets up through the 24% tier.`,
+					`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction—and filing [[Married Filing Jointly|mfj]] later doubles brackets up through the 32% tier.`,
 					"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
 				],
 			},
@@ -391,12 +391,12 @@ export function getStage3Lessons(
 				},
 			],
 			controls: [
-				{ id: "gross", kind: "range", label: "Gross Annual Income", min: 25_000, max: 250_000, step: 2_500, unit: "$" },
+				{ id: "gross", kind: "range", label: "Gross Annual Income", min: 25_000, max: 250_000, step: 1_000, unit: "$" },
 				{
 					id: "state",
 					kind: "select",
 					label: "State of Residence",
-					options: getStateSelectOptions(year),
+					options: stateOptions,
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
@@ -612,7 +612,9 @@ export function getStage3Lessons(
 							: `Same ${fmtUSD(amount)} deduction saves only ${fmtUSD(res.deductionSavings)}`,
 					verdictBody: alreadyItemizing
 						? `At a ${fmtPct(res.marginalRate, 0)} marginal bracket, a ${fmtUSD(amount)} deduction trims taxes by ${fmtUSD(res.deductionSavings)}, while the ${fmtUSD(amount)} credit drops your bill by ${fmtUSD(res.creditSavings)}.`
-						: `Because ${fmtUSD(amount)} doesn't clear the ${singleStd} standard deduction, an itemized deduction saves ${fmtUSD(res.deductionSavings)}—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`,
+						: amount > b.standardDeduction.single
+							? `Because ${fmtUSD(amount)} clears the ${singleStd} standard deduction by ${fmtUSD(amount - b.standardDeduction.single)}, only that excess lowers taxable income (saving ${fmtUSD(res.deductionSavings)})—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`
+							: `Because ${fmtUSD(amount)} doesn't clear the ${singleStd} standard deduction, an itemized deduction saves ${fmtUSD(res.deductionSavings)}—whereas a ${fmtUSD(amount)} credit saves ${fmtUSD(res.creditSavings)}.`,
 					verdictTone: choiceId === "credit" ? "good" : activeSavings === 0 ? "warn" : "caution",
 					metrics: [
 						{ label: "Baseline Federal Tax", value: fmtUSD(res.baselineTax), hint: `${fmtPct(res.marginalRate, 0)} marginal bracket` },
@@ -698,7 +700,7 @@ export function getStage3Lessons(
 		],
 		myths: [
 			{
-				myth: "Clients only send a Form 1099-NEC above $600, so side income under $600 is tax-free.",
+				myth: "Clients only send a federal Form 1099-NEC above $2,000, so side income under $2,000 is tax-free.",
 				reality:
 					"Every dollar of business profit is reportable income, and [[Self-Employment Tax|self-employment-tax]] kicks in as soon as annual net side earnings reach $400—with or without a 1099 form.",
 			},
@@ -806,7 +808,7 @@ export function getStage3Lessons(
 						{ label: "Quarterly Set-Aside", value: fmtUSD(sim.quarterlyEstimate), hint: `Or +${fmtUSD(sim.monthlyW4Extra)}/mo W-4` },
 						{ label: "Total Side Tax", value: fmtUSD(sim.totalSideTax), hint: `${fmtPct(sim.effectiveSideTaxRate)} effective rate` },
 					],
-					comparisonColumns: ["Your Side Hustle", "With $0 Expenses"],
+					comparisonColumns: ["Your Side Hustle", "Tax Note / Impact"],
 					comparison: [
 						{ label: "SE Tax (SS + Medicare)", primaryValue: fmtUSD(sim.seTax), secondaryValue: hitSsCap ? "Medicare only" : "15.3% of 92.35%" },
 						{

@@ -34,7 +34,7 @@ export function getStage5Lessons(
 	const b = getBenchmarks(year);
 	const singleStd = fmtUSD(b.standardDeduction.single);
 	const mfjStd = fmtUSD(b.standardDeduction.mfj);
-	const mfj24Cap = fmtUSD(b.federalBrackets.mfj[3]![0]);
+	const mfj32Cap = fmtUSD(b.federalBrackets.mfj[4]![0]);
 	const mfj35Cap = fmtUSD(b.federalBrackets.mfj[5]![0]);
 	const single35Cap = fmtUSD(b.federalBrackets.single[5]![0]);
 	const dcfsa = fmtUSD(b.familyTax.dcfsaLimit);
@@ -64,7 +64,7 @@ export function getStage5Lessons(
 			{
 				heading: "How It Works",
 				body: [
-					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 24% bracket (${mfj24Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
+					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 32% bracket (${mfj32Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
 					"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
 				],
 				analogy: {
@@ -100,7 +100,7 @@ export function getStage5Lessons(
 			{
 				myth: "Getting married automatically triggers a 'marriage tax penalty' for most dual-income couples.",
 				reality:
-					`In ${year}, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through ${mfj24Cap} taxable income—most couples experience zero penalty or a big tax bonus.`,
+					`In ${year}, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through ${mfj32Cap} taxable income—most couples experience zero penalty or a big tax bonus.`,
 			},
 			{
 				myth: "Splitting shared bills 50/50 is always the fairest financial arrangement between partners.",
@@ -135,7 +135,7 @@ export function getStage5Lessons(
 				era: `2018–${year} Joint Bracket Alignment`,
 				title: "Why Most Couples Save Money on Taxes—Even When Household Splits Feel Tight",
 				summary:
-					`Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to ${mfj24Cap} taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.`,
+					`Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to ${mfj32Cap} taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.`,
 				takeaway:
 					"Claim the MFJ tax bonus where it saves money, and adopt an income-proportional shared bill split so neither partner runs a monthly deficit.",
 			},
@@ -175,8 +175,8 @@ export function getStage5Lessons(
 				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
 				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId, year });
-				const isBonus = sim.marriageDelta > 50;
-				const isPenalty = sim.marriageDelta < -50;
+				const isBonus = sim.marriageDelta >= 0.5;
+				const isPenalty = sim.marriageDelta <= -0.5;
 				const taxHeadline = isBonus
 					? `Marriage Bonus: MFJ saves ${fmtUSD(sim.marriageDelta)}/yr in federal tax`
 					: isPenalty
@@ -396,7 +396,7 @@ export function getStage5Lessons(
 				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 100);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
 				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, MAX_RANGE_DOLLARS);
-				const years = clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS);
+				const years = Math.round(clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS));
 				const market = getStrInput(inputs, "housingMarket", "steady");
 				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
 
@@ -612,7 +612,7 @@ export function getStage5Lessons(
 			controls: [
 				{ id: "price", kind: "range", label: "Home Purchase Price", min: 200_000, max: 750_000, step: 25_000, unit: "$" },
 				{ id: "downPct", kind: "range", label: "Down Payment %", min: 3, max: 30, inputMax: 100, step: 1, unit: "%" },
-				{ id: "ratePct", kind: "range", label: "Mortgage APR", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
+				{ id: "ratePct", kind: "range", label: "Mortgage APR", min: 4.5, max: 8.5, step: 0.1, unit: "%" },
 				{ id: "termYears", kind: "range", label: "Loan Term", min: 15, max: 30, step: 5, unit: "yrs" },
 				{ id: "extraMonthly", kind: "range", label: "Extra Principal / Month", min: 0, max: 1_000, step: 50, unit: "$" },
 			],
@@ -620,7 +620,7 @@ export function getStage5Lessons(
 				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, MAX_RANGE_DOLLARS);
 				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 100);
 				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const termYears = clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS);
+				const termYears = Math.round(clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS));
 				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, MAX_RANGE_DOLLARS);
 
 				const loanAmt = price * (1 - downPct / 100);
@@ -643,11 +643,13 @@ export function getStage5Lessons(
 				return {
 					verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
 					verdictBody:
-						extra > 0
-							? `Adding ${fmtUSD(extra)}/mo extra principal pays off your loan in ${(userLoan.payoffMonths / 12).toFixed(1)} years instead of ${termYears}, slashing lifetime interest.`
-							: hasPmi
-								? `With ${downPct}% down (<20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
-								: `Putting 20%+ down eliminates PMI immediately, keeping every dollar going toward equity and interest.`,
+						loanAmt <= 0
+							? "Paying 100% cash eliminates the mortgage, PMI, and lifetime loan interest completely."
+							: extra > 0
+								? `Adding ${fmtUSD(extra)}/mo extra principal pays off your loan in ${(userLoan.payoffMonths / 12).toFixed(1)} years instead of ${termYears}, slashing lifetime interest.`
+								: hasPmi
+									? `With ${downPct}% down (<20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
+									: `Putting 20%+ down eliminates PMI immediately, keeping every dollar going toward equity and interest.`,
 					verdictTone: !hasPmi && userLoan.totalInterest < base30.totalInterest * 0.8 ? "good" : hasPmi ? "warn" : "caution",
 					metrics: [
 						{ label: "Monthly P&I Payment", value: fmtUSD(userLoan.monthlyPayment), hint: hasPmi ? `+ ~${fmtUSD(estMonthlyPmi)}/mo PMI` : "$0 PMI" },
@@ -668,7 +670,7 @@ export function getStage5Lessons(
 						yFormat: "$",
 						highlightSpread: true,
 						annotations:
-							extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
+							loanAmt > 0 && extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
 								? [
 										{
 											x: lastLoanPt.year,
@@ -1026,7 +1028,7 @@ export function getStage5Lessons(
 				},
 			],
 			controls: [
-				{ id: "partnerAIncome", kind: "range", label: "Partner A Gross Salary", min: 40_000, max: 350_000, step: 10_000, unit: "$" },
+				{ id: "partnerAIncome", kind: "range", label: "Partner A Gross Salary", min: 40_000, max: 350_000, step: 5_000, unit: "$" },
 				{ id: "partnerBIncome", kind: "range", label: "Partner B Gross Salary", min: 25_000, max: 250_000, step: 5_000, unit: "$" },
 				{ id: "annualChildcare", kind: "range", label: "Annual Childcare Cost", min: 6_000, max: 36_000, step: 1_000, unit: "$" },
 				{ id: "monthly529", kind: "range", label: "Monthly 529 College Saving", min: 0, max: 1_000, step: 50, unit: "$" },
@@ -1058,7 +1060,9 @@ export function getStage5Lessons(
 					verdictTitle:
 						sim.year1NetCashFromWorking > -0.5
 							? `Working adds ${fmtSignedUSD(Math.max(0, sim.year1NetCashFromWorking))}/yr cash after care (${fmtSignedUSD(sim.fiveYearWorkingNet, true)} over 5 yrs)`
-							: `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`,
+							: sim.fiveYearWorkingNet >= 0
+								? `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) reaches ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`
+								: `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr and 5-yr net stays ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`,
 					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 					verdictTone:
 						sim.year1NetCashFromWorking >= 10_000
@@ -1111,7 +1115,7 @@ export function getStage5Lessons(
 							{ label: "Partner B Gross", value: Math.round(partnerBIncome), isTotal: true, color: "#0284c7" },
 							{ label: "Incremental Tax", value: -Math.round(sim.incrementalTaxOnB), color: "#d97706" },
 							{ label: "Annual Childcare", value: -Math.round(sim.annualChildcare), color: "#dc2626" },
-							{ label: `${year} DCFSA + CTC`, value: Math.round(taxOffsetTotal), color: "#10b981" },
+							{ label: `${year} DCFSA + CTC`, value: Math.round(taxOffsetTotal), color: taxOffsetTotal >= 0 ? "#10b981" : "#dc2626" },
 							{
 								label: "Year-1 Net Cash",
 								value: Math.round(sim.year1NetCashFromWorking),

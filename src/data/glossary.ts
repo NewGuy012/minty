@@ -8,7 +8,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	const singleStd = fmtUSD(b.standardDeduction.single);
 	const mfjStd = fmtUSD(b.standardDeduction.mfj);
 	const eitcMax = fmtUSD(b.eitc.single.maxCredit);
-	const eitc1Approx = year === 2027 ? "$4,500+" : "$4,400+";
+	const eitc1Approx = `${fmtUSD(Math.floor(b.eitc.oneChild.maxCredit / 100) * 100)}+`;
 	const k401Cap = fmtUSD(b.retirement.k401Employee);
 	const iraCap = fmtUSD(b.retirement.ira);
 	const rothPhaseoutSingle = fmtUSD(b.retirement.rothPhaseoutSingleStart);
@@ -17,9 +17,13 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	const famHsa = fmtUSD(b.hsa.familyLimit);
 	const selfPayroll = fmtUSD(b.hsa.selfLimit - 500);
 	const ctcMax = fmtUSD(b.familyTax.ctcMax);
+	const ctcPhaseoutMfj = fmtUSD(b.familyTax.ctcPhaseout.mfj);
+	const ctcPhaseoutSingle = fmtUSD(b.familyTax.ctcPhaseout.single);
 	const dcfsaCap = fmtUSD(b.familyTax.dcfsaLimit);
+	const dcfsaEstSaved = fmtUSD(b.familyTax.dcfsaLimit * 0.2965);
 	const niitSingle = fmtUSD(b.niit.threshold.single);
 	const niitMfj = fmtUSD(b.niit.threshold.mfj);
+	const capLossCap = fmtUSD(b.niit.capitalLossOrdinaryCap);
 	const solo401kCap = fmtUSD(b.retirement.solo401kTotal);
 	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
 
@@ -360,7 +364,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "schedule-c",
 		term: "Schedule C & 1099-NEC",
-		short: "Clients report non-employee pay of $600+ on Form 1099-NEC, and you report gross side-hustle or sole-proprietor revenue minus ordinary business expenses on Form 1040 Schedule C.",
+		short: "Clients report non-employee pay of $2,000+ (federal 2026+ threshold; all net profit remains reportable and SE tax starts at $400) on Form 1099-NEC, and you report gross side-hustle or sole-proprietor revenue minus ordinary business expenses on Form 1040 Schedule C.",
 		example: "Earning $12,000 on 1099-NECs with $2,500 in legitimate gear and software means you are taxed on $9,500 net Schedule C profit—not $12,000.",
 		stageId: "stage-3",
 		lessonSlug: "side-hustles-1099-taxes",
@@ -475,7 +479,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		id: "hsa",
 		term: "Health Savings Account (HSA)",
 		short: `A triple-tax-advantaged medical investment account (${selfHsa} self / ${famHsa} family in ${year}): tax-free in, growth, and medical withdrawals.`,
-		example: `Maxing ${selfPayroll} through payroll plus a $500 employer seed skips federal, state, and 7.65% FICA tax.`,
+		example: `Maxing ${selfPayroll} through payroll plus a $500 employer seed skips federal, most state (CA/NJ excluded), and 7.65% FICA tax.`,
 		stageId: "stage-4",
 		lessonSlug: "health-insurance-hsa",
 	},
@@ -660,7 +664,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "child-tax-credit",
 		term: "Child Tax Credit (CTC)",
-		short: `A dollar-for-dollar federal credit (${ctcMax} per qualifying child under 17 in ${year}) phasing out above $400,000 MFJ / $200,000 Single.`,
+		short: `A dollar-for-dollar federal credit (${ctcMax} per qualifying child under 17 in ${year}) phasing out above ${ctcPhaseoutMfj} MFJ / ${ctcPhaseoutSingle} Single.`,
 		example: `Two parents earning $190,000 combined shave ${ctcMax} straight off their federal tax bill for one child.`,
 		stageId: "stage-5",
 		lessonSlug: "having-kids-childcare-529",
@@ -669,7 +673,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		id: "dependent-care-fsa",
 		term: "Dependent Care FSA (DCFSA)",
 		short: `A pre-tax workplace account (${dcfsaCap} household cap in ${year}) covering eligible daycare or after-school care free of federal and FICA tax.`,
-		example: `Running ${dcfsaCap} of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~$2,224 in taxes.`,
+		example: `Running ${dcfsaCap} of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~${dcfsaEstSaved} in taxes.`,
 		stageId: "stage-5",
 		lessonSlug: "having-kids-childcare-529",
 	},
@@ -734,7 +738,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	{
 		id: "tax-loss-harvesting",
 		term: "Tax-Loss Harvesting",
-		short: "Selling losing positions in a taxable brokerage to offset realized gains dollar-for-dollar (plus up to $3,000 of ordinary wages).",
+		short: `Selling losing positions in a taxable brokerage to offset realized gains dollar-for-dollar (plus up to ${capLossCap} of ordinary wages).`,
 		example: "Harvesting a $4,000 market dip loss wipes out tax on a $4,000 gain when switching to a similar non-identical ETF.",
 		stageId: "stage-6",
 		lessonSlug: "capital-gains-taxable-brokerage",
@@ -793,7 +797,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		id: "solo-401k",
 		term: "Solo 401(k)",
 		short: `A retirement plan for self-employed owners with no full-time W-2 employees allowing both employee deferrals (up to ${k401Cap}) and up to 20% employer profit-sharing—combining up to ${solo401kCap} in ${year}.`,
-		example: "A solo consultant netting $140,000 can shelter far more than a $7,500 IRA limit by pairing an employee deferral with an employer Solo 401(k) contribution.",
+		example: `A solo consultant netting $140,000 can shelter far more than a ${iraCap} IRA limit by pairing an employee deferral with an employer Solo 401(k) contribution.`,
 		stageId: "stage-7",
 		lessonSlug: "going-solo-starting-business",
 	},

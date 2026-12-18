@@ -784,10 +784,14 @@ export function calcRothVsTrad({
 
 	const employeeAnnual = payTrad.employee401k;
 	const matchAnnual = payTrad.employerMatch;
+	const fedSavedNow = Math.max(0, pay0.federalTax - payTrad.federalTax);
+	const stateSavedNow = Math.max(0, pay0.stateTax - payTrad.stateTax);
 	const taxSavedNow = Math.max(0, payTrad.netAnnual + employeeAnnual - pay0.netAnnual);
 
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 	const stateMarginal = calcStateTax(Math.max(0, salary - stateProfile.stdDeduction), stateId, year).marginalRate;
+	const effectiveFedSavedRate = employeeAnnual > 0 ? fedSavedNow / employeeAnnual : pay0.marginalFederalRate;
+	const effectiveStateSavedRate = employeeAnnual > 0 ? stateSavedNow / employeeAnnual : stateMarginal;
 	const marginalCombinedNow =
 		employeeAnnual > 0 ? taxSavedNow / employeeAnnual : pay0.marginalFederalRate + stateMarginal;
 
@@ -843,6 +847,8 @@ export function calcRothVsTrad({
 		fullMatchAnnual,
 		taxSavedNow,
 		nowFederalMarginal: pay0.marginalFederalRate,
+		effectiveFedSavedRate,
+		effectiveStateSavedRate,
 		marginalCombinedNow,
 		rothAfterTax: finalPt.rothAfterTax,
 		tradAfterTax: finalPt.tradAfterTax,
