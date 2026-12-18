@@ -22,12 +22,12 @@ interface RoadmapViewProps {
 }
 
 const STAGE_SHORT_LABELS: Partial<Record<StageId, string>> = {
-	"stage-1": "First Job",
-	"stage-2": "Credit & College",
-	"stage-3": "Taxes & Support",
-	"stage-4": "Big Purchases",
-	"stage-5": "Investing",
-	"stage-6": "Speculation",
+	"stage-1": "Starting Out",
+	"stage-2": "College & Credit",
+	"stage-3": "Taxes & Debt",
+	"stage-4": "Benefits & Cars",
+	"stage-5": "Marriage & Home",
+	"stage-6": "Investing",
 };
 
 export function RoadmapView({
@@ -94,9 +94,9 @@ export function RoadmapView({
 						educational way—without dry spreadsheets or guesswork.
 					</p>
 					<p>
-						Explore major financial decisions chronologically—from your first paycheck and splitting rent to tax brackets,
-						auto loans, mortgages, 401(k) matches, and risk sizing. Make a choice first, test trade-offs with live sliders,
-						and bust common myths.
+						Explore major financial decisions chronologically—from your first paycheck and roommates to taxes, debt payoff,
+						job benefits, cars, marriage, homes, kids, and retirement investing. Make a choice first, test trade-offs with
+						live sliders, and bust common myths.
 					</p>
 				</div>
 

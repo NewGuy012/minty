@@ -4,8 +4,9 @@ import type { StageId } from "../data/types.ts";
 export const STAGE_ICONS: Record<StageId, ReactNode> = {
 	"stage-1": (
 		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+			<path d="M3 9V6a2 2 0 0 1 2-2h12a1 1 0 0 1 1 1v2" />
 			<rect x={3} y={7} width={18} height={13} rx={2} />
-			<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+			<path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3z" />
 		</svg>
 	),
 	"stage-2": (
@@ -25,18 +26,19 @@ export const STAGE_ICONS: Record<StageId, ReactNode> = {
 	),
 	"stage-4": (
 		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+			<rect x={3} y={7} width={18} height={13} rx={2} />
+			<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
 		</svg>
 	),
 	"stage-5": (
 		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<polyline points="3 17 9 11 13 15 21 7" />
-			<polyline points="16 7 21 7 21 12" />
+			<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
 		</svg>
 	),
 	"stage-6": (
 		<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-			<polyline points="2 12 6 12 9 4 15 20 18 12 22 12" />
+			<polyline points="3 17 9 11 13 15 21 7" />
+			<polyline points="16 7 21 7 21 12" />
 		</svg>
 	),
 	"stage-7": (

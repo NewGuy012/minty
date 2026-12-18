@@ -60,8 +60,8 @@ flowchart LR
 
 | Domain | Source | Summary |
 | --- | --- | --- |
-| **Core Curriculum** | `src/data/stages/stage1.ts`–`6.ts` | 6 chronological life stages with 22 tracked core lessons (`CORE_LESSONS`). |
-| **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 6 deep-dive lessons (`EXTRA_LESSONS`: HSA, capital gains, RSUs, marriage taxes, childcare/529, FIRE). |
+| **Core Curriculum** | `src/data/stages/stage1.ts`–`6.ts` | 6 chronological life stages with 26 tracked core lessons (`CORE_LESSONS`): Starting Out (3), College & Credit (5), Taxes & Debt (5), Benefits & Cars (5), Marriage, Home & Kids (5), and Investing & Retirement (3). |
+| **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 2 deep-dive lessons (`EXTRA_LESSONS`: FIRE savings-rate math and high-risk crypto speculation sizing). |
 | **Beyond Wealth** | `src/data/curriculum.ts` | Special Stage 8 (`SPECIAL_STAGE`, `/stage-8`), carrying zero lessons and excluded from completion totals. |
 | **Glossary & `RichText`** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose embeds `[[term-id]]` or `[[Display\|term-id]]` tokens parsed into viewport-clamped popovers linking to `/glossary#<id>`. |
 | **Tools** | `src/data/nextDollar.ts`, `src/data/checkup.ts` | 8-step Next-Dollar ladder and 9-step income-scaled Financial Checkup. |
@@ -116,7 +116,7 @@ All tooling runs natively through **Bun** (`package.json`):
 | `bun run deploy` | Build production assets and deploy to Cloudflare Workers Static Assets. |
 
 **Test coverage (`bun test` across 4 suites):**
-- `src/finance/math.test.ts` — 2026/2027 tax brackets, FICA caps, state conformity, loans, credit traps, Stage 7 calculators, and Next-Dollar allocation.
+- `src/finance/math.test.ts` — 2026/2027 tax brackets, FICA caps, state conformity, loans, credit traps, benefits/family/extracurricular calculators, and Next-Dollar allocation.
 - `src/data/integrity.test.ts` — Structural integrity (8 stages, 28 lessons, 97 glossary terms, zero broken `[[term]]` links) and extreme-input fuzzing across years and states.
 - `src/data/checkup.test.ts` — Income-scaled checkup ranges, finite dashboard metrics/charts, and zero-storage compliance.
 - `src/state/progress.test.ts` — Defensive JSON parsing, route/hash decoding, `RichText` parsing, glossary table sorting/pagination, and scenario input clamping.
