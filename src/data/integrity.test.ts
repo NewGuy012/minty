@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { BENCHMARK_YEARS, STATE_IDS } from "../finance/benchmarks.ts";
 import { calcNextDollarAllocation } from "../finance/math.ts";
 import {
@@ -13,10 +15,10 @@ import {
 } from "./curriculum.ts";
 import { getGlossaryIndex } from "./glossary.ts";
 import { getNextDollarSteps } from "./nextDollar.ts";
+import { assertFiniteChart, BAD_SIGN_RE } from "./testHelpers.ts";
 import {
 	getRangeInputMax,
 	normalizeScenarioInputs,
-	type ScenarioChartSpec,
 	type ScenarioInputs,
 	type ScenarioResult,
 } from "./types.ts";
@@ -32,60 +34,6 @@ function extractGlossaryIds(text: string): string[] {
 	}
 	return ids;
 }
-
-function assertFiniteChart(chart: ScenarioChartSpec) {
-	if (chart.kind === "bar") {
-		expect(chart.items.length).toBeGreaterThan(0);
-		for (const item of chart.items) {
-			for (const val of item.values) {
-				expect(Number.isFinite(val.value)).toBe(true);
-			}
-		}
-	} else if (chart.kind === "line") {
-		expect(chart.series.length).toBeGreaterThan(0);
-		for (const s of chart.series) {
-			expect(s.points.length).toBeGreaterThan(0);
-			for (const pt of s.points) {
-				expect(Number.isFinite(pt.x) && Number.isFinite(pt.y)).toBe(true);
-			}
-		}
-		for (const ann of chart.annotations ?? []) {
-			expect(Number.isFinite(ann.x) && Number.isFinite(ann.y)).toBe(true);
-			expect(ann.label.length).toBeGreaterThan(0);
-		}
-	} else if (chart.kind === "area") {
-		expect(chart.series.length).toBeGreaterThan(0);
-		for (const s of chart.series) {
-			expect(s.points.length).toBeGreaterThan(0);
-			for (const pt of s.points) {
-				expect(Number.isFinite(pt.x) && Number.isFinite(pt.y)).toBe(true);
-			}
-		}
-	} else if (chart.kind === "waterfall") {
-		expect(chart.steps.length).toBeGreaterThan(0);
-		for (const step of chart.steps) {
-			expect(step.label.length).toBeGreaterThan(0);
-			expect(Number.isFinite(step.value)).toBe(true);
-		}
-	} else if (chart.kind === "gauge") {
-		expect(Number.isFinite(chart.value) && Number.isFinite(chart.min) && Number.isFinite(chart.max)).toBe(true);
-		expect(chart.max).toBeGreaterThan(chart.min);
-		expect(chart.zones.length).toBeGreaterThan(0);
-	} else if (chart.kind === "buckets") {
-		expect(Number.isFinite(chart.taxableIncome) && Number.isFinite(chart.marginalRate)).toBe(true);
-		expect(chart.buckets.length).toBeGreaterThan(0);
-		for (const b of chart.buckets) {
-			expect(Number.isFinite(b.filled) && Number.isFinite(b.tax)).toBe(true);
-		}
-	} else {
-		expect(chart.items.length).toBeGreaterThan(0);
-		for (const item of chart.items) {
-			expect(Number.isFinite(item.value)).toBe(true);
-		}
-	}
-}
-
-const BAD_SIGN_RE = /-\$0\b|--\$|\+-\$/;
 
 function assertFiniteResult(res: ScenarioResult) {
 	expect(res.verdictTitle.length).toBeGreaterThan(0);
@@ -225,6 +173,8 @@ describe("curriculum & scenario integrity", () => {
 								expect(val as number).toBeLessThanOrEqual(ctrl.max);
 								const steps = (ctrl.max - ctrl.min) / ctrl.step;
 								expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
+								const defaultStep = ((val as number) - ctrl.min) / ctrl.step;
+								expect(Math.abs(defaultStep - Math.round(defaultStep))).toBeLessThan(1e-6);
 							} else {
 								expect(typeof val).toBe("string");
 								expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
@@ -427,6 +377,113 @@ describe("curriculum & scenario integrity", () => {
 		});
 		assertFiniteResult(sameSalaryTrap);
 		expect(sameSalaryTrap.verdictTitle).toContain("break even");
+
+		// CSS light-dark() must only wrap color values, never shadow length shorthands.
+		const stylesCss = readFileSync(resolve(import.meta.dir, "../styles.css"), "utf8");
+		expect(stylesCss).not.toMatch(/light-dark\([^)]*\d+px/);
+
+		// Auto-insurance benchmark bar tracks damage above $100k.
+		const highCrash = autoInsLesson.scenario.evaluate("strong-1000", {
+			otherCarDamage: 150_000,
+			deductible: 1_000,
+			limitProp: "100000",
+		});
+		if (highCrash.chart.kind === "bar") {
+			expect(highCrash.chart.items[1]?.values[1]?.value).toBe(51_000);
+		}
+
+		// 401(k) Roth vs Traditional blended rates add up across bracket cliffs & respect IRS caps.
+		const k401Tx = getCurriculum(2026, "tx").lessonBySlug.get("401k-match-roth-ira")!;
+		const cliffRes = k401Tx.scenario.evaluate("roth-match", {
+			salary: 70_000,
+			contribPct: 15,
+			matchPct: 5,
+			taxType: "roth",
+			retireTaxPct: 22,
+		});
+		expect(cliffRes.verdictBody).toContain("15.3% fed + 0.0% TX");
+		const cappedMatch = k401Tx.scenario.evaluate("roth-match", {
+			salary: 1_000_000,
+			contribPct: 3,
+			matchPct: 5,
+			taxType: "roth",
+			retireTaxPct: 22,
+		});
+		expect(cappedMatch.verdictBody).not.toContain("leaving $0/yr");
+
+		// Capital gains 0% LTCG preset hits $0 in 2026 and labels ordinary loss offset accurately.
+		const ltcgZeroChoice = capGainsLesson.scenario.choices.find((c) => c.id === "ltcg-zero")!;
+		const ltcgZeroRes = capGainsLesson.scenario.evaluate("ltcg-zero", ltcgZeroChoice.defaults);
+		expect(ltcgZeroRes.metrics[1]?.value).toBe("$0");
+		const ltcgHarvest = capGainsLesson.scenario.evaluate("ltcg-zero", {
+			ordinaryIncome: 55_000,
+			realizedGain: 10_000,
+			harvestedLoss: 15_000,
+			status: "single",
+		});
+		expect(ltcgHarvest.comparison[2]?.primaryValue).toContain("Wage tax saved:");
+		expect(ltcgHarvest.verdictBody).toContain("trimmed $3,000 of ordinary wages");
+
+		// Childcare negative 5-yr net wording & negative DCFSA+CTC waterfall color.
+		const negCare = lesson7_5.scenario.evaluate("high-cost-care", {
+			partnerAIncome: 130_000,
+			partnerBIncome: 25_000,
+			annualChildcare: 36_000,
+			monthly529: 250,
+			state: "ca",
+		});
+		expect(negCare.verdictTitle).toContain("and 5-yr net stays");
+		const care2027 = getCurriculum(2027, "ca").lessonBySlug.get("having-kids-childcare-529")!;
+		const negOffset = care2027.scenario.evaluate("dual-dcfsa", {
+			partnerAIncome: 350_000,
+			partnerBIncome: 200_000,
+			annualChildcare: 6_000,
+			monthly529: 250,
+			state: "ca",
+		});
+		if (negOffset.chart.kind === "waterfall") {
+			expect(negOffset.chart.steps[3]?.color).toBe("#dc2626");
+		}
+
+		// Deductions-vs-credits handles manual deduction above standard deduction accurately.
+		const dedLesson = LESSON_BY_SLUG.get("deductions-vs-credits")!;
+		const overStd = dedLesson.scenario.evaluate("deduction-std", {
+			grossIncome: 70_000,
+			amount: 25_000,
+			alreadyItemizing: "no",
+		});
+		expect(overStd.verdictBody).toContain("clears the");
+		expect(overStd.verdictBody).not.toContain("doesn't clear");
+
+		// Fractional manual year/age inputs round cleanly so chart annotations/endpoints stay in bounds.
+		const compLesson = LESSON_BY_SLUG.get("simple-vs-compound-interest")!;
+		const fracYears = compLesson.scenario.evaluate("compound", {
+			principal: 5_000,
+			monthly: 150,
+			ratePct: 8,
+			years: 10.4,
+		});
+		if (fracYears.chart.kind === "line") {
+			expect(fracYears.chart.annotations?.[0]?.x).toBe(10);
+		}
+		const retireLesson = LESSON_BY_SLUG.get("retirement-starting-early")!;
+		const fracAge = retireLesson.scenario.evaluate("age-22", {
+			startAge: 22.4,
+			monthly: 300,
+			returnPct: 7.5,
+		});
+		if (fracAge.chart.kind === "line") {
+			const pts = fracAge.chart.series[1]?.points ?? [];
+			expect(pts[pts.length - 1]?.x).toBe(65);
+		}
+
+		// Credit-card extreme APR fast-payoff benchmark pays off in ~11 months instead of faking 12 mo on negative amortization.
+		const extremeAprCard = lesson6.scenario.evaluate("min-payment", {
+			balance: 3_000,
+			aprPct: 120,
+			monthlyPay: 80,
+		});
+		expect(extremeAprCard.comparison[1]?.secondaryValue).toBe("11 mo");
 	});
 
 	test("all Next-Dollar priority steps have unique IDs and valid lesson links for 2026 & 2027", () => {

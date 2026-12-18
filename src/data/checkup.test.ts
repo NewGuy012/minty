@@ -11,29 +11,7 @@ import {
 	INITIAL_CHECKUP_ANSWERS,
 } from "./checkup.ts";
 import { LESSON_BY_SLUG } from "./curriculum.ts";
-import type { ScenarioChartSpec } from "./types.ts";
-
-const BAD_SIGN_RE = /-\$0\b|--\$|\+-\$/;
-
-function assertChartFinite(spec: ScenarioChartSpec) {
-	if (spec.kind === "gauge") {
-		expect(Number.isFinite(spec.value)).toBe(true);
-		expect(spec.value).toBeGreaterThanOrEqual(spec.min);
-		expect(spec.value).toBeLessThanOrEqual(spec.max);
-	} else if (spec.kind === "bar") {
-		for (const item of spec.items) {
-			for (const v of item.values) expect(Number.isFinite(v.value)).toBe(true);
-		}
-	} else if (spec.kind === "waterfall") {
-		for (const step of spec.steps) expect(Number.isFinite(step.value)).toBe(true);
-	} else if (spec.kind === "breakdown") {
-		for (const item of spec.items) expect(Number.isFinite(item.value)).toBe(true);
-	} else if (spec.kind === "line") {
-		for (const s of spec.series) {
-			for (const pt of s.points) expect(Number.isFinite(pt.x) && Number.isFinite(pt.y)).toBe(true);
-		}
-	}
-}
+import { assertFiniteChart, BAD_SIGN_RE } from "./testHelpers.ts";
 
 describe("guided financial checkup", () => {
 	test("scales Needs and Wants dollar ranges dynamically to selected Step 2 take-home income", () => {
@@ -116,11 +94,11 @@ describe("guided financial checkup", () => {
 				expect(res.suggestions.length).toBeGreaterThanOrEqual(3);
 				expect(res.suggestions.length).toBeLessThanOrEqual(5);
 
-				assertChartFinite(res.scoreGauge);
-				assertChartFinite(res.benchmarkBarChart);
-				assertChartFinite(res.cashFlowWaterfall);
-				assertChartFinite(res.spendMixDonut);
-				assertChartFinite(res.projectionChart);
+				assertFiniteChart(res.scoreGauge);
+				assertFiniteChart(res.benchmarkBarChart);
+				assertFiniteChart(res.cashFlowWaterfall);
+				assertFiniteChart(res.spendMixDonut);
+				assertFiniteChart(res.projectionChart);
 
 				for (const suggestion of res.suggestions) {
 					expect(suggestion.lessonSlugs.length).toBeGreaterThan(0);

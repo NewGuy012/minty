@@ -230,6 +230,18 @@ describe("loans, credit cards, compounding & housing", () => {
 			stateId: "co",
 		});
 		expect(highRetireTax.rothAfterTax).toBeGreaterThan(highRetireTax.tradAfterTax);
+
+		const cliff = calcRothVsTrad({
+			grossAnnual: 70_000,
+			contribPct: 15,
+			matchPct: 5,
+			retireTaxRate: 0.22,
+			stateId: "ca",
+		});
+		expect(cliff.effectiveFedSavedRate + cliff.effectiveStateSavedRate).toBeCloseTo(
+			cliff.marginalCombinedNow,
+			6,
+		);
 	});
 
 	test("calcPaycheck caps employer 401(k) match at employee contribution", () => {
