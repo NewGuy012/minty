@@ -12,6 +12,7 @@ import {
 	calcDeductionVsCredit,
 	calcDeferredInterestPayoff,
 	calcFireTimeline,
+	calcGoingSolo,
 	calcHsaVsPpo,
 	calcMarginalTax,
 	calcMarriageTaxes,
@@ -21,6 +22,7 @@ import {
 	calcRothVsTrad,
 	calcRsuVesting,
 	calcSafetyNet,
+	calcSideHustleTax,
 	calcSimpleInterest,
 	fmtCompact,
 	fmtSignedUSD,
@@ -611,5 +613,95 @@ describe("2027 benchmarks & tax parity", () => {
 		expect(ladder.hsaCapMonthly).toBe(750);
 		expect(ladder.rothCapMonthly).toBe(1_250);
 		expect(ladder.taxAdvCapMonthly).toBe(2_000);
+	});
+
+	test("calcSideHustleTax models 15.3% SE tax, W-2 SS wage cap cutoff, expenses, and 20% QBI", () => {
+		const typical = calcSideHustleTax({
+			w2Salary: 70_000,
+			sideRevenue: 15_000,
+			sideExpenses: 3_000,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(typical.netProfit).toBe(12_000);
+		expect(typical.seTax).toBeCloseTo(12_000 * 0.9235 * 0.153, 2);
+		expect(typical.qbiDeduction).toBeCloseTo((12_000 - typical.halfSeDeduction) * 0.2, 2);
+		expect(typical.expenseTaxSaved).toBeGreaterThan(0);
+		expect(typical.netCashKept).toBeCloseTo(12_000 - typical.totalSideTax, 4);
+		expect(typical.quarterlyEstimate).toBeCloseTo(typical.totalSideTax / 4, 4);
+
+		// Above the $184,500 SS wage base in 2026, Social Security SE tax drops to $0 while Medicare continues.
+		const aboveCap = calcSideHustleTax({
+			w2Salary: 200_000,
+			sideRevenue: 20_000,
+			sideExpenses: 0,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(aboveCap.ssTax).toBe(0);
+		expect(aboveCap.medicareTax).toBeCloseTo(20_000 * 0.9235 * (0.029 + 0.009), 2);
+
+		// Loss bound: expenses exceeding revenue yield $0 tax without generating negative taxes.
+		const loss = calcSideHustleTax({
+			w2Salary: 70_000,
+			sideRevenue: 2_000,
+			sideExpenses: 5_000,
+			stateId: "ca",
+			year: 2026,
+		});
+		expect(loss.netProfit).toBe(0);
+		expect(loss.totalSideTax).toBe(0);
+		expect(loss.netCashKept).toBe(-3_000);
+	});
+
+	test("calcGoingSolo computes break-even revenue above W-2 salary and enforces 2026/2027 Solo 401(k) caps", () => {
+		const sameRevenue = calcGoingSolo({
+			w2Salary: 95_000,
+			soloRevenue: 95_000,
+			expensePct: 15,
+			soloHealthAnnual: 5_400,
+			solo401kContrib: 10_000,
+			stateId: "ca",
+			year: 2026,
+		});
+		expect(sameRevenue.wealthDelta).toBeLessThan(0);
+		expect(sameRevenue.breakEvenRevenue).toBeGreaterThan(95_000);
+		expect(sameRevenue.breakEvenMultiplier).toBeGreaterThan(1.1);
+		expect(sameRevenue.runway12Mo).toBeCloseTo(sameRevenue.runway6Mo * 2, -1);
+
+		const high2026 = calcGoingSolo({
+			w2Salary: 110_000,
+			soloRevenue: 320_000,
+			expensePct: 10,
+			soloHealthAnnual: 6_000,
+			solo401kContrib: 80_000,
+			stateId: "tx",
+			year: 2026,
+		});
+		const high2027 = calcGoingSolo({
+			w2Salary: 110_000,
+			soloRevenue: 320_000,
+			expensePct: 10,
+			soloHealthAnnual: 6_000,
+			solo401kContrib: 80_000,
+			stateId: "tx",
+			year: 2027,
+		});
+		expect(high2026.irsSolo401kCap).toBe(72_000);
+		expect(high2026.solo401kActual).toBe(72_000);
+		expect(high2027.irsSolo401kCap).toBe(75_000);
+		expect(high2027.solo401kActual).toBe(75_000);
+
+		const zeroRev = calcGoingSolo({
+			w2Salary: 80_000,
+			soloRevenue: 0,
+			expensePct: 20,
+			soloHealthAnnual: 5_000,
+			solo401kContrib: 15_000,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(zeroRev.solo401kActual).toBe(0);
+		expect(zeroRev.healthDeduction).toBe(0);
 	});
 });

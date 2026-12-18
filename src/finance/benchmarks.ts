@@ -30,8 +30,15 @@ interface TaxBenchmarks {
 	};
 	retirement: {
 		k401Employee: number;
+		solo401kTotal: number;
 		ira: number;
 		rothPhaseoutSingleStart: number;
+	};
+	selfEmployment: {
+		seEarningsFactor: number;
+		qbiRate: number;
+		qbiThresholdSingle: number;
+		qbiPhaseoutRangeSingle: number;
 	};
 	hsa: {
 		revProc: string;
@@ -111,8 +118,15 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 	},
 	retirement: {
 		k401Employee: 24_500,
+		solo401kTotal: 72_000,
 		ira: 7_500,
 		rothPhaseoutSingleStart: 153_000,
+	},
+	selfEmployment: {
+		seEarningsFactor: 0.9235,
+		qbiRate: 0.2,
+		qbiThresholdSingle: 201_750,
+		qbiPhaseoutRangeSingle: 75_000,
 	},
 	hsa: {
 		revProc: "Rev. Proc. 2025-19",
@@ -236,8 +250,15 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 	},
 	retirement: {
 		k401Employee: 25_500,
+		solo401kTotal: 75_000,
 		ira: 7_500,
 		rothPhaseoutSingleStart: 158_000,
+	},
+	selfEmployment: {
+		seEarningsFactor: 0.9235,
+		qbiRate: 0.2,
+		qbiThresholdSingle: 208_300,
+		qbiPhaseoutRangeSingle: 75_000,
 	},
 	hsa: {
 		revProc: "Rev. Proc. 2026-24",

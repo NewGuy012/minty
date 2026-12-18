@@ -1773,5 +1773,238 @@ export function calcNextDollarAllocation({
 		});
 	}
 
-	return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+	return {
+		activeStepId,
+		taxAdvCapMonthly,
+		hsaCapMonthly,
+		rothCapMonthly,
+		allocations,
+	};
+}
+
+function calcSelfEmploymentTax(netProfit: number, existingW2Wages: number, year: BenchmarkYear) {
+	const b = getBenchmarks(year);
+	const profit = Math.max(0, netProfit);
+	const w2 = Math.max(0, existingW2Wages);
+	const seBase = profit * b.selfEmployment.seEarningsFactor;
+
+	const ssRoom = Math.max(0, b.fica.ssWageBase - w2);
+	const ssTax = Math.min(seBase, ssRoom) * (b.fica.ssRate * 2);
+	const regularMedicareTax = seBase * (b.fica.medicareRate * 2);
+	const addMedThresh = b.fica.additionalMedicareThreshold.single;
+	const additionalMedicareBase =
+		Math.max(0, w2 + seBase - addMedThresh) - Math.max(0, w2 - addMedThresh);
+	const medicareTax = regularMedicareTax + additionalMedicareBase * b.fica.additionalMedicareRate;
+	const seTax = ssTax + medicareTax;
+	const halfSeDeduction = 0.5 * (ssTax + regularMedicareTax);
+
+	return { seBase, ssTax, medicareTax, seTax, halfSeDeduction };
+}
+
+function calcQbiDeduction(qbiIncome: number, taxableIncomeBeforeQbi: number, year: BenchmarkYear): number {
+	const { qbiRate, qbiThresholdSingle, qbiPhaseoutRangeSingle } = getBenchmarks(year).selfEmployment;
+	const qbi = Math.max(0, qbiIncome);
+	const preQbiTaxable = Math.max(0, taxableIncomeBeforeQbi);
+	if (qbi === 0 || preQbiTaxable === 0) return 0;
+
+	const phaseRatio =
+		preQbiTaxable <= qbiThresholdSingle
+			? 1
+			: preQbiTaxable >= qbiThresholdSingle + qbiPhaseoutRangeSingle
+				? 0
+				: 1 - (preQbiTaxable - qbiThresholdSingle) / qbiPhaseoutRangeSingle;
+	return Math.min(qbi * qbiRate * phaseRatio, preQbiTaxable * qbiRate);
+}
+
+/** Models stacked Schedule C side-hustle taxes (15.3% SE cap interaction, 20% QBI, and quarterly estimates). */
+export function calcSideHustleTax({
+	w2Salary,
+	sideRevenue,
+	sideExpenses,
+	stateId = "ca",
+	year = 2026,
+}: {
+	w2Salary: number;
+	sideRevenue: number;
+	sideExpenses: number;
+	stateId?: StateId;
+	year?: BenchmarkYear;
+}) {
+	const b = getBenchmarks(year);
+	const w2 = Math.max(0, w2Salary);
+	const rev = Math.max(0, sideRevenue);
+	const rawExpenses = Math.max(0, sideExpenses);
+	const basePay = calcPaycheck({ grossAnnual: w2, stateId, status: "single", year });
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
+
+	const evalProfitTax = (profit: number) => {
+		const se = calcSelfEmploymentTax(profit, w2, year);
+		const agiWithSide = w2 + profit - se.halfSeDeduction;
+		const preQbiTaxable = Math.max(0, agiWithSide - b.standardDeduction.single);
+		const qbiBase = Math.max(0, profit - se.halfSeDeduction);
+		const qbiDeduction = calcQbiDeduction(qbiBase, preQbiTaxable, year);
+		const totalFedTax = calcMarginalTax(Math.max(0, preQbiTaxable - qbiDeduction), "single", year).totalTax;
+		const incrementalFedTax = Math.max(0, totalFedTax - basePay.federalTax);
+		const totalStateTax = calcStateTax(
+			Math.max(0, agiWithSide - stateProfile.stdDeduction),
+			stateId,
+			year,
+		).tax;
+		const incrementalStateTax = Math.max(0, totalStateTax - basePay.stateTax);
+		return {
+			...se,
+			qbiDeduction,
+			incrementalFedTax,
+			incrementalStateTax,
+			totalSideTax: se.seTax + incrementalFedTax + incrementalStateTax,
+		};
+	};
+
+	const netProfit = Math.max(0, rev - rawExpenses);
+	const taxed = evalProfitTax(netProfit);
+	const noExpenseTax = rawExpenses > 0 && rev > 0 ? evalProfitTax(rev).totalSideTax : taxed.totalSideTax;
+	const expenseTaxSaved = Math.max(0, noExpenseTax - taxed.totalSideTax);
+	const netCashKept = rev - rawExpenses - taxed.totalSideTax;
+
+	return {
+		w2Salary: w2,
+		sideRevenue: rev,
+		sideExpenses: rawExpenses,
+		deductibleExpenses: Math.min(rev, rawExpenses),
+		netProfit,
+		ssTax: taxed.ssTax,
+		medicareTax: taxed.medicareTax,
+		seTax: taxed.seTax,
+		halfSeDeduction: taxed.halfSeDeduction,
+		qbiDeduction: taxed.qbiDeduction,
+		incrementalFedTax: taxed.incrementalFedTax,
+		incrementalStateTax: taxed.incrementalStateTax,
+		totalSideTax: taxed.totalSideTax,
+		effectiveSideTaxRate: netProfit > 0 ? taxed.totalSideTax / netProfit : 0,
+		netCashKept,
+		quarterlyEstimate: taxed.totalSideTax / 4,
+		monthlyW4Extra: taxed.totalSideTax / 12,
+		expenseTaxSaved,
+	};
+}
+
+/** Compares a W-2 job package against going solo (health, Solo 401(k), SE/QBI tax, and break-even revenue). */
+export function calcGoingSolo({
+	w2Salary,
+	soloRevenue,
+	expensePct,
+	soloHealthAnnual,
+	solo401kContrib,
+	stateId = "ca",
+	year = 2026,
+}: {
+	w2Salary: number;
+	soloRevenue: number;
+	expensePct: number;
+	soloHealthAnnual: number;
+	solo401kContrib: number;
+	stateId?: StateId;
+	year?: BenchmarkYear;
+}) {
+	const b = getBenchmarks(year);
+	const w2 = Math.max(0, w2Salary);
+	const rev = Math.max(0, soloRevenue);
+	const expRate = clamp(expensePct, 0, 90) / 100;
+	const healthCost = Math.max(0, soloHealthAnnual);
+	const requestedSolo401k = Math.max(0, solo401kContrib);
+	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
+
+	// Baseline W-2 package assumes 4% employee deferral + 4% match and $1,800/yr employee health share.
+	const w2HealthShare = w2 > 0 ? 1_800 : 0;
+	const w2Pay = calcPaycheck({
+		grossAnnual: w2,
+		stateId,
+		preTax401kPct: 4,
+		employerMatchPct: 4,
+		status: "single",
+		year,
+	});
+	const w2SpendableCash = Math.max(0, w2Pay.netAnnual - w2HealthShare);
+	const w2RetirementAdded = w2Pay.employee401k + w2Pay.employerMatch;
+	const w2TotalWealth = w2SpendableCash + w2RetirementAdded;
+
+	const evalSolo = (grossRev: number, desired401k: number) => {
+		const businessExpenses = grossRev * expRate;
+		const netProfit = Math.max(0, grossRev - businessExpenses);
+		const se = calcSelfEmploymentTax(netProfit, 0, year);
+		const netSeAfterHalf = Math.max(0, netProfit - se.halfSeDeduction);
+
+		const empDeferralMax = Math.min(b.retirement.k401Employee, netSeAfterHalf);
+		const solo401kMax = Math.min(
+			b.retirement.solo401kTotal,
+			netSeAfterHalf,
+			empDeferralMax + netSeAfterHalf * 0.2,
+		);
+		const solo401kActual = Math.min(desired401k, solo401kMax);
+		const healthDeduction = Math.min(healthCost, Math.max(0, netSeAfterHalf - solo401kActual));
+
+		const agi = Math.max(0, netProfit - se.halfSeDeduction - solo401kActual - healthDeduction);
+		const preQbiTaxable = Math.max(0, agi - b.standardDeduction.single);
+		const qbiDeduction = calcQbiDeduction(agi, preQbiTaxable, year);
+		const fedTax = calcMarginalTax(Math.max(0, preQbiTaxable - qbiDeduction), "single", year).totalTax;
+		const stateTax = calcStateTax(
+			Math.max(0, agi - stateProfile.stdDeduction),
+			stateId,
+			year,
+		).tax;
+		const totalTax = se.seTax + fedTax + stateTax;
+
+		const soloSpendableCash = netProfit - totalTax - healthCost - solo401kActual;
+		const soloTotalWealth = soloSpendableCash + solo401kActual;
+		return {
+			businessExpenses,
+			netProfit,
+			seTax: se.seTax,
+			fedTax,
+			stateTax,
+			totalTax,
+			solo401kMax,
+			solo401kActual,
+			healthDeduction,
+			qbiDeduction,
+			soloSpendableCash,
+			soloTotalWealth,
+		};
+	};
+
+	const active = evalSolo(rev, requestedSolo401k);
+
+	// Binary search the gross business revenue where solo total wealth matches the W-2 package.
+	let breakEvenRevenue = 0;
+	if (w2TotalWealth > 0) {
+		let lo = 0;
+		let hi = Math.max(10_000, (w2 + healthCost + 50_000) / Math.max(0.1, 1 - expRate));
+		while (hi < 1e12 && evalSolo(hi, requestedSolo401k).soloTotalWealth < w2TotalWealth) {
+			hi *= 2;
+		}
+		for (let i = 0; i < 40; i++) {
+			const mid = (lo + hi) / 2;
+			if (evalSolo(mid, requestedSolo401k).soloTotalWealth >= w2TotalWealth) hi = mid;
+			else lo = mid;
+		}
+		breakEvenRevenue = hi;
+	}
+
+	const w2MonthlyBurn = w2SpendableCash / 12;
+
+	return {
+		w2Salary: w2,
+		w2HealthShare,
+		w2SpendableCash,
+		w2RetirementAdded,
+		w2TotalWealth,
+		soloRevenue: rev,
+		...active,
+		wealthDelta: active.soloTotalWealth - w2TotalWealth,
+		breakEvenRevenue,
+		breakEvenMultiplier: w2 > 0 ? breakEvenRevenue / w2 : 0,
+		runway6Mo: Math.round(w2MonthlyBurn * 6),
+		runway12Mo: Math.round(w2MonthlyBurn * 12),
+		irsSolo401kCap: b.retirement.solo401kTotal,
+	};
 }
