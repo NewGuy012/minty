@@ -846,7 +846,6 @@ export function calcRothVsTrad({
 		matchAnnual,
 		fullMatchAnnual,
 		taxSavedNow,
-		nowFederalMarginal: pay0.marginalFederalRate,
 		effectiveFedSavedRate,
 		effectiveStateSavedRate,
 		marginalCombinedNow,
@@ -1804,7 +1803,7 @@ function calcSelfEmploymentTax(netProfit: number, existingW2Wages: number, year:
 	const seTax = ssTax + medicareTax;
 	const halfSeDeduction = 0.5 * (ssTax + regularMedicareTax);
 
-	return { seBase, ssTax, medicareTax, seTax, halfSeDeduction };
+	return { ssTax, medicareTax, seTax, halfSeDeduction };
 }
 
 function calcQbiDeduction(qbiIncome: number, taxableIncomeBeforeQbi: number, year: BenchmarkYear): number {
@@ -1873,10 +1872,8 @@ export function calcSideHustleTax({
 	const netCashKept = rev - rawExpenses - taxed.totalSideTax;
 
 	return {
-		w2Salary: w2,
 		sideRevenue: rev,
 		sideExpenses: rawExpenses,
-		deductibleExpenses: Math.min(rev, rawExpenses),
 		netProfit,
 		ssTax: taxed.ssTax,
 		medicareTax: taxed.medicareTax,
@@ -1964,15 +1961,10 @@ export function calcGoingSolo({
 		const soloTotalWealth = soloSpendableCash + solo401kActual;
 		return {
 			businessExpenses,
-			netProfit,
-			seTax: se.seTax,
-			fedTax,
-			stateTax,
 			totalTax,
 			solo401kMax,
 			solo401kActual,
 			healthDeduction,
-			qbiDeduction,
 			soloSpendableCash,
 			soloTotalWealth,
 		};
@@ -1999,8 +1991,6 @@ export function calcGoingSolo({
 	const w2MonthlyBurn = w2SpendableCash / 12;
 
 	return {
-		w2Salary: w2,
-		w2HealthShare,
 		w2SpendableCash,
 		w2RetirementAdded,
 		w2TotalWealth,

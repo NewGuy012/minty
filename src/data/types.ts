@@ -1,3 +1,4 @@
+import { parseStateId, type StateId } from "../finance/benchmarks.ts";
 import { clamp } from "../finance/math.ts";
 
 export type StageId =
@@ -268,14 +269,27 @@ export interface Lesson {
 	quickCheck: QuickCheckQuestion[];
 }
 
-export function getNumInput(inputs: ScenarioInputs, key: string, fallback: number): number {
+export function getNumInput(
+	inputs: ScenarioInputs,
+	key: string,
+	fallback: number,
+	min?: number,
+	max?: number,
+	round = false,
+): number {
 	const raw = inputs[key];
-	return typeof raw === "number" && Number.isFinite(raw) ? raw : fallback;
+	const base = typeof raw === "number" && Number.isFinite(raw) ? raw : fallback;
+	const clamped = min !== undefined && max !== undefined ? clamp(base, min, max) : base;
+	return round ? Math.round(clamped) : clamped;
 }
 
 export function getStrInput(inputs: ScenarioInputs, key: string, fallback: string): string {
 	const raw = inputs[key];
 	return typeof raw === "string" ? raw : fallback;
+}
+
+export function getStateInput(inputs: ScenarioInputs, defaultState: StateId): StateId {
+	return parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 }
 
 /** Coerces and clamps scenario inputs against manual-entry bounds (`[min, inputMax]`) or options. */

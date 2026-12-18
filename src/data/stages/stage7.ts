@@ -2,14 +2,12 @@ import {
 	type BenchmarkYear,
 	getBenchmarks,
 	getStateSelectOptions,
-	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
 	calcFireTimeline,
 	calcGoingSolo,
-	clamp,
 	fmtCompact,
 	fmtPct,
 	fmtSignedUSD,
@@ -17,6 +15,7 @@ import {
 } from "../../finance/math.ts";
 import {
 	getNumInput,
+	getStateInput,
 	getStrInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
@@ -165,12 +164,12 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const w2Salary = clamp(getNumInput(inputs, "w2Salary", 95_000), 45_000, MAX_RANGE_DOLLARS);
-				const soloRevenue = clamp(getNumInput(inputs, "soloRevenue", 95_000), 40_000, MAX_RANGE_DOLLARS);
-				const expensePct = clamp(getNumInput(inputs, "expensePct", 15), 0, 90);
-				const soloHealthAnnual = clamp(getNumInput(inputs, "soloHealthAnnual", 5_500), 0, MAX_RANGE_DOLLARS);
-				const solo401kContrib = clamp(getNumInput(inputs, "solo401kContrib", 10_000), 0, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const w2Salary = getNumInput(inputs, "w2Salary", 95_000, 45_000, MAX_RANGE_DOLLARS);
+				const soloRevenue = getNumInput(inputs, "soloRevenue", 95_000, 40_000, MAX_RANGE_DOLLARS);
+				const expensePct = getNumInput(inputs, "expensePct", 15, 0, 90);
+				const soloHealthAnnual = getNumInput(inputs, "soloHealthAnnual", 5_500, 0, MAX_RANGE_DOLLARS);
+				const solo401kContrib = getNumInput(inputs, "solo401kContrib", 10_000, 0, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcGoingSolo({
 					w2Salary,
@@ -385,10 +384,10 @@ export function getStage7Lessons(
 				{ id: "realReturnPct", kind: "range", label: "Real Annual Return (After Inflation)", min: 4, max: 8, step: 0.5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const afterTaxIncome = clamp(getNumInput(inputs, "afterTaxIncome", 85_000), 40_000, MAX_RANGE_DOLLARS);
-				const savingsRatePct = clamp(getNumInput(inputs, "savingsRatePct", 45), 10, 100);
-				const currentPortfolio = clamp(getNumInput(inputs, "currentPortfolio", 20_000), 0, MAX_RANGE_DOLLARS);
-				const realReturnPct = clamp(getNumInput(inputs, "realReturnPct", 6), 4, MAX_RANGE_PCT);
+				const afterTaxIncome = getNumInput(inputs, "afterTaxIncome", 85_000, 40_000, MAX_RANGE_DOLLARS);
+				const savingsRatePct = getNumInput(inputs, "savingsRatePct", 45, 10, 100);
+				const currentPortfolio = getNumInput(inputs, "currentPortfolio", 20_000, 0, MAX_RANGE_DOLLARS);
+				const realReturnPct = getNumInput(inputs, "realReturnPct", 6, 4, MAX_RANGE_PCT);
 
 				const sim = calcFireTimeline({
 					afterTaxIncome,
@@ -622,8 +621,8 @@ export function getStage7Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const start = clamp(getNumInput(inputs, "portfolioStart", 20_000), 5_000, MAX_RANGE_DOLLARS);
-				const cryptoPct = clamp(getNumInput(inputs, "cryptoPct", 5), 0, 100) / 100;
+				const start = getNumInput(inputs, "portfolioStart", 20_000, 5_000, MAX_RANGE_DOLLARS);
+				const cryptoPct = getNumInput(inputs, "cryptoPct", 5, 0, 100) / 100;
 				const regime = getStrInput(inputs, "regime", "crash");
 
 				const coreAnnual = 0.08;

@@ -258,7 +258,7 @@ function LessonArticle({
 				</section>
 			) : null}
 
-			<ScenarioPlayer key={lesson.slug} scenario={lesson.scenario} />
+			<ScenarioPlayer scenario={lesson.scenario} />
 
 			<hr className="md-rule" />
 
@@ -729,7 +729,7 @@ export function LessonView({
 									</AppLink>
 								) : (
 									<div
-										className={`sidebar-stage-row${isCurrentStage ? " is-current" : ""}${allDone ? " is-done" : ""}`}
+										className={`sidebar-stage-row${isCurrentStage ? " is-current" : ""}`}
 									>
 										<AppLink
 											to={`/${stageItem.id}`}

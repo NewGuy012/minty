@@ -1,5 +1,5 @@
 import { type BenchmarkYear, getBenchmarks } from "../../finance/benchmarks.ts";
-import { calcCapitalGains, calcCompound, clamp, fmtCompact, fmtPct, fmtUSD } from "../../finance/math.ts";
+import { calcCapitalGains, calcCompound, fmtCompact, fmtPct, fmtUSD } from "../../finance/math.ts";
 import {
 	getNumInput,
 	getStrInput,
@@ -160,11 +160,11 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "years", kind: "range", label: "Investment Horizon", min: 10, max: 40, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const principal = clamp(getNumInput(inputs, "principal", 10_000), 1_000, MAX_RANGE_DOLLARS);
-				const monthly = clamp(getNumInput(inputs, "monthly", 450), 100, MAX_RANGE_DOLLARS);
-				const returnPct = clamp(getNumInput(inputs, "returnPct", 8), 5, MAX_RANGE_PCT) / 100;
-				const feePct = clamp(getNumInput(inputs, "feePct", 0.04), 0.03, MAX_RANGE_PCT) / 100;
-				const years = Math.round(clamp(getNumInput(inputs, "years", 30), 10, MAX_RANGE_YEARS));
+				const principal = getNumInput(inputs, "principal", 10_000, 1_000, MAX_RANGE_DOLLARS);
+				const monthly = getNumInput(inputs, "monthly", 450, 100, MAX_RANGE_DOLLARS);
+				const returnPct = getNumInput(inputs, "returnPct", 8, 5, MAX_RANGE_PCT) / 100;
+				const feePct = getNumInput(inputs, "feePct", 0.04, 0.03, MAX_RANGE_PCT) / 100;
+				const years = getNumInput(inputs, "years", 30, 10, MAX_RANGE_YEARS, true);
 
 				const userFund = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: feePct });
 				const lowCost = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: 0.0004 });
@@ -367,9 +367,9 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const ordinaryIncome = clamp(getNumInput(inputs, "ordinaryIncome", 110_000), 30_000, MAX_RANGE_DOLLARS);
-				const realizedGain = clamp(getNumInput(inputs, "realizedGain", 20_000), 2_000, MAX_RANGE_DOLLARS);
-				const harvestedLoss = clamp(getNumInput(inputs, "harvestedLoss", 0), 0, MAX_RANGE_DOLLARS);
+				const ordinaryIncome = getNumInput(inputs, "ordinaryIncome", 110_000, 30_000, MAX_RANGE_DOLLARS);
+				const realizedGain = getNumInput(inputs, "realizedGain", 20_000, 2_000, MAX_RANGE_DOLLARS);
+				const harvestedLoss = getNumInput(inputs, "harvestedLoss", 0, 0, MAX_RANGE_DOLLARS);
 				const status = getStrInput(inputs, "status", "single") === "mfj" ? "mfj" : "single";
 
 				const sim = calcCapitalGains({ ordinaryIncome, realizedGain, harvestedLoss, status, year });
@@ -588,9 +588,9 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{ id: "returnPct", kind: "range", label: "Expected Annual Return", min: 5, max: 10, step: 0.5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const startAge = Math.round(clamp(getNumInput(inputs, "startAge", 22), 18, 64));
-				const monthly = clamp(getNumInput(inputs, "monthly", 300), 100, MAX_RANGE_DOLLARS);
-				const rate = clamp(getNumInput(inputs, "returnPct", 7.5), 5, MAX_RANGE_PCT) / 100;
+				const startAge = getNumInput(inputs, "startAge", 22, 18, 64, true);
+				const monthly = getNumInput(inputs, "monthly", 300, 100, MAX_RANGE_DOLLARS);
+				const rate = getNumInput(inputs, "returnPct", 7.5, 5, MAX_RANGE_PCT) / 100;
 
 				const years = Math.max(1, 65 - startAge);
 				const user = calcCompound({ principal: 0, monthly, annualRate: rate, years });

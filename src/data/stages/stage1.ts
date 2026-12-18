@@ -2,7 +2,6 @@ import {
 	type BenchmarkYear,
 	getBenchmarks,
 	getStateSelectOptions,
-	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
@@ -10,14 +9,13 @@ import {
 	calcCompound,
 	calcPaycheck,
 	calcSimpleInterest,
-	clamp,
 	fmtCompact,
 	fmtPct,
 	fmtUSD,
 } from "../../finance/math.ts";
 import {
 	getNumInput,
-	getStrInput,
+	getStateInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
 	MAX_RANGE_PCT,
@@ -160,10 +158,10 @@ export function getStage1Lessons(
 				{ id: "matchPct", kind: "range", label: "Employer Match", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 58_000), 35_000, MAX_RANGE_DOLLARS);
-				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
-				const k401Pct = clamp(getNumInput(inputs, "k401Pct", 4), 0, 100);
-				const matchPct = clamp(getNumInput(inputs, "matchPct", 4), 0, 100);
+				const gross = getNumInput(inputs, "gross", 58_000, 35_000, MAX_RANGE_DOLLARS);
+				const state = getStateInput(inputs, defaultState);
+				const k401Pct = getNumInput(inputs, "k401Pct", 4, 0, 100);
+				const matchPct = getNumInput(inputs, "matchPct", 4, 0, 100);
 
 				const active = calcPaycheck({
 					grossAnnual: gross,
@@ -372,10 +370,10 @@ export function getStage1Lessons(
 				{ id: "years", kind: "range", label: "Years", min: 5, max: 35, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const principal = clamp(getNumInput(inputs, "principal", 5_000), 1_000, MAX_RANGE_DOLLARS);
-				const monthly = clamp(getNumInput(inputs, "monthly", 150), 0, MAX_RANGE_DOLLARS);
-				const rate = clamp(getNumInput(inputs, "ratePct", 8), 2, MAX_RANGE_PCT) / 100;
-				const years = Math.round(clamp(getNumInput(inputs, "years", 25), 5, MAX_RANGE_YEARS));
+				const principal = getNumInput(inputs, "principal", 5_000, 1_000, MAX_RANGE_DOLLARS);
+				const monthly = getNumInput(inputs, "monthly", 150, 0, MAX_RANGE_DOLLARS);
+				const rate = getNumInput(inputs, "ratePct", 8, 2, MAX_RANGE_PCT) / 100;
+				const years = getNumInput(inputs, "years", 25, 5, MAX_RANGE_YEARS, true);
 
 				const comp = calcCompound({ principal, monthly, annualRate: rate, years });
 				const simple = calcSimpleInterest({ principal, monthly, annualRate: rate, years });
@@ -581,11 +579,11 @@ export function getStage1Lessons(
 				{ id: "saveRaisePct", kind: "range", label: "% of Future Raises Saved", min: 0, max: 100, inputMax: 100, step: 5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const monthlyTakeHome = clamp(getNumInput(inputs, "monthlyTakeHome", 4_800), 2_500, MAX_RANGE_DOLLARS);
-				const fixedNeedsPct = clamp(getNumInput(inputs, "fixedNeedsPct", 50), 30, 100);
-				const sinkingMonthly = clamp(getNumInput(inputs, "sinkingMonthly", 300), 0, MAX_RANGE_DOLLARS);
-				const annualRaisePct = clamp(getNumInput(inputs, "annualRaisePct", 4), 0, MAX_RANGE_PCT);
-				const saveRaisePct = clamp(getNumInput(inputs, "saveRaisePct", 50), 0, 100);
+				const monthlyTakeHome = getNumInput(inputs, "monthlyTakeHome", 4_800, 2_500, MAX_RANGE_DOLLARS);
+				const fixedNeedsPct = getNumInput(inputs, "fixedNeedsPct", 50, 30, 100);
+				const sinkingMonthly = getNumInput(inputs, "sinkingMonthly", 300, 0, MAX_RANGE_DOLLARS);
+				const annualRaisePct = getNumInput(inputs, "annualRaisePct", 4, 0, MAX_RANGE_PCT);
+				const saveRaisePct = getNumInput(inputs, "saveRaisePct", 50, 0, 100);
 
 				const plan = calcBudgetPlan({
 					monthlyTakeHome,

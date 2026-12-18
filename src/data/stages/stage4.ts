@@ -2,7 +2,6 @@ import {
 	type BenchmarkYear,
 	getBenchmarks,
 	getStateSelectOptions,
-	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
@@ -17,6 +16,7 @@ import {
 } from "../../finance/math.ts";
 import {
 	getNumInput,
+	getStateInput,
 	getStrInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
@@ -175,10 +175,10 @@ export function getStage4Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const salary = clamp(getNumInput(inputs, "salary", 64_000), 35_000, MAX_RANGE_DOLLARS);
-				const contribPct = clamp(getNumInput(inputs, "contribPct", 5), 0, 100);
-				const matchPct = clamp(getNumInput(inputs, "matchPct", 5), 0, 100);
-				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 100) / 100;
+				const salary = getNumInput(inputs, "salary", 64_000, 35_000, MAX_RANGE_DOLLARS);
+				const contribPct = getNumInput(inputs, "contribPct", 5, 0, 100);
+				const matchPct = getNumInput(inputs, "matchPct", 5, 0, 100);
+				const retireTax = getNumInput(inputs, "retireTaxPct", 22, 10, 100) / 100;
 				const taxType = getStrInput(inputs, "taxType", "roth");
 
 				const plan = calcRothVsTrad({
@@ -451,10 +451,10 @@ export function getStage4Lessons(
 			],
 			evaluate: (choiceId, inputs) => {
 				const coverage = getStrInput(inputs, "coverage", "self") === "family" ? "family" : "self";
-				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, MAX_RANGE_DOLLARS);
-				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, MAX_RANGE_DOLLARS);
-				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", selfPayrollMax), 0, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const grossIncome = getNumInput(inputs, "grossIncome", 75_000, 40_000, MAX_RANGE_DOLLARS);
+				const expectedMedical = getNumInput(inputs, "expectedMedical", 750, 0, MAX_RANGE_DOLLARS);
+				const hsaContrib = getNumInput(inputs, "hsaContrib", selfPayrollMax, 0, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcHsaVsPpo({
 					grossIncome,
@@ -666,9 +666,9 @@ export function getStage4Lessons(
 				},
 			],
 			evaluate: (choiceId, inputs) => {
-				const baseSalary = clamp(getNumInput(inputs, "baseSalary", 135_000), 70_000, MAX_RANGE_DOLLARS);
-				const vestingValue = clamp(getNumInput(inputs, "vestingValue", 40_000), 10_000, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const baseSalary = getNumInput(inputs, "baseSalary", 135_000, 70_000, MAX_RANGE_DOLLARS);
+				const vestingValue = getNumInput(inputs, "vestingValue", 40_000, 10_000, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcRsuVesting({ baseSalary, vestingValue, stateId, year });
 				const hasAprilGap = sim.aprilFedGap > 50;
@@ -869,9 +869,9 @@ export function getStage4Lessons(
 				{ id: "leaseMonthly", kind: "range", label: "Comparable Lease Payment", min: 280, max: 650, step: 10, unit: "$" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const apr = clamp(getNumInput(inputs, "aprPct", 6.5), 3.5, MAX_RANGE_PCT) / 100;
-				const down = clamp(getNumInput(inputs, "downPayment", 3_000), 0, MAX_RANGE_DOLLARS);
-				const leaseMo = clamp(getNumInput(inputs, "leaseMonthly", 410), 280, MAX_RANGE_DOLLARS);
+				const apr = getNumInput(inputs, "aprPct", 6.5, 3.5, MAX_RANGE_PCT) / 100;
+				const down = getNumInput(inputs, "downPayment", 3_000, 0, MAX_RANGE_DOLLARS);
+				const leaseMo = getNumInput(inputs, "leaseMonthly", 410, 280, MAX_RANGE_DOLLARS);
 
 				const usedDown = Math.min(20_000, down);
 				const newDown = Math.min(34_000, down);
@@ -1092,9 +1092,9 @@ export function getStage4Lessons(
 				{ id: "deductible", kind: "range", label: "Your Collision Deductible", min: 250, max: 2_000, step: 250, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const damage = clamp(getNumInput(inputs, "otherCarDamage", 48_000), 10_000, MAX_RANGE_DOLLARS);
+				const damage = getNumInput(inputs, "otherCarDamage", 48_000, 10_000, MAX_RANGE_DOLLARS);
 				const limitProp = clamp(Number(getStrInput(inputs, "limitProp", "100000")), 15_000, 100_000);
-				const deductible = clamp(getNumInput(inputs, "deductible", 1_000), 250, MAX_RANGE_DOLLARS);
+				const deductible = getNumInput(inputs, "deductible", 1_000, 250, MAX_RANGE_DOLLARS);
 
 				const uncoveredLiability = Math.max(0, damage - limitProp);
 				// Annual premium model: strong liability adds $320/yr vs min; higher deductible cuts collision $140/yr per $500 step above $500

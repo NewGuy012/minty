@@ -4,7 +4,6 @@ import {
 	getPropertyTaxProfile,
 	getPropertyTaxSelectOptions,
 	getStateSelectOptions,
-	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
@@ -12,7 +11,6 @@ import {
 	calcChildcareAnd529,
 	calcMarriageTaxes,
 	calcRentVsBuy,
-	clamp,
 	fmtCompact,
 	fmtPct,
 	fmtSignedUSD,
@@ -20,6 +18,7 @@ import {
 } from "../../finance/math.ts";
 import {
 	getNumInput,
+	getStateInput,
 	getStrInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
@@ -169,10 +168,10 @@ export function getStage5Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, MAX_RANGE_DOLLARS);
-				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, MAX_RANGE_DOLLARS);
-				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const incomeA = getNumInput(inputs, "incomeA", 120_000, 30_000, MAX_RANGE_DOLLARS);
+				const incomeB = getNumInput(inputs, "incomeB", 40_000, 0, MAX_RANGE_DOLLARS);
+				const sharedBills = getNumInput(inputs, "sharedBills", 3_250, 1_000, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId, year });
 				const isBonus = sim.marriageDelta >= 0.5;
@@ -392,11 +391,11 @@ export function getStage5Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
-				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 100);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, MAX_RANGE_DOLLARS);
-				const years = Math.round(clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS));
+				const homePrice = getNumInput(inputs, "homePrice", 400_000, 200_000, MAX_RANGE_DOLLARS);
+				const downPct = getNumInput(inputs, "downPct", 10, 5, 100);
+				const rate = getNumInput(inputs, "ratePct", 6.5, 4.5, MAX_RANGE_PCT) / 100;
+				const monthlyRent = getNumInput(inputs, "monthlyRent", 2_500, 1_200, MAX_RANGE_DOLLARS);
+				const years = getNumInput(inputs, "years", 4, 2, MAX_RANGE_YEARS, true);
 				const market = getStrInput(inputs, "housingMarket", "steady");
 				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
 
@@ -617,11 +616,11 @@ export function getStage5Lessons(
 				{ id: "extraMonthly", kind: "range", label: "Extra Principal / Month", min: 0, max: 1_000, step: 50, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, MAX_RANGE_DOLLARS);
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 100);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const termYears = Math.round(clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS));
-				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, MAX_RANGE_DOLLARS);
+				const price = getNumInput(inputs, "price", 375_000, 200_000, MAX_RANGE_DOLLARS);
+				const downPct = getNumInput(inputs, "downPct", 20, 3, 100);
+				const rate = getNumInput(inputs, "ratePct", 6.5, 4.5, MAX_RANGE_PCT) / 100;
+				const termYears = getNumInput(inputs, "termYears", 30, 15, MAX_RANGE_YEARS, true);
+				const extra = getNumInput(inputs, "extraMonthly", 0, 0, MAX_RANGE_DOLLARS);
 
 				const loanAmt = price * (1 - downPct / 100);
 				const userLoan = calcAmortizedLoan({ principal: loanAmt, annualRate: rate, months: termYears * 12, extraMonthly: extra });
@@ -843,13 +842,13 @@ export function getStage5Lessons(
 				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, inputMax: 100, step: 5, unit: "%" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
+				const price = getNumInput(inputs, "homePrice", 400_000, 200_000, MAX_RANGE_DOLLARS);
 				const stateKey = getStrInput(inputs, "stateKey", defaultState);
 				const taxProfile = getPropertyTaxProfile(stateKey);
 				const benchmarkKey = stateKey === "nj" ? "ca" : "nj";
 				const benchmarkProfile = getPropertyTaxProfile(benchmarkKey);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 100);
+				const rate = getNumInput(inputs, "ratePct", 6.5, 4.5, MAX_RANGE_PCT) / 100;
+				const downPct = getNumInput(inputs, "downPct", 20, 5, 100);
 
 				const loanPrincipal = price * (1 - downPct / 100);
 				const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: rate, months: 360 });
@@ -1040,11 +1039,11 @@ export function getStage5Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const partnerAIncome = clamp(getNumInput(inputs, "partnerAIncome", 115_000), 40_000, MAX_RANGE_DOLLARS);
-				const partnerBIncome = clamp(getNumInput(inputs, "partnerBIncome", 75_000), 25_000, MAX_RANGE_DOLLARS);
-				const annualChildcare = clamp(getNumInput(inputs, "annualChildcare", 18_000), 6_000, MAX_RANGE_DOLLARS);
-				const monthly529 = clamp(getNumInput(inputs, "monthly529", 250), 0, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const partnerAIncome = getNumInput(inputs, "partnerAIncome", 115_000, 40_000, MAX_RANGE_DOLLARS);
+				const partnerBIncome = getNumInput(inputs, "partnerBIncome", 75_000, 25_000, MAX_RANGE_DOLLARS);
+				const annualChildcare = getNumInput(inputs, "annualChildcare", 18_000, 6_000, MAX_RANGE_DOLLARS);
+				const monthly529 = getNumInput(inputs, "monthly529", 250, 0, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcChildcareAnd529({
 					partnerAIncome,

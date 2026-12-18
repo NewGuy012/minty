@@ -2,7 +2,6 @@ import {
 	type BenchmarkYear,
 	getBenchmarks,
 	getStateSelectOptions,
-	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
 import {
@@ -13,13 +12,13 @@ import {
 	calcPaycheck,
 	calcSafetyNet,
 	calcSideHustleTax,
-	clamp,
 	fmtPct,
 	fmtSignedUSD,
 	fmtUSD,
 } from "../../finance/math.ts";
 import {
 	getNumInput,
+	getStateInput,
 	getStrInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
@@ -176,8 +175,8 @@ export function getStage3Lessons(
 				{ id: "withholdingDelta", kind: "range", label: "Annual Over/Under Withholding", min: -3_600, max: 4_800, step: 300, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 62_000), 30_000, MAX_RANGE_DOLLARS);
-				const delta = clamp(getNumInput(inputs, "withholdingDelta", 0), -3_600, MAX_RANGE_DOLLARS);
+				const gross = getNumInput(inputs, "gross", 62_000, 30_000, MAX_RANGE_DOLLARS);
+				const delta = getNumInput(inputs, "withholdingDelta", 0, -3_600, MAX_RANGE_DOLLARS);
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: defaultState, year });
 				const actualFedTax = pay.federalTax;
@@ -400,8 +399,8 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "gross", 78_000), 25_000, MAX_RANGE_DOLLARS);
-				const state = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const gross = getNumInput(inputs, "gross", 78_000, 25_000, MAX_RANGE_DOLLARS);
+				const state = getStateInput(inputs, defaultState);
 
 				const pay = calcPaycheck({ grossAnnual: gross, stateId: state, year });
 				const activeProfile = b.stateProfiles.get(state) ?? b.defaultStateProfile;
@@ -592,8 +591,8 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "grossIncome", 70_000), 25_000, MAX_RANGE_DOLLARS);
-				const amount = clamp(getNumInput(inputs, "amount", 2_000), 500, MAX_RANGE_DOLLARS);
+				const gross = getNumInput(inputs, "grossIncome", 70_000, 25_000, MAX_RANGE_DOLLARS);
+				const amount = getNumInput(inputs, "amount", 2_000, 500, MAX_RANGE_DOLLARS);
 				const alreadyItemizing = getStrInput(inputs, "alreadyItemizing", "no") === "yes";
 
 				const res = calcDeductionVsCredit({
@@ -777,10 +776,10 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const w2Salary = clamp(getNumInput(inputs, "w2Salary", 70_000), 0, MAX_RANGE_DOLLARS);
-				const sideRevenue = clamp(getNumInput(inputs, "sideRevenue", 15_000), 1_000, MAX_RANGE_DOLLARS);
-				const sideExpenses = clamp(getNumInput(inputs, "sideExpenses", 3_000), 0, MAX_RANGE_DOLLARS);
-				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+				const w2Salary = getNumInput(inputs, "w2Salary", 70_000, 0, MAX_RANGE_DOLLARS);
+				const sideRevenue = getNumInput(inputs, "sideRevenue", 15_000, 1_000, MAX_RANGE_DOLLARS);
+				const sideExpenses = getNumInput(inputs, "sideExpenses", 3_000, 0, MAX_RANGE_DOLLARS);
+				const stateId = getStateInput(inputs, defaultState);
 
 				const sim = calcSideHustleTax({ w2Salary, sideRevenue, sideExpenses, stateId, year });
 				const incomeTax = sim.incrementalFedTax + sim.incrementalStateTax;
@@ -992,8 +991,8 @@ export function getStage3Lessons(
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const annualIncome = clamp(getNumInput(inputs, "annualIncome", 42_000), 18_000, MAX_RANGE_DOLLARS);
-				const monthsOff = clamp(getNumInput(inputs, "monthsOff", 3), 0, 12);
+				const annualIncome = getNumInput(inputs, "annualIncome", 42_000, 18_000, MAX_RANGE_DOLLARS);
+				const monthsOff = getNumInput(inputs, "monthsOff", 3, 0, 12, true);
 				const hasChild = getStrInput(inputs, "hasChild", "no") === "yes";
 
 				const net = calcSafetyNet({ annualIncome, monthsUnemployed: monthsOff, hasChild, year });
@@ -1195,11 +1194,11 @@ export function getStage3Lessons(
 				{ id: "investReturnPct", kind: "range", label: "Alternative Market Return", min: 4, max: 11, step: 0.5, unit: "%" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const cardBalance = clamp(getNumInput(inputs, "cardBalance", 8_500), 0, MAX_RANGE_DOLLARS);
-				const autoBalance = clamp(getNumInput(inputs, "autoBalance", 5_500), 0, MAX_RANGE_DOLLARS);
-				const studentBalance = clamp(getNumInput(inputs, "studentBalance", 16_000), 0, MAX_RANGE_DOLLARS);
-				const extraMonthly = clamp(getNumInput(inputs, "extraMonthly", 400), 50, MAX_RANGE_DOLLARS);
-				const investReturn = clamp(getNumInput(inputs, "investReturnPct", 8), 4, MAX_RANGE_PCT) / 100;
+				const cardBalance = getNumInput(inputs, "cardBalance", 8_500, 0, MAX_RANGE_DOLLARS);
+				const autoBalance = getNumInput(inputs, "autoBalance", 5_500, 0, MAX_RANGE_DOLLARS);
+				const studentBalance = getNumInput(inputs, "studentBalance", 16_000, 0, MAX_RANGE_DOLLARS);
+				const extraMonthly = getNumInput(inputs, "extraMonthly", 400, 50, MAX_RANGE_DOLLARS);
+				const investReturn = getNumInput(inputs, "investReturnPct", 8, 4, MAX_RANGE_PCT) / 100;
 
 				const sim = calcDebtPayoffStrategies({
 					cardBalance,

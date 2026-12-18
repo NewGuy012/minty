@@ -69,7 +69,7 @@ export function useNextDollar() {
 	}, []);
 
 	const resetLadder = useCallback(() => {
-		setState((prev) => ({ ...prev, completedStepIds: [] }));
+		setState((prev) => (prev.completedStepIds.length === 0 ? prev : { ...prev, completedStepIds: [] }));
 	}, []);
 
 	return { state, toggleStep, setHousehold, setMonthlySurplus, resetLadder };
