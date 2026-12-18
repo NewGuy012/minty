@@ -5,7 +5,7 @@ import { getStage3Lessons } from "./stages/stage3.ts";
 import { getStage4Lessons } from "./stages/stage4.ts";
 import { getStage5Lessons } from "./stages/stage5.ts";
 import { getStage6Lessons } from "./stages/stage6.ts";
-import { STAGE_7_LESSONS } from "./stages/stage7.ts";
+import { getStage7Lessons } from "./stages/stage7.ts";
 import type { Lesson, Stage, StageId } from "./types.ts";
 
 export const STAGES: Stage[] = [
@@ -28,7 +28,7 @@ export const STAGES: Stage[] = [
 		number: 3,
 		title: "First Career: Taxes & Paying Off Debt",
 		ageRange: "Ages 21–26",
-		summary: "Master W-2 withholding, tax brackets, credits vs. deductions, safety nets, and multi-debt payoff.",
+		summary: "Master W-2 withholding, tax brackets, credits, side-hustle 1099 taxes, safety nets, and multi-debt payoff.",
 	},
 	{
 		id: "stage-4",
@@ -54,10 +54,10 @@ export const STAGES: Stage[] = [
 	{
 		id: "stage-7",
 		number: 7,
-		title: "Advanced & Extracurricular",
+		title: "Miscellaneous",
 		ageRange: "Optional · Anytime",
 		optional: true,
-		summary: "Deep dives on early retirement (FIRE) savings-rate math and sizing high-risk speculative bets.",
+		summary: "Optional deep dives on leaving your W-2 to start a business, early retirement (FIRE) math, and sizing speculative bets.",
 	},
 	{
 		id: "stage-8",
@@ -88,7 +88,7 @@ function buildYearCurriculum(year: BenchmarkYear, defaultState: StateId): YearCu
 		...getStage5Lessons(year, defaultState),
 		...getStage6Lessons(year),
 	];
-	const extraLessons: Lesson[] = [...STAGE_7_LESSONS];
+	const extraLessons: Lesson[] = [...getStage7Lessons(year, defaultState)];
 	const lessons: Lesson[] = [...coreLessons, ...extraLessons];
 	const lessonBySlug = new Map<string, Lesson>(lessons.map((l) => [l.slug, l]));
 	const lessonsByStage = new Map<StageId, Lesson[]>(

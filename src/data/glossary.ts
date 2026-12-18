@@ -20,6 +20,8 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	const dcfsaCap = fmtUSD(b.familyTax.dcfsaLimit);
 	const niitSingle = fmtUSD(b.niit.threshold.single);
 	const niitMfj = fmtUSD(b.niit.threshold.mfj);
+	const solo401kCap = fmtUSD(b.retirement.solo401kTotal);
+	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
 
 	return [
 	// Stage 1
@@ -346,6 +348,38 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		example: "Contributing $10,000 to a Traditional 401(k) lowers your AGI by $10,000 before the standard deduction even applies.",
 		stageId: "stage-3",
 		lessonSlug: "deductions-vs-credits",
+	},
+	{
+		id: "self-employment-tax",
+		term: "Self-Employment (SE) Tax",
+		short: `The 15.3% Social Security (12.4% up to ${ssCap}) and Medicare (2.9%) tax self-employed workers pay on 92.35% of net business profit because there is no employer paying half—though you deduct half of SE tax for income tax.`,
+		example: "$20,000 of net 1099 profit faces 15.3% × $18,470 ≈ $2,826 in SE tax on top of regular income tax, unless your W-2 wages already hit the Social Security cap.",
+		stageId: "stage-3",
+		lessonSlug: "side-hustles-1099-taxes",
+	},
+	{
+		id: "schedule-c",
+		term: "Schedule C & 1099-NEC",
+		short: "Clients report non-employee pay of $600+ on Form 1099-NEC, and you report gross side-hustle or sole-proprietor revenue minus ordinary business expenses on Form 1040 Schedule C.",
+		example: "Earning $12,000 on 1099-NECs with $2,500 in legitimate gear and software means you are taxed on $9,500 net Schedule C profit—not $12,000.",
+		stageId: "stage-3",
+		lessonSlug: "side-hustles-1099-taxes",
+	},
+	{
+		id: "estimated-taxes",
+		term: "Quarterly Estimated Taxes",
+		short: "Because 1099 income has no automatic withholding, the IRS expects quarterly payments (Form 1040-ES in Apr, Jun, Sep, Jan) or extra W-4 Step 4(c) withholding on a W-2 job to avoid underpayment penalties.",
+		example: "Adding $150 per biweekly paycheck on Form W-4 Step 4(c) covers $3,900/year in side-hustle tax and counts as timely withholding all year.",
+		stageId: "stage-3",
+		lessonSlug: "side-hustles-1099-taxes",
+	},
+	{
+		id: "qbi-deduction",
+		term: "QBI Deduction (Section 199A)",
+		short: `A deduction allowing eligible sole proprietors and pass-through business owners with taxable income below ${qbiThresh} (single) to deduct up to 20% of qualified business income from federal income tax—not from SE tax.`,
+		example: "With $10,000 net Schedule C profit (after half-SE tax), the 20% QBI deduction shelters ~$1,859 from federal income tax, saving ~$409 in the 22% bracket.",
+		stageId: "stage-3",
+		lessonSlug: "side-hustles-1099-taxes",
 	},
 	{
 		id: "eitc",
@@ -754,7 +788,39 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		lessonSlug: "retirement-starting-early",
 	},
 
-	// Stage 7 (Extracurricular)
+	// Stage 7 (Miscellaneous)
+	{
+		id: "solo-401k",
+		term: "Solo 401(k)",
+		short: `A retirement plan for self-employed owners with no full-time W-2 employees allowing both employee deferrals (up to ${k401Cap}) and up to 20% employer profit-sharing—combining up to ${solo401kCap} in ${year}.`,
+		example: "A solo consultant netting $140,000 can shelter far more than a $7,500 IRA limit by pairing an employee deferral with an employer Solo 401(k) contribution.",
+		stageId: "stage-7",
+		lessonSlug: "going-solo-starting-business",
+	},
+	{
+		id: "llc",
+		term: "LLC (Limited Liability Company)",
+		short: "A state-registered legal structure that separates business lawsuits and debts from personal assets when paired with separate bank accounts—taxed by default like a sole proprietorship with no tax savings on its own.",
+		example: "Forming a single-member LLC protects personal savings if kept strictly separate from personal accounts, even though profits still flow onto Schedule C.",
+		stageId: "stage-7",
+		lessonSlug: "going-solo-starting-business",
+	},
+	{
+		id: "s-corp",
+		term: "S-Corp Election",
+		short: "A tax election (Form 2553) for profitable LLCs that splits profit into a reasonable W-2 salary (subject to 15.3% payroll tax) and owner distributions (exempt from SE tax)—usually only worth the payroll/CPA fees around $80k–$100k+ net profit.",
+		example: "Paying yourself a $75,000 W-2 salary out of $130,000 net profit keeps the remaining $55,000 distribution free of 15.3% SE tax, easily outweighing ~$2,500 in payroll and S-Corp filing costs.",
+		stageId: "stage-7",
+		lessonSlug: "going-solo-starting-business",
+	},
+	{
+		id: "business-runway",
+		term: "Founder / Business Runway",
+		short: "Dedicated liquid cash (typically 6–12 months of bare-bones living expenses plus initial business overhead) held before quitting a W-2 salary so slow client invoicing or ramp-up never forces high-APR debt.",
+		example: "Holding $42,000 in an HYSA alongside 6 months of lean overhead buys a calm runway while building recurring client retainers after leaving a salaried job.",
+		stageId: "stage-7",
+		lessonSlug: "going-solo-starting-business",
+	},
 	{
 		id: "savings-rate",
 		term: "Savings Rate",

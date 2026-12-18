@@ -1,6 +1,14 @@
 import {
+	type BenchmarkYear,
+	getBenchmarks,
+	getStateSelectOptions,
+	parseStateId,
+	type StateId,
+} from "../../finance/benchmarks.ts";
+import {
 	calcCompound,
 	calcFireTimeline,
+	calcGoingSolo,
 	clamp,
 	fmtCompact,
 	fmtPct,
@@ -15,10 +23,247 @@ import {
 	MAX_RANGE_PCT,
 } from "../types.ts";
 
-export const STAGE_7_LESSONS: Lesson[] = [
+export function getStage7Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const solo401kCap = fmtUSD(b.retirement.solo401kTotal);
+	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
+	const stateOptions = getStateSelectOptions(year);
+
+	return [
+	{
+		slug: "going-solo-starting-business",
+		number: 1,
+		stageId: "stage-7",
+		title: "Going Solo: Leaving Your W-2 to Start a Business",
+		subtitle: "Why matching your salary in gross revenue loses money—break-even pricing, ACA health, founder runway, and Solo 401(k)s.",
+		readMinutes: 5,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Leaving a steady W-2 paycheck to freelance full-time or start your own business shifts you from collecting a reliable salary and benefits to covering every cost yourself—including healthcare, retirement contributions, business expenses, and both halves of payroll taxes.",
+					"Running the break-even math before giving notice matters because replacing a $95,000 job usually takes $125,000–$145,000+ in business revenue just to break even. Building runway and pricing your true overhead upfront lets you go solo from strength instead of scrambling back to a paycheck.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					"To compare a W-2 offer against launching your own business, price in the four hidden gaps: business overhead, self-paid ACA health insurance (deductible above the line against earned income), full 15.3% [[Self-Employment Tax|self-employment-tax]], and any lost employer 401(k) match. Keep 6–12 months of living expenses in [[Founder Runway|business-runway]] before quitting.",
+					`Once revenue clears break-even, self-employment opens major wealth levers: the 20% [[QBI Deduction|qbi-deduction]] (below ${qbiThresh} single taxable income in ${year}) and a [[Solo 401(k)|solo-401k]] sheltering up to ${solo401kCap} (${year}) across employee (${k401Cap}) + employer profit-sharing slots. Pair a single-member [[LLC|llc]] for liability protection, and weigh an [[S-Corp Tax Election|s-corp]] only once net profit regularly clears ~$80k–$100k+.`,
+				],
+				analogy: {
+					title: "Replacing the Invisible Benefits Iceberg Beneath Your W-2 Paycheck",
+					body: "Your W-2 salary is just the visible tip of the iceberg—beneath the waterline sit employer health subsidies, a 401(k) match, paid time off, and the employer's 7.65% FICA half. Going solo means billing enough revenue to rebuild that whole iceberg before matching your old spendable lifestyle.",
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Prove client demand on the side and save 6–12 months of [[Founder Runway|business-runway]] in an HYSA before quitting your W-2.",
+					"Target ~1.30×–1.50× your prior W-2 salary in gross revenue to absorb expenses, health premiums, taxes, and unbilled weeks.",
+					`Use a [[Solo 401(k)|solo-401k]] (${solo401kCap} max in ${year}) once profitable to shelter cash as both employee and employer.`,
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Forced Job Hunt",
+				mistake: "Quitting your W-2 job with under 3 months of cash after landing one good client.",
+				instead:
+					"Hold 6–12 months of [[Founder Runway|business-runway]] and steady recurring pipeline before leaving reliable pay and employer health coverage.",
+			},
+			{
+				stakes: "Premature Payroll Fees",
+				mistake: "Electing S-Corp status at $40,000 of profit—spending tax savings on payroll & CPA bills.",
+				instead:
+					"Start clean as a sole prop or [[LLC|llc]], and evaluate an [[S-Corp Tax Election|s-corp]] only when net profits reliably exceed ~$80,000–$100,000+ above ~$2k–$4k/yr admin fees.",
+			},
+		],
+		myths: [
+			{
+				myth: "If my business earns $95,000 in gross revenue, I make the exact same living as a $95,000 W-2 job.",
+				reality:
+					"Business overhead, self-paid health coverage, full 15.3% SE tax, and a lost 401(k) match push true break-even revenue far higher—often ~$120k–$140k+ to match a $95k job.",
+			},
+			{
+				myth: "Forming an LLC automatically lowers my income or self-employment taxes.",
+				reality:
+					"A single-member [[LLC|llc]] separates personal assets from business liability, yet the IRS taxes it identically to a sole proprietorship unless you explicitly elect [[S-Corp|s-corp]] status.",
+			},
+			{
+				myth: "Leaving a company job means losing access to 401(k)-sized retirement contribution caps.",
+				reality:
+					`A [[Solo 401(k)|solo-401k]] lets self-employed founders defer up to ${k401Cap} as employee *plus* 20% of net SE earnings as employer—up to ${solo401kCap} combined in ${year}.`,
+			},
+		],
+		faqs: [
+			{
+				question: "What is the difference between a Sole Proprietorship, an LLC, and an S-Corp?",
+				answer:
+					"A sole prop is the zero-paperwork default; an [[LLC|llc]] adds a legal liability shield between business claims and personal savings; an [[S-Corp Tax Election|s-corp]] is a tax filing option splitting a reasonable W-2 salary from SE-tax-free distributions once profits justify payroll overhead.",
+			},
+			{
+				question: "How does health insurance work after leaving a W-2 employer?",
+				answer:
+					"Leaving job coverage opens a 60-day ACA marketplace special enrollment window (alongside COBRA), and self-employed founders deduct health premiums above the line—or pair an ACA HDHP with an [[HSA|hsa]].",
+			},
+			{
+				question: "Should solo founders pick a Solo 401(k) or a SEP IRA?",
+				answer:
+					`A [[Solo 401(k)|solo-401k]] lets lower-to-mid-profit owners shelter far more early on via the ${k401Cap} (${year}) employee slot—whereas SEP IRAs rely purely on 20% employer percentages and complicate [[Backdoor Roth|backdoor-roth]] conversions.`,
+			},
+		],
+		stories: [
+			{
+				era: "2021–2026 Independent Consulting Boom",
+				title: "Why Consultants Who Priced 1.4x W-2 Rates Out-Saved Their Corporate Peers",
+				summary:
+					"Independent specialists who treated going solo like pricing an entire compensation package—saving 9 months of [[Founder Runway|business-runway]], billing ~1.4x their old W-2 rate to absorb ACA insurance and downtime, and routing high-profit years into [[Solo 401(k)s|solo-401k]] plus the 20% [[QBI Deduction|qbi-deduction]]—built six-figure retirement surpluses while owning their schedule.",
+				takeaway:
+					"Calculate break-even revenue including benefits and taxes before quitting, then leverage Solo 401(k) space once profits scale.",
+			},
+		],
+		scenario: {
+			prompt: `Compare staying at your W-2 job (with 4% 401(k) match + subsidized health) vs. launching solo under ${year} IRS rules:`,
+			primerChoiceId: "same-salary-trap",
+			choices: [
+				{
+					id: "same-salary-trap",
+					label: "1:1 Revenue Trap ($95k W-2 vs. $95k Solo Revenue)",
+					summary: "Matching salary in gross sales trails W-2 once expenses, health & FICA hit.",
+					defaults: { w2Salary: 95_000, soloRevenue: 95_000, expensePct: 15, soloHealthAnnual: 5_500, solo401kContrib: 10_000, state: defaultState },
+				},
+				{
+					id: "healthy-solo",
+					label: "Healthy Solo Leap ($95k W-2 vs. $140k Revenue)",
+					summary: "Clears break-even with overhead, ACA health, and $18k Solo 401(k) covered.",
+					defaults: { w2Salary: 95_000, soloRevenue: 140_000, expensePct: 15, soloHealthAnnual: 5_500, solo401kContrib: 18_000, state: defaultState },
+				},
+				{
+					id: "scaled-solo",
+					label: "Scaled Solo Business ($110k W-2 vs. $220k Revenue)",
+					summary: "High net income powers $35k Solo 401(k) compounding well past W-2 wealth.",
+					defaults: { w2Salary: 110_000, soloRevenue: 220_000, expensePct: 15, soloHealthAnnual: 6_000, solo401kContrib: 35_000, state: defaultState },
+				},
+			],
+			controls: [
+				{ id: "w2Salary", kind: "range", label: "Current W-2 Base Salary", min: 45_000, max: 220_000, step: 5_000, unit: "$" },
+				{ id: "soloRevenue", kind: "range", label: "Projected Solo Gross Revenue", min: 40_000, max: 350_000, step: 5_000, unit: "$" },
+				{ id: "expensePct", kind: "range", label: "Business Expenses (% of Revenue)", min: 0, max: 45, inputMax: 90, step: 5, unit: "%" },
+				{ id: "soloHealthAnnual", kind: "range", label: "Annual Self-Paid Health Insurance", min: 0, max: 15_000, step: 500, unit: "$" },
+				{ id: "solo401kContrib", kind: "range", label: `Target Solo 401(k) (${year} Cap ${solo401kCap})`, min: 0, max: 50_000, inputMax: 75_000, step: 1_000, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "Tax State",
+					options: stateOptions,
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const w2Salary = clamp(getNumInput(inputs, "w2Salary", 95_000), 45_000, MAX_RANGE_DOLLARS);
+				const soloRevenue = clamp(getNumInput(inputs, "soloRevenue", 95_000), 40_000, MAX_RANGE_DOLLARS);
+				const expensePct = clamp(getNumInput(inputs, "expensePct", 15), 0, 90);
+				const soloHealthAnnual = clamp(getNumInput(inputs, "soloHealthAnnual", 5_500), 0, MAX_RANGE_DOLLARS);
+				const solo401kContrib = clamp(getNumInput(inputs, "solo401kContrib", 10_000), 0, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+
+				const sim = calcGoingSolo({
+					w2Salary,
+					soloRevenue,
+					expensePct,
+					soloHealthAnnual,
+					solo401kContrib,
+					stateId,
+					year,
+				});
+				const ahead = sim.wealthDelta >= 0;
+
+				return {
+					verdictTitle: ahead
+						? `Going solo pulls +${fmtUSD(sim.wealthDelta)}/yr ahead of your W-2 (break-even: ${fmtUSD(sim.breakEvenRevenue)})`
+						: `${fmtUSD(soloRevenue)} gross trails W-2 by ${fmtUSD(-sim.wealthDelta)}/yr — need ~${fmtUSD(sim.breakEvenRevenue)} to break even`,
+					verdictBody: `Replacing a ${fmtUSD(w2Salary)} W-2 (plus ${fmtUSD(sim.w2RetirementAdded)} 401(k)+match and employer health) takes ~${fmtUSD(sim.breakEvenRevenue)} in gross revenue (${sim.breakEvenMultiplier.toFixed(2)}x salary) at ${expensePct}% overhead. Hold ${fmtUSD(sim.runway6Mo)}–${fmtUSD(sim.runway12Mo)} in founder runway (6–12 mo) before quitting.`,
+					verdictTone: ahead ? "good" : sim.wealthDelta > -8_000 ? "caution" : "warn",
+					metrics: [
+						{ label: "Break-Even Revenue", value: fmtUSD(sim.breakEvenRevenue), hint: `${sim.breakEvenMultiplier.toFixed(2)}x W-2 salary` },
+						{ label: "Solo Total Net Wealth", value: fmtUSD(sim.soloTotalWealth), hint: `${fmtSignedUSD(sim.wealthDelta)} vs W-2` },
+						{ label: "6–12 Mo Runway Goal", value: `${fmtCompact(sim.runway6Mo)}–${fmtCompact(sim.runway12Mo)}`, hint: `Solo 401(k) cap: ${fmtUSD(sim.solo401kMax)}` },
+					],
+					comparisonColumns: ["Your Solo Business", "W-2 Job (4% + Match)"],
+					comparison: [
+						{ label: "Spendable Cash After Tax & Health", primaryValue: fmtUSD(sim.soloSpendableCash), secondaryValue: fmtUSD(sim.w2SpendableCash) },
+						{ label: "Retirement Added (401k / Match)", primaryValue: fmtUSD(sim.solo401kActual), secondaryValue: fmtUSD(sim.w2RetirementAdded) },
+						{ label: "Total Annual Net Wealth", primaryValue: fmtUSD(sim.soloTotalWealth), secondaryValue: fmtUSD(sim.w2TotalWealth), highlight: true },
+					],
+					chartLabel: "W-2 vs. Solo Net Wealth",
+					chart: {
+						kind: "bar",
+						title: "Total Annual Wealth: W-2 Package vs. Going Solo (Cash + Retirement)",
+						unit: "$",
+						stacked: true,
+						items: [
+							{
+								label: "W-2 Job Package",
+								values: [
+									{ name: "Spendable Cash", value: Math.round(sim.w2SpendableCash), color: "#0284c7" },
+									{ name: "401(k) + Match", value: Math.round(sim.w2RetirementAdded), color: "#10b981" },
+								],
+							},
+							{
+								label: "Your Solo Business",
+								values: [
+									{ name: "Spendable Cash", value: Math.max(0, Math.round(sim.soloSpendableCash)), color: ahead ? "#0f766e" : "#d97706" },
+									{ name: "Solo 401(k)", value: Math.round(sim.solo401kActual), color: "#10b981" },
+								],
+							},
+						],
+					},
+					alternateChart: {
+						label: "Solo Revenue Waterfall",
+						chart: {
+							kind: "waterfall",
+							title: "Business Waterfall: Gross Revenue to Spendable Cash",
+							unit: "$",
+							steps: [
+								{ label: "Gross Revenue", value: Math.round(sim.soloRevenue), isTotal: true, color: "#0284c7" },
+								{ label: "Business Overhead", value: -Math.round(sim.businessExpenses), color: "#64748b" },
+								{ label: "Self-Paid Health", value: -Math.round(soloHealthAnnual), color: "#d97706" },
+								{ label: "Solo 401(k)", value: -Math.round(sim.solo401kActual), color: "#10b981" },
+								{ label: "SE + Income Tax", value: -Math.round(sim.totalTax), color: "#ea580c" },
+								{
+									label: "Spendable Cash",
+									value: Math.round(sim.soloSpendableCash),
+									isTotal: true,
+									color: sim.soloSpendableCash >= 0 ? "#0f766e" : "#dc2626",
+								},
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "Why does matching your $95,000 W-2 salary with $95,000 in solo business revenue usually leave you worse off?",
+				options: [
+					"Business owners pay double the income tax brackets",
+					"You must subtract business expenses, self-paid health insurance, employer-half FICA, and lost 401(k) match from revenue",
+					"Banks charge 20% fees on business deposits",
+					"Solo founders are barred from retirement accounts",
+				],
+				correctIndex: 1,
+				explanation: "Gross business revenue has to cover business expenses, full 15.3% SE tax, health insurance, and retirement matching before matching W-2 pay.",
+			},
+		],
+	},
 	{
 		slug: "fire-savings-rate",
-		number: 1,
+		number: 2,
 		stageId: "stage-7",
 		title: "Early Retirement (FIRE) & Savings Rate Math",
 		subtitle: "Why your savings rate—not just your salary—controls how many years remain until work becomes optional.",
@@ -247,7 +492,7 @@ export const STAGE_7_LESSONS: Lesson[] = [
 	},
 	{
 		slug: "crypto-speculation",
-		number: 2,
+		number: 3,
 		stageId: "stage-7",
 		title: "Cryptocurrency & High-Risk Speculation",
 		subtitle: "Why position sizing matters when an asset can double—or drop 75%—in a year.",
@@ -459,4 +704,5 @@ export const STAGE_7_LESSONS: Lesson[] = [
 			},
 		],
 	},
-];
+	];
+}

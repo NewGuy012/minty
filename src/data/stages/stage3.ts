@@ -12,6 +12,7 @@ import {
 	calcMarginalTax,
 	calcPaycheck,
 	calcSafetyNet,
+	calcSideHustleTax,
 	clamp,
 	fmtPct,
 	fmtSignedUSD,
@@ -33,6 +34,8 @@ export function getStage3Lessons(
 	const singleStd = fmtUSD(b.standardDeduction.single);
 	const mfjStd = fmtUSD(b.standardDeduction.mfj);
 	const ssCap = fmtUSD(b.fica.ssWageBase);
+	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
+	const stateOptions = getStateSelectOptions(year);
 	const ssCapCompact = `$${(b.fica.ssWageBase / 1_000).toFixed(1)}k`;
 	const fed10Cap = b.federalBrackets.single[0]![0];
 	const fed22Threshold = b.federalBrackets.single[1]![0];
@@ -83,7 +86,7 @@ export function getStage3Lessons(
 				bullets: [
 					"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
 					"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
-					"Update your W-4 whenever you get married (check Step 2 for dual incomes), start a second job, or add [[1099 freelance income|form-1099]] to avoid an April surprise bill.",
+					"Update your W-4 whenever you get married (check Step 2 for dual incomes), start a second job, or add [[1099 freelance income|form-1099]] (Step 4(c) lets W-2 payroll cover side [[estimated taxes|estimated-taxes]]) to avoid an April surprise bill.",
 				],
 			},
 		],
@@ -644,8 +647,232 @@ export function getStage3Lessons(
 		],
 	},
 	{
-		slug: "government-assistance-taxes",
+		slug: "side-hustles-1099-taxes",
 		number: 12,
+		stageId: "stage-3",
+		title: "Side Hustles, 1099 Income & Business Deductions",
+		subtitle: "Why side-hustle profit owes 15.3% self-employment tax on top of your W-2 bracket—and how Schedule C + QBI cut the bill.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Starting a side hustle—freelancing, tutoring, consulting, reselling, or gig work—alongside a full-time W-2 job pays you directly with zero taxes withheld upfront. Instead of a W-2, clients and platforms report those payments on Form 1099.",
+					"Understanding 1099 taxes before spending your side earnings matters because independent income adds both Social Security/Medicare payroll taxes and your top income-tax bracket. Tracking real business costs and setting aside the tax slice per deposit turns side work into real wealth instead of an April shock.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					`When you earn side profit, it stacks right on top of your W-2 wages at your [[Marginal Tax Rate|marginal-tax-rate]] plus 15.3% [[Self-Employment Tax|self-employment-tax]] (12.4% Social Security up to ${ssCap} combined with W-2 pay in ${year}, plus 2.9% Medicare on 92.35% of profit). Fortunately, you can deduct half of regular SE tax before income tax applies.`,
+					`To shrink what gets taxed, track legitimate [[Schedule C|schedule-c]] expenses (equipment, software, supplies, business mileage) in a separate account, and claim the permanent 20% [[QBI Deduction (Section 199A)|qbi-deduction]] on eligible profit (below ${qbiThresh} single taxable income in ${year}). Once side taxes top $1,000/yr, pay [[Quarterly Estimated Taxes|estimated-taxes]] or raise W-4 Step 4(c) withholding.`,
+				],
+				analogy: {
+					title: "Being Both the Employee and the Boss at the FICA Counter",
+					body: "On a W-2 paycheck, payroll takes 7.65% from you and your employer quietly pays the matching 7.65% behind the scenes. On 1099 side income, you play both roles—paying both halves (15.3% [[Self-Employment Tax|self-employment-tax]] on 92.35% of net profit) before subtracting the 'boss half' from taxable income.",
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Move ~25%–35% of side-hustle net profit into an HYSA tax bucket on every deposit—or raise W-4 Step 4(c) withholding at your day job.",
+					"Every $1,000 of valid [[Schedule C|schedule-c]] business deductions cuts self-employment, federal, and state taxes simultaneously.",
+					`Once W-2 wages already exceed ${ssCap} (${year}), side-hustle profits skip the 12.4% Social Security portion of SE tax.`,
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Missed Write-Offs & Audit Mess",
+				mistake: "Mixing side-hustle deposits and gear receipts inside your personal checking account.",
+				instead:
+					"Open a separate checking account and log receipts monthly so every legitimate [[Schedule C|schedule-c]] expense stays clean and verifiable.",
+			},
+			{
+				stakes: "Underpayment Penalties",
+				mistake: "Spending 100% of gross 1099 payments and ignoring quarterly estimated taxes.",
+				instead:
+					"Hold a dedicated tax reserve and pay [[Quarterly Estimated Taxes|estimated-taxes]] by April 15, June 15, Sept 15, and Jan 15—or boost [[Form W-4|w4]] withholding.",
+			},
+		],
+		myths: [
+			{
+				myth: "Clients only send a Form 1099-NEC above $600, so side income under $600 is tax-free.",
+				reality:
+					"Every dollar of business profit is reportable income, and [[Self-Employment Tax|self-employment-tax]] kicks in as soon as annual net side earnings reach $400—with or without a 1099 form.",
+			},
+			{
+				myth: "Buying a $2,000 laptop as a 'business write-off' basically makes it free.",
+				reality:
+					"A [[Schedule C|schedule-c]] deduction saves your combined marginal + SE rate (~30%–42%), so a $2,000 purchase still costs ~$1,160–$1,400 net—only buy tools that genuinely earn revenue.",
+			},
+			{
+				myth: "Side-hustle income gets taxed at a flat 15% rate separate from my regular salary.",
+				reality:
+					"Side-hustle profit stacks on top of your W-2 wages at your top federal + state bracket *plus* 15.3% [[Self-Employment Tax|self-employment-tax]], eased by the 20% [[QBI Deduction|qbi-deduction]].",
+			},
+		],
+		faqs: [
+			{
+				question: "Can I cover side-hustle taxes through my W-2 paycheck instead of quarterly IRS payments?",
+				answer:
+					"Yes! Adding extra withholding on [[Form W-4|w4]] Step 4(c) counts as paid evenly all year by the IRS—eliminating [[Quarterly Estimated Taxes|estimated-taxes]] forms for modest side income.",
+			},
+			{
+				question: "How does the 20% QBI deduction help side hustlers?",
+				answer:
+					`Below ${qbiThresh} single taxable income in ${year}, the [[QBI Deduction|qbi-deduction]] lets eligible sole proprietors deduct 20% of net business income from federal income tax (though SE tax still applies to net profit).`,
+			},
+			{
+				question: "Can I contribute side-hustle profits to a retirement account?",
+				answer:
+					"Yes—once your side income grows, you can shelter profits inside a [[Solo 401(k)|solo-401k]] or Roth IRA, cutting current income taxes even further.",
+			},
+		],
+		stories: [
+			{
+				era: "2020–2025 Gig & Creator Economy",
+				title: "Why First-Time Freelancers Faced $4,000+ April Tax Bills",
+				summary:
+					"Millions of W-2 workers added $10,000–$20,000 in weekend consulting, tutoring, or delivery work—only to spend 100% of gross [[Form 1099|form-1099]] payouts without saving receipts or paying [[Quarterly Estimated Taxes|estimated-taxes]]. Come April, combined 15.3% [[Self-Employment Tax|self-employment-tax]], 22% federal bracket, and state taxes triggered painful lump-sum bills plus penalties.",
+				takeaway:
+					"Auto-sweep 25%–35% of side profit into an HYSA tax bucket and track Schedule C costs from client number one.",
+			},
+		],
+		scenario: {
+			prompt: `Stack a side hustle onto a W-2 salary under ${year} tax rules to see SE tax, Schedule C savings, QBI, and quarterly targets:`,
+			primerChoiceId: "typical-gig",
+			choices: [
+				{
+					id: "typical-gig",
+					label: "W-2 ($70k) + Side Gig ($15k Gross / $3k Expenses)",
+					summary: "$12,000 net profit after Schedule C deductions + 20% QBI relief.",
+					defaults: { w2Salary: 70_000, sideRevenue: 15_000, sideExpenses: 3_000, state: defaultState },
+				},
+				{
+					id: "no-deductions",
+					label: "Untracked Expenses ($70k W-2 + $15k / $0 Expenses)",
+					summary: "Shows how forgetting $3k of valid business costs raises every tax layer.",
+					defaults: { w2Salary: 70_000, sideRevenue: 15_000, sideExpenses: 0, state: defaultState },
+				},
+				{
+					id: "above-ss-cap",
+					label: "High-Earner Consulting ($195k W-2 · Above SS Cap)",
+					summary: `W-2 already passed ${ssCap}, so side income skips 12.4% Social Security tax.`,
+					defaults: { w2Salary: 195_000, sideRevenue: 25_000, sideExpenses: 4_000, state: defaultState },
+				},
+			],
+			controls: [
+				{ id: "w2Salary", kind: "range", label: "Day-Job W-2 Salary", min: 0, max: 250_000, step: 5_000, unit: "$" },
+				{ id: "sideRevenue", kind: "range", label: "Gross Side-Hustle Revenue", min: 1_000, max: 80_000, step: 1_000, unit: "$" },
+				{ id: "sideExpenses", kind: "range", label: "Deductible Schedule C Expenses", min: 0, max: 30_000, step: 500, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "Tax State",
+					options: stateOptions,
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const w2Salary = clamp(getNumInput(inputs, "w2Salary", 70_000), 0, MAX_RANGE_DOLLARS);
+				const sideRevenue = clamp(getNumInput(inputs, "sideRevenue", 15_000), 1_000, MAX_RANGE_DOLLARS);
+				const sideExpenses = clamp(getNumInput(inputs, "sideExpenses", 3_000), 0, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+
+				const sim = calcSideHustleTax({ w2Salary, sideRevenue, sideExpenses, stateId, year });
+				const incomeTax = sim.incrementalFedTax + sim.incrementalStateTax;
+				const hitSsCap = sim.netProfit > 0 && sim.ssTax < 0.5;
+
+				return {
+					verdictTitle:
+						sim.netProfit === 0
+							? sim.netCashKept < 0
+								? `Net operating loss of ${fmtUSD(-sim.netCashKept)} — $0 side-hustle tax owed`
+								: "Break-even side hustle ($0 profit, $0 tax owed)"
+							: `Keep ${fmtUSD(sim.netCashKept)} after ${fmtUSD(sim.totalSideTax)} tax (${fmtPct(sim.effectiveSideTaxRate)} of profit)`,
+					verdictBody:
+						sim.netProfit === 0
+							? "Because business expenses match or exceed gross receipts, taxable net profit is $0 and no self-employment or income tax applies."
+							: `${hitSsCap ? `Because W-2 wages already hit the ${year} ${ssCap} Social Security cap, 12.4% SS SE tax drops to $0. ` : ""}Set aside ${fmtUSD(sim.quarterlyEstimate)} per quarter (or +${fmtUSD(sim.monthlyW4Extra)}/mo on W-4 Step 4(c)); ${sim.expenseTaxSaved > 0 ? `Schedule C deductions saved ${fmtUSD(sim.expenseTaxSaved)} in tax` : "logging valid business expenses cuts SE and income taxes together"}.`,
+					verdictTone:
+						sim.netProfit === 0
+							? "caution"
+							: sim.effectiveSideTaxRate <= 0.34
+								? "good"
+								: "caution",
+					metrics: [
+						{ label: "Net Cash Kept", value: fmtUSD(sim.netCashKept), hint: `Out of ${fmtUSD(sim.netProfit)} net profit` },
+						{ label: "Quarterly Set-Aside", value: fmtUSD(sim.quarterlyEstimate), hint: `Or +${fmtUSD(sim.monthlyW4Extra)}/mo W-4` },
+						{ label: "Total Side Tax", value: fmtUSD(sim.totalSideTax), hint: `${fmtPct(sim.effectiveSideTaxRate)} effective rate` },
+					],
+					comparisonColumns: ["Your Side Hustle", "With $0 Expenses"],
+					comparison: [
+						{ label: "SE Tax (SS + Medicare)", primaryValue: fmtUSD(sim.seTax), secondaryValue: hitSsCap ? "Medicare only" : "15.3% of 92.35%" },
+						{
+							label: "Fed + State Income Tax (incl. QBI)",
+							primaryValue: fmtUSD(incomeTax),
+							secondaryValue: sim.qbiDeduction > 0 ? `QBI -${fmtUSD(sim.qbiDeduction)} base` : "$0 QBI deduction",
+						},
+						{
+							label: "Net Cash Kept",
+							primaryValue: fmtUSD(sim.netCashKept),
+							secondaryValue: sim.expenseTaxSaved > 0 ? `Saved ${fmtUSD(sim.expenseTaxSaved)} tax` : "$0 expense savings",
+							highlight: true,
+						},
+					],
+					chartLabel: "Gross to Net Cash Waterfall",
+					chart: {
+						kind: "waterfall",
+						title: "Side-Hustle Waterfall: Gross 1099 Revenue to Net Cash Kept",
+						unit: "$",
+						steps: [
+							{ label: "Gross Revenue", value: Math.round(sim.sideRevenue), isTotal: true, color: "#0284c7" },
+							{ label: "Schedule C Costs", value: -Math.round(sim.sideExpenses), color: "#64748b" },
+							{ label: "SE Tax (FICA)", value: -Math.round(sim.seTax), color: "#d97706" },
+							{ label: "Fed + State Tax", value: -Math.round(incomeTax), color: "#ea580c" },
+							{
+								label: "Net Cash Kept",
+								value: Math.round(sim.netCashKept),
+								isTotal: true,
+								color: sim.netCashKept >= 0 ? "#0f766e" : "#dc2626",
+							},
+						],
+					},
+					alternateChart: {
+						label: "Tax & Deduction Split",
+						chart: {
+							kind: "bar",
+							title: "Tax Breakdown & Schedule C Savings on Your Side Income",
+							unit: "$",
+							items: [
+								{ label: "SE Tax (15.3% Base)", values: [{ name: "Amount", value: Math.round(sim.seTax), color: "#d97706" }] },
+								{ label: "Federal Income Tax", values: [{ name: "Amount", value: Math.round(sim.incrementalFedTax), color: "#ea580c" }] },
+								{ label: "State Income Tax", values: [{ name: "Amount", value: Math.round(sim.incrementalStateTax), color: "#64748b" }] },
+								{ label: "Tax Saved by Expenses", values: [{ name: "Amount", value: Math.round(sim.expenseTaxSaved), color: "#10b981" }] },
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "If you earn $10,000 net profit from a side hustle while making $70,000 at a W-2 job, what taxes apply to that side profit?",
+				options: [
+					"Only your federal income tax bracket, because W-2 already covered FICA",
+					"Both 15.3% self-employment tax (on 92.35% of profit) AND your marginal federal/state income tax rates",
+					"A flat 10% side-gig fee",
+					"Zero taxes unless revenue tops $20,000",
+				],
+				correctIndex: 1,
+				explanation: "1099 profits owe both employer + employee FICA (15.3% SE tax below the wage cap) and ordinary income tax stacked above W-2 pay, eased by half-SE and 20% QBI deductions.",
+			},
+		],
+	},
+	{
+		slug: "government-assistance-taxes",
+		number: 13,
 		stageId: "stage-3",
 		title: "Government Assistance & Where Your Taxes Go",
 		subtitle: "Where federal & payroll dollars actually go—and how the safety net cushions income shocks.",
@@ -843,7 +1070,7 @@ export function getStage3Lessons(
 	},
 	{
 		slug: "debt-payoff-avalanche-snowball",
-		number: 13,
+		number: 14,
 		stageId: "stage-3",
 		title: "Multi-Debt Payoff: Avalanche vs. Snowball & Investing",
 		subtitle: "When juggling credit cards, auto loans, and student debt—which balance gets every extra dollar first?",

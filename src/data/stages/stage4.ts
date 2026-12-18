@@ -45,7 +45,7 @@ export function getStage4Lessons(
 	return [
 	{
 		slug: "401k-match-roth-ira",
-		number: 14,
+		number: 15,
 		stageId: "stage-4",
 		title: "401(k), Employer Match & Roth IRA",
 		subtitle: "Don't leave free money on the table—and learn Traditional vs. Roth tax math.",
@@ -114,7 +114,7 @@ export function getStage4Lessons(
 			{
 				question: "In what order should I prioritize 401(k) vs. Roth IRA?",
 				answer:
-					`First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}) for low-fee flexibility, then return to boost 401(k) contributions.`,
+					`First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}), then return to boost 401(k) contributions (or shelter side-hustle and self-employed profits in a [[Solo 401(k)|solo-401k]]).`,
 			},
 			{
 				question: "What happens to my 401(k) if I switch jobs?",
@@ -294,7 +294,7 @@ export function getStage4Lessons(
 	},
 	{
 		slug: "health-insurance-hsa",
-		number: 15,
+		number: 16,
 		stageId: "stage-4",
 		title: "Health Insurance & The HSA Triple Tax Advantage",
 		subtitle: "Why a higher deductible paired with an HSA often beats a pricier low-deductible PPO—and builds stealth retirement wealth.",
@@ -322,7 +322,7 @@ export function getStage4Lessons(
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), and use your 30-day marriage or birth life-event window to compare both spouses' plans and family HSA caps.",
+					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), and use your 30-day marriage/birth life-event window to compare spouse plans (or deduct ACA HDHP premiums above the line if self-employed).",
 					"If cash flow allows, invest your HSA in index funds and save medical receipts—there is no deadline to reimburse yourself.",
 					"HSA dollars never expire at year-end (unlike an [[FSA|fsa]]), and after age 65 non-medical withdrawals simply pay ordinary income tax like a [[Traditional IRA|traditional-retirement]].",
 				],
@@ -532,7 +532,7 @@ export function getStage4Lessons(
 	},
 	{
 		slug: "equity-comp-rsus-options",
-		number: 16,
+		number: 17,
 		stageId: "stage-4",
 		title: "Equity Comp: RSUs, Stock Options & Concentration",
 		subtitle: "Why RSUs are taxed like a cash bonus at vest—and why selling on vest avoids both April tax surprises and concentration risk.",
@@ -733,7 +733,7 @@ export function getStage4Lessons(
 	},
 	{
 		slug: "cars-lease-vs-buy",
-		number: 17,
+		number: 18,
 		stageId: "stage-4",
 		title: "Cars: Leasing vs. Buying & Loan Terms",
 		subtitle: "The 6-year net cost difference between leasing, 72-month loans, and buying used.",
@@ -941,7 +941,7 @@ export function getStage4Lessons(
 	},
 	{
 		slug: "auto-insurance",
-		number: 18,
+		number: 19,
 		stageId: "stage-4",
 		title: "Auto Insurance: Coverage vs. Deductibles",
 		subtitle: "Why 'state-minimum' liability is a financial time bomb—and when a higher deductible pays.",

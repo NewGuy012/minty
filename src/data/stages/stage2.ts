@@ -301,7 +301,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				bullets: [
 					"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
 					"Turn off 'courtesy overdraft' on debit cards so declining at the register replaces $35 bank fees.",
-					"Separate checking from HYSA so emergency reserves stay out of sight until a genuine shock hits.",
+					"Separate personal checking, any side-hustle business checking, and your HYSA so emergency reserves stay out of sight—aiming for 6–12 months of [[founder runway|business-runway]] if relying on variable or self-employed income.",
 				],
 			},
 		],

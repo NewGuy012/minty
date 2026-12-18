@@ -244,10 +244,10 @@ describe("glossary table sorting", () => {
 	test("sorts by stage and term ascending by default, and supports stage desc, term, and lesson sorting", () => {
 		const { byId } = getGlossaryIndex(2026);
 		const sample = [
-			byId.get("roth-ira")!, // Stage 4, Lesson 14
+			byId.get("roth-ira")!, // Stage 4, Lesson 15
 			byId.get("net-pay")!, // Stage 1, Lesson 1
 			byId.get("gross-pay")!, // Stage 1, Lesson 1
-			byId.get("volatility")!, // Stage 7 (Extra #2)
+			byId.get("volatility")!, // Stage 7 (Extra #3)
 			byId.get("credit-score")!, // Stage 2, Lesson 7
 		];
 
@@ -282,7 +282,8 @@ describe("glossary table sorting", () => {
 		expect(findGlossaryTermPage(terms, "amortization", "stage", "asc")).toBeGreaterThan(1);
 		expect(findGlossaryTermPage(terms, "529-plan", "stage", "asc")).toBeGreaterThan(5);
 		expect(findGlossaryTermPage(terms, "volatility", "stage", "asc")).toBeGreaterThan(8);
-		expect(findGlossaryTermPage(terms, "volatility", "stage", "desc")).toBe(1);
+		expect(findGlossaryTermPage(terms, "business-runway", "stage", "desc")).toBe(1);
+		expect(findGlossaryTermPage(terms, "volatility", "stage", "desc")).toBeLessThanOrEqual(2);
 		expect(findGlossaryTermPage(terms, "nonexistent-term")).toBe(1);
 	});
 });

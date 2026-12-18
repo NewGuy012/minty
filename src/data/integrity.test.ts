@@ -110,14 +110,14 @@ function assertFiniteResult(res: ScenarioResult) {
 }
 
 describe("curriculum & scenario integrity", () => {
-	test("8 stages (6 core + 1 optional + 1 special), 28 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
+	test("8 stages (6 core + 1 optional + 1 special), 30 ordered lessons with 3-part reading guides and zero orphaned glossary terms across benchmark years", () => {
 		expect(STAGES).toHaveLength(8);
 		expect(STAGES.filter((s) => !s.optional && !s.special)).toHaveLength(6);
 		expect(STAGES.find((s) => s.optional)?.optional).toBe(true);
 		expect(SPECIAL_STAGE?.special).toBe(true);
-		expect(CORE_LESSONS).toHaveLength(26);
-		expect(EXTRA_LESSONS).toHaveLength(2);
-		expect(LESSON_BY_SLUG.size).toBe(28);
+		expect(CORE_LESSONS).toHaveLength(27);
+		expect(EXTRA_LESSONS).toHaveLength(3);
+		expect(LESSON_BY_SLUG.size).toBe(30);
 		expect(LESSONS_BY_STAGE.size).toBe(8);
 		expect(LESSONS_BY_STAGE.get("stage-8")).toEqual([]);
 
@@ -127,10 +127,10 @@ describe("curriculum & scenario integrity", () => {
 			const referencedTerms = new Set<string>();
 			let analogyCount = 0;
 
-			expect(curriculum.coreLessons).toHaveLength(26);
-			expect(curriculum.extraLessons).toHaveLength(2);
-			expect(curriculum.lessons).toHaveLength(28);
-			expect(curriculum.lessonBySlug.size).toBe(28);
+			expect(curriculum.coreLessons).toHaveLength(27);
+			expect(curriculum.extraLessons).toHaveLength(3);
+			expect(curriculum.lessons).toHaveLength(30);
+			expect(curriculum.lessonBySlug.size).toBe(30);
 
 			for (const [idx, lesson] of curriculum.coreLessons.entries()) {
 				expect(lesson.number).toBe(idx + 1);
@@ -192,7 +192,7 @@ describe("curriculum & scenario integrity", () => {
 				}
 			}
 
-			expect(analogyCount).toBe(20);
+			expect(analogyCount).toBe(22);
 
 			for (const term of glossary.terms) {
 				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
@@ -203,7 +203,7 @@ describe("curriculum & scenario integrity", () => {
 		}
 	});
 
-	test("all 28 scenario defaults match control schemas and evaluate cleanly across extremes for all years & default states", () => {
+	test("all 30 scenario defaults match control schemas and evaluate cleanly across extremes for all years & default states", () => {
 		for (const year of BENCHMARK_YEARS) {
 			for (const defaultState of STATE_IDS) {
 				for (const lesson of getCurriculum(year, defaultState).lessons) {
@@ -404,6 +404,29 @@ describe("curriculum & scenario integrity", () => {
 		});
 		assertFiniteResult(extremeGrowth);
 		expect(extremeGrowth.metrics[0]?.value.length).toBeLessThan(20);
+
+		const sideHustleLesson = LESSON_BY_SLUG.get("side-hustles-1099-taxes")!;
+		const aboveSsCap = sideHustleLesson.scenario.evaluate("above-ss-cap", {
+			w2Salary: 195_000,
+			sideRevenue: 25_000,
+			sideExpenses: 4_000,
+			state: "ca",
+		});
+		assertFiniteResult(aboveSsCap);
+		expect(aboveSsCap.verdictBody).toContain("12.4% SS SE tax drops to $0");
+		expect<string | undefined>(aboveSsCap.comparison[0]?.secondaryValue).toBe("Medicare only");
+
+		const goingSoloLesson = LESSON_BY_SLUG.get("going-solo-starting-business")!;
+		const sameSalaryTrap = goingSoloLesson.scenario.evaluate("same-salary-trap", {
+			w2Salary: 95_000,
+			soloRevenue: 95_000,
+			expensePct: 15,
+			soloHealthAnnual: 5_500,
+			solo401kContrib: 10_000,
+			state: "ca",
+		});
+		assertFiniteResult(sameSalaryTrap);
+		expect(sameSalaryTrap.verdictTitle).toContain("break even");
 	});
 
 	test("all Next-Dollar priority steps have unique IDs and valid lesson links for 2026 & 2027", () => {

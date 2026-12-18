@@ -48,7 +48,7 @@ export function getStage5Lessons(
 	return [
 	{
 		slug: "marriage-joint-taxes-finances",
-		number: 19,
+		number: 20,
 		stageId: "stage-5",
 		title: "Marriage, Joint Taxes (MFJ) & Splitting Finances",
 		subtitle: "When filing jointly delivers a multi-thousand-dollar tax bonus—and why proportional bill splitting beats 50/50 when incomes differ.",
@@ -259,7 +259,7 @@ export function getStage5Lessons(
 	},
 	{
 		slug: "rent-vs-buy-home",
-		number: 20,
+		number: 21,
 		stageId: "stage-5",
 		title: "Renting vs. Buying a Home",
 		subtitle: "Why buying isn't automatically better—especially if you move within 5 years.",
@@ -486,7 +486,7 @@ export function getStage5Lessons(
 	},
 	{
 		slug: "mortgages-amortization",
-		number: 21,
+		number: 22,
 		stageId: "stage-5",
 		title: "Mortgages & Amortization",
 		subtitle: "How 20% down avoids PMI, why 15-year loans slash interest, and the power of extra principal.",
@@ -719,7 +719,7 @@ export function getStage5Lessons(
 	},
 	{
 		slug: "property-tax",
-		number: 22,
+		number: 23,
 		stageId: "stage-5",
 		title: "Property Taxes & Hidden Home Costs",
 		subtitle: "Why a paid-off house still costs hundreds a month—and why location changes PITI wildly.",
@@ -910,7 +910,7 @@ export function getStage5Lessons(
 	},
 	{
 		slug: "having-kids-childcare-529",
-		number: 23,
+		number: 24,
 		stageId: "stage-5",
 		title: "Having Kids: Childcare vs. One-Income, Tax Credits & 529s",
 		subtitle: `Run the honest dual-income vs. daycare math—plus ${year} DCFSA, CTC, and tax-free 529 compounding.`,

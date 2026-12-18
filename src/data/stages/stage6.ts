@@ -21,7 +21,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 	return [
 	{
 		slug: "investing-stocks-index-funds",
-		number: 24,
+		number: 25,
 		stageId: "stage-6",
 		title: "Investing Basics: Stocks & Index Funds",
 		subtitle: "Why low-cost index funds beat stock-picking and 1% fee funds over 30 years.",
@@ -232,7 +232,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 	},
 	{
 		slug: "capital-gains-taxable-brokerage",
-		number: 25,
+		number: 26,
 		stageId: "stage-6",
 		title: "Capital Gains, Dividends & Taxable Brokerage",
 		subtitle: "Holding 366+ days unlocks 0%–15% federal tax brackets—and harvesting losses softens market dips.",
@@ -458,7 +458,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 	},
 	{
 		slug: "retirement-starting-early",
-		number: 26,
+		number: 27,
 		stageId: "stage-6",
 		title: "Retirement: Why Starting Early Wins",
 		subtitle: "How $300/month at age 22 crushes $1,000/month started at age 42—and the 4% rule.",
