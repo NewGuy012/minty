@@ -49,8 +49,8 @@ function LessonArticle({
 		currentIndex >= 0 && currentIndex < trackLessons.length - 1
 			? trackLessons[currentIndex + 1]
 			: undefined;
-	const startLabel = isExtra ? "All Extracurriculars" : "Back to Roadmap";
-	const finishLabel = isExtra ? "Finish Extracurriculars" : "Finish Roadmap";
+	const startLabel = isExtra ? "All Miscellaneous" : "Back to Roadmap";
+	const finishLabel = isExtra ? "Finish Miscellaneous" : "Finish Roadmap";
 	const primerChoice =
 		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
 		lesson.scenario.choices[0];
@@ -80,7 +80,7 @@ function LessonArticle({
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
 				<AppLink to={isExtra ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
-					{isExtra ? "Optional Extracurriculars" : `All ${CORE_LESSONS.length} Decisions`}
+					{isExtra ? "Optional · Miscellaneous" : `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				{stage ? (
@@ -94,7 +94,7 @@ function LessonArticle({
 				<p className="lesson-doc-meta tnum">
 					<span>
 						{isExtra
-							? `Extracurricular #${lesson.number} of ${EXTRA_LESSONS.length}`
+							? `Optional #${lesson.number} of ${EXTRA_LESSONS.length}`
 							: `Decision #${lesson.number} of ${CORE_LESSONS.length}`}
 					</span>
 					<span>· {stage?.ageRange}</span>
@@ -371,7 +371,7 @@ function StageTocArticle({
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
 				<AppLink to={isOptional ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
-					{isOptional ? "Optional Extracurriculars" : `All ${CORE_LESSONS.length} Decisions`}
+					{isOptional ? "Optional · Miscellaneous" : `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				<span>
@@ -435,7 +435,7 @@ function StageTocArticle({
 				>
 					<span aria-hidden="true">←</span>
 					<span className="lesson-footer-label">
-						{isOptional ? "All Extracurriculars" : "Back to Roadmap"}
+						{isOptional ? "All Miscellaneous" : "Back to Roadmap"}
 					</span>
 				</AppLink>
 			</footer>

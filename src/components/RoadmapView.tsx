@@ -94,9 +94,9 @@ export function RoadmapView({
 						educational way—without dry spreadsheets or guesswork.
 					</p>
 					<p>
-						Explore major financial decisions chronologically—from your first paycheck and roommates to taxes, debt payoff,
-						job benefits, cars, marriage, homes, kids, and retirement investing. Make a choice first, test trade-offs with
-						live sliders, and bust common myths.
+						Explore major financial decisions chronologically—from your first paycheck and roommates to taxes, side
+						hustles, debt payoff, job benefits, cars, marriage, homes, kids, and retirement investing. Make a choice
+						first, test trade-offs with live sliders, and bust common myths.
 					</p>
 				</div>
 

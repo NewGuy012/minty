@@ -20,7 +20,7 @@ flowchart TB
     Views --> UI["Interactive UI: ScenarioPlayer · Charts · RichText"]
     Views --> Data["src/data/* (Curriculum, Glossary, Tools)"]
     UI --> Data
-    Data --> Finance["src/finance/* (2026/2027 Benchmarks & 21 Calculators)"]
+    Data --> Finance["src/finance/* (2026/2027 Benchmarks & 23 Calculators)"]
     Views --> Finance
     App --> State["src/state/* (Lazy localStorage; Checkup in-memory)"]
 ```
@@ -60,20 +60,20 @@ flowchart LR
 
 | Domain | Source | Summary |
 | --- | --- | --- |
-| **Core Curriculum** | `src/data/stages/stage1.ts`–`6.ts` | 6 chronological life stages with 26 tracked core lessons (`CORE_LESSONS`): Starting Out (3), College & Credit (5), Taxes & Debt (5), Benefits & Cars (5), Marriage, Home & Kids (5), and Investing & Retirement (3). |
-| **Extracurriculars** | `src/data/stages/stage7.ts` | Optional Stage 7 with 2 deep-dive lessons (`EXTRA_LESSONS`: FIRE savings-rate math and high-risk crypto speculation sizing). |
+| **Core Curriculum** | `src/data/stages/stage1.ts`–`6.ts` | 6 chronological life stages with 27 tracked core lessons (`CORE_LESSONS`): Starting Out (3), College & Credit (5), Taxes & Debt (6), Benefits & Cars (5), Marriage, Home & Kids (5), and Investing & Retirement (3). |
+| **Miscellaneous** | `src/data/stages/stage7.ts` | Optional Stage 7 (*Miscellaneous*) with 3 deep-dive lessons (`EXTRA_LESSONS`: going solo & starting a business, FIRE savings-rate math, and high-risk crypto speculation sizing). |
 | **Beyond Wealth** | `src/data/curriculum.ts` | Special Stage 8 (`SPECIAL_STAGE`, `/stage-8`), carrying zero lessons and excluded from completion totals. |
-| **Glossary & `RichText`** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 97 plain-English terms. Prose embeds `[[term-id]]` or `[[Display\|term-id]]` tokens parsed into viewport-clamped popovers linking to `/glossary#<id>`. |
+| **Glossary & `RichText`** | `src/data/glossary.ts`, `src/components/RichText.tsx` | 105 plain-English terms. Prose embeds `[[term-id]]` or `[[Display\|term-id]]` tokens parsed into viewport-clamped popovers linking to `/glossary#<id>`. |
 | **Tools** | `src/data/nextDollar.ts`, `src/data/checkup.ts` | 8-step Next-Dollar ladder and 9-step income-scaled Financial Checkup. |
-| **Global Search** | `src/components/SiteHeader.tsx` | Instant in-memory filtering across all 28 lessons (top 6) and 97 glossary terms (top 4). |
+| **Global Search** | `src/components/SiteHeader.tsx` | Instant in-memory filtering across all 30 lessons (top 6) and 105 glossary terms (top 4). |
 
 ## Financial Engine (`src/finance/`)
 
-- **`benchmarks.ts`:** Centralizes 2026 and 2027 US parameters (`getBenchmarks(year)`): federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions, FICA caps, 401(k)/IRA/HSA limits, Child Tax Credit, DCFSA, NIIT, EITC, student loan baseline, property tax profiles, and 6 representative state tax schedules (`ca` default, `tx`, `fl`, `co`, `il`, `ny`).
-- **`math.ts`:** Exports display formatters (`fmtUSD`, `fmtSignedUSD`, `fmtPct`, `fmtCompact`, `clamp`) and 21 pure calculators covering:
-  - **Taxes & paychecks:** marginal brackets, W-2 withholding, credits vs. deductions, safety nets, capital gains, RSU vesting, marriage taxes.
+- **`benchmarks.ts`:** Centralizes 2026 and 2027 US parameters (`getBenchmarks(year)`): federal ordinary and LTCG brackets (`single` and `mfj`), standard deductions, FICA caps, 401(k)/Solo 401(k)/IRA/HSA limits, self-employment SE/QBI thresholds, Child Tax Credit, DCFSA, NIIT, EITC, student loan baseline, property tax profiles, and 6 representative state tax schedules (`ca` default, `tx`, `fl`, `co`, `il`, `ny`).
+- **`math.ts`:** Exports display formatters (`fmtUSD`, `fmtSignedUSD`, `fmtPct`, `fmtCompact`, `clamp`) and 23 pure calculators covering:
+  - **Taxes & paychecks:** marginal brackets, W-2 withholding, credits vs. deductions, side-hustle 1099 SE/QBI taxes, safety nets, capital gains, RSU vesting, marriage taxes.
   - **Debt, credit & compounding:** compound vs. simple interest, loan amortization, credit card & deferred-interest cliffs, credit score factors, Avalanche vs. Snowball payoff.
-  - **Life goals & allocation:** rent vs. buy, Roth vs. Traditional, HSA vs. PPO, FIRE timelines, budgeting, childcare/529s, and the Next-Dollar sequential + waterfall allocator.
+  - **Life goals & allocation:** rent vs. buy, Roth vs. Traditional, HSA vs. PPO, going solo vs. W-2 break-even, FIRE timelines, budgeting, childcare/529s, and the Next-Dollar sequential + waterfall allocator.
 
 ## Client State, Persistence & Theming
 
@@ -117,6 +117,6 @@ All tooling runs natively through **Bun** (`package.json`):
 
 **Test coverage (`bun test` across 4 suites):**
 - `src/finance/math.test.ts` — 2026/2027 tax brackets, FICA caps, state conformity, loans, credit traps, benefits/family/extracurricular calculators, and Next-Dollar allocation.
-- `src/data/integrity.test.ts` — Structural integrity (8 stages, 28 lessons, 97 glossary terms, zero broken `[[term]]` links) and extreme-input fuzzing across years and states.
+- `src/data/integrity.test.ts` — Structural integrity (8 stages, 30 lessons, 105 glossary terms, zero broken `[[term]]` links) and extreme-input fuzzing across years and states.
 - `src/data/checkup.test.ts` — Income-scaled checkup ranges, finite dashboard metrics/charts, and zero-storage compliance.
 - `src/state/progress.test.ts` — Defensive JSON parsing, route/hash decoding, `RichText` parsing, glossary table sorting/pagination, and scenario input clamping.

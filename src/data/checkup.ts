@@ -760,14 +760,28 @@ export function evaluateCheckup(
 
 	if (foundationsStrong || goalKey === "wealth-retire") {
 		const estTaxSavings = Math.round(Math.min(surplusMonthly * 12, iraAnnual + hsaAnnual * 0.5) * 0.22);
+		const solo401kCap = benchmarks.retirement.solo401kTotal;
+		const noEmployerPlan = matchKey === "none-or-unsure";
 		pushCandidate({
 			id: "tax-advantaged-stack",
 			category: "planning",
 			title: `Put ${year} Tax-Advantaged Space First (Roth IRA ${fmtUSD(iraAnnual)} · HSA ${fmtUSD(hsaAnnual)})`,
 			impactBadge: `${year} cap: ${fmtUSD(iraAnnual + hsaAnnual)}`,
-			why: `Before investing in a regular taxable brokerage, ${year} IRS limits let you shelter up to ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and ${fmtUSD(k401Cap)} per worker in a 401(k).`,
-			nextMove: "Automate monthly transfers into low-fee index funds inside Roth IRA / HSA before overflow hits taxable accounts.",
-			lessonSlugs: ["401k-match-roth-ira", "health-insurance-hsa", "investing-stocks-index-funds"],
+			why: noEmployerPlan
+				? `Before investing in a regular taxable brokerage, ${year} IRS limits let you shelter up to ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and—if you earn 1099/solo business income without an employer plan—up to ${fmtUSD(solo401kCap)} total in a Solo 401(k).`
+				: `Before investing in a regular taxable brokerage, ${year} IRS limits let you shelter up to ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and ${fmtUSD(k401Cap)} per worker in a 401(k).`,
+			nextMove: noEmployerPlan
+				? "Automate monthly transfers into low-fee index funds inside Roth IRA / HSA (or a Solo 401(k) if you have self-employment profit) before overflow hits taxable accounts."
+				: "Automate monthly transfers into low-fee index funds inside Roth IRA / HSA before overflow hits taxable accounts.",
+			lessonSlugs: noEmployerPlan
+				? [
+						"401k-match-roth-ira",
+						"health-insurance-hsa",
+						"side-hustles-1099-taxes",
+						"going-solo-starting-business",
+						"investing-stocks-index-funds",
+					]
+				: ["401k-match-roth-ira", "health-insurance-hsa", "investing-stocks-index-funds"],
 			includeNextDollar: true,
 			priority: goalKey === "wealth-retire" ? 77 : 64,
 			annualUpside: Math.max(300, estTaxSavings),

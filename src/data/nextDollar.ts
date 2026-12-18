@@ -23,6 +23,7 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 	const dcfsaCap = fmtUSD(b.familyTax.dcfsaLimit);
 	const ctcMax = fmtUSD(b.familyTax.ctcMax);
 	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const soloCap = fmtUSD(b.retirement.solo401kTotal);
 
 	return [
 	{
@@ -80,10 +81,10 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 		targetSummary: "3 months core bills (dual-income) or 6 months (single-income / variable pay)",
 		rule: "State unemployment replaces only ~40%–55% of pay up to weekly caps—your HYSA bridges layoffs and high deductibles smoothly.",
 		singleTip:
-			"Single earners face 100% household income concentration—aim for 5–6 months of bare-bones rent, food, insurance, and minimums.",
+			"Single earners or solo founders face 100% household income concentration—aim for 5–6+ months of bare-bones rent, food, insurance, and minimums (6–12 months before quitting a W-2).",
 		coupleTip:
 			"Two stable uncorrelated paychecks can hold 3–4 months of core bills; step up toward 6 months if planning a baby or living on one income.",
-		lessonSlugs: ["debit-checking-emergency-fund", "government-assistance-taxes", "moving-out-roommates"],
+		lessonSlugs: ["debit-checking-emergency-fund", "government-assistance-taxes", "moving-out-roommates", "going-solo-starting-business"],
 	},
 	{
 		id: "tax-advantaged",
@@ -113,7 +114,7 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 		id: "wealth-acceleration",
 		number: 8,
 		title: "Max 401(k), Taxable Index & Optional <=5% Speculation",
-		targetSummary: `Fill ${year} 401(k) (${k401Cap} cap), taxable low-fee ETFs, and Coast FIRE / FI math`,
+		targetSummary: `Fill ${year} 401(k) (${k401Cap} cap; ${soloCap} Solo 401(k) if self-employed), taxable low-fee ETFs, and Coast FIRE / FI math`,
 		rule: "Once foundation, high-APR debt, and tax-advantaged accounts are covered, direct surplus to low-fee index funds and diversify RSU vests.",
 		singleTip:
 			"Sell vested RSUs at vest to eliminate concentration risk, hold taxable ETFs >366 days for 0%–15% LTCG rates, and cap crypto at 0%–5%.",
@@ -123,6 +124,8 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 			"investing-stocks-index-funds",
 			"capital-gains-taxable-brokerage",
 			"equity-comp-rsus-options",
+			"side-hustles-1099-taxes",
+			"going-solo-starting-business",
 			"fire-savings-rate",
 			"crypto-speculation",
 		],
