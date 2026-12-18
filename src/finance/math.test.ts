@@ -251,7 +251,7 @@ describe("loans, credit cards, compounding & housing", () => {
 	});
 });
 
-describe("Stage 7 advanced & extracurricular engines", () => {
+describe("Benefits, family, investing & extracurricular engines", () => {
 	test("calcHsaVsPpo respects 2026 cap, saves income+FICA tax, and outpaces taxable growth", () => {
 		const sim = calcHsaVsPpo({
 			grossIncome: 80_000,

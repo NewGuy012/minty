@@ -4,52 +4,52 @@ import { getStage2Lessons } from "./stages/stage2.ts";
 import { getStage3Lessons } from "./stages/stage3.ts";
 import { getStage4Lessons } from "./stages/stage4.ts";
 import { getStage5Lessons } from "./stages/stage5.ts";
-import { STAGE_6_LESSONS } from "./stages/stage6.ts";
-import { getStage7Lessons } from "./stages/stage7.ts";
+import { getStage6Lessons } from "./stages/stage6.ts";
+import { STAGE_7_LESSONS } from "./stages/stage7.ts";
 import type { Lesson, Stage, StageId } from "./types.ts";
 
 export const STAGES: Stage[] = [
 	{
 		id: "stage-1",
 		number: 1,
-		title: "First Job & Everyday Money",
-		ageRange: "Ages 16–23",
-		summary: "Read your first paycheck, stash emergency cash, handle moving out, and beat lifestyle creep.",
+		title: "Starting Out & Money Basics",
+		ageRange: "Ages 16–20",
+		summary: "Read your first paycheck, put compound interest on your side, and build low-expense budgeting habits early.",
 	},
 	{
 		id: "stage-2",
 		number: 2,
-		title: "Interest, Credit & College",
-		ageRange: "Ages 18–24",
-		summary: "Put compounding on your side, avoid APR traps, build credit, price college, and crush multi-debt.",
+		title: "College, Roommates & Credit",
+		ageRange: "Ages 18–23",
+		summary: "Split rent with roommates, open checking and HYSA accounts, avoid APR traps, build credit, and price college.",
 	},
 	{
 		id: "stage-3",
 		number: 3,
-		title: "Taxes & Public Support",
-		ageRange: "Ages 18–26",
-		summary: "Understand W-2 withholding, tax brackets, credits vs. deductions, and how safety nets work.",
+		title: "First Career: Taxes & Paying Off Debt",
+		ageRange: "Ages 21–26",
+		summary: "Master W-2 withholding, tax brackets, credits vs. deductions, safety nets, and multi-debt payoff.",
 	},
 	{
 		id: "stage-4",
 		number: 4,
-		title: "Big Purchases: Cars, Insurance & Homes",
-		ageRange: "Ages 22–32",
-		summary: "See the real 6-year cost of cars, avoid insurance gaps, and run honest rent-vs-buy math.",
+		title: "Job Benefits, Insurance & Cars",
+		ageRange: "Ages 22–28",
+		summary: "Capture 401(k) matches, pair HDHPs with HSAs, handle RSU vests, and price cars plus auto insurance.",
 	},
 	{
 		id: "stage-5",
 		number: 5,
-		title: "Investing & Retirement",
+		title: "Marriage, Home & Kids",
 		ageRange: "Ages 24–35",
-		summary: "Capture free 401(k) matches, compare Roth vs. Traditional, and let time + low fees compound.",
+		summary: "Navigate joint taxes and splitting finances, run honest rent-vs-buy and mortgage math, and plan for childcare and 529s.",
 	},
 	{
 		id: "stage-6",
 		number: 6,
-		title: "High-Risk & Speculation",
-		ageRange: "Anytime",
-		summary: "Use strict position sizing so speculative crypto bets never threaten your core plan.",
+		title: "Investing & Retirement",
+		ageRange: "Ages 25–45+",
+		summary: "Compound in low-fee index funds, master capital gains in taxable accounts, and let time build retirement.",
 	},
 	{
 		id: "stage-7",
@@ -57,7 +57,7 @@ export const STAGES: Stage[] = [
 		title: "Advanced & Extracurricular",
 		ageRange: "Optional · Anytime",
 		optional: true,
-		summary: "Deep dives on HSAs, capital gains, RSUs, joint taxes, childcare/529s, and early retirement math.",
+		summary: "Deep dives on early retirement (FIRE) savings-rate math and sizing high-risk speculative bets.",
 	},
 	{
 		id: "stage-8",
@@ -84,11 +84,11 @@ function buildYearCurriculum(year: BenchmarkYear, defaultState: StateId): YearCu
 		...getStage1Lessons(year, defaultState),
 		...getStage2Lessons(year),
 		...getStage3Lessons(year, defaultState),
-		...getStage4Lessons(defaultState),
+		...getStage4Lessons(year, defaultState),
 		...getStage5Lessons(year, defaultState),
-		...STAGE_6_LESSONS,
+		...getStage6Lessons(year),
 	];
-	const extraLessons: Lesson[] = [...getStage7Lessons(year, defaultState)];
+	const extraLessons: Lesson[] = [...STAGE_7_LESSONS];
 	const lessons: Lesson[] = [...coreLessons, ...extraLessons];
 	const lessonBySlug = new Map<string, Lesson>(lessons.map((l) => [l.slug, l]));
 	const lessonsByStage = new Map<StageId, Lesson[]>(

@@ -60,7 +60,7 @@ describe("progress persistence parser", () => {
 			getContinueLesson({ completedSlugs: [], lastSlug: "property-tax" })?.slug,
 		).toBe("property-tax");
 		expect(
-			getContinueLesson({ completedSlugs: [first.slug], lastSlug: "health-insurance-hsa" })?.slug,
+			getContinueLesson({ completedSlugs: [first.slug], lastSlug: "fire-savings-rate" })?.slug,
 		).toBe(second.slug);
 		expect(
 			getContinueLesson({
@@ -244,28 +244,28 @@ describe("glossary table sorting", () => {
 	test("sorts by stage and term ascending by default, and supports stage desc, term, and lesson sorting", () => {
 		const { byId } = getGlossaryIndex(2026);
 		const sample = [
-			byId.get("roth-ira")!, // Stage 5, Lesson 19
+			byId.get("roth-ira")!, // Stage 4, Lesson 14
 			byId.get("net-pay")!, // Stage 1, Lesson 1
 			byId.get("gross-pay")!, // Stage 1, Lesson 1
-			byId.get("capital-gains")!, // Stage 7 (Extra #2)
-			byId.get("apr")!, // Stage 2, Lesson 5
+			byId.get("volatility")!, // Stage 7 (Extra #2)
+			byId.get("credit-score")!, // Stage 2, Lesson 7
 		];
 
 		expect(
 			[...sample].sort((a, b) => compareGlossaryTerms(a, b)).map((t) => t.id),
-		).toEqual(["gross-pay", "net-pay", "apr", "roth-ira", "capital-gains"]);
+		).toEqual(["gross-pay", "net-pay", "credit-score", "roth-ira", "volatility"]);
 
 		expect(
 			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "stage", "desc")).map((t) => t.id),
-		).toEqual(["capital-gains", "roth-ira", "apr", "gross-pay", "net-pay"]);
+		).toEqual(["volatility", "roth-ira", "credit-score", "gross-pay", "net-pay"]);
 
 		expect(
 			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "term", "desc")).map((t) => t.id),
-		).toEqual(["roth-ira", "net-pay", "capital-gains", "gross-pay", "apr"]);
+		).toEqual(["volatility", "roth-ira", "net-pay", "gross-pay", "credit-score"]);
 
 		expect(
 			[...sample].sort((a, b) => compareGlossaryTerms(a, b, "lesson", "desc")).map((t) => t.id),
-		).toEqual(["capital-gains", "roth-ira", "apr", "gross-pay", "net-pay"]);
+		).toEqual(["volatility", "roth-ira", "credit-score", "gross-pay", "net-pay"]);
 	});
 
 	test("getPaginationItems returns compact page windows without single-page ellipses", () => {
@@ -281,7 +281,8 @@ describe("glossary table sorting", () => {
 		expect(findGlossaryTermPage(terms, "gross-pay")).toBe(1);
 		expect(findGlossaryTermPage(terms, "amortization", "stage", "asc")).toBeGreaterThan(1);
 		expect(findGlossaryTermPage(terms, "529-plan", "stage", "asc")).toBeGreaterThan(5);
-		expect(findGlossaryTermPage(terms, "529-plan", "stage", "desc")).toBeLessThanOrEqual(3);
+		expect(findGlossaryTermPage(terms, "volatility", "stage", "asc")).toBeGreaterThan(8);
+		expect(findGlossaryTermPage(terms, "volatility", "stage", "desc")).toBe(1);
 		expect(findGlossaryTermPage(terms, "nonexistent-term")).toBe(1);
 	});
 });

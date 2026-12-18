@@ -1,10 +1,21 @@
-import { type BenchmarkYear, getBenchmarks, type StateId } from "../../finance/benchmarks.ts";
 import {
-	calcCompound,
-	calcRothVsTrad,
+	type BenchmarkYear,
+	getBenchmarks,
+	getPropertyTaxProfile,
+	getPropertyTaxSelectOptions,
+	getStateSelectOptions,
+	parseStateId,
+	type StateId,
+} from "../../finance/benchmarks.ts";
+import {
+	calcAmortizedLoan,
+	calcChildcareAnd529,
+	calcMarriageTaxes,
+	calcRentVsBuy,
 	clamp,
 	fmtCompact,
 	fmtPct,
+	fmtSignedUSD,
 	fmtUSD,
 } from "../../finance/math.ts";
 import {
@@ -21,240 +32,210 @@ export function getStage5Lessons(
 	defaultState: StateId = "ca",
 ): Lesson[] {
 	const b = getBenchmarks(year);
-	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const singleStd = fmtUSD(b.standardDeduction.single);
+	const mfjStd = fmtUSD(b.standardDeduction.mfj);
+	const mfj24Cap = fmtUSD(b.federalBrackets.mfj[3]![0]);
+	const mfj35Cap = fmtUSD(b.federalBrackets.mfj[5]![0]);
+	const single35Cap = fmtUSD(b.federalBrackets.single[5]![0]);
+	const dcfsa = fmtUSD(b.familyTax.dcfsaLimit);
+	const ctc = fmtUSD(b.familyTax.ctcMax);
 	const iraCap = fmtUSD(b.retirement.ira);
-	const rothStartK = `$${Math.round(b.retirement.rothPhaseoutSingleStart / 1_000)}k+`;
-	const stateAbbr = defaultState.toUpperCase();
+	const stateOptions = getStateSelectOptions(year);
+	const defaultProp = getPropertyTaxProfile(defaultState);
+	const propContrastKey = defaultState === "tx" ? "ca" : "tx";
+	const propContrast = getPropertyTaxProfile(propContrastKey);
 
 	return [
 	{
-		slug: "401k-match-roth-ira",
+		slug: "marriage-joint-taxes-finances",
 		number: 19,
 		stageId: "stage-5",
-		title: "401(k), Employer Match & Roth IRA",
-		subtitle: "Don't leave free money on the table—and learn Traditional vs. Roth tax math.",
+		title: "Marriage, Joint Taxes (MFJ) & Splitting Finances",
+		subtitle: "When filing jointly delivers a multi-thousand-dollar tax bonus—and why proportional bill splitting beats 50/50 when incomes differ.",
 		readMinutes: 4,
 		sections: [
 			{
 				heading: "What & Why",
 				body: [
-					"A 401(k) is a retirement investing account offered through your job, and an IRA is one you open yourself. Both give you special tax breaks that regular brokerage accounts don't, and many employers add free matching money when you contribute.",
-					"Using these accounts matters because they supercharge your savings in two ways: free employer money boosts your balance immediately, and sheltering investments from taxes lets you keep far more of your growth over decades.",
+					"Getting married lets two people file one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets. It also means deciding how to split rent, groceries, and savings goals as a team.",
+					"Talking through both matters because marriage can change your tax bill by thousands of dollars, and money habits are one of the biggest sources of relationship stress. A clear, fair plan for taxes and shared expenses keeps both partners secure and on the same page.",
 				],
 			},
 			{
 				heading: "How It Works",
 				body: [
-					`Grab any employer match first, then pick Roth vs. Traditional based on your tax bracket. If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
-					`Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}). [[Traditional|traditional-retirement]] contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.`,
+					`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 24% bracket (${mfj24Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
+					"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
 				],
 				analogy: {
-					title: "Taxing the Seed vs. Taxing the Harvest",
-					body: "With a [[Roth IRA|roth-ira]] or Roth 401(k), the IRS takes its slice from your bag of seeds before you plant, leaving the entire grown harvest 100% tax-free. With a [[Traditional|traditional-retirement]] account, you plant the full untaxed bag (growing a bigger field) and share the same percentage at harvest—meaning equal tax rates yield the exact same crop, so Roth wins when today's bracket is lower and Traditional wins when retirement's is lower.",
+					title: "Pouring Overflow Into Your Spouse's Empty Lower Buckets",
+					body: "Remember how single tax brackets fill up like sequential buckets? When a $120,000 earner and a $40,000 earner file [[Married Filing Jointly|mfj]], their buckets merge to double width—letting the higher earner's top dollars spill out of the 22%–24% buckets down into the lower earner's unused 10% and 12% space.",
 				},
 			},
 			{
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
-					"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
-					"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
+					`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses ${mfj35Cap} into the compressed 37% top bracket.`,
+					"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ—joint [[AGI|agi]] raises IDR payments.",
+					"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
 				],
 			},
 		],
 		mistakes: [
 			{
-				stakes: "Lost Match Months",
-				mistake: "Maxing out your 401(k) too early in the year when your employer lacks a \"true-up\" match.",
+				stakes: "April Tax Shock",
+				mistake: "Switching both spouses' W-4s to \"Married Filing Jointly\" without checking Step 2 (\"Multiple Jobs\").",
 				instead:
-					`Per-paycheck matching stops once you hit the ${year} ${k401Cap} IRS cap—check HR's plan doc and pace deferrals across all 26 paychecks to keep every dollar of [[Employer Match|employer-match]].`,
+					"Omitting Step 2 on [[Form W-4|w4]] tells each payroll system your spouse earns $0—keep both set to Single/MFJ-with-Step-2 or run the IRS Withholding Estimator.",
 			},
 			{
-				stakes: "10% Penalty + Tax",
-				mistake: "Cashing out a small 401(k) when switching jobs—or ignoring a forced sub-$7,000 rollover.",
+				stakes: "Pro-Rata Tax Bill",
+				mistake: "Attempting a Backdoor Roth IRA while holding pre-tax Traditional or Rollover IRA balances.",
 				instead:
-					"Cashing out a [[401(k)|401k]] triggers income tax plus a 10% penalty, while forced rollovers sit in cash—initiate a direct rollover into your new plan or IRA.",
+					"Roll pre-tax IRAs into a workplace 401(k) before using a [[Backdoor Roth IRA|backdoor-roth]], and use your 30-day wedding window to compare both employers' health plans.",
 			},
 		],
 		myths: [
 			{
-				myth: "I can't afford to put 5% in my 401(k) right now because my paycheck would shrink by that exact 5%.",
+				myth: "Getting married automatically triggers a 'marriage tax penalty' for most dual-income couples.",
 				reality:
-					"Traditional [[401(k)|401k]] dollars come out before federal/state income tax—so contributing $250/mo in the 22% bracket lowers your take-home pay by ~$195 while depositing $500 total with a full [[Employer Match|employer-match]]!",
+					`In ${year}, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through ${mfj24Cap} taxable income—most couples experience zero penalty or a big tax bonus.`,
 			},
 			{
-				myth: "Putting money in a 401(k) or Roth IRA means I can never touch a dime until age 59½.",
+				myth: "Splitting shared bills 50/50 is always the fairest financial arrangement between partners.",
 				reality:
-					"With a [[Roth IRA|roth-ira]], you can always withdraw your original *contributions* tax- and penalty-free at any age—though keeping funds invested lets tax-free compounding shine.",
+					"When one partner earns 2–3x more, a 50/50 split forces the lower earner to spend most of their paycheck on fixed bills while an income-proportional split preserves equal savings rates.",
 			},
 			{
-				myth: "Opening a 401(k) or Roth IRA automatically invests my cash in the stock market.",
+				myth: "Filing jointly means both spouses must close every personal bank account and merge every dollar.",
 				reality:
-					"Depositing cash is only step one—you must still select an investment (such as a low-cost [[target-date|target-date-fund]] or [[Index Fund|index-fund]]) so cash doesn't sit uninvested in a money market sweep.",
+					"Tax filing status and household banking are completely separate choices—many married couples file [[MFJ|mfj]] for the tax savings while keeping joint bills + personal spending accounts.",
 			},
 		],
 		faqs: [
 			{
-				question: "In what order should I prioritize 401(k) vs. Roth IRA?",
+				question: `When does a genuine federal marriage penalty still happen in ${year}?`,
 				answer:
-					`First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}) for low-fee flexibility, then return to boost 401(k) contributions.`,
+					`A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses ${mfj35Cap} into the 37% MFJ bracket (while single filers don't hit 37% until ${single35Cap} each).`,
 			},
 			{
-				question: "What happens to my 401(k) if I switch jobs?",
+				question: "How does an income-proportional bill split actually work each month?",
 				answer:
-					"Your vested balance stays 100% yours—you can leave it in the old plan, roll it into your new employer's 401(k), or do a direct rollover into an IRA without triggering taxes.",
+					"Add both gross (or net) incomes together—if Partner A earns 75% of the household total and Partner B earns 25%, Partner A covers 75% of shared bills and Partner B covers 25%.",
 			},
 			{
-				question: "Are there income limits on contributing to a Roth IRA?",
+				question: "Does marriage affect Roth IRA income phaseouts or student loan repayment?",
 				answer:
-					`Yes—above ~${rothStartK} [[modified adjusted gross income|agi]] (single in ${year}), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.`,
+					"Yes—joint income can push high earners over Roth IRA limits (requiring [[Backdoor Roth|backdoor-roth]]) or raise [[IDR|idr]] student loan payments, which is worth checking before choosing MFJ vs. MFS.",
 			},
 		],
 		stories: [
 			{
-				era: "1999–2021 Tax-Free Compounding",
-				title: "How Early Low-Tax Roth Investing Built a $5 Billion Account",
+				era: `2018–${year} Joint Bracket Alignment`,
+				title: "Why Most Couples Save Money on Taxes—Even When Household Splits Feel Tight",
 				summary:
-					"ProPublica reporting revealed that PayPal co-founder Peter Thiel placed under $2,000 of early pre-IPO shares into a [[Roth IRA|roth-ira]] in 1999 and compounded that tax-free account to roughly $5 billion without owing capital gains taxes. While everyday savers invest in diversified index funds rather than founder shares, the core lesson holds: putting high-growth investments inside Roth tax-free space early multiplies compounding power.",
+					`Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to ${mfj24Cap} taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.`,
 				takeaway:
-					"Lock in tax-free Roth growth during lower-bracket years—every dollar of compounding inside a Roth belongs 100% to you in retirement.",
+					"Claim the MFJ tax bonus where it saves money, and adopt an income-proportional shared bill split so neither partner runs a monthly deficit.",
 			},
 		],
 		scenario: {
-			prompt: "On a $64,000 salary with a 5% employer match, pick your retirement strategy over 30 years:",
+			prompt: `Test how combined partner incomes affect ${year} joint taxes (MFJ vs. 2 Single returns) and monthly leftover cash under 50/50 vs. proportional bill splits:`,
+			primerChoiceId: "unequal-bonus",
 			choices: [
 				{
-					id: "roth-match",
-					label: "Contribute 5% + Grab Full Match (Roth Focus)",
-					summary: "Captures $3,200/yr free match and grows tax-free.",
-					defaults: { salary: 64_000, contribPct: 5, matchPct: 5, taxType: "roth", retireTaxPct: 22 },
+					id: "unequal-bonus",
+					label: "Unequal Earners ($120k + $40k · Tax Bonus)",
+					summary: "Wider MFJ brackets create a federal tax bonus and proportional splitting protects Partner B.",
+					defaults: { incomeA: 120_000, incomeB: 40_000, sharedBills: 3_250, state: defaultState },
 				},
 				{
-					id: "trad-match",
-					label: "Contribute 5% + Grab Full Match (Traditional Pre-Tax)",
-					summary: "Lowers today's taxable income; taxed later in retirement.",
-					defaults: { salary: 64_000, contribPct: 5, matchPct: 5, taxType: "trad", retireTaxPct: 15 },
-				},
-				{
-					id: "skip-401k",
-					label: "Skip 401(k) (0% Contribution)",
-					summary: "Maximizes today's paycheck but forfeits $3,200/yr free match.",
-					defaults: { salary: 64_000, contribPct: 0, matchPct: 5, taxType: "roth", retireTaxPct: 22 },
+					id: "high-dual-penalty",
+					label: "Two Top Earners ($450k + $450k · Penalty Zone)",
+					summary: `Combined income crosses ${mfj35Cap} taxable into the compressed 37% MFJ bracket.`,
+					defaults: { incomeA: 450_000, incomeB: 450_000, sharedBills: 4_500, state: defaultState },
 				},
 			],
 			controls: [
-				{ id: "salary", kind: "range", label: "Annual Gross Salary", min: 35_000, max: 160_000, step: 2_500, unit: "$" },
-				{ id: "contribPct", kind: "range", label: "Your Contribution %", min: 0, max: 15, inputMax: 100, step: 1, unit: "%" },
-				{ id: "matchPct", kind: "range", label: "Employer Match Cap %", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
-				{ id: "retireTaxPct", kind: "range", label: "Expected Tax Rate in Retirement", min: 10, max: 32, inputMax: 100, step: 1, unit: "%" },
+				{ id: "incomeA", kind: "range", label: "Partner A Gross Income", min: 30_000, max: 450_000, step: 10_000, unit: "$" },
+				{ id: "incomeB", kind: "range", label: "Partner B Gross Income", min: 0, max: 450_000, step: 10_000, unit: "$" },
+				{ id: "sharedBills", kind: "range", label: "Shared Monthly Bills (Rent, Food, Utilities)", min: 1_000, max: 7_000, step: 250, unit: "$" },
 				{
-					id: "taxType",
+					id: "state",
 					kind: "select",
-					label: "Tax Bucket for Your Contribution",
-					options: [
-						{ value: "roth", label: "Roth (Taxed Now, Tax-Free Later)" },
-						{ value: "trad", label: "Traditional (Pre-Tax Now, Taxed Later)" },
-					],
+					label: "Residence State",
+					options: stateOptions,
 				},
 			],
 			evaluate: (_choiceId, inputs) => {
-				const salary = clamp(getNumInput(inputs, "salary", 64_000), 35_000, MAX_RANGE_DOLLARS);
-				const contribPct = clamp(getNumInput(inputs, "contribPct", 5), 0, 100);
-				const matchPct = clamp(getNumInput(inputs, "matchPct", 5), 0, 100);
-				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 100) / 100;
-				const taxType = getStrInput(inputs, "taxType", "roth");
+				const incomeA = clamp(getNumInput(inputs, "incomeA", 120_000), 30_000, MAX_RANGE_DOLLARS);
+				const incomeB = clamp(getNumInput(inputs, "incomeB", 40_000), 0, MAX_RANGE_DOLLARS);
+				const sharedBills = clamp(getNumInput(inputs, "sharedBills", 3_250), 1_000, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 
-				const plan = calcRothVsTrad({
-					grossAnnual: salary,
-					contribPct,
-					matchPct,
-					retireTaxRate: retireTax,
-					stateId: defaultState,
-					year,
-				});
-				const isRoth = taxType === "roth";
-				const afterTaxNestEgg = isRoth ? plan.rothAfterTax : plan.tradAfterTax;
-				const oppositeAfterTax = isRoth ? plan.tradAfterTax : plan.rothAfterTax;
-				const oppositeLabel = isRoth ? "Traditional (After Tax)" : "Roth (After Tax)";
-				const fullMatchAfterTax = isRoth ? plan.fullMatchRothAfterTax : plan.fullMatchTradAfterTax;
-				const paycheckDropAnnual = isRoth
-					? plan.employeeAnnual
-					: Math.max(0, plan.employeeAnnual - plan.taxSavedNow);
-				const betterBucket = plan.rothAfterTax >= plan.tradAfterTax ? "Roth" : "Traditional";
+				const sim = calcMarriageTaxes({ incomeA, incomeB, sharedMonthlyBills: sharedBills, stateId, year });
+				const isBonus = sim.marriageDelta > 50;
+				const isPenalty = sim.marriageDelta < -50;
+				const taxHeadline = isBonus
+					? `Marriage Bonus: MFJ saves ${fmtUSD(sim.marriageDelta)}/yr in federal tax`
+					: isPenalty
+						? `Marriage Penalty: MFJ adds ${fmtUSD(-sim.marriageDelta)}/yr in top brackets`
+						: "Tax Neutral: MFJ matches 2 Single federal returns";
 
 				return {
-					verdictTitle:
-						contribPct === 0
-							? `0% contribution forfeits ${fmtUSD(plan.fullMatchAnnual)}/yr in free match`
-							: `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (${betterBucket} leads by ${fmtCompact(Math.abs(plan.rothAfterTax - plan.tradAfterTax))})`,
-					verdictBody:
-						contribPct < matchPct
-							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
-							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
-					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
+					verdictTitle: taxHeadline,
+					verdictBody: `Combined federal tax moves from ${fmtUSD(sim.combinedSingleFedTax)} (2 Single) to ${fmtUSD(sim.mfjFedTax)} (MFJ). Splitting ${fmtUSD(sharedBills)}/mo proportionally (${Math.round(sim.shareA * 100)}% / ${Math.round((1 - sim.shareA) * 100)}%) leaves Partner B ${fmtUSD(sim.leftoverPropB)}/mo vs. ${fmtUSD(sim.leftover50B)}/mo under 50/50.`,
+					verdictTone: isPenalty ? "caution" : "good",
 					metrics: [
-						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
-						{
-							label: "Monthly Paycheck Impact",
-							value: fmtUSD(-paycheckDropAnnual / 12),
-							hint: isRoth ? "After-tax Roth dollars" : `Saves ${fmtUSD(plan.taxSavedNow / 12)}/mo tax now (reinvested)`,
-						},
-						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Opposite bucket: ${fmtCompact(oppositeAfterTax)}` },
+						{ label: "MFJ vs. 2 Single Tax", value: fmtSignedUSD(-sim.marriageDelta), hint: isBonus ? "Annual tax bonus" : isPenalty ? "Annual tax penalty" : "Exact 2x brackets" },
+						{ label: "50/50 Leftover (A / B)", value: `${fmtUSD(sim.leftover50A)} / ${fmtUSD(sim.leftover50B)}`, hint: `${fmtUSD(sharedBills / 2)} each` },
+						{ label: "Proportional Leftover (A / B)", value: `${fmtUSD(sim.leftoverPropA)} / ${fmtUSD(sim.leftoverPropB)}`, hint: `${fmtUSD(sim.propBillA)} / ${fmtUSD(sim.propBillB)} bills` },
 					],
-					comparisonColumns: ["Your Plan", "Comparison / Benchmark"],
+					comparisonColumns: ["MFJ / Proportional", "2 Single / 50-50"],
 					comparison: [
-						{ label: "Annual Invested (You + Match)", primaryValue: fmtUSD(plan.employeeAnnual + plan.matchAnnual), secondaryValue: fmtUSD(plan.fullMatchAnnual * 2) },
-						{ label: `Your Bucket vs ${oppositeLabel}`, primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(oppositeAfterTax) },
-						{ label: "After-Tax Spendable (vs Full Match)", primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(fullMatchAfterTax), highlight: true },
+						{ label: "Combined Federal Tax (MFJ vs. 2 Single)", primaryValue: fmtUSD(sim.mfjFedTax), secondaryValue: fmtUSD(sim.combinedSingleFedTax) },
+						{ label: "Partner A Monthly Cash After Bills", primaryValue: fmtUSD(sim.leftoverPropA), secondaryValue: fmtUSD(sim.leftover50A) },
+						{ label: "Partner B Monthly Cash After Bills", primaryValue: fmtUSD(sim.leftoverPropB), secondaryValue: fmtUSD(sim.leftover50B), highlight: true },
 					],
-					chartLabel: "30-Yr After-Tax Comparison",
+					chartLabel: "Federal Tax: Single vs. MFJ",
 					chart: {
 						kind: "bar",
-						title: "30-Year After-Tax Wealth (Equal Take-Home Cost)",
-						subtitle: `Today's marginal rate: ${fmtPct(plan.marginalCombinedNow, 1)} vs. ${fmtPct(retireTax, 0)} assumed in retirement`,
+						title: "Combined Annual Federal Income Tax: 2 Single Filers vs. MFJ",
 						unit: "$",
 						items: [
-							{
-								label: `Your Plan (${isRoth ? "Roth" : "Trad"})`,
-								values: [{ name: "After-Tax Wealth", value: Math.round(afterTaxNestEgg), color: contribPct === 0 ? "#dc2626" : "#0f766e" }],
-							},
-							{
-								label: oppositeLabel,
-								values: [{ name: "After-Tax Wealth", value: Math.round(oppositeAfterTax), color: "#0284c7" }],
-							},
-							{
-								label: `Full Match (${isRoth ? "Roth" : "Trad"})`,
-								values: [{ name: "After-Tax Wealth", value: Math.round(fullMatchAfterTax), color: "#10b981" }],
-							},
+							{ label: "2 Single Filers", values: [{ name: "Federal Tax", value: Math.round(sim.combinedSingleFedTax), color: "#d97706" }] },
+							{ label: "Married Filing Jointly", values: [{ name: "Federal Tax", value: Math.round(sim.mfjFedTax), color: "#0f766e" }] },
 						],
 					},
 					alternateChart: {
-						label: "30-Yr Growth Trajectory",
+						label: "50/50 vs. Proportional Cash",
 						chart: {
-							kind: "line",
-							title: "30-Year After-Tax Trajectory (Roth vs. Traditional + Reinvested Tax Break)",
-							xLabel: "Year",
-							yFormat: "$",
-							highlightSpread: true,
-							series: [
+							kind: "bar",
+							title: "Monthly Post-Bill Leftover Cash (Signed Surplus / Deficit)",
+							unit: "$",
+							items: [
 								{
-									name: "Roth (After Tax)",
-									color: "#0f766e",
-									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.rothAfterTax) })),
+									label: "50/50 Split",
+									values: [
+										{ name: "Partner A", value: Math.round(sim.leftover50A), color: "#0f766e" },
+										{
+											name: "Partner B",
+											value: Math.round(sim.leftover50B),
+											color: sim.leftover50B >= 0 ? "#10b981" : "#dc2626",
+										},
+									],
 								},
 								{
-									name: "Traditional + Tax Break",
-									color: "#0284c7",
-									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.tradAfterTax) })),
-								},
-								{
-									name: "Full Match Benchmark",
-									color: "#10b981",
-									points: plan.series.map((p) => ({
-										x: p.year,
-										y: Math.round(isRoth ? p.fullMatchRothAfterTax : p.fullMatchTradAfterTax),
-									})),
+									label: "Proportional Split",
+									values: [
+										{ name: "Partner A", value: Math.round(sim.leftoverPropA), color: "#0f766e" },
+										{
+											name: "Partner B",
+											value: Math.round(sim.leftoverPropB),
+											color: sim.leftoverPropB >= 0 ? "#0284c7" : "#dc2626",
+										},
+									],
 								},
 							],
 						},
@@ -264,210 +245,226 @@ export function getStage5Lessons(
 		},
 		quickCheck: [
 			{
-				question: "When does a Roth IRA or Roth 401(k) beat a Traditional pre-tax account on taxes?",
+				question: `Under ${year} federal tax rules, which couple receives the largest MFJ tax bonus compared to filing as two single taxpayers?`,
 				options: [
-					"When your tax rate in retirement is expected to be higher than your current tax bracket",
-					"Only when you withdraw money before age 30",
-					"Whenever your employer offers zero match",
-					"Roth accounts avoid FICA payroll taxes",
+					"Two earners making identical $90,000 salaries",
+					"One partner earning $140,000 and the other earning $25,000, because extra income fills unused lower joint brackets",
+					"Two partners each earning $450,000",
+					"Only couples who own rental properties",
 				],
-				correctIndex: 0,
-				explanation: "Paying a low 12%–22% tax rate now lets decades of compounding come out 100% tax-free in a higher future bracket.",
+				correctIndex: 1,
+				explanation: "Unequal incomes let the higher earner's dollars drop into the lower earner's unused 10%, 12%, and 22% bracket space.",
 			},
 		],
 	},
 	{
-		slug: "investing-stocks-index-funds",
+		slug: "rent-vs-buy-home",
 		number: 20,
 		stageId: "stage-5",
-		title: "Investing Basics: Stocks & Index Funds",
-		subtitle: "Why low-cost index funds beat stock-picking and 1% fee funds over 30 years.",
-		readMinutes: 3,
+		title: "Renting vs. Buying a Home",
+		subtitle: "Why buying isn't automatically better—especially if you move within 5 years.",
+		readMinutes: 4,
 		sections: [
 			{
 				heading: "What & Why",
 				body: [
-					"Buying a stock means owning a tiny slice of a single company—when the business grows and earns profits, your share can become more valuable. An index fund is a ready-made bundle that lets you own small pieces of hundreds or thousands of companies all at once.",
-					"Investing in broad, low-fee funds matters because cash in a savings account barely outpaces rising prices over the long run. Owning a wide slice of the whole market lets everyday people build long-term wealth without having to guess which individual company will win.",
+					"Renting means paying a landlord for a place to live with flexibility to move and no repair bills. Buying means taking ownership—usually with a down payment and a home loan—so you build equity over time while taking on taxes, upkeep, and selling costs.",
+					"Running the real numbers before deciding whether to rent or buy matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
 				],
 			},
 			{
 				heading: "How It Works",
 				body: [
-					"Instead of hunting for one winning needle, own the whole haystack and cut the fee drag. Betting on one hot stock leaves your savings vulnerable if that single company falters, whereas a broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
-					"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index [[ETF|etf]].",
+					"Unrecoverable costs exist on both sides: renting isn't automatically 'throwing money away,' because homeownership carries steep sunk costs too—mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
+					"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
 				],
 				analogy: {
-					title: "A 1% Headwind Blowing Against Your Entire Balance Every Year",
-					body: "A 1.00% [[Expense Ratio|expense-ratio]] sounds tiny next to an 8% return because people picture a one-time 1% ticket fee—not a steady headwind shaving 1% off your entire growing balance every single year, win or lose. Over 30 years of compounding, that quiet annual drag costs nearly a fifth of your final wealth compared to a 0.04% broad [[Index Fund|index-fund]] or [[ETF|etf]].",
+					title: "Renting a Roof vs. Renting the Money—Plus an 8% Tollbooth",
+					body: "Renters pay a landlord to rent shelter, while buyers \"rent\" money from the bank (interest), pay property taxes, and fund upkeep—so both paths carry unrecoverable monthly costs. Buying also puts an 8%–9% round-trip [[Closing Costs|closing-costs]] tollbooth at the entrance and exit, which is why moving within 3–5 years rarely gives [[Home Equity|equity]] enough time to clear the toll.",
 				},
 			},
 			{
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Look for broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
-					"Single-stock losses hurt asymmetrically: a -50% drop requires a +100% rebound just to break even.",
-					"Stay invested through routine market dips—missing just a few recovery months crushes long-term returns.",
+					"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
+					"Renting only wins financially if you invest the down payment and monthly cost difference rather than spending it.",
+					"Plan to stay at least 5–7+ years in one home before buying unless price-to-rent ratios are unusually low.",
 				],
 			},
 		],
 		mistakes: [
 			{
-				stakes: "False Diversification",
-				mistake: "Thinking owning five US large-cap or tech ETFs spreads out your risk.",
+				stakes: "House-Poor Day One",
+				mistake: "Draining your entire emergency fund just to hit the down payment and closing costs.",
 				instead:
-					"S&P 500, Nasdaq-100, and growth funds hold nearly the same mega-cap stocks—keep [[Diversification|diversification]] clean with 1–3 broad total-market [[Index Funds|index-fund]] or a [[Target-Date Fund|target-date-fund]].",
+					"Budget 2%–5% for [[Closing Costs|closing-costs]] and moving while keeping 3–6 months of cash intact so a year-one furnace repair doesn't hit a credit card.",
 			},
 			{
-				stakes: "Buy-High / Sell-Low Gap",
-				mistake: "Chasing last year's hottest sector fund or panic-selling during a routine 15%–20% dip.",
+				stakes: "$15k–$40k Surprises",
+				mistake: "Waiving an independent inspection or skipping HOA reserve reviews in a bidding war.",
 				instead:
-					"Automate fixed monthly buys and pick a stock/bond mix you can hold through a -30% drop without flinching.",
+					"Hire your own licensed inspector to check roof, sewer, and foundation—and inspect HOA reserve studies for looming special assessments before committing.",
 			},
 		],
 		myths: [
 			{
-				myth: "A 1% annual management fee is tiny—you barely notice 1% compared to an 8% market return.",
+				myth: "Renting is always throwing money away—buying a home makes you wealthier even if you move in 3 years.",
 				reality:
-					"Because fees compound against you every year, a 1.00% [[Expense Ratio|expense-ratio]] vs. a 0.04% [[Index Fund|index-fund]] eats roughly 18%–22% of your ending wealth over 30 years!",
+					"Buying and selling a $400,000 home burns ~$36,000 in [[Closing Costs|closing-costs]] alone! Over 3–5 years, investing the down payment + monthly savings frequently beats buying.",
 			},
 			{
-				myth: "Investing in the stock market is basically gambling unless you watch charts every day.",
+				myth: "If my monthly mortgage payment equals my current rent, buying is automatically cheaper.",
 				reality:
-					"Day-trading hot tickers is speculation, whereas holding a broad [[Index Fund|index-fund]] across hundreds of profitable businesses for 10–40 years has historically rewarded patient owners.",
+					"Rent is the *maximum* you pay for housing each month, whereas a mortgage is the *minimum*—you still pay property taxes, insurance, HOA fees, and ~1% annual maintenance on top.",
 			},
 			{
-				myth: "I should wait until the market dips or stops feeling 'overvalued' before investing.",
+				myth: "Real estate always goes up fast enough to erase closing costs within a year or two.",
 				reality:
-					"Trying to time tops and bottoms usually leaves cash sitting out during big rebound days—consistent monthly investing buys more shares when prices dip and keeps compounding nonstop.",
+					"Historically US home prices grow roughly ~3%–4% per year long-term, and local markets can stay flat or dip—meaning short stays easily lose money after ~9% round-trip fees.",
 			},
 		],
 		faqs: [
 			{
-				question: "What is the difference between an S&P 500 index fund and a Total Stock Market fund?",
+				question: "How long should I plan to stay before buying makes financial sense?",
 				answer:
-					"An S&P 500 [[Index Fund|index-fund]] holds ~500 of the largest US companies (~80% of the US market), while a Total Market fund holds ~3,500+ large, mid, and small US companies—both perform very similarly over decades.",
+					"In most US metros, buying typically needs 5–8+ years to overcome upfront and selling [[Closing Costs|closing-costs]] unless price-to-rent ratios are unusually low.",
 			},
 			{
-				question: "Do I pay taxes just because my index fund went up in value?",
+				question: "What makes renting + investing actually work in real life?",
 				answer:
-					"Inside a 401(k) or Roth IRA, gains aren't taxed annually; in a regular taxable brokerage account, you pay capital gains tax only when you sell (holding >1 year qualifies for lower long-term rates).",
+					"Renting only wins financially if you genuinely invest the down payment cash and monthly housing savings into diversified index funds rather than spending the difference.",
 			},
 			{
-				question: "How do I find a fund's expense ratio before buying?",
+				question: "What non-financial factors still matter in rent vs. buy?",
 				answer:
-					"Every [[ETF|etf]] or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page—aim for 0.03%–0.10% for broad equity index funds and avoid 0.75%–1.25%+ actively managed retail funds.",
+					"Stability against sudden rent hikes or landlord sales, freedom to remodel, and wanting roots in one school district matter—just price out the true 5-year math before deciding.",
 			},
 		],
 		stories: [
 			{
-				era: "2000 Dot-Com Bubble",
-				title: "Cisco's 25-Year Wait: Peaking at $80.06 in March 2000, Recovering in Dec 2025",
+				era: "2008 Subprime Housing Crash",
+				title: "Case-Shiller Dropped 27.4%—Wiping Out Short-Stay, Low-Equity Buyers",
 				summary:
-					"During the 1999–2000 Dot-Com mania, Cisco briefly became the world's most valuable company at $80.06 per share before crashing 80%+ in the bust. Even though Cisco remained a real, profitable internet giant, investors who concentrated at the top waited 25 years—until December 2025 during the AI networking wave—just to break even on share price.",
+					"Between Q1 2006 and Q1 2012, US home prices fell roughly 27.4% nationally on the S&P CoreLogic Case-Shiller index—and tumbled 50%+ in fast-growing metros like Las Vegas, Phoenix, and Miami. Families who bought with 3%–5% down expecting to upgrade after 3–4 years ended up deeply underwater with negative [[Home Equity|equity]], unable to cover 6% selling [[Closing Costs|closing-costs]] without bringing tens of thousands in cash to close.",
 				takeaway:
-					"Even owning a real winner of a tech revolution doesn't protect you from overpaying or single-stock concentration risk.",
-			},
-			{
-				era: "2023–2026 AI Boom & Bust Risk",
-				title: "The $600 Billion DeepSeek Shock & Mega-Cap Index Concentration",
-				summary:
-					"As AI spending soared in 2023–2025, mega-cap chip and cloud stocks carried most of the S&P 500's returns. In January 2025, Chinese startup DeepSeek released an ultra-low-cost reasoning model that sparked a 17% single-day plunge in Nvidia—erasing nearly $600 billion in market value overnight and proving how brutally [[Volatility|volatility]] punishes concentrated bets.",
-				takeaway:
-					"Let broad total-market [[Index Funds|index-fund]] capture technological revolutions automatically instead of betting your nest egg on one AI or tech ticker.",
-			},
-			{
-				era: "2008–2017 · $1 Million Bet",
-				title: "Warren Buffett vs. Hedge Funds: 125.8% vs. ~36% Over 10 Years",
-				summary:
-					"In 2008, Warren Buffett wagered $1 million that a plain S&P 500 [[Index Fund|index-fund]] would beat a basket of five elite hedge 'funds of funds' over a full decade—through the 2008 crash and recovery. By December 2017, the low-fee S&P 500 gained 125.8% while the high-fee active basket averaged ~36%.",
-				takeaway:
-					"Cutting your [[Expense Ratio|expense-ratio]] from 1%+ to 0.04% keeps decades of compounding in your account instead of Wall Street's.",
+					"Only buy when your horizon is 5–7+ years and your cash reserves survive flat or falling prices without forcing a distressed sale.",
 			},
 		],
 		scenario: {
-			prompt: "You invest $10,000 + $450/month for 30 years. Compare Buffett's low-fee index approach, 1.1% active fee drag, and Dot-Com/AI single-stock concentration risk:",
-			primerChoiceId: "high-fee-fund",
+			prompt: "Compare net wealth at the end of your stay: buying a $400,000 home vs. renting and investing—including a 2008-style market stress test:",
+			primerChoiceId: "stay-12yr",
 			choices: [
 				{
-					id: "low-cost-index",
-					label: "Broad Index Fund (0.04% · Buffett Bet Winner)",
-					summary: "Diversified across 500+ companies, virtually zero fee drag.",
-					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 0.04, years: 30 },
+					id: "stay-4yr",
+					label: "Move After 4 Years (Short Stay)",
+					summary: "Transaction fees & early mortgage interest dominate.",
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "steady" },
 				},
 				{
-					id: "high-fee-fund",
-					label: "High-Fee Active / Hedge Fund (1.10% Fee)",
-					summary: "Looks similar initially, quietly loses massive wealth to fees.",
-					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 1.1, years: 30 },
+					id: "stay-12yr",
+					label: "Stay 12 Years (Long-Term Settled)",
+					summary: "Rent inflates while fixed mortgage P&I stays flat and equity compounds.",
+					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 12, housingMarket: "steady" },
 				},
 				{
-					id: "single-stock",
-					label: "Dot-Com / AI Hype Single-Stock Bet",
-					summary: "Massive upside hype paired with -58% to -80% single-company crash risk.",
-					defaults: { principal: 10_000, monthly: 450, returnPct: 8, feePct: 0.04, years: 30 },
+					id: "crash-2008",
+					label: "2008 Housing Crash Stress Test (4 Yrs · 5% Down)",
+					summary: "Tests a -5%/yr price drop on a thin down payment over a short stay.",
+					defaults: { homePrice: 400_000, downPct: 5, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "crash-2008" },
 				},
 			],
 			controls: [
-				{ id: "principal", kind: "range", label: "Starting Investment", min: 1_000, max: 50_000, step: 1_000, unit: "$" },
-				{ id: "monthly", kind: "range", label: "Monthly Contribution", min: 100, max: 1_500, step: 50, unit: "$" },
-				{ id: "returnPct", kind: "range", label: "Gross Market Return", min: 5, max: 11, step: 0.5, unit: "%" },
-				{ id: "feePct", kind: "range", label: "Annual Fund Fee (Expense Ratio)", min: 0.03, max: 1.5, step: 0.01, unit: "%" },
-				{ id: "years", kind: "range", label: "Investment Horizon", min: 10, max: 40, step: 1, unit: "yrs" },
+				{ id: "homePrice", kind: "range", label: "Home Price", min: 200_000, max: 760_000, step: 20_000, unit: "$" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 25, inputMax: 100, step: 5, unit: "%" },
+				{ id: "ratePct", kind: "range", label: "30-Yr Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
+				{ id: "monthlyRent", kind: "range", label: "Comparable Monthly Rent", min: 1_200, max: 4_500, step: 100, unit: "$" },
+				{ id: "years", kind: "range", label: "Years Before Selling / Moving", min: 2, max: 20, step: 1, unit: "yrs" },
+				{
+					id: "housingMarket",
+					kind: "select",
+					label: "Home Price Regime",
+					options: [
+						{ value: "steady", label: "Historical Avg (+3.5%/yr)" },
+						{ value: "flat", label: "Stagnant Market (0%/yr)" },
+						{ value: "crash-2008", label: "2008-Style Crash (-5%/yr)" },
+					],
+				},
 			],
-			evaluate: (choiceId, inputs) => {
-				const principal = clamp(getNumInput(inputs, "principal", 10_000), 1_000, MAX_RANGE_DOLLARS);
-				const monthly = clamp(getNumInput(inputs, "monthly", 450), 100, MAX_RANGE_DOLLARS);
-				const returnPct = clamp(getNumInput(inputs, "returnPct", 8), 5, MAX_RANGE_PCT) / 100;
-				const feePct = clamp(getNumInput(inputs, "feePct", 0.04), 0.03, MAX_RANGE_PCT) / 100;
-				const years = clamp(getNumInput(inputs, "years", 30), 10, MAX_RANGE_YEARS);
+			evaluate: (_choiceId, inputs) => {
+				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
+				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 100);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, MAX_RANGE_DOLLARS);
+				const years = clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS);
+				const market = getStrInput(inputs, "housingMarket", "steady");
+				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
 
-				const userFund = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: feePct });
-				const lowCost = calcCompound({ principal, monthly, annualRate: returnPct, years, feeRate: 0.0004 });
-				const singleStockCrash = lowCost.finalBalance * 0.42;
+				const sim = calcRentVsBuy({
+					homePrice,
+					downPaymentPct: downPct,
+					mortgageRate: rate,
+					annualRent: monthlyRent * 12,
+					propertyTaxRate: defaultProp.rate,
+					homeAppreciationRate,
+					years,
+				});
+				const diff = sim.buyNetWealth - sim.rentNetWealth;
+				const breakEvenPt = sim.series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth);
+				const probeBreakEven =
+					breakEvenPt ??
+					(years < 20 && homeAppreciationRate >= 0
+						? calcRentVsBuy({
+								homePrice,
+								downPaymentPct: downPct,
+								mortgageRate: rate,
+								annualRent: monthlyRent * 12,
+								propertyTaxRate: defaultProp.rate,
+								homeAppreciationRate,
+								years: 20,
+							}).series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth)
+						: undefined);
 
 				return {
 					verdictTitle:
-						choiceId === "single-stock"
-							? `Concentrated risk: a single company blow-up could cut ${fmtCompact(lowCost.finalBalance)} down to ${fmtCompact(singleStockCrash)}`
-							: `A ${fmtPct(feePct, 2)} fee costs ${fmtUSD(userFund.feeDrag)} in lost compounding`,
+						sim.winner === "buy"
+							? `Buying leads by +${fmtUSD(diff)} net wealth after ${years} years`
+							: `Renting + investing leads by +${fmtUSD(Math.abs(diff))} after ${years} years`,
 					verdictBody:
-						choiceId === "single-stock"
-							? "Individual companies can go bankrupt or lag for decades even when the overall market climbs. Keeping core wealth in diversified index funds protects you from single-stock disasters."
-							: `Over ${years} years, keeping fees at 0.04% grows to ${fmtUSD(lowCost.finalBalance)}, whereas your selected ${fmtPct(feePct, 2)} fee leaves ${fmtUSD(userFund.finalBalance)} (${fmtUSD(userFund.feeDrag)} lost to fees).`,
-					verdictTone: choiceId === "single-stock" ? "warn" : feePct <= 0.002 ? "good" : "caution",
+						sim.winner === "rent"
+							? `Over ${years} years${market === "crash-2008" ? " during a 2008-style -5%/yr downturn" : ""}, upfront + 6% selling costs and carrying bills give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full window."}`
+							: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed mortgage payments and equity win.`,
+					verdictTone: sim.winner === "buy" ? "good" : sim.buyNetWealth < 0 ? "warn" : "caution",
 					metrics: [
-						{ label: "Ending Portfolio", value: fmtUSD(userFund.finalBalance), hint: `Contributed ${fmtUSD(userFund.totalContributed)}` },
-						{ label: "Total Fee Drag", value: fmtUSD(userFund.feeDrag), hint: `${fmtPct(feePct, 2)} annual fee` },
-						{ label: "0.04% Index Benchmark", value: fmtUSD(lowCost.finalBalance), hint: "Diversified across market" },
+						{ label: "Buyer Net Equity", value: fmtUSD(sim.buyNetWealth), hint: "After 6% selling fee & loan payoff" },
+						{ label: "Renter Invested Wealth", value: fmtUSD(sim.rentNetWealth), hint: "Down payment + diff @ 7%" },
+						{ label: "Year-1 Monthly P&I", value: fmtUSD(sim.monthlyPI), hint: "Before taxes, insurance & upkeep" },
 					],
-					comparisonColumns: ["0.04% Index / Crash", "Selected / Protected"],
+					comparisonColumns: ["Buy Home", "Rent + Invest"],
 					comparison: [
-						{ label: "0.04% Index Ending Value", primaryValue: fmtUSD(lowCost.finalBalance), secondaryValue: fmtUSD(userFund.finalBalance) },
-						{ label: "Wealth Lost to Fees", primaryValue: fmtUSD(lowCost.feeDrag), secondaryValue: fmtUSD(userFund.feeDrag) },
-						{ label: "Single-Stock -58% Drawdown", primaryValue: fmtUSD(singleStockCrash), secondaryValue: "Avoided via index", highlight: true },
+						{ label: "Upfront Cash Required", primaryValue: fmtUSD(sim.downPayment + homePrice * 0.03), secondaryValue: "$0 (invested)" },
+						{ label: `Final Year Monthly Cost`, primaryValue: fmtUSD(sim.finalMonthlyBuyCost), secondaryValue: fmtUSD(sim.finalMonthlyRentCost) },
+						{ label: `Year-${years} Net Wealth`, primaryValue: fmtUSD(sim.buyNetWealth), secondaryValue: fmtUSD(sim.rentNetWealth), highlight: true },
 					],
 					chart: {
 						kind: "line",
-						title: "0.04% Index Fund vs. Your Selected Fee Curve",
+						title: "Net Wealth After Selling Costs: Buying vs. Renting + Investing",
 						xLabel: "Years",
 						yFormat: "$",
 						highlightSpread: true,
-						annotations:
-							feePct > 0.001 && userFund.feeDrag > 500
-								? [
-										{
-											x: years,
-											y: Math.round(userFund.finalBalance),
-											label: `-${fmtCompact(userFund.feeDrag)} fee drag`,
-											color: "#d97706",
-										},
-									]
-								: undefined,
+						annotations: breakEvenPt
+							? [
+									{
+										x: breakEvenPt.year,
+										y: Math.round(breakEvenPt.buyNetWealth),
+										label: `Break-even Yr ${breakEvenPt.year}`,
+										color: "#0f766e",
+									},
+								]
+							: undefined,
 						series: [
-							{ name: "0.04% Index Fund", color: "#0f766e", points: lowCost.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
-							{ name: `Selected (${fmtPct(feePct, 2)} fee)`, color: "#d97706", points: userFund.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
+							{ name: "Buy (Net Home Equity)", color: "#0f766e", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.buyNetWealth) })) },
+							{ name: "Rent + Invest Difference", color: "#d97706", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.rentNetWealth) })) },
 						],
 					},
 				};
@@ -475,196 +472,671 @@ export function getStage5Lessons(
 		},
 		quickCheck: [
 			{
-				question: "Why do most beginners hold a low-cost S&P 500 or Total Market index fund instead of picking 2–3 stocks?",
+				question: "Why does buying a home and selling it after 2 years usually lose money compared to renting?",
 				options: [
-					"Index funds guarantee you never have a down year",
-					"They offer instant diversification across hundreds of firms with ~0.04% fees",
-					"They pay a guaranteed 8% dividend every month",
-					"They avoid capital gains taxes completely",
+					"Home values always fall in years 1 and 2",
+					"Upfront closing costs (~3%) + selling agent/title fees (~6%) + mostly-interest early payments wipe out early equity",
+					"Renters get a 100% federal tax credit for rent",
+					"Mortgages charge compound interest every day",
 				],
 				correctIndex: 1,
-				explanation: "Broad index funds diversify away single-company failure risk while minimizing fee drag.",
+				explanation: "Round-trip closing friction (~9% of the home's price) takes years of appreciation and principal paydown to overcome.",
 			},
 		],
 	},
 	{
-		slug: "retirement-starting-early",
+		slug: "mortgages-amortization",
 		number: 21,
 		stageId: "stage-5",
-		title: "Retirement: Why Starting Early Wins",
-		subtitle: "How $300/month at age 22 crushes $1,000/month started at age 42—and the 4% rule.",
-		readMinutes: 3,
+		title: "Mortgages & Amortization",
+		subtitle: "How 20% down avoids PMI, why 15-year loans slash interest, and the power of extra principal.",
+		readMinutes: 4,
 		sections: [
 			{
 				heading: "What & Why",
 				body: [
-					"Saving for retirement means gradually building an investment nest egg so that one day your money can cover your living expenses when you stop working. The earlier you put money in, the more decades it gets to grow on top of its own growth.",
-					"Starting early matters because time does more heavy lifting than a huge paycheck. Small, steady contributions in your twenties can grow into more money than much larger contributions started in your forties—making future retirement far easier to afford.",
+					"A mortgage is a long-term loan—usually 15 or 30 years—used to buy a house, where the home itself serves as security for the lender. Amortization is simply the schedule showing how each monthly payment splits between paying interest to the bank and shrinking what you actually owe.",
+					"Understanding how home loans get paid off matters because a mortgage is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
 				],
 			},
 			{
 				heading: "How It Works",
 				body: [
-					"Time in the market beats monthly dollar size because [[Compound Interest|compound-interest]] accelerates fastest in its final decade—waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
-					"To turn a final nest egg into a sustainable annual retirement paycheck, planners commonly reference the [[4% Withdrawal Rule|four-percent-rule]]: dividing target annual retirement spending by 0.04 (25x annual expenses) estimates the portfolio required.",
+					"Where your mortgage payment goes each month shifts dramatically over the life of the loan. Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
+					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
 				],
 				analogy: {
-					title: "Picking Apples Each Fall Without Chopping Down the Orchard",
-					body: "The [[4% Withdrawal Rule|four-percent-rule]] treats your retirement nest egg like a mature apple orchard: pick roughly 4% of its value in year one (adjusted for [[Inflation|inflation]]) and long-term market growth typically regrows the crop for 30+ years without felling the trees. That is why funding $40,000/year of spending takes a $1,000,000 orchard—25 times your annual basket.",
+					title: "Renting a 10-Room House While Buying One Room at a Time",
+					body: `Each fixed monthly mortgage check pays "rent" (interest) on the rooms the bank still owns and puts whatever is left toward buying another room ([[principal|principal]]). In year 1 the bank owns almost all 10 rooms, so ~85% of your check goes to rent; every room you buy shrinks next month's rent so the exact same check buys rooms faster and faster—and an extra early principal payment buys a room on day one, erasing decades of rent on it.`,
 				},
 			},
 			{
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo despite investing $120k+ less out of pocket.",
-					"Automate monthly transfers right after payday so compounding works in the background without willpower.",
-					"Your 4% rule target shrinks significantly if Social Security or paid-off housing covers part of fixed expenses.",
+					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
+					"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
+					"Keep an adequate emergency fund before locking extra cash into home equity, since home equity isn't liquid.",
 				],
 			},
 		],
 		mistakes: [
 			{
-				stakes: "Stuck at 3% Default",
-				mistake: "Leaving auto-enrollment at 3% for years—or forgetting to update account beneficiaries.",
+				stakes: "0.25%–0.50% Rate Gap",
+				mistake: "Accepting the first lender's quote—or paying upfront points without checking break-even time.",
 				instead:
-					"Raise your deferral 1%–2% with every raise toward 15%+, and review beneficiary forms after life events because they override your will.",
+					"Compare 3–4 Loan Estimates inside a 14–45 day shopping window (one credit pull) and calculate points break-even in case you move or refinance early.",
 			},
 			{
-				stakes: "Missing Sale Prices",
-				mistake: "Pausing automated retirement contributions during a scary market downturn.",
+				stakes: "Extra PMI & Loan Delays",
+				mistake: "Assuming PMI drops automatically at 20% equity—or opening new debt before closing.",
 				instead:
-					"Stopping payroll deferrals in a dip forfeits [[Employer Match|employer-match]] and cheap share prices—keep contributions running so recoveries compound faster.",
+					"Request [[PMI|pmi]] removal in writing at 80% LTV (auto-cancellation waits until 78%), and avoid new car loans or job changes during underwriting.",
 			},
 		],
 		myths: [
 			{
-				myth: "I'll wait until I earn big money at 35 or 40 and catch up easily by saving triple as much.",
+				myth: "On a 30-year mortgage, each monthly payment pays down an equal 1/360th slice of the loan balance.",
 				reality:
-					"Even saving $1,000/month starting at 42 ($276k total out-of-pocket) typically ends with less than $300/month started at 22 ($154k total out-of-pocket) at age 65!",
+					"Thanks to [[Amortization|amortization]], early payments go overwhelmingly to interest. On a $320,000 6.5% loan, year 1 reduces principal by only ~$4,300 while costing ~$20,600 in interest!",
 			},
 			{
-				myth: "Retirement investing only matters once I'm earning six figures.",
+				myth: "Putting 5% down saves money forever because I keep more cash upfront.",
 				reality:
-					"Automating $100–$300/month in your early twenties buys the longest compounding runway of your life—habits formed at $45k scale effortlessly as raises arrive.",
+					"Putting under 20% down adds [[PMI|pmi]] (~$150–$250/mo protecting only the lender) plus interest on a larger loan balance—though waiting too long while prices surge has trade-offs too.",
 			},
 			{
-				myth: "Social Security alone will comfortably cover my retirement lifestyle.",
+				myth: "Once you pick a 30-year mortgage, you're stuck paying all 30 years of interest.",
 				reality:
-					"Social Security typically replaces ~35%–40% of pre-retirement wages for average earners—meaning personal retirement savings supply the majority of comfortable retirement spending.",
+					"Most standard fixed mortgages have zero prepayment penalty—adding even $150–$250/month toward extra principal cuts years and tens of thousands of interest off your loan.",
 			},
 		],
 		faqs: [
 			{
-				question: "How does the 4% withdrawal rule estimate my retirement target?",
+				question: "How do I get rid of PMI if I originally put less than 20% down?",
 				answer:
-					"The [[4% Withdrawal Rule|four-percent-rule]] multiplies your desired annual portfolio income by 25—for instance, needing $40,000/yr beyond Social Security points to a ~$1,000,000 nest egg.",
+					"On conventional loans, you can request [[PMI|pmi]] removal once scheduled or appraised equity hits 20%, and lenders must automatically cancel it at 22% of the original purchase price.",
 			},
 			{
-				question: "What if I'm already 30 or 35—is it too late to start?",
+				question: "Should I pick a 15-year mortgage or a 30-year mortgage with extra principal payments?",
 				answer:
-					"Not at all! You still have 30–35 years of [[Compound Interest|compound-interest]] ahead to age 65—start automating today and raise your savings rate 1%–2% with every annual raise.",
+					"A 15-year loan locks in a lower interest rate (~0.5%–0.75% less), while a 30-year loan with optional extra principal gives safety-valve flexibility if income ever dips.",
 			},
 			{
-				question: "Does inflation reduce what $1,000,000 buys at age 65?",
+				question: "Should extra money go to mortgage principal or retirement index funds?",
 				answer:
-					"Yes—[[inflation|inflation]] steadily erodes purchasing power, which is why projections using ~7%–7.5% [[real (inflation-adjusted) returns|real-return]] already express your ending nest egg in today's dollars.",
+					"First capture any 401(k) match and eliminate high-APR debt; then compare your guaranteed mortgage rate (e.g., 6.5%) against expected after-tax investing returns.",
 			},
 		],
 		stories: [
 			{
-				era: "1976–Present · The Boglehead Path",
-				title: "How Everyday 401(k) Savers Became Millionaires Without Six-Figure Salaries",
+				era: "2008 Subprime Crisis",
+				title: "Teaser ARMs, Zero-Down Loans & The Wave of Foreclosures",
 				summary:
-					"When Vanguard founder Jack Bogle launched the first retail S&P 500 [[Index Fund|index-fund]] in 1976, Wall Street mocked it as 'Bogle's folly.' Yet Fidelity data in recent years counted hundreds of thousands of everyday '401(k) millionaires'—teachers, nurses, and engineers who never picked stocks, simply automated contributions from their 20s and held through every market crash.",
+					"Before 2008, subprime lenders handed out adjustable-rate '2/28' and interest-only loans with 0%–3% down. When introductory rates reset upward right as home values slid, borrowers had zero equity cushion to refinance or sell—triggering over 4 million US foreclosures between 2007 and 2011.",
 				takeaway:
-					"Starting automated contributions at 22–25 beats frantically trying to catch up with triple-sized deposits at 42.",
+					"Fixed-rate mortgages plus a solid down payment (ideally 20% to drop [[PMI|pmi]]) ensure your monthly payment never shocks upward in a downturn.",
+			},
+			{
+				era: "2022–2025 Lock-In Effect",
+				title: "Why Fixed-Rate Borrowers at 3% Clung to Their Mortgages at 6.8%",
+				summary:
+					"Homeowners who locked in 30-year fixed loans around 2.8%–3.5% in 2020–2021 saw rates jump near 6.5%–7% in 2022–2025—doubling monthly interest costs for new buyers on identical houses and illustrating why fixed-rate debt protects household cash flow for decades.",
+				takeaway:
+					"Locking a sustainable fixed payment lets time and extra principal payments work in your favor regardless of future rate spikes.",
 			},
 		],
 		scenario: {
-			prompt: "Compare starting early vs. waiting 10 or 20 years—and see your age-65 4% rule paycheck:",
-			primerChoiceId: "start-32",
+			prompt: "You're financing a $375,000 home at 6.5%. Test down payment, term length, and extra principal:",
+			primerChoiceId: "thirty-20down",
 			choices: [
 				{
-					id: "start-22",
-					label: "Start at Age 22 ($300/mo)",
-					summary: "43 years of compounding with modest monthly effort.",
-					defaults: { startAge: 22, monthly: 300, returnPct: 7.5 },
+					id: "thirty-5down",
+					label: "30-Yr Fixed · 5% Down (Thin Equity + PMI)",
+					summary: "Lowest upfront cash ($18,750 down), highest interest, PMI & dip vulnerability.",
+					defaults: { price: 375_000, downPct: 5, ratePct: 6.5, termYears: 30, extraMonthly: 0 },
 				},
 				{
-					id: "start-32",
-					label: "Wait Until Age 32 ($600/mo)",
-					summary: "Double the monthly savings, 10 fewer compounding years.",
-					defaults: { startAge: 32, monthly: 600, returnPct: 7.5 },
+					id: "thirty-20down",
+					label: "30-Yr Fixed · 20% Down (Zero PMI + $250 Extra/Mo)",
+					summary: "Eliminates PMI and cuts ~6.5 years off the mortgage.",
+					defaults: { price: 375_000, downPct: 20, ratePct: 6.5, termYears: 30, extraMonthly: 250 },
 				},
 				{
-					id: "start-42",
-					label: "Wait Until Age 42 ($1,000/mo)",
-					summary: "Over 3x the monthly cash required, only 23 years to grow.",
-					defaults: { startAge: 42, monthly: 1_000, returnPct: 7.5 },
+					id: "fifteen-20down",
+					label: "15-Yr Fixed · 20% Down (~5.9% Rate)",
+					summary: "Higher monthly P&I, less than half the lifetime interest.",
+					defaults: { price: 375_000, downPct: 20, ratePct: 5.9, termYears: 15, extraMonthly: 0 },
 				},
 			],
 			controls: [
-				{ id: "startAge", kind: "range", label: "Starting Age (Retire at 65)", min: 18, max: 50, inputMax: 64, step: 1, unit: "yrs" },
-				{ id: "monthly", kind: "range", label: "Monthly Retirement Saving", min: 100, max: 2_000, step: 50, unit: "$" },
-				{ id: "returnPct", kind: "range", label: "Expected Annual Return", min: 5, max: 10, step: 0.5, unit: "%" },
+				{ id: "price", kind: "range", label: "Home Purchase Price", min: 200_000, max: 750_000, step: 25_000, unit: "$" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 3, max: 30, inputMax: 100, step: 1, unit: "%" },
+				{ id: "ratePct", kind: "range", label: "Mortgage APR", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
+				{ id: "termYears", kind: "range", label: "Loan Term", min: 15, max: 30, step: 5, unit: "yrs" },
+				{ id: "extraMonthly", kind: "range", label: "Extra Principal / Month", min: 0, max: 1_000, step: 50, unit: "$" },
 			],
 			evaluate: (_choiceId, inputs) => {
-				const startAge = clamp(getNumInput(inputs, "startAge", 22), 18, 64);
-				const monthly = clamp(getNumInput(inputs, "monthly", 300), 100, MAX_RANGE_DOLLARS);
-				const rate = clamp(getNumInput(inputs, "returnPct", 7.5), 5, MAX_RANGE_PCT) / 100;
+				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, MAX_RANGE_DOLLARS);
+				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 100);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const termYears = clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS);
+				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, MAX_RANGE_DOLLARS);
 
-				const years = Math.max(1, 65 - startAge);
-				const user = calcCompound({ principal: 0, monthly, annualRate: rate, years });
-				const age22 = calcCompound({ principal: 0, monthly: 300, annualRate: rate, years: 43 });
-				const age42 = calcCompound({ principal: 0, monthly: 1_000, annualRate: rate, years: 23 });
-				const annualIncome4Pct = user.finalBalance * 0.04;
+				const loanAmt = price * (1 - downPct / 100);
+				const userLoan = calcAmortizedLoan({ principal: loanAmt, annualRate: rate, months: termYears * 12, extraMonthly: extra });
+				const base30 = calcAmortizedLoan({ principal: price * 0.95, annualRate: 0.065, months: 360 });
+				const hasPmi = downPct < 20;
+				const estMonthlyPmi = hasPmi ? (loanAmt * 0.006) / 12 : 0;
+
+				const lastLoanPt = userLoan.series[userLoan.series.length - 1];
+				const yearlyPts = userLoan.series.filter((p) => p.year > 0);
+				const sampleIdx =
+					yearlyPts.length <= 6
+						? yearlyPts.map((_, i) => i)
+						: Array.from(new Set([0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => Math.round(f * (yearlyPts.length - 1)))));
+				const sampledYears =
+					yearlyPts.length === 0
+						? userLoan.series
+						: sampleIdx.map((i) => yearlyPts[i]).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 				return {
-					verdictTitle: `${fmtUSD(user.finalBalance)} at age 65 -> ${fmtUSD(annualIncome4Pct)}/yr (4% rule)`,
-					verdictBody: `Starting at age ${startAge} puts ${fmtUSD(user.totalContributed)} out of pocket over ${years} years and generates ${fmtUSD(user.totalGrowth)} in compound growth (${fmtPct(user.totalGrowth / Math.max(1, user.finalBalance), 0)} of the final balance).`,
-					verdictTone: startAge <= 26 ? "good" : startAge <= 35 ? "caution" : "warn",
+					verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
+					verdictBody:
+						extra > 0
+							? `Adding ${fmtUSD(extra)}/mo extra principal pays off your loan in ${(userLoan.payoffMonths / 12).toFixed(1)} years instead of ${termYears}, slashing lifetime interest.`
+							: hasPmi
+								? `With ${downPct}% down (<20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
+								: `Putting 20%+ down eliminates PMI immediately, keeping every dollar going toward equity and interest.`,
+					verdictTone: !hasPmi && userLoan.totalInterest < base30.totalInterest * 0.8 ? "good" : hasPmi ? "warn" : "caution",
 					metrics: [
-						{ label: "Age 65 Nest Egg", value: fmtUSD(user.finalBalance), hint: `Over ${years} years` },
-						{ label: "4% Annual Income", value: fmtUSD(annualIncome4Pct), hint: `${fmtUSD(annualIncome4Pct / 12)}/mo sustainable draw` },
-						{ label: "Your Out-of-Pocket", value: fmtUSD(user.totalContributed), hint: `Growth: ${fmtUSD(user.totalGrowth)}` },
+						{ label: "Monthly P&I Payment", value: fmtUSD(userLoan.monthlyPayment), hint: hasPmi ? `+ ~${fmtUSD(estMonthlyPmi)}/mo PMI` : "$0 PMI" },
+						{ label: "Payoff Horizon", value: `${(userLoan.payoffMonths / 12).toFixed(1)} yrs`, hint: `${userLoan.payoffMonths} months` },
+						{ label: "Total Lifetime Interest", value: fmtUSD(userLoan.totalInterest), hint: `On ${fmtUSD(loanAmt)} borrowed` },
 					],
-					comparisonColumns: ["Age 65 Nest Egg", "Contributions / Draw"],
+					comparisonColumns: ["Your Mortgage", "30-Yr 5% Down"],
 					comparison: [
-						{ label: "Age 22 ($300/mo, 43 yrs)", primaryValue: fmtUSD(age22.finalBalance), secondaryValue: `${fmtUSD(age22.totalContributed)} contributed` },
-						{ label: "Age 42 ($1,000/mo, 23 yrs)", primaryValue: fmtUSD(age42.finalBalance), secondaryValue: `${fmtUSD(age42.totalContributed)} contributed` },
-						{ label: "Your Selected Path (Age 65)", primaryValue: fmtUSD(user.finalBalance), secondaryValue: `${fmtUSD(annualIncome4Pct)}/yr draw`, highlight: true },
+						{ label: "Down Payment Cash", primaryValue: fmtUSD(price * (downPct / 100)), secondaryValue: fmtUSD(price * 0.05) },
+						{ label: "Total Interest vs 30yr 5% Down", primaryValue: fmtUSD(userLoan.totalInterest), secondaryValue: fmtUSD(base30.totalInterest) },
+						{ label: "Interest Saved", primaryValue: fmtUSD(Math.max(0, base30.totalInterest - userLoan.totalInterest)), secondaryValue: "$0", highlight: true },
 					],
-					chartLabel: "Wealth Trajectory to Age 65",
+					chartLabel: "Remaining Loan Balance",
 					chart: {
 						kind: "line",
-						title: "Wealth Trajectory to Age 65 (Age 22 @ $300/mo vs. Age 42 @ $1,000/mo)",
-						xLabel: "Age",
+						title: "Remaining Loan Balance Over Time",
+						xLabel: "Years",
 						yFormat: "$",
 						highlightSpread: true,
+						annotations:
+							extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
+								? [
+										{
+											x: lastLoanPt.year,
+											y: Math.round(lastLoanPt.remainingBalance),
+											label: `Paid off Yr ${(userLoan.payoffMonths / 12).toFixed(1)}`,
+											color: "#0f766e",
+										},
+									]
+								: undefined,
 						series: [
-							{ name: "Start Age 22 ($300/mo)", color: "#0f766e", points: age22.series.map((p) => ({ x: 22 + p.year, y: Math.round(p.balance) })) },
-							{ name: `Your Path (Age ${startAge}, ${fmtUSD(monthly)}/mo)`, color: "#0284c7", points: user.series.map((p) => ({ x: startAge + p.year, y: Math.round(p.balance) })) },
-							{ name: "Start Age 42 ($1,000/mo)", color: "#d97706", points: age42.series.map((p) => ({ x: 42 + p.year, y: Math.round(p.balance) })) },
+							{ name: "Your Mortgage", color: "#0f766e", points: userLoan.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
+							{ name: "Baseline 30-Yr (5% Down)", color: "#d97706", points: base30.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
 						],
 					},
 					alternateChart: {
-						label: "Contributions vs. Compound Growth",
+						label: "Yearly Principal vs. Interest Split",
+						chart: {
+							kind: "bar",
+							title: "Annual Mortgage Payment Split Across Key Years",
+							subtitle: "Early years pay mostly interest; later years build principal rapidly",
+							unit: "$",
+							stacked: true,
+							items: sampledYears.map((pt) => ({
+								label: `Yr ${pt.year}`,
+								values: [
+									{ name: "Principal Paid", value: Math.round(pt.principalPaidYear), color: "#0f766e" },
+									{ name: "Interest Paid", value: Math.round(pt.interestPaidYear), color: "#d97706" },
+								],
+							})),
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "How do homebuyers normally avoid paying Private Mortgage Insurance (PMI)?",
+				options: [
+					"By choosing a 30-year term instead of 15-year",
+					"By making at least a 20% down payment (or reaching ~20–22% equity)",
+					"By escrowing property taxes",
+					"By paying extra homeowners insurance",
+				],
+				correctIndex: 1,
+				explanation: "Lenders require PMI when your down payment is below 20% because a smaller equity cushion increases default risk.",
+			},
+		],
+	},
+	{
+		slug: "property-tax",
+		number: 22,
+		stageId: "stage-5",
+		title: "Property Taxes & Hidden Home Costs",
+		subtitle: "Why a paid-off house still costs hundreds a month—and why location changes PITI wildly.",
+		readMinutes: 3,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the ongoing cost of owning a house beyond the loan itself.",
+					"Budgeting for these costs matters because a house payment is never just the loan—and property taxes, insurance, and upkeep never go away, even after the mortgage is paid off. Knowing the full monthly total keeps you from buying a home that stretches your budget too far.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					"PITI plus maintenance is the true cost of owning—mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
+					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
+				],
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",
+					"Expect monthly escrow payments to climb over time as home assessments and homeowners insurance premiums rise.",
+					"Set aside ~1% of home value per year for roof, HVAC, water heater, and appliance replacements.",
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Year-Two Escrow Shock",
+				mistake: "Budgeting around the seller's old tax bill instead of the post-sale reassessed value.",
+				instead:
+					"Purchase-price reassessments—especially on new builds taxed initially as bare land—spike [[Property Tax|property-tax]] and cause [[Escrow|escrow]] shortages; model taxes off your purchase price.",
+			},
+			{
+				stakes: "Missed Tax Exemption",
+				mistake: "Forgetting to file your county homestead exemption—or overlooking rising HOA dues.",
+				instead:
+					"File your homestead exemption right after moving in to cut annual property taxes, and review two years of HOA minutes for deferred maintenance.",
+			},
+		],
+		myths: [
+			{
+				myth: "Once I pay off my mortgage, living in my house is basically free.",
+				reality:
+					"Even with $0 mortgage left, [[Property Tax|property-tax]], homeowners insurance, and maintenance on a $400,000 house still run $550–$1,200+/month depending on your county!",
+			},
+			{
+				myth: "With a fixed-rate mortgage, my total monthly escrow payment stays locked forever.",
+				reality:
+					"Only Principal & Interest stay fixed—as county [[Property Tax|property-tax]] assessments and homeowners insurance [[premiums|insurance-premium]] rise, your monthly [[Escrow Account|escrow]] bill climbs too.",
+			},
+			{
+				myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
+				reality:
+					"Several 0%-income-tax states (like Texas) collect 1.6%–2.2%+ local property taxes—meaning owning a $400k home can cost $3,700+/year more in property tax than in California.",
+			},
+		],
+		faqs: [
+			{
+				question: "What does PITI stand for on a mortgage quote?",
+				answer:
+					"Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—plus PMI if you put under 20% down and ~1%/yr in repairs you budget yourself.",
+			},
+			{
+				question: "Why did my monthly mortgage payment jump in year 2 if my interest rate is fixed?",
+				answer:
+					"Often your home's property tax reassessment after sale (or an insurance rate hike) caused an [[Escrow Account|escrow]] shortage, increasing next year's monthly escrow collection.",
+			},
+			{
+				question: "How much should a homeowner keep for surprise repairs?",
+				answer:
+					"Setting aside roughly 1% of your home's value per year ($4,000/yr or ~$333/mo on a $400k home) in an HYSA covers big irregular bills like roofs, HVAC, and appliances.",
+			},
+		],
+		stories: [
+			{
+				era: "2021–2025 Sunbelt Escrow Shocks",
+				title: "Why Fixed-Rate Buyers Still Saw $300–$600+/Mo Mortgage Bill Jumps",
+				summary:
+					"Buyers moving into Texas, Florida, and Colorado in 2021–2023 on fixed-rate mortgages were stunned a year later when county [[Property Tax|property-tax]] reassessments and surging homeowners insurance premiums hit simultaneously—causing [[Escrow Account|escrow]] shortages that pushed total monthly housing bills up by $350–$600/month.",
+				takeaway:
+					"Never budget right up to your pre-approval limit on Principal & Interest—leave margin for rising taxes, insurance, and 1% upkeep.",
+			},
+		],
+		scenario: {
+			prompt: "Compare the full monthly PITI + maintenance bill on a $400,000 home across states:",
+			choices: [
+				{
+					id: "ca-prop",
+					label: `${defaultProp.name} Property Tax`,
+					summary: `${fmtUSD((400_000 * defaultProp.rate) / 12)}/mo property tax on a $400k home.`,
+					defaults: { homePrice: 400_000, stateKey: defaultState, ratePct: 6.5, downPct: 20 },
+				},
+				{
+					id: "tx-high",
+					label: `${propContrast.name} Property Tax`,
+					summary: `${fmtUSD((400_000 * propContrast.rate) / 12)}/mo local property tax on a $400k home.`,
+					defaults: { homePrice: 400_000, stateKey: propContrastKey, ratePct: 6.5, downPct: 20 },
+				},
+				{
+					id: "nj-highest",
+					label: "New Jersey (2.23%) Property Tax",
+					summary: "$743/mo in property taxes forever—almost 1/4 of monthly housing cost.",
+					defaults: { homePrice: 400_000, stateKey: "nj", ratePct: 6.5, downPct: 20 },
+				},
+			],
+			controls: [
+				{ id: "homePrice", kind: "range", label: "Assessed Home Value", min: 200_000, max: 800_000, step: 25_000, unit: "$" },
+				{
+					id: "stateKey",
+					kind: "select",
+					label: "Property Tax Region",
+					options: getPropertyTaxSelectOptions(),
+				},
+				{ id: "ratePct", kind: "range", label: "Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
+				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, inputMax: 100, step: 5, unit: "%" },
+			],
+			evaluate: (_choiceId, inputs) => {
+				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
+				const stateKey = getStrInput(inputs, "stateKey", defaultState);
+				const taxProfile = getPropertyTaxProfile(stateKey);
+				const benchmarkKey = stateKey === "nj" ? "ca" : "nj";
+				const benchmarkProfile = getPropertyTaxProfile(benchmarkKey);
+				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
+				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 100);
+
+				const loanPrincipal = price * (1 - downPct / 100);
+				const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: rate, months: 360 });
+				const monthlyPmi = downPct < 20 ? (loanPrincipal * 0.006) / 12 : 0;
+				const monthlyPropTax = (price * taxProfile.rate) / 12;
+				const monthlyInsurance = (price * 0.0045) / 12;
+				const monthlyMaint = (price * 0.01) / 12;
+				const totalMonthly = loan.monthlyPayment + monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint;
+				const benchmarkTax = (price * benchmarkProfile.rate) / 12;
+
+				return {
+					verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo property tax${monthlyPmi > 0 ? ` + ${fmtUSD(monthlyPmi)}/mo PMI` : ""})`,
+					verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I${monthlyPmi > 0 ? ` (plus ${fmtUSD(monthlyPmi)}/mo PMI for <20% down)` : ""}—plus ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
+					verdictTone: monthlyPmi > 0 || taxProfile.rate > 0.017 ? "warn" : taxProfile.rate <= 0.01 ? "good" : "caution",
+					metrics: [
+						{ label: "Total Monthly Ownership", value: fmtUSD(totalMonthly), hint: monthlyPmi > 0 ? "PITI + PMI + 1% upkeep" : "PITI + 1% upkeep" },
+						{ label: "Monthly Property Tax", value: fmtUSD(monthlyPropTax), hint: `${fmtUSD(monthlyPropTax * 12)}/yr (${fmtPct(taxProfile.rate, 2)})` },
+						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
+					],
+					comparisonColumns: [`${taxProfile.name} / Escrow`, `${benchmarkProfile.name} / P&I`],
+					comparison: [
+						{ label: "Annual Property Tax", primaryValue: fmtUSD(monthlyPropTax * 12), secondaryValue: fmtUSD(benchmarkTax * 12) },
+						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(monthlyPropTax * 120), secondaryValue: fmtUSD(benchmarkTax * 120) },
+						{
+							label: `Escrow + Upkeep${monthlyPmi > 0 ? " + PMI" : ""} vs P&I`,
+							primaryValue: fmtUSD(monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint),
+							secondaryValue: fmtUSD(loan.monthlyPayment),
+							highlight: true,
+						},
+					],
+					chart: {
+						kind: "breakdown",
+						title: "Monthly Homeownership Cost Breakdown (PITI + Maintenance)",
+						totalLabel: fmtUSD(totalMonthly),
+						unit: "$",
+						items: [
+							{ label: "Mortgage P&I", value: Math.round(loan.monthlyPayment), color: "#0f766e" },
+							{ label: "Property Tax (Escrow)", value: Math.round(monthlyPropTax), color: "#d97706" },
+							{ label: "Home Insurance (Escrow)", value: Math.round(monthlyInsurance), color: "#0284c7" },
+							{ label: "1% Annual Upkeep Reserve", value: Math.round(monthlyMaint), color: "#64748b" },
+							...(monthlyPmi > 0 ? [{ label: "PMI (<20% Down)", value: Math.round(monthlyPmi), color: "#dc2626" }] : []),
+						],
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "What does a mortgage lender's escrow account typically pay on your behalf?",
+				options: [
+					"Groceries and electricity",
+					"Annual property taxes and homeowners insurance",
+					"Roof replacement repairs",
+					"Home furnishings",
+				],
+				correctIndex: 1,
+				explanation: "Escrow collects 1/12th of estimated annual property taxes and insurance each month so those large bills are paid on time.",
+			},
+		],
+	},
+	{
+		slug: "having-kids-childcare-529",
+		number: 23,
+		stageId: "stage-5",
+		title: "Having Kids: Childcare vs. One-Income, Tax Credits & 529s",
+		subtitle: `Run the honest dual-income vs. daycare math—plus ${year} DCFSA, CTC, and tax-free 529 compounding.`,
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Having a child brings major new expenses—especially full-time childcare—alongside helpful tax breaks and 529 plans, which are special investment accounts where money for education grows tax-free.",
+					"Looking at the full picture matters because comparing daycare costs to a second paycheck isn't as simple as it looks once taxes, retirement matches, and future career growth are counted. Planning early for both childcare and college takes the guesswork out of big family decisions.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, the second paycheck is taxed at the household margin—Partner B's wages stack on top of Partner A's, getting hit immediately at your top federal/state bracket plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
+					"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. And under SECURE 2.0 rules, up to $35,000 of unused 529 funds can even roll into the child's Roth IRA after 15 years—removing the old fear of 'trapped' college money.",
+				],
+				analogy: {
+					title: "Stacking a Second Paycheck Into the Top Tax Bucket",
+					body: `Picture the joint tax buckets from [[Married Filing Jointly|mfj]]: because Partner A's salary fills the lower buckets first, Partner B's wages pour straight into the household's top marginal bucket—making Year-1 daycare look like it eats the whole paycheck. Yet stepping out also steps off a multi-year career escalator of raises, 401(k) matches, and ${year} [[Dependent Care FSA|dependent-care-fsa]] (${dcfsa}) tax savings that outlast daycare years.`,
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Always evaluate childcare over a 5-year career horizon (lost 401(k) match + missed raises), not just Year-1 cash net.",
+					"Don't sacrifice your own retirement savings or emergency fund to overfund a 529—students can borrow for tuition, retirees cannot.",
+					`Use the ${year} ${dcfsa} DCFSA whenever both spouses have earned income and your employer sponsors one.`,
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "30-Day Cutoff & Forfeiture",
+				mistake: "Missing the 30-day birth window for health insurance—or leaving unspent DCFSA funds at year-end.",
+				instead:
+					"Contact HR right after birth to enroll your newborn within 30 days, and only elect [[Dependent Care FSA|dependent-care-fsa]] dollars you are certain to spend that calendar year.",
+			},
+			{
+				stakes: "Unprotected Family",
+				mistake: "Delaying term life insurance and wills—or naming a minor directly as a 401(k) beneficiary.",
+				instead:
+					"Lock in affordable level-term life insurance once a child depends on your income, draft guardianship wills, and use a trust or UTMA custodian instead of naming minors directly.",
+			},
+		],
+		myths: [
+			{
+				myth: "If Partner B's entire after-tax paycheck equals the daycare bill, staying home is financially identical.",
+				reality:
+					"Daycare ends in ~4–5 years when kindergarten starts, whereas leaving the workforce permanently forfeits employer 401(k) matches, Social Security credits, and years of cumulative raises.",
+			},
+			{
+				myth: "Money put into a 529 plan is lost or heavily penalized if your child gets a scholarship or skips college.",
+				reality:
+					"Scholarships waive the 10% non-qualified penalty (you only owe tax on gains), you can change beneficiaries to another family member, or roll up to $35,000 lifetime into the beneficiary's Roth IRA after 15 years.",
+			},
+			{
+				myth: "Daycare payments come purely out of post-tax dollars—there is no tax shelter for working parents.",
+				reality:
+					`In ${year}, a [[Dependent Care FSA|dependent-care-fsa]] lets working couples run up to ${dcfsa} of daycare expenses pre-tax—skipping federal income tax and 7.65% FICA immediately.`,
+			},
+		],
+		stories: [
+			{
+				era: `2023–${year} Childcare Cost Squeeze`,
+				title: "When Metro Daycare Rivaled In-State Tuition—and 2026 Raised the DCFSA Cap to $7,500",
+				summary:
+					`Across major US cities in 2023–2025, infant care routinely climbed past $18,000–$28,000/yr—more than public university tuition. Recognizing the squeeze, Congress raised the annual [[Dependent Care FSA|dependent-care-fsa]] limit from $5,000 to $7,500 and boosted the [[Child Tax Credit|child-tax-credit]] starting in 2026 (${ctc} in ${year})—helping working parents offset a meaningful slice of early-years care.`,
+				takeaway:
+					`Price childcare against 5-year career compounding, claim the full ${dcfsa} DCFSA + ${ctc} CTC, and start modest automatic 529 gifts early.`,
+			},
+		],
+		faqs: [
+			{
+				question: `Can we claim both the ${dcfsa} Dependent Care FSA and the Child Tax Credit?`,
+				answer:
+					`Yes! The ${ctc} [[Child Tax Credit|child-tax-credit]] depends on having a qualifying child under 17 and household [[AGI|agi]], while the ${dcfsa} [[Dependent Care FSA|dependent-care-fsa]] specifically offsets work-related childcare costs (you simply cannot double-dip the same ${dcfsa} for the separate Child and Dependent Care Credit).`,
+			},
+			{
+				question: "How does the 529-to-Roth IRA rollover work if funds are left over?",
+				answer:
+					`Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary (subject to annual IRA limits like ${iraCap} in ${year}).`,
+			},
+			{
+				question: "Should new parents fund a 529 before finishing their own retirement match or emergency fund?",
+				answer:
+					"No—secure your 3–6 month HYSA and workplace 401(k) match first, then direct $100–$300/month (plus grandparent birthday gifts) into a low-cost target-enrollment 529.",
+			},
+		],
+		scenario: {
+			prompt: `Compare dual-income + daycare (with ${year} ${dcfsa} DCFSA & ${ctc} CTC) vs. stepping back—plus 18-year 529 college compounding:`,
+			primerChoiceId: "dual-dcfsa",
+			choices: [
+				{
+					id: "dual-dcfsa",
+					label: `Dual-Income + Daycare + ${year} DCFSA & CTC`,
+					summary: "$115k + $75k incomes with $18k daycare and $250/mo 529.",
+					defaults: { partnerAIncome: 115_000, partnerBIncome: 75_000, annualChildcare: 18_000, monthly529: 250, state: defaultState },
+				},
+				{
+					id: "high-cost-care",
+					label: "High-Cost Metro Daycare ($28k/yr)",
+					summary: "Shows when Year-1 cash feels tight while 5-yr career equity still wins.",
+					defaults: { partnerAIncome: 130_000, partnerBIncome: 55_000, annualChildcare: 28_000, monthly529: 250, state: defaultState },
+				},
+				{
+					id: "high-earner-529",
+					label: "Higher-Income Couple + $500/mo 529",
+					summary: "$220k + $110k incomes building a ~$226k tax-free 529 fund.",
+					defaults: { partnerAIncome: 220_000, partnerBIncome: 110_000, annualChildcare: 24_000, monthly529: 500, state: defaultState },
+				},
+			],
+			controls: [
+				{ id: "partnerAIncome", kind: "range", label: "Partner A Gross Salary", min: 40_000, max: 350_000, step: 10_000, unit: "$" },
+				{ id: "partnerBIncome", kind: "range", label: "Partner B Gross Salary", min: 25_000, max: 250_000, step: 5_000, unit: "$" },
+				{ id: "annualChildcare", kind: "range", label: "Annual Childcare Cost", min: 6_000, max: 36_000, step: 1_000, unit: "$" },
+				{ id: "monthly529", kind: "range", label: "Monthly 529 College Saving", min: 0, max: 1_000, step: 50, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "Tax State",
+					options: stateOptions,
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const partnerAIncome = clamp(getNumInput(inputs, "partnerAIncome", 115_000), 40_000, MAX_RANGE_DOLLARS);
+				const partnerBIncome = clamp(getNumInput(inputs, "partnerBIncome", 75_000), 25_000, MAX_RANGE_DOLLARS);
+				const annualChildcare = clamp(getNumInput(inputs, "annualChildcare", 18_000), 6_000, MAX_RANGE_DOLLARS);
+				const monthly529 = clamp(getNumInput(inputs, "monthly529", 250), 0, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+
+				const sim = calcChildcareAnd529({
+					partnerAIncome,
+					partnerBIncome,
+					annualChildcare,
+					monthly529,
+					stateId,
+					year,
+				});
+				const taxOffsetTotal = sim.dcfsaTaxSaved + sim.ctcDelta;
+
+				return {
+					verdictTitle:
+						sim.year1NetCashFromWorking > -0.5
+							? `Working adds ${fmtSignedUSD(Math.max(0, sim.year1NetCashFromWorking))}/yr cash after care (${fmtSignedUSD(sim.fiveYearWorkingNet, true)} over 5 yrs)`
+							: `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) stays ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`,
+					verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
+					verdictTone:
+						sim.year1NetCashFromWorking >= 10_000
+							? "good"
+							: sim.fiveYearWorkingNet >= 0
+								? "caution"
+								: "warn",
+					metrics: [
+						{
+							label: "Year-1 Cash Net (2nd Income)",
+							value: fmtSignedUSD(sim.year1NetCashFromWorking),
+							hint: `After tax + ${fmtUSD(annualChildcare)} care`,
+						},
+						{
+							label: "5-Yr Working Career Equity",
+							value: fmtCompact(sim.fiveYearWorkingNet),
+							hint: `Includes ${fmtCompact(sim.career5YrValue)} match + raises`,
+						},
+						{
+							label: "18-Yr Tax-Free 529 Fund",
+							value: fmtCompact(sim.final529Balance),
+							hint: `+${fmtUSD(sim.taxFree529Advantage)} vs taxable`,
+						},
+					],
+					comparisonColumns: ["Dual-Income + 529", "1-Income / Taxable"],
+					comparison: [
+						{
+							label: "Year-1 Net Cash From 2nd Job",
+							primaryValue: fmtUSD(sim.year1NetCashFromWorking),
+							secondaryValue: "$0 (no daycare bill)",
+						},
+						{
+							label: `${year} DCFSA + CTC Household Benefit`,
+							primaryValue: fmtUSD(sim.dcfsaTaxSaved + sim.ctcTwo),
+							secondaryValue: fmtUSD(sim.ctcTwo - sim.ctcDelta),
+						},
+						{
+							label: `18-Yr College Fund (${fmtUSD(monthly529)}/mo)`,
+							primaryValue: fmtUSD(sim.final529Balance),
+							secondaryValue: fmtUSD(sim.finalTaxableBalance),
+							highlight: true,
+						},
+					],
+					chartLabel: "2nd Income Net Waterfall",
+					chart: {
+						kind: "waterfall",
+						title: "What Partner B's Income Truly Nets in Year 1 (After Taxes & Daycare)",
+						unit: "$",
+						steps: [
+							{ label: "Partner B Gross", value: Math.round(partnerBIncome), isTotal: true, color: "#0284c7" },
+							{ label: "Incremental Tax", value: -Math.round(sim.incrementalTaxOnB), color: "#d97706" },
+							{ label: "Annual Childcare", value: -Math.round(sim.annualChildcare), color: "#dc2626" },
+							{ label: `${year} DCFSA + CTC`, value: Math.round(taxOffsetTotal), color: "#10b981" },
+							{
+								label: "Year-1 Net Cash",
+								value: Math.round(sim.year1NetCashFromWorking),
+								isTotal: true,
+								color: sim.year1NetCashFromWorking >= 0 ? "#0f766e" : "#dc2626",
+							},
+						],
+					},
+					alternateChart: {
+						label: "18-Yr 529 Growth",
 						chart: {
 							kind: "area",
-							title: `Your Path (Age ${startAge} -> 65): Cash Put In vs. Compound Growth`,
-							xLabel: "Age",
+							title: "18-Year 529 College Plan: Contributions vs. Tax-Free Compounding (7.5%)",
+							xLabel: "Years",
 							yFormat: "$",
 							series: [
 								{
 									name: "Cash Contributed",
 									color: "#64748b",
-									points: user.series.map((p) => ({ x: startAge + p.year, y: Math.round(p.contributed) })),
+									points: sim.series529.map((p) => ({ x: p.year, y: Math.round(p.contributed) })),
 								},
 								{
-									name: "Compound Growth",
+									name: "Tax-Free 529 Growth",
 									color: "#0f766e",
-									points: user.series.map((p) => ({ x: startAge + p.year, y: Math.max(0, Math.round(p.growth)) })),
+									points: sim.series529.map((p) => ({ x: p.year, y: Math.max(0, Math.round(p.taxFreeGrowth)) })),
 								},
 							],
 						},
@@ -674,10 +1146,15 @@ export function getStage5Lessons(
 		},
 		quickCheck: [
 			{
-				question: "Using the 4% withdrawal rule, roughly how big a portfolio is needed to support $40,000/year in retirement?",
-				options: ["$400,000", "$600,000", "$1,000,000", "$2,500,000"],
-				correctIndex: 2,
-				explanation: "$40,000 / 0.04 = $1,000,000 (25x your annual spending target).",
+				question: `Under ${year} IRS rules, what happens if you contribute ${dcfsa} to a Dependent Care FSA for qualifying daycare?`,
+				options: [
+					"You owe a 10% early withdrawal penalty immediately",
+					`That ${dcfsa} escapes federal income tax and 7.65% FICA payroll taxes`,
+					"You permanently forfeit the Child Tax Credit",
+					"It locks the money until your child turns 18",
+				],
+				correctIndex: 1,
+				explanation: `In ${year}, up to ${dcfsa} in a Dependent Care FSA skips federal income and FICA taxes, while still letting qualifying households claim the ${ctc} Child Tax Credit.`,
 			},
 		],
 	},

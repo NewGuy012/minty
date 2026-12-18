@@ -115,8 +115,8 @@ describe("curriculum & scenario integrity", () => {
 		expect(STAGES.filter((s) => !s.optional && !s.special)).toHaveLength(6);
 		expect(STAGES.find((s) => s.optional)?.optional).toBe(true);
 		expect(SPECIAL_STAGE?.special).toBe(true);
-		expect(CORE_LESSONS).toHaveLength(22);
-		expect(EXTRA_LESSONS).toHaveLength(6);
+		expect(CORE_LESSONS).toHaveLength(26);
+		expect(EXTRA_LESSONS).toHaveLength(2);
 		expect(LESSON_BY_SLUG.size).toBe(28);
 		expect(LESSONS_BY_STAGE.size).toBe(8);
 		expect(LESSONS_BY_STAGE.get("stage-8")).toEqual([]);
@@ -127,8 +127,8 @@ describe("curriculum & scenario integrity", () => {
 			const referencedTerms = new Set<string>();
 			let analogyCount = 0;
 
-			expect(curriculum.coreLessons).toHaveLength(22);
-			expect(curriculum.extraLessons).toHaveLength(6);
+			expect(curriculum.coreLessons).toHaveLength(26);
+			expect(curriculum.extraLessons).toHaveLength(2);
 			expect(curriculum.lessons).toHaveLength(28);
 			expect(curriculum.lessonBySlug.size).toBe(28);
 
@@ -197,6 +197,7 @@ describe("curriculum & scenario integrity", () => {
 			for (const term of glossary.terms) {
 				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
 				expect(curriculum.lessonBySlug.has(term.lessonSlug)).toBe(true);
+				expect(curriculum.lessonBySlug.get(term.lessonSlug)?.stageId).toBe(term.stageId);
 				expect(referencedTerms.has(term.id)).toBe(true);
 			}
 		}

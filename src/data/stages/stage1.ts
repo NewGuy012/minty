@@ -5,7 +5,16 @@ import {
 	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
-import { calcBudgetPlan, calcCompound, calcPaycheck, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import {
+	calcBudgetPlan,
+	calcCompound,
+	calcPaycheck,
+	calcSimpleInterest,
+	clamp,
+	fmtCompact,
+	fmtPct,
+	fmtUSD,
+} from "../../finance/math.ts";
 import {
 	getNumInput,
 	getStrInput,
@@ -14,63 +23,6 @@ import {
 	MAX_RANGE_PCT,
 	MAX_RANGE_YEARS,
 } from "../types.ts";
-
-interface CashPlanSim {
-	remainingDebt: number;
-	netWorth: number;
-	savingsInterest: number;
-	cardInterest: number;
-	payoffMonths: number | null;
-}
-
-function simulateEmergencyCashPlan({
-	initialCash,
-	initialDebt,
-	savingsApy,
-	cardApr,
-	monthlyBudget = 120,
-	months = 60,
-}: {
-	initialCash: number;
-	initialDebt: number;
-	savingsApy: number;
-	cardApr: number;
-	monthlyBudget?: number;
-	months?: number;
-}): CashPlanSim {
-	let cash = initialCash;
-	let debt = initialDebt;
-	let savingsInterest = 0;
-	let cardInterest = 0;
-	let payoffMonths: number | null = initialDebt <= 0.01 ? 0 : null;
-
-	for (let m = 1; m <= months; m++) {
-		const interestEarned = cash * (savingsApy / 12);
-		cash += interestEarned;
-		savingsInterest += interestEarned;
-
-		if (debt > 0.01) {
-			const interestOwed = debt * (cardApr / 12);
-			cardInterest += interestOwed;
-			const pay = Math.min(debt + interestOwed, monthlyBudget);
-			debt = Math.max(0, debt + interestOwed - pay);
-			cash += monthlyBudget - pay;
-			if (debt <= 0.01) {
-				payoffMonths = m;
-			}
-		} else {
-			cash += monthlyBudget;
-		}
-	}
-
-	return {
-		remainingDebt: debt,
-		netWorth: cash - debt,
-		savingsInterest,
-		cardInterest,
-		payoffMonths,
-	};
-}
 
 export function getStage1Lessons(
 	year: BenchmarkYear = 2026,
@@ -304,381 +256,190 @@ export function getStage1Lessons(
 		],
 	},
 	{
-		slug: "debit-checking-emergency-fund",
+		slug: "simple-vs-compound-interest",
 		number: 2,
 		stageId: "stage-1",
-		title: "Debit Cards, Checking & Your Emergency Fund",
-		subtitle: "Why keeping extra cash in a 0.01% checking account costs you twice.",
+		title: "Interest: Simple vs. Compound (APR & APY)",
+		subtitle: "The same math that quietly doubles savings also doubles unpaid debt.",
 		readMinutes: 3,
 		sections: [
 			{
 				heading: "What & Why",
 				body: [
-					"A checking account is your everyday spending hub for paychecks, bills, and debit card purchases. An emergency fund is a separate pile of safe cash set aside strictly for real surprises like a car repair, medical bill, or sudden job loss.",
-					"Separating the two matters because backup cash sitting in regular checking earns almost nothing and is too easy to accidentally spend. Keeping an emergency cushion in a high-yield savings account lets your cash earn real interest while protecting you from expensive debt when life happens.",
+					"Interest is the fee charged for borrowing money—or the reward paid to you for saving and investing it. Simple interest is calculated only on your starting amount, while compound interest adds past interest onto your balance so interest grows on itself and snowballs over time.",
+					"Understanding this matters because compounding is the strongest force in personal finance. When you save early, it quietly builds wealth for you; when you carry unpaid debt, that same snowball works against you.",
 				],
 			},
 			{
 				heading: "How It Works",
 				body: [
-					"Checking is for daily bills; an HYSA is for backup cash. Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for everyday spending—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
-					"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same [[FDIC protection|fdic-insurance]]—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
+					"Interest on interest is what bends the growth curve upward over time. [[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
+					"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your [[net worth|net-worth]] dramatically.",
 				],
+				analogy: {
+					title: "Hiring Workers Who Hire Their Own Workers",
+					body: "With [[Simple Interest|simple-interest]], your original dollars work alone—generating the exact same flat paycheck every year. With [[Compound Interest|compound-interest]], each dollar of interest stays on the payroll and hires its own helpers, bending growth upward every month—which is why a rate's compounded [[APY|apy]] outpaces its base [[APR|apr]], and why unpaid card debt snowballs faster the longer it sits.",
+				},
 			},
 			{
 				heading: "Key Takeaways",
 				body: [],
 				bullets: [
-					"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
-					"Turn off 'courtesy overdraft' on debit cards so declining at the register replaces $35 bank fees.",
-					"Separate checking from HYSA so emergency reserves stay out of sight until a genuine shock hits.",
+					"Compare savings accounts by APY and loans by APR + compounding frequency so rates stay apples-to-apples.",
+					"Compounding starts gently in years 1–5 and bends steeply upward in years 15–30—time matters more than timing.",
+					"High-APR revolving debt uses the exact same exponential curve in reverse if balances stay unpaid.",
 				],
 			},
 		],
 		mistakes: [
 			{
-				stakes: "Direct Checking Risk",
-				mistake: "Using a debit card for hotels, rental cars, or unfamiliar online checkouts.",
+				stakes: "Resetting the Curve",
+				mistake: "Cashing out long-term investments early for a non-emergency upgrade or scary headline.",
 				instead:
-					"Holds and fraud on a [[Debit Card|debit-card]] freeze your rent checking account—use a credit card paid in full or a separate spending account.",
+					"Keep goals under 3–5 years in cash so you never interrupt the steep back-end of [[Compound Interest|compound-interest]] where most wealth grows.",
 			},
 			{
-				stakes: "Market & Rate Drift",
-				mistake: "Investing emergency cash in stocks—or ignoring a bank that quietly slashes your APY.",
+				stakes: "Post-Promo Rate Jump",
+				mistake: "Chasing a teaser rate without checking ongoing APR, daily compounding, or monthly fees.",
 				instead:
-					"Keep your [[Emergency Fund|emergency-fund]] in an [[FDIC-insured|fdic-insurance]] [[HYSA|hysa]] and verify once a year that your rate hasn't dropped after a promo.",
+					"Read the account disclosure for the regular [[APR|apr]] and any maintenance fee that can quietly wipe out [[APY|apy]] on smaller balances.",
 			},
 		],
 		myths: [
 			{
-				myth: "Leaving $6,000 in my regular checking account is safest and doesn't cost me anything.",
+				myth: "8% interest means earning 8% of my starting deposit every year—basically a straight line.",
 				reality:
-					"At 0.01%, $6,000 earns $0.60 a year while [[inflation|inflation]] erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
+					"With [[Compound Interest|compound-interest]], year 20 earns 8% on your entire accumulated balance, not just year 1's deposit—producing more than double what [[Simple Interest|simple-interest]] earns over 25 years.",
 			},
 			{
-				myth: "If I need emergency cash from an online HYSA, I'll have to wait weeks to access it.",
+				myth: "APR and APY are just different words for the exact same annual percentage rate.",
 				reality:
-					"FDIC-insured online HYSAs transfer to your checking account via ACH in 1–2 business days (and you can bridge urgent repairs on a card until the transfer clears).",
+					"[[APR|apr]] excludes intra-year compounding while [[APY|apy]] includes it—so a credit card charging 24% APR compounded daily actually costs roughly 27.1% APY over a year.",
 			},
 			{
-				myth: "Overdraft protection on a debit card is a helpful free perk from my bank.",
+				myth: "You need tens of thousands of dollars before compound interest actually matters.",
 				reality:
-					"Opting into debit card overdraft lets the bank approve a $6 coffee when checking hits $0 and tack on a $35 [[Overdraft Fee|overdraft-fee]]—declining at the terminal costs $0.",
+					"Time does the heavy lifting: $150/month compounded at 8% beats large late lump sums because early dollars get multiple doubling cycles.",
 			},
 		],
 		faqs: [
 			{
-				question: "How big should my starter emergency fund be?",
+				question: "How does the Rule of 72 work with compound interest?",
 				answer:
-					"Start with $1,000–$2,000 in an [[HYSA|hysa]] to stop minor car or medical shocks from hitting credit cards, then build up to 3–6 months of core living expenses.",
+					"Divide 72 by your annual return percentage to estimate how many years it takes to double your money—at 8%, money doubles roughly every 9 years (72 ÷ 8 = 9).",
 			},
 			{
-				question: "Are high-yield online savings accounts actually safe?",
+				question: "Why do savings accounts advertise APY while loans advertise APR?",
 				answer:
-					"Yes—as long as the bank is [[FDIC-insured (or NCUA-insured for credit unions)|fdic-insurance]], deposits up to $250,000 per depositor carry the exact same federal backing as brick-and-mortar banks.",
+					"Banks advertise [[APY|apy]] on savings because compounding makes the yield look higher, while lenders highlight [[APR|apr]] on credit cards and loans because it looks lower than the effective compounded cost.",
 			},
 			{
-				question: "Should I pay off 24% credit card debt before building a full 6-month HYSA?",
+				question: "Do student loans and auto loans use simple or compound interest?",
 				answer:
-					"Keep a small 1-month buffer in your [[Emergency Fund|emergency-fund]] so surprises don't push you deeper into debt, then attack 20%+ APR balances aggressively.",
+					"Most federal student loans and standard auto loans accrue simple daily interest on unpaid [[principal|principal]]—whereas unpaid credit card interest capitalizes into the balance and compounds rapidly.",
 			},
 		],
 		stories: [
 			{
-				era: "2022–2024 Rate Surge & SVB",
-				title: "0.01% Big-Bank Inertia & The $250,000 FDIC Limit Lesson",
+				era: "1942–Present · Long-Term Compounding",
+				title: "How Over 99% of Warren Buffett's Wealth Arrived After Age 50",
 				summary:
-					"As the Federal Reserve hiked interest rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while major brick-and-mortar banks kept savings accounts at 0.01%—costing idle savers $400+ a year per $10,000. Meanwhile, Silicon Valley Bank's March 2023 collapse reminded savers that keeping cash inside [[FDIC-insured|fdic-insurance]] banks under $250,000 per depositor protects [[principal|principal]] through bank failures.",
+					"Warren Buffett bought his first stock at age 11 in 1942, crossed $1 million around age 30, and held roughly $300 million at age 50—yet over 99% of his eventual $100B+ fortune arrived after his 50th birthday. That staggering late-life curve wasn't luckier investing at 70; it was eight decades of uninterrupted [[Compound Interest|compound-interest]] bending steeply upward.",
 				takeaway:
-					"Move emergency reserves out of 0.01% big-bank accounts into an FDIC-insured 4%+ HYSA, and never leave uninsured deposits sitting in one place.",
+					"Compounding looks slow in years 1–10 and looks magical in years 25–40—protect your early decades so time does the heavy lifting.",
 			},
 		],
 		scenario: {
-			prompt: "You've saved $4,500 after starting work. Then a $1,800 transmission repair hits. How do you structure your cash?",
+			prompt: "You put $5,000 to work (plus $150/month) at 8%. Compare simple interest vs monthly compounding:",
 			choices: [
 				{
-					id: "hysa-buffer",
-					label: "Keep $1,000 in Checking + $3,500 in 4.2% HYSA",
-					summary: "Pay the $1,800 repair in cash from HYSA and keep compounding.",
-					defaults: { cashSaved: 4_500, repairCost: 1_800, hysaApy: 4.2, cardApr: 24 },
+					id: "compound",
+					label: "Compound Monthly (Investing / HYSA)",
+					summary: "Prior gains stay in the account and earn gains of their own.",
+					defaults: { principal: 5_000, monthly: 150, ratePct: 8, years: 25 },
 				},
 				{
-					id: "checking-plus-card",
-					label: "Leave cash in 0.01% Checking & put repair on 24% Card",
-					summary: "Keep cash idle at 0.01% and pay $120/mo toward the repair card.",
-					defaults: { cashSaved: 4_500, repairCost: 1_800, hysaApy: 4.2, cardApr: 24 },
+					id: "simple",
+					label: "Simple Interest Only (Flat Principal)",
+					summary: "Interest is paid out each year and never compounds.",
+					defaults: { principal: 5_000, monthly: 150, ratePct: 8, years: 25 },
 				},
 			],
 			controls: [
-				{ id: "cashSaved", kind: "range", label: "Starting Emergency Savings", min: 500, max: 12_000, step: 250, unit: "$" },
-				{ id: "repairCost", kind: "range", label: "Unexpected Car Repair", min: 400, max: 4_000, step: 100, unit: "$" },
-				{ id: "hysaApy", kind: "range", label: "HYSA APY", min: 0.5, max: 5.5, step: 0.1, unit: "%" },
-				{ id: "cardApr", kind: "range", label: "Credit Card APR (if financed)", min: 15, max: 30, step: 1, unit: "%" },
+				{ id: "principal", kind: "range", label: "Starting Balance", min: 1_000, max: 25_000, step: 500, unit: "$" },
+				{ id: "monthly", kind: "range", label: "Monthly Addition", min: 0, max: 800, step: 25, unit: "$" },
+				{ id: "ratePct", kind: "range", label: "Annual Rate", min: 2, max: 14, step: 0.5, unit: "%" },
+				{ id: "years", kind: "range", label: "Years", min: 5, max: 35, step: 1, unit: "yrs" },
 			],
 			evaluate: (choiceId, inputs) => {
-				const cash = clamp(getNumInput(inputs, "cashSaved", 4_500), 500, MAX_RANGE_DOLLARS);
-				const repair = clamp(getNumInput(inputs, "repairCost", 1_800), 400, MAX_RANGE_DOLLARS);
-				const hysaApy = clamp(getNumInput(inputs, "hysaApy", 4.2), 0.5, MAX_RANGE_PCT) / 100;
-				const cardApr = clamp(getNumInput(inputs, "cardApr", 24), 15, MAX_RANGE_PCT) / 100;
+				const principal = clamp(getNumInput(inputs, "principal", 5_000), 1_000, MAX_RANGE_DOLLARS);
+				const monthly = clamp(getNumInput(inputs, "monthly", 150), 0, MAX_RANGE_DOLLARS);
+				const rate = clamp(getNumInput(inputs, "ratePct", 8), 2, MAX_RANGE_PCT) / 100;
+				const years = clamp(getNumInput(inputs, "years", 25), 5, MAX_RANGE_YEARS);
 
-				const remainingCash = Math.max(0, cash - repair);
-				const shortfall = Math.max(0, repair - cash);
-
-				const hysaPlan = simulateEmergencyCashPlan({
-					initialCash: remainingCash,
-					initialDebt: shortfall,
-					savingsApy: hysaApy,
-					cardApr,
-				});
-				const cardPlan = simulateEmergencyCashPlan({
-					initialCash: cash,
-					initialDebt: repair,
-					savingsApy: 0.0001,
-					cardApr,
-				});
-
-				const activePlan = choiceId === "hysa-buffer" ? hysaPlan : cardPlan;
-				const advantage = hysaPlan.netWorth - cardPlan.netWorth;
+				const comp = calcCompound({ principal, monthly, annualRate: rate, years });
+				const simple = calcSimpleInterest({ principal, monthly, annualRate: rate, years });
+				const simpleFinal = simple.finalBalance;
+				const apy = (1 + rate / 12) ** 12 - 1;
+				const gap = comp.finalBalance - simpleFinal;
 
 				return {
 					verdictTitle:
-						choiceId === "hysa-buffer"
-							? shortfall === 0
-								? `Cash cushion absorbs the ${fmtUSD(repair)} shock cleanly (+${fmtUSD(advantage)} ahead in 5 yrs)`
-								: `Cash covers ${fmtUSD(cash)} immediately, limiting card debt to ${fmtUSD(shortfall)}`
-							: `Financing the repair wastes ${fmtUSD(cardPlan.cardInterest)} on interest and trails by ${fmtUSD(advantage)}`,
-					verdictBody:
-						choiceId === "hysa-buffer"
-							? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
-							: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card ${cardPlan.payoffMonths === null ? `still leaves ${fmtUSD(cardPlan.remainingDebt)} unpaid after 60 months` : `takes ${cardPlan.payoffMonths} months`} and burns ${fmtUSD(cardPlan.cardInterest)} in interest${cardPlan.payoffMonths === null ? "" : " before savings resume"}—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
-					verdictTone: choiceId === "hysa-buffer" && shortfall === 0 ? "good" : "warn",
+						choiceId === "compound"
+							? `Compounding adds +${fmtUSD(gap)} extra growth over simple interest`
+							: `Simple interest leaves ${fmtUSD(gap)} on the table over ${years} years`,
+					verdictBody: `At ${fmtPct(rate)} nominal rate (${fmtPct(apy, 2)} APY compounded monthly), you contribute ${fmtUSD(comp.totalContributed)}. Compounding ends at ${fmtUSD(comp.finalBalance)} vs. ${fmtUSD(simpleFinal)} with simple interest.`,
+					verdictTone: choiceId === "compound" ? "good" : "caution",
 					metrics: [
-						{
-							label: "Card Interest Paid",
-							value: fmtUSD(activePlan.cardInterest),
-							hint:
-								activePlan.cardInterest === 0
-									? "Paid in cash"
-									: activePlan.payoffMonths === null
-										? `> 60 mo (${fmtUSD(activePlan.remainingDebt)} left)`
-										: `${activePlan.payoffMonths} mo to clear`,
-						},
-						{ label: "5-Yr Net Cash Worth", value: fmtUSD(activePlan.netWorth), hint: `${fmtUSD(activePlan.savingsInterest)} interest earned` },
-						{ label: "Cash Left Day 1", value: fmtUSD(choiceId === "hysa-buffer" ? remainingCash : cash), hint: choiceId === "hysa-buffer" && shortfall > 0 ? `${fmtUSD(shortfall)} financed` : choiceId === "hysa-buffer" ? "Zero debt" : `${fmtUSD(repair)} put on card` },
+						{ label: "Compound Final", value: fmtUSD(comp.finalBalance), hint: `${fmtPct(apy, 2)} effective APY` },
+						{ label: "Simple Final", value: fmtUSD(simpleFinal), hint: "No interest-on-interest" },
+						{ label: "Compounding Bonus", value: fmtUSD(gap), hint: `Over ${years} years` },
 					],
-					comparisonColumns: ["HYSA Cash Plan", "0.01% + Card"],
+					comparisonColumns: ["Compound Monthly", "Simple Interest"],
 					comparison: [
-						{ label: "5-Yr Savings Interest Earned", primaryValue: fmtUSD(hysaPlan.savingsInterest), secondaryValue: fmtUSD(cardPlan.savingsInterest) },
-						{ label: "Card Interest Lost", primaryValue: fmtUSD(hysaPlan.cardInterest), secondaryValue: fmtUSD(cardPlan.cardInterest) },
-						{ label: "5-Yr Net Worth ($120/mo Budget)", primaryValue: fmtUSD(hysaPlan.netWorth), secondaryValue: fmtUSD(cardPlan.netWorth), highlight: true },
+						{ label: "Total Contributed", primaryValue: fmtUSD(comp.totalContributed), secondaryValue: fmtUSD(comp.totalContributed) },
+						{ label: "Total Interest Earned", primaryValue: fmtUSD(comp.totalGrowth), secondaryValue: fmtUSD(simple.totalGrowth) },
+						{ label: "Ending Balance", primaryValue: fmtUSD(comp.finalBalance), secondaryValue: fmtUSD(simpleFinal), highlight: true },
 					],
-					chart: {
-						kind: "bar",
-						title: "5-Year Net Cash Worth (Equal $120/mo Cash Flow)",
-						unit: "$",
-						items: [
-							{ label: "HYSA Cash Plan", values: [{ name: "5-Yr Net Worth", value: Math.round(hysaPlan.netWorth), color: "#0f766e" }] },
-							{
-								label: "0.01% + Card Plan",
-								values: [{ name: "5-Yr Net Worth", value: Math.round(cardPlan.netWorth), color: "#d97706" }],
-							},
-						],
-					},
-				};
-			},
-		},
-		quickCheck: [
-			{
-				question: "Why do most planners keep ~1 month of bills in checking and the rest of their emergency fund in an HYSA?",
-				options: [
-					"Checks clear easily while the HYSA earns 4%+ APY and separates emergency cash from daily spending",
-					"HYSAs let you spend with zero overdraft risk even when empty",
-					"Checking accounts are never FDIC insured",
-					"HYSAs lock your money for 10 years",
-				],
-				correctIndex: 0,
-				explanation: "Splitting checking and HYSA prevents accidental spending and earns meaningful interest while staying liquid.",
-			},
-		],
-	},
-	{
-		slug: "moving-out-roommates",
-		number: 3,
-		stageId: "stage-1",
-		title: "Moving Out: Living Alone vs. Roommates",
-		subtitle: "The single biggest fixed expense decision of your twenties.",
-		readMinutes: 3,
-		sections: [
-			{
-				heading: "What & Why",
-				body: [
-					"When you move out, you sign a lease agreeing to pay monthly rent plus shared living costs like electricity, internet, and upfront move-in fees. Choosing whether to live alone or split a place with roommates is the biggest decision in that budget.",
-					"This choice matters because rent is a locked-in bill you owe every single month, good month or bad. Keeping housing affordable gives you room to save, enjoy life, and handle surprises without feeling stretched thin.",
-				],
-			},
-			{
-				heading: "How It Works",
-				body: [
-					"Housing sets the ceiling on everything else in your budget. Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
-					"Renting a solo studio early in your career often consumes 40%–50% of take-home pay. Splitting a 2-bedroom apartment cuts rent, power, and internet simultaneously, freeing $500–$800 every month for emergency savings and retirement.",
-				],
-			},
-			{
-				heading: "Key Takeaways",
-				body: [],
-				bullets: [
-					"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
-					"Sign clear roommate agreements covering lease dates, split bills, and guest/cleaning expectations.",
-					"Automate the monthly rent savings directly into an HYSA or brokerage on payday so lifestyle creep never eats it.",
-				],
-			},
-		],
-		mistakes: [
-			{
-				stakes: "100% Joint Liability",
-				mistake: "Signing a shared lease without realizing you owe the full rent if a roommate bails.",
-				instead:
-					"Most joint leases carry joint-and-several liability—vet roommates' income carefully, ask about individual-room leases, and hold extra buffer cash.",
-			},
-			{
-				stakes: "Forfeited Deposit",
-				mistake: "Skipping move-in photos and getting billed for pre-existing wear at move-out.",
-				instead:
-					"Record a timestamped video walkthrough on day one and email existing defects to your landlord to protect your [[Security Deposit|security-deposit]].",
-			},
-		],
-		myths: [
-			{
-				myth: "Saving $550/month with a roommate is tiny compared to making more money later.",
-				reality:
-					"Investing $550/month saved from splitting rent for just 5 years grows to over $39,000 at 7%—and if left invested until retirement, compounds into well over $300,000.",
-			},
-			{
-				myth: "If my landlord approves me for a studio, that means I can comfortably afford it.",
-				reality:
-					"Many landlords approve applicants earning 3x rent (~33% of gross pay before utilities), which can still eat 45%+ of your actual take-home [[Net Pay|net-pay]] once taxes and bills hit.",
-			},
-			{
-				myth: "My monthly housing cost is just the base rent printed on the apartment listing.",
-				reality:
-					"Electric, gas, water, Wi-Fi, parking, pet fees, and renters insurance routinely add $180–$350/month on top of base rent—all of which drop in half with roommates.",
-			},
-		],
-		faqs: [
-			{
-				question: "Is the 30% housing rule based on gross pay or take-home pay?",
-				answer:
-					"The traditional [[30% Housing Rule|thirty-percent-rule]] uses gross pay including utilities, though in high-tax or high-debt budgets aiming for 30%–35% of take-home pay keeps cash flow much healthier.",
-			},
-			{
-				question: "How much cash should I save before moving out for the first time?",
-				answer:
-					"Aim for first month's rent + [[Security Deposit|security-deposit]] + ~$500 for utility hookups and basics—typically 2x–2.5x monthly rent before touching your emergency fund.",
-			},
-			{
-				question: "What protects me financially when signing a joint lease with roommates?",
-				answer:
-					"Check whether your lease is 'joint and several' (meaning anyone can be billed if a roommate skips out), confirm utility accounts are shared transparently, and write down move-out rules upfront.",
-			},
-		],
-		stories: [
-			{
-				era: "2021–2024 Metro Rent Surge",
-				title: "When Solo Studios Crossed 40%–50% of Starting Take-Home Pay",
-				summary:
-					"Between 2021 and 2024, asking rents in major US cities rose roughly 20%–30% while entry-level wages lagged. Young grads insisting on solo 1-bedroom apartments routinely crossed 45% of net pay—while peers splitting 2- or 3-bedroom apartments stayed comfortably below the [[30% Housing Rule|thirty-percent-rule]] and saved $7,000–$10,000/yr toward retirement and home down payments.",
-				takeaway:
-					"Sharing space for 2–4 years out of school is the single fastest way to protect your savings rate when metro rents surge.",
-			},
-		],
-		scenario: {
-			prompt: "You earn $4,500/month gross (~$3,450 take-home). Do you rent a solo studio or split a 2-bedroom?",
-			choices: [
-				{
-					id: "roommates",
-					label: "Split a 2-Bedroom ($1,050/mo total housing)",
-					summary: "Stays within the 30% rule and invests the monthly savings.",
-					defaults: { grossMonthly: 4_500, soloCost: 1_750, splitCost: 1_050, years: 5 },
-				},
-				{
-					id: "solo",
-					label: "Rent a Solo Studio ($1,750/mo total housing)",
-					summary: "Full privacy, 39% of gross pay, nearly zero leftover margin.",
-					defaults: { grossMonthly: 4_500, soloCost: 1_750, splitCost: 1_050, years: 5 },
-				},
-			],
-			controls: [
-				{ id: "grossMonthly", kind: "range", label: "Monthly Gross Pay", min: 2_800, max: 9_000, step: 100, unit: "$" },
-				{ id: "soloCost", kind: "range", label: "Solo Studio + Utilities", min: 1_100, max: 3_000, step: 50, unit: "$" },
-				{ id: "splitCost", kind: "range", label: "Your Share of 2-Bed + Utilities", min: 600, max: 2_000, step: 50, unit: "$" },
-				{ id: "years", kind: "range", label: "Years Investing the Difference", min: 1, max: 15, step: 1, unit: "yrs" },
-			],
-			evaluate: (choiceId, inputs) => {
-				const gross = clamp(getNumInput(inputs, "grossMonthly", 4_500), 2_800, MAX_RANGE_DOLLARS);
-				const solo = clamp(getNumInput(inputs, "soloCost", 1_750), 1_100, MAX_RANGE_DOLLARS);
-				const split = clamp(getNumInput(inputs, "splitCost", 1_050), 600, MAX_RANGE_DOLLARS);
-				const years = clamp(getNumInput(inputs, "years", 5), 1, MAX_RANGE_YEARS);
-
-				const monthlyDiff = Math.max(0, solo - split);
-				const invested = calcCompound({ principal: 0, monthly: monthlyDiff, annualRate: 0.07, years });
-				const soloRatio = solo / gross;
-				const splitRatio = split / gross;
-				const activeRatio = choiceId === "roommates" ? splitRatio : soloRatio;
-				const activePct = Math.round(activeRatio * 100);
-
-				return {
-					verdictTitle:
-						choiceId === "roommates"
-							? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo -> ${fmtUSD(invested.finalBalance)} in ${years} yrs`
-							: `Solo studio eats ${fmtPct(soloRatio, 0)} of gross income (${fmtUSD(monthlyDiff)}/mo opportunity cost)`,
-					verdictBody: `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Splitting rent keeps housing at ${fmtPct(splitRatio, 0)} and turns ${fmtUSD(monthlyDiff)}/mo of savings into ${fmtUSD(invested.finalBalance)} at 7% annual return.`,
-					verdictTone: activePct <= 30 ? "good" : activePct <= 38 ? "caution" : "warn",
-					metrics: [
-						{ label: "Your Housing Ratio", value: fmtPct(activeRatio, 0), hint: "Target <= 30% of gross" },
-						{ label: "Monthly Cash Freed", value: fmtUSD(monthlyDiff), hint: "Solo minus split" },
-						{ label: `${years}-Yr Invested Wealth`, value: fmtUSD(invested.finalBalance), hint: `${fmtUSD(invested.totalGrowth)} market growth` },
-					],
-					comparisonColumns: ["With Roommate", "Solo Studio"],
-					comparison: [
-						{ label: "Monthly Housing Cost", primaryValue: fmtUSD(split), secondaryValue: fmtUSD(solo) },
-						{ label: "% of Gross Income", primaryValue: fmtPct(splitRatio, 0), secondaryValue: fmtPct(soloRatio, 0) },
-						{ label: `${years}-Yr Invested Surplus`, primaryValue: fmtUSD(invested.finalBalance), secondaryValue: "$0", highlight: true },
-					],
-					chartLabel: "Invested Rent Savings",
+					chartLabel: "Compound vs. Simple",
 					chart: {
 						kind: "line",
-						title: "Invested Rent Savings Over Time (7% return)",
+						title: "Compound vs. Simple Interest Growth Curve",
 						xLabel: "Years",
 						yFormat: "$",
 						highlightSpread: true,
-						series: [
+						annotations: [
 							{
-								name: "Roommate Savings Portfolio",
+								x: years,
+								y: Math.round(comp.finalBalance),
+								label: `+${fmtCompact(gap)} bonus`,
 								color: "#0f766e",
-								points: invested.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })),
 							},
-							{
-								name: "Total Cash Contributed",
-								color: "#64748b",
-								points: invested.series.map((p) => ({ x: p.year, y: Math.round(p.contributed) })),
-							},
+						],
+						series: [
+							{ name: "Compound Monthly", color: "#0f766e", points: comp.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
+							{ name: "Simple Interest", color: "#d97706", points: simple.series.map((p) => ({ x: p.year, y: Math.round(p.balance) })) },
+							{ name: "Cash Contributed", color: "#94a3b8", points: comp.series.map((p) => ({ x: p.year, y: Math.round(p.contributed) })) },
 						],
 					},
 					alternateChart: {
-						label: "30% Rule Gauge",
+						label: "Contributions vs. Growth Area",
 						chart: {
-							kind: "gauge",
-							title: "Your Housing Ratio vs. 30% Rule Ceiling",
-							subtitle: choiceId === "roommates" ? "Splitting a 2-bedroom" : "Renting solo studio",
-							value: activePct,
-							min: 10,
-							max: 60,
-							valueLabel: `${activePct}%`,
-							subLabel: activePct <= 30 ? "Healthy Margin" : activePct <= 38 ? "Tight Fit" : "Housing Squeeze",
-							zones: [
-								{ upTo: 30, label: "<= 30% Target", color: "#0f766e" },
-								{ upTo: 38, label: "31–38% Tight", color: "#d97706" },
-								{ upTo: 60, label: "> 38% Squeeze", color: "#dc2626" },
+							kind: "area",
+							title: "Compounding Stacked Layers: Your Cash vs. Interest Earned",
+							xLabel: "Years",
+							yFormat: "$",
+							series: [
+								{
+									name: "Cash Contributed",
+									color: "#64748b",
+									points: comp.series.map((p) => ({ x: p.year, y: Math.round(p.contributed) })),
+								},
+								{
+									name: "Compound Growth",
+									color: "#0f766e",
+									points: comp.series.map((p) => ({ x: p.year, y: Math.max(0, Math.round(p.growth)) })),
+								},
 							],
 						},
 					},
@@ -687,16 +448,21 @@ export function getStage1Lessons(
 		},
 		quickCheck: [
 			{
-				question: "According to the 30% housing rule, what is the target ceiling for rent + utilities on a $5,000/month gross salary?",
-				options: ["$1,000/mo", "$1,500/mo", "$2,250/mo", "$3,000/mo"],
-				correctIndex: 1,
-				explanation: "30% of $5,000 is $1,500/month—leaving room for taxes, savings, food, and transportation.",
+				question: "A savings account advertises 4.8% APR compounded monthly. Why is the APY slightly higher (~4.91%)?",
+				options: [
+					"Each month's interest earns interest during the remaining months of the year",
+					"APY ignores compounding completely",
+					"Banks add a 0.11% government bonus",
+					"Only simple interest exceeds APR",
+				],
+				correctIndex: 0,
+				explanation: "APY includes intra-year compounding, making it the apples-to-apples rate for savings yields.",
 			},
 		],
 	},
 	{
 		slug: "budgeting-lifestyle-creep",
-		number: 4,
+		number: 3,
 		stageId: "stage-1",
 		title: "Budgeting, Lifestyle Creep & Sinking Funds",
 		subtitle: "How the 50/30/20 framework and banking half of every raise prevent earning more while saving $0.",

@@ -1,27 +1,739 @@
 import {
-	getPropertyTaxProfile,
-	getPropertyTaxSelectOptions,
+	type BenchmarkYear,
+	getBenchmarks,
+	getStateSelectOptions,
+	parseStateId,
 	type StateId,
 } from "../../finance/benchmarks.ts";
-import { calcAmortizedLoan, calcRentVsBuy, clamp, fmtPct, fmtUSD } from "../../finance/math.ts";
+import {
+	calcAmortizedLoan,
+	calcHsaVsPpo,
+	calcRothVsTrad,
+	calcRsuVesting,
+	clamp,
+	fmtCompact,
+	fmtPct,
+	fmtUSD,
+} from "../../finance/math.ts";
 import {
 	getNumInput,
 	getStrInput,
 	type Lesson,
 	MAX_RANGE_DOLLARS,
 	MAX_RANGE_PCT,
-	MAX_RANGE_YEARS,
 } from "../types.ts";
 
-export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
-	const defaultProp = getPropertyTaxProfile(defaultState);
-	const propContrastKey = defaultState === "tx" ? "ca" : "tx";
-	const propContrast = getPropertyTaxProfile(propContrastKey);
+export function getStage4Lessons(
+	year: BenchmarkYear = 2026,
+	defaultState: StateId = "ca",
+): Lesson[] {
+	const b = getBenchmarks(year);
+	const k401Cap = fmtUSD(b.retirement.k401Employee);
+	const iraCap = fmtUSD(b.retirement.ira);
+	const rothStartK = `$${Math.round(b.retirement.rothPhaseoutSingleStart / 1_000)}k+`;
+	const stateAbbr = defaultState.toUpperCase();
+	const selfHsa = fmtUSD(b.hsa.selfLimit);
+	const famHsa = fmtUSD(b.hsa.familyLimit);
+	const selfPayrollMax = b.hsa.selfLimit - 500;
+	const famPayrollMax = b.hsa.familyLimit - 1_000;
+	const minDedSelf = fmtUSD(b.hsa.hdhpMinDeductibleSelf);
+	const minDedFam = fmtUSD(b.hsa.hdhpMinDeductibleFamily);
+	const maxOopSelf = fmtUSD(b.hsa.hdhpMaxOopSelf);
+	const maxOopFam = fmtUSD(b.hsa.hdhpMaxOopFamily);
+	const stateOptions = getStateSelectOptions(year);
 
 	return [
 	{
-		slug: "cars-lease-vs-buy",
+		slug: "401k-match-roth-ira",
 		number: 14,
+		stageId: "stage-4",
+		title: "401(k), Employer Match & Roth IRA",
+		subtitle: "Don't leave free money on the table—and learn Traditional vs. Roth tax math.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"A 401(k) is a retirement investing account offered through your job, and an IRA is one you open yourself. Both give you special tax breaks that regular brokerage accounts don't, and many employers add free matching money when you contribute.",
+					"Using these accounts matters because they supercharge your savings in two ways: free employer money boosts your balance immediately, and sheltering investments from taxes lets you keep far more of your growth over decades.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					`Grab any employer match first, then pick Roth vs. Traditional based on your tax bracket. If your workplace [[401(k) Plan|401k]] includes an [[Employer Match|employer-match]], contributing enough to capture 100% of that match delivers an instant, guaranteed 100% return before markets even move (${year} employee cap: ${k401Cap}).`,
+					`Next comes tax treatment—whether in your 401(k) or a personal [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}). [[Traditional|traditional-retirement]] contributions skip federal and state taxes today and get taxed on withdrawal; Roth contributions pay today's tax rate up front so every dollar of compounding comes out tax-free later. At equal take-home paycheck cost, the winner hinges on today's marginal tax rate versus retirement's.`,
+				],
+				analogy: {
+					title: "Taxing the Seed vs. Taxing the Harvest",
+					body: "With a [[Roth IRA|roth-ira]] or Roth 401(k), the IRS takes its slice from your bag of seeds before you plant, leaving the entire grown harvest 100% tax-free. With a [[Traditional|traditional-retirement]] account, you plant the full untaxed bag (growing a bigger field) and share the same percentage at harvest—meaning equal tax rates yield the exact same crop, so Roth wins when today's bracket is lower and Traditional wins when retirement's is lower.",
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Never leave employer matching dollars unclaimed—it beats paying extra on low-rate loans or holding idle cash.",
+					"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
+					"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Lost Match Months",
+				mistake: "Maxing out your 401(k) too early in the year when your employer lacks a \"true-up\" match.",
+				instead:
+					`Per-paycheck matching stops once you hit the ${year} ${k401Cap} IRS cap—check HR's plan doc and pace deferrals across all 26 paychecks to keep every dollar of [[Employer Match|employer-match]].`,
+			},
+			{
+				stakes: "10% Penalty + Tax",
+				mistake: "Cashing out a small 401(k) when switching jobs—or ignoring a forced sub-$7,000 rollover.",
+				instead:
+					"Cashing out a [[401(k)|401k]] triggers income tax plus a 10% penalty, while forced rollovers sit in cash—initiate a direct rollover into your new plan or IRA.",
+			},
+		],
+		myths: [
+			{
+				myth: "I can't afford to put 5% in my 401(k) right now because my paycheck would shrink by that exact 5%.",
+				reality:
+					"Traditional [[401(k)|401k]] dollars come out before federal/state income tax—so contributing $250/mo in the 22% bracket lowers your take-home pay by ~$195 while depositing $500 total with a full [[Employer Match|employer-match]]!",
+			},
+			{
+				myth: "Putting money in a 401(k) or Roth IRA means I can never touch a dime until age 59½.",
+				reality:
+					"With a [[Roth IRA|roth-ira]], you can always withdraw your original *contributions* tax- and penalty-free at any age—though keeping funds invested lets tax-free compounding shine.",
+			},
+			{
+				myth: "Opening a 401(k) or Roth IRA automatically invests my cash in the stock market.",
+				reality:
+					"Depositing cash is only step one—you must still select an investment (such as a low-cost [[target-date|target-date-fund]] or [[Index Fund|index-fund]]) so cash doesn't sit uninvested in a money market sweep.",
+			},
+		],
+		faqs: [
+			{
+				question: "In what order should I prioritize 401(k) vs. Roth IRA?",
+				answer:
+					`First contribute enough to your workplace [[401(k)|401k]] to capture 100% of your [[Employer Match|employer-match]], next consider maxing a [[Roth IRA|roth-ira]] (${iraCap} limit in ${year}) for low-fee flexibility, then return to boost 401(k) contributions.`,
+			},
+			{
+				question: "What happens to my 401(k) if I switch jobs?",
+				answer:
+					"Your vested balance stays 100% yours—you can leave it in the old plan, roll it into your new employer's 401(k), or do a direct rollover into an IRA without triggering taxes.",
+			},
+			{
+				question: "Are there income limits on contributing to a Roth IRA?",
+				answer:
+					`Yes—above ~${rothStartK} [[modified adjusted gross income|agi]] (single in ${year}), direct [[Roth IRA|roth-ira]] contributions phase out, whereas workplace Roth 401(k) plans have no income cap.`,
+			},
+		],
+		stories: [
+			{
+				era: "1999–2021 Tax-Free Compounding",
+				title: "How Early Low-Tax Roth Investing Built a $5 Billion Account",
+				summary:
+					"ProPublica reporting revealed that PayPal co-founder Peter Thiel placed under $2,000 of early pre-IPO shares into a [[Roth IRA|roth-ira]] in 1999 and compounded that tax-free account to roughly $5 billion without owing capital gains taxes. While everyday savers invest in diversified index funds rather than founder shares, the core lesson holds: putting high-growth investments inside Roth tax-free space early multiplies compounding power.",
+				takeaway:
+					"Lock in tax-free Roth growth during lower-bracket years—every dollar of compounding inside a Roth belongs 100% to you in retirement.",
+			},
+		],
+		scenario: {
+			prompt: "On a $64,000 salary with a 5% employer match, pick your retirement strategy over 30 years:",
+			choices: [
+				{
+					id: "roth-match",
+					label: "Contribute 5% + Grab Full Match (Roth Focus)",
+					summary: "Captures $3,200/yr free match and grows tax-free.",
+					defaults: { salary: 64_000, contribPct: 5, matchPct: 5, taxType: "roth", retireTaxPct: 22 },
+				},
+				{
+					id: "trad-match",
+					label: "Contribute 5% + Grab Full Match (Traditional Pre-Tax)",
+					summary: "Lowers today's taxable income; taxed later in retirement.",
+					defaults: { salary: 64_000, contribPct: 5, matchPct: 5, taxType: "trad", retireTaxPct: 15 },
+				},
+				{
+					id: "skip-401k",
+					label: "Skip 401(k) (0% Contribution)",
+					summary: "Maximizes today's paycheck but forfeits $3,200/yr free match.",
+					defaults: { salary: 64_000, contribPct: 0, matchPct: 5, taxType: "roth", retireTaxPct: 22 },
+				},
+			],
+			controls: [
+				{ id: "salary", kind: "range", label: "Annual Gross Salary", min: 35_000, max: 160_000, step: 2_500, unit: "$" },
+				{ id: "contribPct", kind: "range", label: "Your Contribution %", min: 0, max: 15, inputMax: 100, step: 1, unit: "%" },
+				{ id: "matchPct", kind: "range", label: "Employer Match Cap %", min: 0, max: 6, inputMax: 100, step: 1, unit: "%" },
+				{ id: "retireTaxPct", kind: "range", label: "Expected Tax Rate in Retirement", min: 10, max: 32, inputMax: 100, step: 1, unit: "%" },
+				{
+					id: "taxType",
+					kind: "select",
+					label: "Tax Bucket for Your Contribution",
+					options: [
+						{ value: "roth", label: "Roth (Taxed Now, Tax-Free Later)" },
+						{ value: "trad", label: "Traditional (Pre-Tax Now, Taxed Later)" },
+					],
+				},
+			],
+			evaluate: (_choiceId, inputs) => {
+				const salary = clamp(getNumInput(inputs, "salary", 64_000), 35_000, MAX_RANGE_DOLLARS);
+				const contribPct = clamp(getNumInput(inputs, "contribPct", 5), 0, 100);
+				const matchPct = clamp(getNumInput(inputs, "matchPct", 5), 0, 100);
+				const retireTax = clamp(getNumInput(inputs, "retireTaxPct", 22), 10, 100) / 100;
+				const taxType = getStrInput(inputs, "taxType", "roth");
+
+				const plan = calcRothVsTrad({
+					grossAnnual: salary,
+					contribPct,
+					matchPct,
+					retireTaxRate: retireTax,
+					stateId: defaultState,
+					year,
+				});
+				const isRoth = taxType === "roth";
+				const afterTaxNestEgg = isRoth ? plan.rothAfterTax : plan.tradAfterTax;
+				const oppositeAfterTax = isRoth ? plan.tradAfterTax : plan.rothAfterTax;
+				const oppositeLabel = isRoth ? "Traditional (After Tax)" : "Roth (After Tax)";
+				const fullMatchAfterTax = isRoth ? plan.fullMatchRothAfterTax : plan.fullMatchTradAfterTax;
+				const paycheckDropAnnual = isRoth
+					? plan.employeeAnnual
+					: Math.max(0, plan.employeeAnnual - plan.taxSavedNow);
+				const betterBucket = plan.rothAfterTax >= plan.tradAfterTax ? "Roth" : "Traditional";
+
+				return {
+					verdictTitle:
+						contribPct === 0
+							? `0% contribution forfeits ${fmtUSD(plan.fullMatchAnnual)}/yr in free match`
+							: `${fmtCompact(afterTaxNestEgg)} after-tax 30-yr nest egg (${betterBucket} leads by ${fmtCompact(Math.abs(plan.rothAfterTax - plan.tradAfterTax))})`,
+					verdictBody:
+						contribPct < matchPct
+							? `You're leaving ${fmtUSD(plan.fullMatchAnnual - plan.matchAnnual)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
+							: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} combined marginal rate (${fmtPct(plan.nowFederalMarginal, 0)} fed + ${fmtPct(Math.max(0, plan.marginalCombinedNow - plan.nowFederalMarginal), 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement favors ${betterBucket}.`,
+					verdictTone: contribPct >= matchPct && matchPct > 0 ? "good" : contribPct === 0 ? "warn" : "caution",
+					metrics: [
+						{ label: "Free Employer Match / Yr", value: fmtUSD(plan.matchAnnual), hint: `Max available: ${fmtUSD(plan.fullMatchAnnual)}/yr` },
+						{
+							label: "Monthly Paycheck Impact",
+							value: fmtUSD(-paycheckDropAnnual / 12),
+							hint: isRoth ? "After-tax Roth dollars" : `Saves ${fmtUSD(plan.taxSavedNow / 12)}/mo tax now (reinvested)`,
+						},
+						{ label: "30-Yr After-Tax Value", value: fmtCompact(afterTaxNestEgg), hint: `Opposite bucket: ${fmtCompact(oppositeAfterTax)}` },
+					],
+					comparisonColumns: ["Your Plan", "Comparison / Benchmark"],
+					comparison: [
+						{ label: "Annual Invested (You + Match)", primaryValue: fmtUSD(plan.employeeAnnual + plan.matchAnnual), secondaryValue: fmtUSD(plan.fullMatchAnnual * 2) },
+						{ label: `Your Bucket vs ${oppositeLabel}`, primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(oppositeAfterTax) },
+						{ label: "After-Tax Spendable (vs Full Match)", primaryValue: fmtUSD(afterTaxNestEgg), secondaryValue: fmtUSD(fullMatchAfterTax), highlight: true },
+					],
+					chartLabel: "30-Yr After-Tax Comparison",
+					chart: {
+						kind: "bar",
+						title: "30-Year After-Tax Wealth (Equal Take-Home Cost)",
+						subtitle: `Today's marginal rate: ${fmtPct(plan.marginalCombinedNow, 1)} vs. ${fmtPct(retireTax, 0)} assumed in retirement`,
+						unit: "$",
+						items: [
+							{
+								label: `Your Plan (${isRoth ? "Roth" : "Trad"})`,
+								values: [{ name: "After-Tax Wealth", value: Math.round(afterTaxNestEgg), color: contribPct === 0 ? "#dc2626" : "#0f766e" }],
+							},
+							{
+								label: oppositeLabel,
+								values: [{ name: "After-Tax Wealth", value: Math.round(oppositeAfterTax), color: "#0284c7" }],
+							},
+							{
+								label: `Full Match (${isRoth ? "Roth" : "Trad"})`,
+								values: [{ name: "After-Tax Wealth", value: Math.round(fullMatchAfterTax), color: "#10b981" }],
+							},
+						],
+					},
+					alternateChart: {
+						label: "30-Yr Growth Trajectory",
+						chart: {
+							kind: "line",
+							title: "30-Year After-Tax Trajectory (Roth vs. Traditional + Reinvested Tax Break)",
+							xLabel: "Year",
+							yFormat: "$",
+							highlightSpread: true,
+							series: [
+								{
+									name: "Roth (After Tax)",
+									color: "#0f766e",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.rothAfterTax) })),
+								},
+								{
+									name: "Traditional + Tax Break",
+									color: "#0284c7",
+									points: plan.series.map((p) => ({ x: p.year, y: Math.round(p.tradAfterTax) })),
+								},
+								{
+									name: "Full Match Benchmark",
+									color: "#10b981",
+									points: plan.series.map((p) => ({
+										x: p.year,
+										y: Math.round(isRoth ? p.fullMatchRothAfterTax : p.fullMatchTradAfterTax),
+									})),
+								},
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "When does a Roth IRA or Roth 401(k) beat a Traditional pre-tax account on taxes?",
+				options: [
+					"When your tax rate in retirement is expected to be higher than your current tax bracket",
+					"Only when you withdraw money before age 30",
+					"Whenever your employer offers zero match",
+					"Roth accounts avoid FICA payroll taxes",
+				],
+				correctIndex: 0,
+				explanation: "Paying a low 12%–22% tax rate now lets decades of compounding come out 100% tax-free in a higher future bracket.",
+			},
+		],
+	},
+	{
+		slug: "health-insurance-hsa",
+		number: 15,
+		stageId: "stage-4",
+		title: "Health Insurance & The HSA Triple Tax Advantage",
+		subtitle: "Why a higher deductible paired with an HSA often beats a pricier low-deductible PPO—and builds stealth retirement wealth.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Health insurance protects you from huge medical bills: you pay a fixed monthly fee (a premium), and share costs up to a yearly limit if you need care. Some lower-premium plans let you open a Health Savings Account (HSA)—a personal account for medical expenses that you own forever and can even invest.",
+					"Understanding how they pair matters because the plan with the lowest doctor co-pay isn't always the cheapest overall. When it fits your health needs, an HSA saves you taxes going in, while growing, and coming out for medical bills—making it one of the most powerful accounts in US finance.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					`Focus on total annual cost—not just deductibles—because guaranteed monthly [[premiums|insurance-premium]] often drive most of what you spend. A [[High-Deductible Health Plan (HDHP)|hdhp]] charges much lower premiums and caps catastrophic bills at your [[Out-of-Pocket Maximum|out-of-pocket-max]] (${maxOopSelf} self max in ${year}), while unlocking access to a [[Health Savings Account (HSA)|hsa]].`,
+					`For ${year}, the IRS lets you and your employer contribute up to ${selfHsa} self (${famHsa} family) into an HSA. Payroll HSA dollars skip federal tax, state income tax (in nearly every state), AND 7.65% FICA—then grow tax-free and come out 100% tax-free for qualified medical care forever, making it the only triple-tax-free account.`,
+				],
+				analogy: {
+					title: "A Club Fee With a Spending Floor and a Fireproof Ceiling",
+					body: `Your monthly [[premium|insurance-premium]] is the membership fee just to stay covered, your deductible is the initial floor of bills you pay yourself, and coinsurance splits costs with the insurer after that. Above it all sits your [[Out-of-Pocket Maximum|out-of-pocket-max]]—a fireproof ceiling (${maxOopSelf} self max in ${year}) where the insurer takes over 100% of covered in-network care.`,
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Always compare worst-case exposure (annual premium + OOP max − employer HSA seed − tax savings), not just co-pays.",
+					"If cash flow allows, invest your HSA in index funds and save medical receipts—there is no deadline to reimburse yourself.",
+					"HSA dollars never expire at year-end (unlike an [[FSA|fsa]]), and after age 65 non-medical withdrawals simply pay ordinary income tax like a [[Traditional IRA|traditional-retirement]].",
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "6% Excess Tax Penalty",
+				mistake: "Enrolling in a general-purpose Healthcare FSA (even via a spouse) in an HSA year.",
+				instead:
+					"A standard medical [[FSA|fsa]] legally disqualifies [[HSA|hsa]] contributions all year—pair an [[HDHP|hdhp]] only with a Limited-Purpose FSA (dental/vision).",
+			},
+			{
+				stakes: "0.1% Idle Cash Trap",
+				mistake: "Leaving HSA deposits uninvested in a cash sweep—or overlooking CA/NJ state tax rules.",
+				instead:
+					"Log in to invest HSA balances above the custodian minimum into low-cost index funds, and track state-level basis if you live in California or New Jersey.",
+			},
+		],
+		myths: [
+			{
+				myth: "A low-deductible PPO always costs less when you end up needing real medical care.",
+				reality:
+					"Once you factor in $2,400/yr in lower premiums, a $500 employer HSA seed, and payroll tax savings, an [[HDHP|hdhp]] + [[HSA|hsa]] often costs less even in a $6,000 hospital year.",
+			},
+			{
+				myth: "Money left in an HSA at the end of December disappears if you didn't spend it.",
+				reality:
+					"That 'use-it-or-lose-it' rule applies to [[FSAs|fsa]], never to an [[HSA|hsa]]. Unused HSA balances roll over permanently and can be invested like a retirement account.",
+			},
+			{
+				myth: "You have to submit medical receipts in the same year you paid the bill.",
+				reality:
+					"IRS rules let you pay today's bills out of checking, let your [[HSA|hsa]] compound tax-free for 20+ years, and reimburse yourself tax-free later with saved receipts.",
+			},
+		],
+		faqs: [
+			{
+				question: `What makes a health plan legally eligible for an HSA in ${year}?`,
+				answer:
+					`Under ${b.hsa.revProc}, an [[HDHP|hdhp]] must have at least a ${minDedSelf} self deductible (${minDedFam} family) and cap annual out-of-pocket costs at ${maxOopSelf} self (${maxOopFam} family).`,
+			},
+			{
+				question: `Does the ${selfHsa} IRS limit include my employer's contribution?`,
+				answer:
+					`Yes. Your payroll contributions plus any employer seed together cannot exceed ${selfHsa} for self-only coverage (or ${famHsa} for family coverage) in ${year}.`,
+			},
+			{
+				question: "Should I pick an HDHP if I expect frequent specialist visits and tight cash reserves?",
+				answer:
+					"Not necessarily—if you cannot cover the deductible or [[Out-of-Pocket Maximum|out-of-pocket-max]] in cash yet, a PPO smooths monthly bills until your emergency fund catches up.",
+			},
+		],
+		stories: [
+			{
+				era: `2004–${year} · Stealth Retirement Account`,
+				title: "How Investing HSA Dollars Turned Medical Accounts Into Six-Figure 'Stealth IRAs'",
+				summary:
+					`Created in 2003, the [[HSA|hsa]] quickly became a favorite among retirement planners once savers realized receipts never expire. By paying routine doctor visits out of regular checking and investing maximum annual HSA limits in index funds, disciplined savers compounded balances completely free of federal, FICA, and withdrawal taxes—including newlyweds stepping up to the ${famHsa} family cap in ${year}.`,
+				takeaway:
+					"If your emergency fund covers the deductible, invest your HSA for long-term growth and save medical receipts digitally for tax-free reimbursement later.",
+			},
+		],
+		scenario: {
+			prompt: `Compare an HDHP + HSA (${selfHsa} self / ${famHsa} family in ${year}) against a lower-deductible PPO:`,
+			primerChoiceId: "hdhp-healthy",
+			choices: [
+				{
+					id: "hdhp-healthy",
+					label: "Self HDHP + Max HSA (Typical $750 Care Yr)",
+					summary: `Lower premiums + full ${selfHsa} IRS HSA limit invested tax-free.`,
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: selfPayrollMax, state: defaultState },
+				},
+				{
+					id: "hdhp-surgery",
+					label: "Self HDHP + Max HSA (Heavy $6,000 Care Yr)",
+					summary: "Tests whether premium savings + HSA tax break still hold in a surgery year.",
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 6_000, hsaContrib: selfPayrollMax, state: defaultState },
+				},
+				{
+					id: "family-hdhp",
+					label: `Family HDHP + Max ${famHsa} HSA (Couple / Family)`,
+					summary: `Models ${year} family coverage ($1,000 seed + ${fmtUSD(famPayrollMax)} payroll HSA).`,
+					defaults: { coverage: "family", grossIncome: 145_000, expectedMedical: 2_500, hsaContrib: famPayrollMax, state: defaultState },
+				},
+				{
+					id: "ppo-compare",
+					label: "Traditional Low-Deductible PPO ($0 HSA)",
+					summary: "Higher monthly premiums for predictable low co-pays and no HSA access.",
+					defaults: { coverage: "self", grossIncome: 75_000, expectedMedical: 750, hsaContrib: 0, state: defaultState },
+				},
+			],
+			controls: [
+				{
+					id: "coverage",
+					kind: "select",
+					label: "Coverage Tier",
+					options: [
+						{ value: "self", label: `Self-Only (${year} Limit ${selfHsa})` },
+						{ value: "family", label: `Family / Couple (${year} Limit ${famHsa})` },
+					],
+				},
+				{ id: "grossIncome", kind: "range", label: "Annual Gross Income", min: 40_000, max: 240_000, step: 5_000, unit: "$" },
+				{ id: "expectedMedical", kind: "range", label: "Annual Covered Medical Bills", min: 0, max: 14_000, step: 250, unit: "$" },
+				{ id: "hsaContrib", kind: "range", label: "Your HSA Contribution (incl. seed up to IRS cap)", min: 0, max: famPayrollMax, step: 50, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "Work State",
+					options: stateOptions,
+				},
+			],
+			evaluate: (choiceId, inputs) => {
+				const coverage = getStrInput(inputs, "coverage", "self") === "family" ? "family" : "self";
+				const grossIncome = clamp(getNumInput(inputs, "grossIncome", 75_000), 40_000, MAX_RANGE_DOLLARS);
+				const expectedMedical = clamp(getNumInput(inputs, "expectedMedical", 750), 0, MAX_RANGE_DOLLARS);
+				const hsaContrib = clamp(getNumInput(inputs, "hsaContrib", selfPayrollMax), 0, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+
+				const sim = calcHsaVsPpo({
+					grossIncome,
+					expectedMedical,
+					hsaEmployeeContrib: hsaContrib,
+					stateId,
+					coverage,
+					year,
+				});
+				const isPpoChoice = choiceId === "ppo-compare";
+				const winnerLabel = sim.annualSavingsVsPpo >= 0 ? "HDHP + HSA wins" : "PPO wins";
+				const hsaWealthLead = sim.hsa20YrBalance - sim.taxable20YrAfterTax;
+
+				return {
+					verdictTitle: isPpoChoice
+						? `PPO net cost is ${fmtUSD(sim.ppoNetCost)} vs. ${fmtUSD(sim.hdhpNetCost)} on HDHP+HSA`
+						: `${winnerLabel} Year 1 by ${fmtUSD(Math.abs(sim.annualSavingsVsPpo))} (${coverage === "family" ? "Family" : "Self"})`,
+					verdictBody:
+						sim.annualSavingsVsPpo >= 0
+							? `After ${fmtUSD(sim.employerSeed)} employer seed and ${fmtUSD(sim.hsaTaxSaved)} immediate ${stateId === "ca" ? "federal + FICA payroll tax savings (CA taxes HSA contributions; " : "payroll tax savings ("}capped at ${fmtUSD(sim.irsLimit)} total HSA), HDHP+HSA costs ${fmtUSD(sim.hdhpNetCost)} net vs. ${fmtUSD(sim.ppoNetCost)} on the PPO—while building ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`
+							: `At ${fmtUSD(expectedMedical)} in medical bills, the PPO edges ahead by ${fmtUSD(-sim.annualSavingsVsPpo)} on Year-1 cash cost (${fmtUSD(sim.ppoNetCost)} vs. ${fmtUSD(sim.hdhpNetCost)}). Investing ${fmtUSD(sim.totalHsaContrib)}/yr in the HSA still builds ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`,
+					verdictTone: (!isPpoChoice && sim.annualSavingsVsPpo >= 0) || (isPpoChoice && sim.annualSavingsVsPpo < 0) ? "good" : "caution",
+					metrics: [
+						{ label: "HDHP + HSA 1-Yr Net", value: fmtUSD(sim.hdhpNetCost), hint: `${fmtUSD(sim.hdhpOop)} OOP + ${fmtUSD(sim.hdhpPremium)} prem.` },
+						{ label: "PPO 1-Yr Net Cost", value: fmtUSD(sim.ppoNetCost), hint: `${fmtUSD(sim.ppoOop)} OOP + ${fmtUSD(sim.ppoPremium)} prem.` },
+						{ label: "20-Yr Tax-Free HSA", value: fmtCompact(sim.hsa20YrBalance), hint: `+${fmtUSD(hsaWealthLead)} vs taxable` },
+					],
+					comparisonColumns: ["HDHP + HSA", "Low-Deductible PPO"],
+					comparison: [
+						{ label: "Annual Premiums", primaryValue: fmtUSD(sim.hdhpPremium), secondaryValue: fmtUSD(sim.ppoPremium) },
+						{ label: "Out-of-Pocket Care", primaryValue: fmtUSD(sim.hdhpOop), secondaryValue: fmtUSD(sim.ppoOop) },
+						{ label: "Employer Seed + Tax Break", primaryValue: fmtUSD(-(sim.employerSeed + sim.hsaTaxSaved)), secondaryValue: "$0" },
+						{ label: "Total 1-Yr Net Health Cost", primaryValue: fmtUSD(sim.hdhpNetCost), secondaryValue: fmtUSD(sim.ppoNetCost), highlight: true },
+					],
+					chartLabel: "1-Yr Net Cost Comparison",
+					chart: {
+						kind: "bar",
+						title: "1-Year Net Healthcare Cost (Premiums + Care − Seed − Tax Break)",
+						unit: "$",
+						items: [
+							{
+								label: "HDHP + HSA",
+								values: [{ name: "1-Yr Net Cost", value: Math.max(0, Math.round(sim.hdhpNetCost)), color: "#0f766e" }],
+							},
+							{
+								label: "Low-Deductible PPO",
+								values: [{ name: "1-Yr Net Cost", value: Math.max(0, Math.round(sim.ppoNetCost)), color: "#d97706" }],
+							},
+						],
+					},
+					alternateChart: {
+						label: "20-Yr HSA vs. Taxable Growth",
+						chart: {
+							kind: "line",
+							title: "20-Year Invested HSA vs. Taxable Brokerage (Equal Paycheck Cost)",
+							xLabel: "Years",
+							yFormat: "$",
+							highlightSpread: true,
+							series: [
+								{
+									name: "Tax-Free HSA",
+									color: "#0f766e",
+									points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.hsaBalance) })),
+								},
+								{
+									name: "Taxable Brokerage",
+									color: "#d97706",
+									points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.taxableAfterTax) })),
+								},
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "What are the three distinct tax advantages of contributing to an HSA through payroll?",
+				options: [
+					"Tax-free contributions (federal, state, and FICA), tax-free investment growth, and tax-free qualified medical withdrawals",
+					"Lower auto insurance rates, zero state sales tax, and penalty-free home purchases",
+					"A 100% federal tax credit, unlimited contribution limits, and 2-year rollover expiry",
+					"Exemptions from Social Security benefits later in retirement",
+				],
+				correctIndex: 0,
+				explanation: "Payroll HSA dollars skip income and FICA taxes going in, compound tax-free, and exit tax-free for medical expenses.",
+			},
+		],
+	},
+	{
+		slug: "equity-comp-rsus-options",
+		number: 16,
+		stageId: "stage-4",
+		title: "Equity Comp: RSUs, Stock Options & Concentration",
+		subtitle: "Why RSUs are taxed like a cash bonus at vest—and why selling on vest avoids both April tax surprises and concentration risk.",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"Some companies pay part of your compensation in company stock instead of cash. RSUs (Restricted Stock Units) are shares granted to you on a schedule as you stay at the job, while stock options give you the right to buy shares later at a preset price.",
+					"Managing equity pay carefully matters for two big reasons: taxes can sneak up on you if too little is withheld, and keeping too much of your wealth in the same company that pays your paycheck puts both your job and your savings at risk if the company stumbles.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					"[[Restricted Stock Units (RSUs)|rsu]] aren't tax-free gifts waiting for a capital gain—each slice on your [[Vesting Schedule|vesting-schedule]] is taxed as ordinary W-2 wages on the day shares land in your account. Your cost basis resets to that vesting-day market price, so selling immediately owes $0 extra capital gains tax.",
+					"The hidden trap is tax withholding: most payroll systems withhold only a flat 22% federal supplemental rate (up to $1M). If your combined salary + RSUs puts you in the 24%, 32%, or 35% marginal bracket, you owe the leftover gap come April—and keeping the remaining shares stacks [[Concentration Risk|concentration-risk]] right on top of your paycheck.",
+				],
+				analogy: {
+					title: "A Cash Bonus That Auto-Buys Your Employer's Stock",
+					body: "The IRS treats an [[RSU|rsu]] vest identically to handing you a cash bonus, withholding 22% federal tax, and immediately spending the rest on your employer's shares at that morning's price. That is why selling at vest owes ~$0 extra capital gains—and why holding is the exact same bet as taking a cash bonus and choosing to buy only company stock.",
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Ask yourself: 'If my employer handed me $40,000 cash today, would I immediately spend 100% buying my own company's stock?' If not, sell RSUs at vest and diversify.",
+					"Set aside the April tax gap (your marginal federal rate minus 22%) into an HYSA or pay quarterly estimated taxes whenever you're above the 22% bracket.",
+					"[[Stock options (ISOs/NSOs)|stock-options]] require upfront cash to exercise and carry AMT or ordinary spread risk—never exercise blind without modeling worst-case illiquidity.",
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "Double Taxation",
+				mistake: "Paying tax twice on sold RSUs because your broker's Form 1099-B reports a $0 cost basis.",
+				instead:
+					"Your W-2 already taxed the [[RSU|rsu]] vest—pull the supplemental equity statement and enter the adjusted [[Cost Basis|cost-basis]] on Form 8949.",
+			},
+			{
+				stakes: "Expired Election / Options",
+				mistake: "Missing the 30-day 83(b) window on early-exercised options—or a 90-day post-departure clock.",
+				instead:
+					"IRS 83(b) deadlines for early-exercised [[Stock Options|stock-options]] cannot be extended, and verify your plan's post-termination exercise window before resigning.",
+			},
+		],
+		myths: [
+			{
+				myth: "Holding newly vested RSUs for one year saves me from paying ordinary income tax on them.",
+				reality:
+					"False! Ordinary W-2 income tax + FICA are locked in the instant [[RSUs|rsu]] vest. Holding only changes future price moves after vest—while exposing you to single-stock drops.",
+			},
+			{
+				myth: "My employer already withheld taxes on my RSU vest, so I won't owe anything extra at tax time.",
+				reality:
+					"Because payroll defaults to 22% flat federal withholding, earners in the 24%–37% brackets routinely face a surprise $2,000–$10,000+ April tax bill unless they sell shares or adjust W-4 withholding.",
+			},
+			{
+				myth: "Working at a great company means holding all my vested stock is safe—I know the business from the inside.",
+				reality:
+					"Insider confidence is textbook [[Concentration Risk|concentration-risk]]. When an industry downturn hits your employer, layoffs and a 50% stock drop tend to arrive in the exact same quarter.",
+			},
+		],
+		faqs: [
+			{
+				question: "If I sell my RSUs the same day they vest, do I owe double taxes?",
+				answer:
+					"No—your cost basis equals the market price at vest, which you already paid W-2 tax on. Selling immediately creates roughly $0 capital gain or loss.",
+			},
+			{
+				question: "How is a 4-year vesting schedule with a 1-year cliff structured?",
+				answer:
+					"Under a typical 4-year [[Vesting Schedule|vesting-schedule]], 0% vests during months 1–11, 25% vests at month 12 (the 'cliff'), and the remaining 75% vests quarterly or monthly over years 2–4.",
+			},
+			{
+				question: "What if I truly want to keep a small stake in my company's stock?",
+				answer:
+					"Use strict position sizing: sell 90%–95% of vested [[RSUs|rsu]] into a diversified index fund and cap company stock below 5%–10% of your total portfolio.",
+			},
+		],
+		stories: [
+			{
+				era: "2001 Enron & 2022–2023 Tech Layoffs",
+				title: "When Both Your Paycheck and Vested Company Stock Crash Together",
+				summary:
+					"In 2001, Enron employees saw retirement accounts heavy in company stock evaporate to $0 in the same week layoffs hit. In 2022–2023, major tech firms shed 50%–75% in share value alongside widespread layoffs—leaving workers who held un-diversified [[RSUs|rsu]] facing both sudden job loss and massive April tax bills tied to higher vest-day share prices.",
+				takeaway:
+					"Sell RSUs at vest into broad index funds and reserve any extra tax gap above 22% withholding immediately.",
+			},
+		],
+		scenario: {
+			prompt: "You have RSUs vesting on top of your base salary. See your April tax withholding gap and 3-year outcomes:",
+			primerChoiceId: "hold-employer",
+			choices: [
+				{
+					id: "sell-diversify",
+					label: "Sell at Vest & Diversify into Index Fund",
+					summary: "Covers taxes cleanly and compounds at broad-market returns (~7.5%/yr).",
+					defaults: { baseSalary: 135_000, vestingValue: 40_000, state: defaultState },
+				},
+				{
+					id: "hold-employer",
+					label: "Hold 100% in Employer Stock (High Earner)",
+					summary: "Faces a larger 22%-vs-32% April tax gap plus single-stock volatility.",
+					defaults: { baseSalary: 185_000, vestingValue: 60_000, state: defaultState },
+				},
+			],
+			controls: [
+				{ id: "baseSalary", kind: "range", label: "Annual Base Salary", min: 70_000, max: 250_000, step: 5_000, unit: "$" },
+				{ id: "vestingValue", kind: "range", label: "Gross RSU Vesting Value", min: 10_000, max: 160_000, step: 5_000, unit: "$" },
+				{
+					id: "state",
+					kind: "select",
+					label: "Tax State",
+					options: stateOptions,
+				},
+			],
+			evaluate: (choiceId, inputs) => {
+				const baseSalary = clamp(getNumInput(inputs, "baseSalary", 135_000), 70_000, MAX_RANGE_DOLLARS);
+				const vestingValue = clamp(getNumInput(inputs, "vestingValue", 40_000), 10_000, MAX_RANGE_DOLLARS);
+				const stateId = parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
+
+				const sim = calcRsuVesting({ baseSalary, vestingValue, stateId, year });
+				const hasAprilGap = sim.aprilFedGap > 50;
+
+				return {
+					verdictTitle: hasAprilGap
+						? `${fmtUSD(sim.netAfterTax)} net kept — reserve ${fmtUSD(sim.aprilFedGap)} extra for April taxes`
+						: `${fmtUSD(sim.netAfterTax)} net value after ${fmtPct(sim.effectiveVestTaxRate)} combined vest tax`,
+					verdictBody:
+						choiceId === "sell-diversify"
+							? `Selling immediately locks in ${fmtUSD(sim.netAfterTax)} after-tax (growing to ~${fmtUSD(sim.diversified3Yr)} in 3 yrs at 7.5%) with zero employer crash exposure.${hasAprilGap ? ` Keep ${fmtUSD(sim.aprilFedGap)} in cash since 22% withholding trails your actual federal bracket.` : ""}`
+							: `Holding concentrated employer stock leaves ${fmtUSD(sim.netAfterTax)} exposed: a -50% downturn cuts it to ${fmtUSD(sim.heldCrash3Yr)} while your career is at risk too.${hasAprilGap ? ` Plus, April taxes still owe ${fmtUSD(sim.aprilFedGap)} above 22% withholding.` : ""}`,
+					verdictTone: choiceId === "sell-diversify" && !hasAprilGap ? "good" : hasAprilGap || choiceId === "hold-employer" ? "caution" : "good",
+					metrics: [
+						{ label: "Net After-Tax Value", value: fmtUSD(sim.netAfterTax), hint: `${fmtPct(sim.effectiveVestTaxRate)} total vest tax` },
+						{
+							label: sim.aprilFedGap >= 0 ? "April Fed Tax Gap" : "Fed Over-Withheld",
+							value: fmtUSD(Math.abs(sim.aprilFedGap)),
+							hint: sim.aprilFedGap >= 0 ? "Actual marginal vs. 22%" : "Refunded on Form 1040",
+						},
+						{ label: "3-Yr Diversified Index", value: fmtUSD(sim.diversified3Yr), hint: `vs ${fmtUSD(sim.heldCrash3Yr)} in -50% crash` },
+					],
+					comparisonColumns: ["Sell & Diversify", "Hold / Crash Risk"],
+					comparison: [
+						{ label: "Gross Vesting Value", primaryValue: fmtUSD(sim.vestingValue), secondaryValue: fmtUSD(sim.vestingValue) },
+						{ label: "Total Vest Taxes (Fed + State + FICA)", primaryValue: fmtUSD(sim.totalTax), secondaryValue: fmtUSD(sim.totalTax) },
+						{ label: "3-Yr Value: Diversified vs. -50% Crash", primaryValue: fmtUSD(sim.diversified3Yr), secondaryValue: fmtUSD(sim.heldCrash3Yr), highlight: true },
+					],
+					chartLabel: "3-Yr Scenario Regimes",
+					chart: {
+						kind: "bar",
+						title: "3-Year After-Tax Portfolio Outcome Across Regimes",
+						unit: "$",
+						items: [
+							{ label: "Diversified Index (7.5%/yr)", values: [{ name: "3-Yr Value", value: Math.round(sim.diversified3Yr), color: "#0f766e" }] },
+							{ label: "2022-Style Tech Crash (-50%)", values: [{ name: "3-Yr Value", value: Math.round(sim.heldCrash3Yr), color: "#dc2626" }] },
+							{ label: "Held Stock: Flat (0%)", values: [{ name: "3-Yr Value", value: Math.round(sim.heldFlat3Yr), color: "#64748b" }] },
+							{ label: "Held Stock: +80% Rally", values: [{ name: "3-Yr Value", value: Math.round(sim.heldRally3Yr), color: "#10b981" }] },
+						],
+					},
+					alternateChart: {
+						label: "Vesting Tax Waterfall",
+						chart: {
+							kind: "waterfall",
+							title: "RSU Vesting Waterfall: Grant Value to Net Cash Kept",
+							unit: "$",
+							steps: [
+								{ label: "Gross Vest", value: Math.round(sim.vestingValue), isTotal: true, color: "#0284c7" },
+								{ label: "22% Fed Withheld", value: -Math.round(sim.withheldFed), color: "#d97706" },
+								...(sim.aprilFedGap > 50
+									? [{ label: "April Fed Gap", value: -Math.round(sim.aprilFedGap), color: "#dc2626" }]
+									: sim.aprilFedGap < -50
+										? [{ label: "April Fed Refund", value: Math.round(-sim.aprilFedGap), color: "#10b981" }]
+										: []),
+								{ label: "State + FICA", value: -Math.round(sim.actualStateTax + sim.actualFicaTax), color: "#64748b" },
+								{ label: "Net Cash Kept", value: Math.round(sim.netAfterTax), isTotal: true, color: "#0f766e" },
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "When $50,000 of RSUs vest for someone in the 32% federal marginal bracket, what typically creates a surprise April tax bill?",
+				options: [
+					"RSUs get taxed twice—once as wages and once as property",
+					"Employers usually withhold a flat 22% federal rate, leaving a 10% ($5,000) federal gap to settle in April",
+					"RSUs are taxed at 50% automatically",
+					"Capital gains apply retroactively from the hire date",
+				],
+				correctIndex: 1,
+				explanation: "Standard 22% supplemental withholding falls short whenever your combined income puts you in the 24%–37% brackets.",
+			},
+		],
+	},
+	{
+		slug: "cars-lease-vs-buy",
+		number: 17,
 		stageId: "stage-4",
 		title: "Cars: Leasing vs. Buying & Loan Terms",
 		subtitle: "The 6-year net cost difference between leasing, 72-month loans, and buying used.",
@@ -229,7 +941,7 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 	},
 	{
 		slug: "auto-insurance",
-		number: 15,
+		number: 18,
 		stageId: "stage-4",
 		title: "Auto Insurance: Coverage vs. Deductibles",
 		subtitle: "Why 'state-minimum' liability is a financial time bomb—and when a higher deductible pays.",
@@ -420,657 +1132,6 @@ export function getStage4Lessons(defaultState: StateId = "ca"): Lesson[] {
 				],
 				correctIndex: 1,
 				explanation: "Raising your deductible saves money against small predictable risks while high liability protects your future wages from major claims.",
-			},
-		],
-	},
-	{
-		slug: "rent-vs-buy-home",
-		number: 16,
-		stageId: "stage-4",
-		title: "Renting vs. Buying a Home",
-		subtitle: "Why buying isn't automatically better—especially if you move within 5 years.",
-		readMinutes: 4,
-		sections: [
-			{
-				heading: "What & Why",
-				body: [
-					"Renting means paying a landlord for a place to live with flexibility to move and no repair bills. Buying means taking ownership—usually with a down payment and a home loan—so you build equity over time while taking on taxes, upkeep, and selling costs.",
-					"Running the real numbers before deciding whether to rent or buy matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
-				],
-			},
-			{
-				heading: "How It Works",
-				body: [
-					"Unrecoverable costs exist on both sides: renting isn't automatically 'throwing money away,' because homeownership carries steep sunk costs too—mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
-					"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
-				],
-				analogy: {
-					title: "Renting a Roof vs. Renting the Money—Plus an 8% Tollbooth",
-					body: "Renters pay a landlord to rent shelter, while buyers \"rent\" money from the bank (interest), pay property taxes, and fund upkeep—so both paths carry unrecoverable monthly costs. Buying also puts an 8%–9% round-trip [[Closing Costs|closing-costs]] tollbooth at the entrance and exit, which is why moving within 3–5 years rarely gives [[Home Equity|equity]] enough time to clear the toll.",
-				},
-			},
-			{
-				heading: "Key Takeaways",
-				body: [],
-				bullets: [
-					"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
-					"Renting only wins financially if you invest the down payment and monthly cost difference rather than spending it.",
-					"Plan to stay at least 5–7+ years in one home before buying unless price-to-rent ratios are unusually low.",
-				],
-			},
-		],
-		mistakes: [
-			{
-				stakes: "House-Poor Day One",
-				mistake: "Draining your entire emergency fund just to hit the down payment and closing costs.",
-				instead:
-					"Budget 2%–5% for [[Closing Costs|closing-costs]] and moving while keeping 3–6 months of cash intact so a year-one furnace repair doesn't hit a credit card.",
-			},
-			{
-				stakes: "$15k–$40k Surprises",
-				mistake: "Waiving an independent inspection or skipping HOA reserve reviews in a bidding war.",
-				instead:
-					"Hire your own licensed inspector to check roof, sewer, and foundation—and inspect HOA reserve studies for looming special assessments before committing.",
-			},
-		],
-		myths: [
-			{
-				myth: "Renting is always throwing money away—buying a home makes you wealthier even if you move in 3 years.",
-				reality:
-					"Buying and selling a $400,000 home burns ~$36,000 in [[Closing Costs|closing-costs]] alone! Over 3–5 years, investing the down payment + monthly savings frequently beats buying.",
-			},
-			{
-				myth: "If my monthly mortgage payment equals my current rent, buying is automatically cheaper.",
-				reality:
-					"Rent is the *maximum* you pay for housing each month, whereas a mortgage is the *minimum*—you still pay property taxes, insurance, HOA fees, and ~1% annual maintenance on top.",
-			},
-			{
-				myth: "Real estate always goes up fast enough to erase closing costs within a year or two.",
-				reality:
-					"Historically US home prices grow roughly ~3%–4% per year long-term, and local markets can stay flat or dip—meaning short stays easily lose money after ~9% round-trip fees.",
-			},
-		],
-		faqs: [
-			{
-				question: "How long should I plan to stay before buying makes financial sense?",
-				answer:
-					"In most US metros, buying typically needs 5–8+ years to overcome upfront and selling [[Closing Costs|closing-costs]] unless price-to-rent ratios are unusually low.",
-			},
-			{
-				question: "What makes renting + investing actually work in real life?",
-				answer:
-					"Renting only wins financially if you genuinely invest the down payment cash and monthly housing savings into diversified index funds rather than spending the difference.",
-			},
-			{
-				question: "What non-financial factors still matter in rent vs. buy?",
-				answer:
-					"Stability against sudden rent hikes or landlord sales, freedom to remodel, and wanting roots in one school district matter—just price out the true 5-year math before deciding.",
-			},
-		],
-		stories: [
-			{
-				era: "2008 Subprime Housing Crash",
-				title: "Case-Shiller Dropped 27.4%—Wiping Out Short-Stay, Low-Equity Buyers",
-				summary:
-					"Between Q1 2006 and Q1 2012, US home prices fell roughly 27.4% nationally on the S&P CoreLogic Case-Shiller index—and tumbled 50%+ in fast-growing metros like Las Vegas, Phoenix, and Miami. Families who bought with 3%–5% down expecting to upgrade after 3–4 years ended up deeply underwater with negative [[Home Equity|equity]], unable to cover 6% selling [[Closing Costs|closing-costs]] without bringing tens of thousands in cash to close.",
-				takeaway:
-					"Only buy when your horizon is 5–7+ years and your cash reserves survive flat or falling prices without forcing a distressed sale.",
-			},
-		],
-		scenario: {
-			prompt: "Compare net wealth at the end of your stay: buying a $400,000 home vs. renting and investing—including a 2008-style market stress test:",
-			primerChoiceId: "stay-12yr",
-			choices: [
-				{
-					id: "stay-4yr",
-					label: "Move After 4 Years (Short Stay)",
-					summary: "Transaction fees & early mortgage interest dominate.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "steady" },
-				},
-				{
-					id: "stay-12yr",
-					label: "Stay 12 Years (Long-Term Settled)",
-					summary: "Rent inflates while fixed mortgage P&I stays flat and equity compounds.",
-					defaults: { homePrice: 400_000, downPct: 10, ratePct: 6.5, monthlyRent: 2_500, years: 12, housingMarket: "steady" },
-				},
-				{
-					id: "crash-2008",
-					label: "2008 Housing Crash Stress Test (4 Yrs · 5% Down)",
-					summary: "Tests a -5%/yr price drop on a thin down payment over a short stay.",
-					defaults: { homePrice: 400_000, downPct: 5, ratePct: 6.5, monthlyRent: 2_500, years: 4, housingMarket: "crash-2008" },
-				},
-			],
-			controls: [
-				{ id: "homePrice", kind: "range", label: "Home Price", min: 200_000, max: 760_000, step: 20_000, unit: "$" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 25, inputMax: 100, step: 5, unit: "%" },
-				{ id: "ratePct", kind: "range", label: "30-Yr Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
-				{ id: "monthlyRent", kind: "range", label: "Comparable Monthly Rent", min: 1_200, max: 4_500, step: 100, unit: "$" },
-				{ id: "years", kind: "range", label: "Years Before Selling / Moving", min: 2, max: 20, step: 1, unit: "yrs" },
-				{
-					id: "housingMarket",
-					kind: "select",
-					label: "Home Price Regime",
-					options: [
-						{ value: "steady", label: "Historical Avg (+3.5%/yr)" },
-						{ value: "flat", label: "Stagnant Market (0%/yr)" },
-						{ value: "crash-2008", label: "2008-Style Crash (-5%/yr)" },
-					],
-				},
-			],
-			evaluate: (_choiceId, inputs) => {
-				const homePrice = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
-				const downPct = clamp(getNumInput(inputs, "downPct", 10), 5, 100);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const monthlyRent = clamp(getNumInput(inputs, "monthlyRent", 2_500), 1_200, MAX_RANGE_DOLLARS);
-				const years = clamp(getNumInput(inputs, "years", 4), 2, MAX_RANGE_YEARS);
-				const market = getStrInput(inputs, "housingMarket", "steady");
-				const homeAppreciationRate = market === "crash-2008" ? -0.05 : market === "flat" ? 0 : 0.035;
-
-				const sim = calcRentVsBuy({
-					homePrice,
-					downPaymentPct: downPct,
-					mortgageRate: rate,
-					annualRent: monthlyRent * 12,
-					propertyTaxRate: defaultProp.rate,
-					homeAppreciationRate,
-					years,
-				});
-				const diff = sim.buyNetWealth - sim.rentNetWealth;
-				const breakEvenPt = sim.series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth);
-				const probeBreakEven =
-					breakEvenPt ??
-					(years < 20 && homeAppreciationRate >= 0
-						? calcRentVsBuy({
-								homePrice,
-								downPaymentPct: downPct,
-								mortgageRate: rate,
-								annualRent: monthlyRent * 12,
-								propertyTaxRate: defaultProp.rate,
-								homeAppreciationRate,
-								years: 20,
-							}).series.find((p) => p.year >= 1 && p.buyNetWealth >= p.rentNetWealth)
-						: undefined);
-
-				return {
-					verdictTitle:
-						sim.winner === "buy"
-							? `Buying leads by +${fmtUSD(diff)} net wealth after ${years} years`
-							: `Renting + investing leads by +${fmtUSD(Math.abs(diff))} after ${years} years`,
-					verdictBody:
-						sim.winner === "rent"
-							? `Over ${years} years${market === "crash-2008" ? " during a 2008-style -5%/yr downturn" : ""}, upfront + 6% selling costs and carrying bills give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full window."}`
-							: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed mortgage payments and equity win.`,
-					verdictTone: sim.winner === "buy" ? "good" : sim.buyNetWealth < 0 ? "warn" : "caution",
-					metrics: [
-						{ label: "Buyer Net Equity", value: fmtUSD(sim.buyNetWealth), hint: "After 6% selling fee & loan payoff" },
-						{ label: "Renter Invested Wealth", value: fmtUSD(sim.rentNetWealth), hint: "Down payment + diff @ 7%" },
-						{ label: "Year-1 Monthly P&I", value: fmtUSD(sim.monthlyPI), hint: "Before taxes, insurance & upkeep" },
-					],
-					comparisonColumns: ["Buy Home", "Rent + Invest"],
-					comparison: [
-						{ label: "Upfront Cash Required", primaryValue: fmtUSD(sim.downPayment + homePrice * 0.03), secondaryValue: "$0 (invested)" },
-						{ label: `Final Year Monthly Cost`, primaryValue: fmtUSD(sim.finalMonthlyBuyCost), secondaryValue: fmtUSD(sim.finalMonthlyRentCost) },
-						{ label: `Year-${years} Net Wealth`, primaryValue: fmtUSD(sim.buyNetWealth), secondaryValue: fmtUSD(sim.rentNetWealth), highlight: true },
-					],
-					chart: {
-						kind: "line",
-						title: "Net Wealth After Selling Costs: Buying vs. Renting + Investing",
-						xLabel: "Years",
-						yFormat: "$",
-						highlightSpread: true,
-						annotations: breakEvenPt
-							? [
-									{
-										x: breakEvenPt.year,
-										y: Math.round(breakEvenPt.buyNetWealth),
-										label: `Break-even Yr ${breakEvenPt.year}`,
-										color: "#0f766e",
-									},
-								]
-							: undefined,
-						series: [
-							{ name: "Buy (Net Home Equity)", color: "#0f766e", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.buyNetWealth) })) },
-							{ name: "Rent + Invest Difference", color: "#d97706", points: sim.series.map((p) => ({ x: p.year, y: Math.round(p.rentNetWealth) })) },
-						],
-					},
-				};
-			},
-		},
-		quickCheck: [
-			{
-				question: "Why does buying a home and selling it after 2 years usually lose money compared to renting?",
-				options: [
-					"Home values always fall in years 1 and 2",
-					"Upfront closing costs (~3%) + selling agent/title fees (~6%) + mostly-interest early payments wipe out early equity",
-					"Renters get a 100% federal tax credit for rent",
-					"Mortgages charge compound interest every day",
-				],
-				correctIndex: 1,
-				explanation: "Round-trip closing friction (~9% of the home's price) takes years of appreciation and principal paydown to overcome.",
-			},
-		],
-	},
-	{
-		slug: "mortgages-amortization",
-		number: 17,
-		stageId: "stage-4",
-		title: "Mortgages & Amortization",
-		subtitle: "How 20% down avoids PMI, why 15-year loans slash interest, and the power of extra principal.",
-		readMinutes: 4,
-		sections: [
-			{
-				heading: "What & Why",
-				body: [
-					"A mortgage is a long-term loan—usually 15 or 30 years—used to buy a house, where the home itself serves as security for the lender. Amortization is simply the schedule showing how each monthly payment splits between paying interest to the bank and shrinking what you actually owe.",
-					"Understanding how home loans get paid off matters because a mortgage is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
-				],
-			},
-			{
-				heading: "How It Works",
-				body: [
-					"Where your mortgage payment goes each month shifts dramatically over the life of the loan. Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
-					"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
-				],
-				analogy: {
-					title: "Renting a 10-Room House While Buying One Room at a Time",
-					body: `Each fixed monthly mortgage check pays "rent" (interest) on the rooms the bank still owns and puts whatever is left toward buying another room ([[principal|principal]]). In year 1 the bank owns almost all 10 rooms, so ~85% of your check goes to rent; every room you buy shrinks next month's rent so the exact same check buys rooms faster and faster—and an extra early principal payment buys a room on day one, erasing decades of rent on it.`,
-				},
-			},
-			{
-				heading: "Key Takeaways",
-				body: [],
-				bullets: [
-					"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
-					"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
-					"Keep an adequate emergency fund before locking extra cash into home equity, since home equity isn't liquid.",
-				],
-			},
-		],
-		mistakes: [
-			{
-				stakes: "0.25%–0.50% Rate Gap",
-				mistake: "Accepting the first lender's quote—or paying upfront points without checking break-even time.",
-				instead:
-					"Compare 3–4 Loan Estimates inside a 14–45 day shopping window (one credit pull) and calculate points break-even in case you move or refinance early.",
-			},
-			{
-				stakes: "Extra PMI & Loan Delays",
-				mistake: "Assuming PMI drops automatically at 20% equity—or opening new debt before closing.",
-				instead:
-					"Request [[PMI|pmi]] removal in writing at 80% LTV (auto-cancellation waits until 78%), and avoid new car loans or job changes during underwriting.",
-			},
-		],
-		myths: [
-			{
-				myth: "On a 30-year mortgage, each monthly payment pays down an equal 1/360th slice of the loan balance.",
-				reality:
-					"Thanks to [[Amortization|amortization]], early payments go overwhelmingly to interest. On a $320,000 6.5% loan, year 1 reduces principal by only ~$4,300 while costing ~$20,600 in interest!",
-			},
-			{
-				myth: "Putting 5% down saves money forever because I keep more cash upfront.",
-				reality:
-					"Putting under 20% down adds [[PMI|pmi]] (~$150–$250/mo protecting only the lender) plus interest on a larger loan balance—though waiting too long while prices surge has trade-offs too.",
-			},
-			{
-				myth: "Once you pick a 30-year mortgage, you're stuck paying all 30 years of interest.",
-				reality:
-					"Most standard fixed mortgages have zero prepayment penalty—adding even $150–$250/month toward extra principal cuts years and tens of thousands of interest off your loan.",
-			},
-		],
-		faqs: [
-			{
-				question: "How do I get rid of PMI if I originally put less than 20% down?",
-				answer:
-					"On conventional loans, you can request [[PMI|pmi]] removal once scheduled or appraised equity hits 20%, and lenders must automatically cancel it at 22% of the original purchase price.",
-			},
-			{
-				question: "Should I pick a 15-year mortgage or a 30-year mortgage with extra principal payments?",
-				answer:
-					"A 15-year loan locks in a lower interest rate (~0.5%–0.75% less), while a 30-year loan with optional extra principal gives safety-valve flexibility if income ever dips.",
-			},
-			{
-				question: "Should extra money go to mortgage principal or retirement index funds?",
-				answer:
-					"First capture any 401(k) match and eliminate high-APR debt; then compare your guaranteed mortgage rate (e.g., 6.5%) against expected after-tax investing returns.",
-			},
-		],
-		stories: [
-			{
-				era: "2008 Subprime Crisis",
-				title: "Teaser ARMs, Zero-Down Loans & The Wave of Foreclosures",
-				summary:
-					"Before 2008, subprime lenders handed out adjustable-rate '2/28' and interest-only loans with 0%–3% down. When introductory rates reset upward right as home values slid, borrowers had zero equity cushion to refinance or sell—triggering over 4 million US foreclosures between 2007 and 2011.",
-				takeaway:
-					"Fixed-rate mortgages plus a solid down payment (ideally 20% to drop [[PMI|pmi]]) ensure your monthly payment never shocks upward in a downturn.",
-			},
-			{
-				era: "2022–2025 Lock-In Effect",
-				title: "Why Fixed-Rate Borrowers at 3% Clung to Their Mortgages at 6.8%",
-				summary:
-					"Homeowners who locked in 30-year fixed loans around 2.8%–3.5% in 2020–2021 saw rates jump near 6.5%–7% in 2022–2025—doubling monthly interest costs for new buyers on identical houses and illustrating why fixed-rate debt protects household cash flow for decades.",
-				takeaway:
-					"Locking a sustainable fixed payment lets time and extra principal payments work in your favor regardless of future rate spikes.",
-			},
-		],
-		scenario: {
-			prompt: "You're financing a $375,000 home at 6.5%. Test down payment, term length, and extra principal:",
-			primerChoiceId: "thirty-20down",
-			choices: [
-				{
-					id: "thirty-5down",
-					label: "30-Yr Fixed · 5% Down (Thin Equity + PMI)",
-					summary: "Lowest upfront cash ($18,750 down), highest interest, PMI & dip vulnerability.",
-					defaults: { price: 375_000, downPct: 5, ratePct: 6.5, termYears: 30, extraMonthly: 0 },
-				},
-				{
-					id: "thirty-20down",
-					label: "30-Yr Fixed · 20% Down (Zero PMI + $250 Extra/Mo)",
-					summary: "Eliminates PMI and cuts ~6.5 years off the mortgage.",
-					defaults: { price: 375_000, downPct: 20, ratePct: 6.5, termYears: 30, extraMonthly: 250 },
-				},
-				{
-					id: "fifteen-20down",
-					label: "15-Yr Fixed · 20% Down (~5.9% Rate)",
-					summary: "Higher monthly P&I, less than half the lifetime interest.",
-					defaults: { price: 375_000, downPct: 20, ratePct: 5.9, termYears: 15, extraMonthly: 0 },
-				},
-			],
-			controls: [
-				{ id: "price", kind: "range", label: "Home Purchase Price", min: 200_000, max: 750_000, step: 25_000, unit: "$" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 3, max: 30, inputMax: 100, step: 1, unit: "%" },
-				{ id: "ratePct", kind: "range", label: "Mortgage APR", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
-				{ id: "termYears", kind: "range", label: "Loan Term", min: 15, max: 30, step: 5, unit: "yrs" },
-				{ id: "extraMonthly", kind: "range", label: "Extra Principal / Month", min: 0, max: 1_000, step: 50, unit: "$" },
-			],
-			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "price", 375_000), 200_000, MAX_RANGE_DOLLARS);
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 3, 100);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const termYears = clamp(getNumInput(inputs, "termYears", 30), 15, MAX_RANGE_YEARS);
-				const extra = clamp(getNumInput(inputs, "extraMonthly", 0), 0, MAX_RANGE_DOLLARS);
-
-				const loanAmt = price * (1 - downPct / 100);
-				const userLoan = calcAmortizedLoan({ principal: loanAmt, annualRate: rate, months: termYears * 12, extraMonthly: extra });
-				const base30 = calcAmortizedLoan({ principal: price * 0.95, annualRate: 0.065, months: 360 });
-				const hasPmi = downPct < 20;
-				const estMonthlyPmi = hasPmi ? (loanAmt * 0.006) / 12 : 0;
-
-				const lastLoanPt = userLoan.series[userLoan.series.length - 1];
-				const yearlyPts = userLoan.series.filter((p) => p.year > 0);
-				const sampleIdx =
-					yearlyPts.length <= 6
-						? yearlyPts.map((_, i) => i)
-						: Array.from(new Set([0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => Math.round(f * (yearlyPts.length - 1)))));
-				const sampledYears =
-					yearlyPts.length === 0
-						? userLoan.series
-						: sampleIdx.map((i) => yearlyPts[i]).filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-				return {
-					verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
-					verdictBody:
-						extra > 0
-							? `Adding ${fmtUSD(extra)}/mo extra principal pays off your loan in ${(userLoan.payoffMonths / 12).toFixed(1)} years instead of ${termYears}, slashing lifetime interest.`
-							: hasPmi
-								? `With ${downPct}% down (<20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
-								: `Putting 20%+ down eliminates PMI immediately, keeping every dollar going toward equity and interest.`,
-					verdictTone: !hasPmi && userLoan.totalInterest < base30.totalInterest * 0.8 ? "good" : hasPmi ? "warn" : "caution",
-					metrics: [
-						{ label: "Monthly P&I Payment", value: fmtUSD(userLoan.monthlyPayment), hint: hasPmi ? `+ ~${fmtUSD(estMonthlyPmi)}/mo PMI` : "$0 PMI" },
-						{ label: "Payoff Horizon", value: `${(userLoan.payoffMonths / 12).toFixed(1)} yrs`, hint: `${userLoan.payoffMonths} months` },
-						{ label: "Total Lifetime Interest", value: fmtUSD(userLoan.totalInterest), hint: `On ${fmtUSD(loanAmt)} borrowed` },
-					],
-					comparisonColumns: ["Your Mortgage", "30-Yr 5% Down"],
-					comparison: [
-						{ label: "Down Payment Cash", primaryValue: fmtUSD(price * (downPct / 100)), secondaryValue: fmtUSD(price * 0.05) },
-						{ label: "Total Interest vs 30yr 5% Down", primaryValue: fmtUSD(userLoan.totalInterest), secondaryValue: fmtUSD(base30.totalInterest) },
-						{ label: "Interest Saved", primaryValue: fmtUSD(Math.max(0, base30.totalInterest - userLoan.totalInterest)), secondaryValue: "$0", highlight: true },
-					],
-					chartLabel: "Remaining Loan Balance",
-					chart: {
-						kind: "line",
-						title: "Remaining Loan Balance Over Time",
-						xLabel: "Years",
-						yFormat: "$",
-						highlightSpread: true,
-						annotations:
-							extra > 0 && lastLoanPt && userLoan.payoffMonths < termYears * 12
-								? [
-										{
-											x: lastLoanPt.year,
-											y: Math.round(lastLoanPt.remainingBalance),
-											label: `Paid off Yr ${(userLoan.payoffMonths / 12).toFixed(1)}`,
-											color: "#0f766e",
-										},
-									]
-								: undefined,
-						series: [
-							{ name: "Your Mortgage", color: "#0f766e", points: userLoan.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
-							{ name: "Baseline 30-Yr (5% Down)", color: "#d97706", points: base30.series.map((p) => ({ x: p.year, y: Math.round(p.remainingBalance) })) },
-						],
-					},
-					alternateChart: {
-						label: "Yearly Principal vs. Interest Split",
-						chart: {
-							kind: "bar",
-							title: "Annual Mortgage Payment Split Across Key Years",
-							subtitle: "Early years pay mostly interest; later years build principal rapidly",
-							unit: "$",
-							stacked: true,
-							items: sampledYears.map((pt) => ({
-								label: `Yr ${pt.year}`,
-								values: [
-									{ name: "Principal Paid", value: Math.round(pt.principalPaidYear), color: "#0f766e" },
-									{ name: "Interest Paid", value: Math.round(pt.interestPaidYear), color: "#d97706" },
-								],
-							})),
-						},
-					},
-				};
-			},
-		},
-		quickCheck: [
-			{
-				question: "How do homebuyers normally avoid paying Private Mortgage Insurance (PMI)?",
-				options: [
-					"By choosing a 30-year term instead of 15-year",
-					"By making at least a 20% down payment (or reaching ~20–22% equity)",
-					"By escrowing property taxes",
-					"By paying extra homeowners insurance",
-				],
-				correctIndex: 1,
-				explanation: "Lenders require PMI when your down payment is below 20% because a smaller equity cushion increases default risk.",
-			},
-		],
-	},
-	{
-		slug: "property-tax",
-		number: 18,
-		stageId: "stage-4",
-		title: "Property Taxes & Hidden Home Costs",
-		subtitle: "Why a paid-off house still costs hundreds a month—and why location changes PITI wildly.",
-		readMinutes: 3,
-		sections: [
-			{
-				heading: "What & Why",
-				body: [
-					"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the ongoing cost of owning a house beyond the loan itself.",
-					"Budgeting for these costs matters because a house payment is never just the loan—and property taxes, insurance, and upkeep never go away, even after the mortgage is paid off. Knowing the full monthly total keeps you from buying a home that stretches your budget too far.",
-				],
-			},
-			{
-				heading: "How It Works",
-				body: [
-					"PITI plus maintenance is the true cost of owning—mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
-					"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
-				],
-			},
-			{
-				heading: "Key Takeaways",
-				body: [],
-				bullets: [
-					"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",
-					"Expect monthly escrow payments to climb over time as home assessments and homeowners insurance premiums rise.",
-					"Set aside ~1% of home value per year for roof, HVAC, water heater, and appliance replacements.",
-				],
-			},
-		],
-		mistakes: [
-			{
-				stakes: "Year-Two Escrow Shock",
-				mistake: "Budgeting around the seller's old tax bill instead of the post-sale reassessed value.",
-				instead:
-					"Purchase-price reassessments—especially on new builds taxed initially as bare land—spike [[Property Tax|property-tax]] and cause [[Escrow|escrow]] shortages; model taxes off your purchase price.",
-			},
-			{
-				stakes: "Missed Tax Exemption",
-				mistake: "Forgetting to file your county homestead exemption—or overlooking rising HOA dues.",
-				instead:
-					"File your homestead exemption right after moving in to cut annual property taxes, and review two years of HOA minutes for deferred maintenance.",
-			},
-		],
-		myths: [
-			{
-				myth: "Once I pay off my mortgage, living in my house is basically free.",
-				reality:
-					"Even with $0 mortgage left, [[Property Tax|property-tax]], homeowners insurance, and maintenance on a $400,000 house still run $550–$1,200+/month depending on your county!",
-			},
-			{
-				myth: "With a fixed-rate mortgage, my total monthly escrow payment stays locked forever.",
-				reality:
-					"Only Principal & Interest stay fixed—as county [[Property Tax|property-tax]] assessments and homeowners insurance [[premiums|insurance-premium]] rise, your monthly [[Escrow Account|escrow]] bill climbs too.",
-			},
-			{
-				myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
-				reality:
-					"Several 0%-income-tax states (like Texas) collect 1.6%–2.2%+ local property taxes—meaning owning a $400k home can cost $3,700+/year more in property tax than in California.",
-			},
-		],
-		faqs: [
-			{
-				question: "What does PITI stand for on a mortgage quote?",
-				answer:
-					"Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—plus PMI if you put under 20% down and ~1%/yr in repairs you budget yourself.",
-			},
-			{
-				question: "Why did my monthly mortgage payment jump in year 2 if my interest rate is fixed?",
-				answer:
-					"Often your home's property tax reassessment after sale (or an insurance rate hike) caused an [[Escrow Account|escrow]] shortage, increasing next year's monthly escrow collection.",
-			},
-			{
-				question: "How much should a homeowner keep for surprise repairs?",
-				answer:
-					"Setting aside roughly 1% of your home's value per year ($4,000/yr or ~$333/mo on a $400k home) in an HYSA covers big irregular bills like roofs, HVAC, and appliances.",
-			},
-		],
-		stories: [
-			{
-				era: "2021–2025 Sunbelt Escrow Shocks",
-				title: "Why Fixed-Rate Buyers Still Saw $300–$600+/Mo Mortgage Bill Jumps",
-				summary:
-					"Buyers moving into Texas, Florida, and Colorado in 2021–2023 on fixed-rate mortgages were stunned a year later when county [[Property Tax|property-tax]] reassessments and surging homeowners insurance premiums hit simultaneously—causing [[Escrow Account|escrow]] shortages that pushed total monthly housing bills up by $350–$600/month.",
-				takeaway:
-					"Never budget right up to your pre-approval limit on Principal & Interest—leave margin for rising taxes, insurance, and 1% upkeep.",
-			},
-		],
-		scenario: {
-			prompt: "Compare the full monthly PITI + maintenance bill on a $400,000 home across states:",
-			choices: [
-				{
-					id: "ca-prop",
-					label: `${defaultProp.name} Property Tax`,
-					summary: `${fmtUSD((400_000 * defaultProp.rate) / 12)}/mo property tax on a $400k home.`,
-					defaults: { homePrice: 400_000, stateKey: defaultState, ratePct: 6.5, downPct: 20 },
-				},
-				{
-					id: "tx-high",
-					label: `${propContrast.name} Property Tax`,
-					summary: `${fmtUSD((400_000 * propContrast.rate) / 12)}/mo local property tax on a $400k home.`,
-					defaults: { homePrice: 400_000, stateKey: propContrastKey, ratePct: 6.5, downPct: 20 },
-				},
-				{
-					id: "nj-highest",
-					label: "New Jersey (2.23%) Property Tax",
-					summary: "$743/mo in property taxes forever—almost 1/4 of monthly housing cost.",
-					defaults: { homePrice: 400_000, stateKey: "nj", ratePct: 6.5, downPct: 20 },
-				},
-			],
-			controls: [
-				{ id: "homePrice", kind: "range", label: "Assessed Home Value", min: 200_000, max: 800_000, step: 25_000, unit: "$" },
-				{
-					id: "stateKey",
-					kind: "select",
-					label: "Property Tax Region",
-					options: getPropertyTaxSelectOptions(),
-				},
-				{ id: "ratePct", kind: "range", label: "Mortgage Rate", min: 4.5, max: 8.5, step: 0.25, unit: "%" },
-				{ id: "downPct", kind: "range", label: "Down Payment %", min: 5, max: 30, inputMax: 100, step: 5, unit: "%" },
-			],
-			evaluate: (_choiceId, inputs) => {
-				const price = clamp(getNumInput(inputs, "homePrice", 400_000), 200_000, MAX_RANGE_DOLLARS);
-				const stateKey = getStrInput(inputs, "stateKey", defaultState);
-				const taxProfile = getPropertyTaxProfile(stateKey);
-				const benchmarkKey = stateKey === "nj" ? "ca" : "nj";
-				const benchmarkProfile = getPropertyTaxProfile(benchmarkKey);
-				const rate = clamp(getNumInput(inputs, "ratePct", 6.5), 4.5, MAX_RANGE_PCT) / 100;
-				const downPct = clamp(getNumInput(inputs, "downPct", 20), 5, 100);
-
-				const loanPrincipal = price * (1 - downPct / 100);
-				const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: rate, months: 360 });
-				const monthlyPmi = downPct < 20 ? (loanPrincipal * 0.006) / 12 : 0;
-				const monthlyPropTax = (price * taxProfile.rate) / 12;
-				const monthlyInsurance = (price * 0.0045) / 12;
-				const monthlyMaint = (price * 0.01) / 12;
-				const totalMonthly = loan.monthlyPayment + monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint;
-				const benchmarkTax = (price * benchmarkProfile.rate) / 12;
-
-				return {
-					verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo property tax${monthlyPmi > 0 ? ` + ${fmtUSD(monthlyPmi)}/mo PMI` : ""})`,
-					verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I${monthlyPmi > 0 ? ` (plus ${fmtUSD(monthlyPmi)}/mo PMI for <20% down)` : ""}—plus ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
-					verdictTone: monthlyPmi > 0 || taxProfile.rate > 0.017 ? "warn" : taxProfile.rate <= 0.01 ? "good" : "caution",
-					metrics: [
-						{ label: "Total Monthly Ownership", value: fmtUSD(totalMonthly), hint: monthlyPmi > 0 ? "PITI + PMI + 1% upkeep" : "PITI + 1% upkeep" },
-						{ label: "Monthly Property Tax", value: fmtUSD(monthlyPropTax), hint: `${fmtUSD(monthlyPropTax * 12)}/yr (${fmtPct(taxProfile.rate, 2)})` },
-						{ label: "Post-Payoff Monthly Bill", value: fmtUSD(monthlyPropTax + monthlyInsurance + monthlyMaint), hint: "Continues after $0 mortgage" },
-					],
-					comparisonColumns: [`${taxProfile.name} / Escrow`, `${benchmarkProfile.name} / P&I`],
-					comparison: [
-						{ label: "Annual Property Tax", primaryValue: fmtUSD(monthlyPropTax * 12), secondaryValue: fmtUSD(benchmarkTax * 12) },
-						{ label: "10-Yr Property Tax Paid", primaryValue: fmtUSD(monthlyPropTax * 120), secondaryValue: fmtUSD(benchmarkTax * 120) },
-						{
-							label: `Escrow + Upkeep${monthlyPmi > 0 ? " + PMI" : ""} vs P&I`,
-							primaryValue: fmtUSD(monthlyPmi + monthlyPropTax + monthlyInsurance + monthlyMaint),
-							secondaryValue: fmtUSD(loan.monthlyPayment),
-							highlight: true,
-						},
-					],
-					chart: {
-						kind: "breakdown",
-						title: "Monthly Homeownership Cost Breakdown (PITI + Maintenance)",
-						totalLabel: fmtUSD(totalMonthly),
-						unit: "$",
-						items: [
-							{ label: "Mortgage P&I", value: Math.round(loan.monthlyPayment), color: "#0f766e" },
-							{ label: "Property Tax (Escrow)", value: Math.round(monthlyPropTax), color: "#d97706" },
-							{ label: "Home Insurance (Escrow)", value: Math.round(monthlyInsurance), color: "#0284c7" },
-							{ label: "1% Annual Upkeep Reserve", value: Math.round(monthlyMaint), color: "#64748b" },
-							...(monthlyPmi > 0 ? [{ label: "PMI (<20% Down)", value: Math.round(monthlyPmi), color: "#dc2626" }] : []),
-						],
-					},
-				};
-			},
-		},
-		quickCheck: [
-			{
-				question: "What does a mortgage lender's escrow account typically pay on your behalf?",
-				options: [
-					"Groceries and electricity",
-					"Annual property taxes and homeowners insurance",
-					"Roof replacement repairs",
-					"Home furnishings",
-				],
-				correctIndex: 1,
-				explanation: "Escrow collects 1/12th of estimated annual property taxes and insurance each month so those large bills are paid on time.",
 			},
 		],
 	},

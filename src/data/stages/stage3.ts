@@ -7,6 +7,7 @@ import {
 } from "../../finance/benchmarks.ts";
 import {
 	calcCompound,
+	calcDebtPayoffStrategies,
 	calcDeductionVsCredit,
 	calcMarginalTax,
 	calcPaycheck,
@@ -16,7 +17,13 @@ import {
 	fmtSignedUSD,
 	fmtUSD,
 } from "../../finance/math.ts";
-import { getNumInput, getStrInput, type Lesson, MAX_RANGE_DOLLARS } from "../types.ts";
+import {
+	getNumInput,
+	getStrInput,
+	type Lesson,
+	MAX_RANGE_DOLLARS,
+	MAX_RANGE_PCT,
+} from "../types.ts";
 
 export function getStage3Lessons(
 	year: BenchmarkYear = 2026,
@@ -46,7 +53,7 @@ export function getStage3Lessons(
 	return [
 	{
 		slug: "w2-withholding-tax-returns",
-		number: 10,
+		number: 9,
 		stageId: "stage-3",
 		title: "Automatic W-2 Withholding & Tax Returns",
 		subtitle: "Why a huge tax refund isn't free money—it's your own paycheck paid back late.",
@@ -257,7 +264,7 @@ export function getStage3Lessons(
 	},
 	{
 		slug: "tax-brackets-and-states",
-		number: 11,
+		number: 10,
 		stageId: "stage-3",
 		title: "Tax Brackets & Federal vs. State Taxes",
 		subtitle: "How progressive buckets, state rates, and FICA payroll taxes stack together.",
@@ -464,7 +471,7 @@ export function getStage3Lessons(
 	},
 	{
 		slug: "deductions-vs-credits",
-		number: 12,
+		number: 11,
 		stageId: "stage-3",
 		title: "Tax Deductions vs. Tax Credits",
 		subtitle: "Why a $2,000 tax credit beats a $2,000 deduction every single time.",
@@ -638,7 +645,7 @@ export function getStage3Lessons(
 	},
 	{
 		slug: "government-assistance-taxes",
-		number: 13,
+		number: 12,
 		stageId: "stage-3",
 		title: "Government Assistance & Where Your Taxes Go",
 		subtitle: "Where federal & payroll dollars actually go—and how the safety net cushions income shocks.",
@@ -831,6 +838,297 @@ export function getStage3Lessons(
 				],
 				correctIndex: 1,
 				explanation: "Social Security and Healthcare programs together represent roughly 52 cents of every combined federal/payroll dollar.",
+			},
+		],
+	},
+	{
+		slug: "debt-payoff-avalanche-snowball",
+		number: 13,
+		stageId: "stage-3",
+		title: "Multi-Debt Payoff: Avalanche vs. Snowball & Investing",
+		subtitle: "When juggling credit cards, auto loans, and student debt—which balance gets every extra dollar first?",
+		readMinutes: 4,
+		sections: [
+			{
+				heading: "What & Why",
+				body: [
+					"When you owe money on more than one account—like a credit card, a car loan, and a student loan—you still pay the minimum on each, then aim any extra cash at one target debt at a time.",
+					"Having a clear payoff order matters because spreading extra money randomly—or putting off high-interest debt—drains thousands in avoidable interest. Picking a strategy that fits both the math and your motivation gets you debt-free faster and shows you when to start investing too.",
+				],
+			},
+			{
+				heading: "How It Works",
+				body: [
+					"Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a 6.52% student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.",
+					"Just as critical is comparing debt payoff against investing via [[Opportunity Cost|opportunity-cost]]: paying off a 24% card delivers an instant, tax-free 24% guaranteed return that stock markets cannot touch. Below ~6%–7%, investing in a 401(k) match or broad index funds often pulls ahead—above ~8%, crushing the debt wins.",
+				],
+				analogy: {
+					title: "Plugging a Firehose Leak Before Filling the Tank",
+					body: "Investing extra cash at an expected ~8% return while carrying a 24% credit card is like filling a tank with a firehose-sized hole in the bottom—the [[Opportunity Cost|opportunity-cost]] drains water three times faster than you pour it in. The [[Debt Avalanche|debt-avalanche]] patches the widest leak first to save the most cash, while the [[Debt Snowball|debt-snowball]] plugs the smallest hole first for fast visible wins.",
+				},
+			},
+			{
+				heading: "Key Takeaways",
+				body: [],
+				bullets: [
+					"Capture any 100% employer 401(k) match first, then unleash Avalanche on anything above 8% APR.",
+					"Roll every freed minimum payment automatically into the next debt rather than absorbing it into lifestyle spending.",
+					"If motivation is your biggest hurdle and the APR gap is tiny, Snowball beats quitting—just don't ignore a 24% card for a slightly smaller 6% loan.",
+				],
+			},
+		],
+		mistakes: [
+			{
+				stakes: "\"Paid Ahead\" Trap",
+				mistake: "Sending extra loan payments without specifying \"apply to principal only.\"",
+				instead:
+					"Many servicers default to advancing next month's due date instead of shrinking balance—set extra payments to hit principal directly under [[Debt Avalanche|debt-avalanche]] or [[Debt Snowball|debt-snowball]].",
+			},
+			{
+				stakes: "Double-Debt Rebound",
+				mistake: "Consolidating credit cards with a loan or 0% transfer—then running the cleared cards back up.",
+				instead:
+					"Fix monthly cash flow first, remove cleared cards from saved checkouts, and factor in any 3%–5% transfer fee before moving balances.",
+			},
+		],
+		myths: [
+			{
+				myth: "Splitting extra cash evenly across all three debts is faster and fairer than focusing on one debt.",
+				reality:
+					"Spreading extra payments evenly leaves a 24% APR credit card lingering years longer—[[Debt Avalanche|debt-avalanche]] concentrates firepower on the highest rate first and clears total debt sooner for less interest.",
+			},
+			{
+				myth: "You should always invest extra cash in the stock market because stocks average ~8%–10%.",
+				reality:
+					"That ignores taxes and [[Opportunity Cost|opportunity-cost]]: an 8% expected market return comes with volatility and capital gains tax, while wiping out 24% card debt earns a guaranteed 24% risk-free return.",
+			},
+			{
+				myth: "Debt Snowball and Debt Avalanche produce basically the exact same total cost.",
+				reality:
+					"When your smallest balance happens to be a 6%–7% car or student loan while a larger balance sits at 24% APR, [[Debt Snowball|debt-snowball]] can cost hundreds or thousands more in unnecessary card interest.",
+			},
+		],
+		stories: [
+			{
+				era: "2023–2025 Record Card APRs",
+				title: "Why 21%–24%+ Average Credit Card APRs Changed the Debt-vs-Invest Playbook",
+				summary:
+					"Before 2022, average US credit card APRs hovered near 16%. By 2024–2025, Federal Reserve G.19 data showed average card APRs hitting 21.5%–23%+—nearly triple historical stock returns after taxes. Household borrowers who stopped splitting small extra payments and shifted into strict [[Debt Avalanche|debt-avalanche]] mode saved thousands in compounding finance charges.",
+				takeaway:
+					"Once you clear high-APR cards above 8%, your cash flow unlocks instantly—never invest spare taxable dollars while 20%+ APR debt compounds against you.",
+			},
+		],
+		faqs: [
+			{
+				question: "When does Debt Snowball actually make sense over Debt Avalanche?",
+				answer:
+					"If two debts carry similar APRs (say 6.5% vs. 7.5%) or knocking out a tiny $600 medical bill immediately frees cash-flow breathing room and keeps you committed, [[Debt Snowball|debt-snowball]] works well—just avoid letting 20%+ cards sit.",
+			},
+			{
+				question: "Should I pause 401(k) contributions completely until all student and auto debt is $0?",
+				answer:
+					"Keep contributing enough to grab 100% of your [[Employer Match|employer-match]] (an instant 100% return beats even 24% card interest), then direct post-match cash at high-APR debt.",
+			},
+			{
+				question: "Where is the rough APR cutoff between paying extra debt vs. investing?",
+				answer:
+					"High-APR debt (>=8%–10%) is an immediate payoff priority; moderate 5%–7% debt sits in a middle zone where funding a Roth IRA / HSA often beats or ties paying down principal.",
+			},
+		],
+		scenario: {
+			prompt: "You have $400/mo extra above minimums across a 24% Credit Card, 7.5% Auto Loan, and 6.52% Student Loan. Pick your payoff strategy:",
+			primerChoiceId: "avalanche",
+			choices: [
+				{
+					id: "avalanche",
+					label: "Debt Avalanche (Highest 24% APR First)",
+					summary: "Attacks the 24% credit card before lower-rate loans—lowest total interest.",
+					defaults: { cardBalance: 8_500, autoBalance: 5_500, studentBalance: 16_000, extraMonthly: 400, investReturnPct: 8 },
+				},
+				{
+					id: "snowball",
+					label: "Debt Snowball (Smallest $5.5k Balance First)",
+					summary: "Pays off the 7.5% auto loan first while 24% card interest keeps accruing.",
+					defaults: { cardBalance: 8_500, autoBalance: 5_500, studentBalance: 16_000, extraMonthly: 400, investReturnPct: 8 },
+				},
+				{
+					id: "invest-extra",
+					label: "Pay Minimums + Invest $400/mo @ 8%",
+					summary: "Keeps high-APR card debt alive while trying to out-earn it in the market.",
+					defaults: { cardBalance: 8_500, autoBalance: 5_500, studentBalance: 16_000, extraMonthly: 400, investReturnPct: 8 },
+				},
+			],
+			controls: [
+				{ id: "cardBalance", kind: "range", label: "Credit Card Balance (24% APR)", min: 0, max: 20_000, step: 500, unit: "$" },
+				{ id: "autoBalance", kind: "range", label: "Auto Loan Balance (7.5% APR)", min: 0, max: 25_000, step: 500, unit: "$" },
+				{ id: "studentBalance", kind: "range", label: "Student Loan Balance (6.52% APR)", min: 0, max: 40_000, step: 1_000, unit: "$" },
+				{ id: "extraMonthly", kind: "range", label: "Extra Monthly Cash Above Minimums", min: 50, max: 1_200, step: 50, unit: "$" },
+				{ id: "investReturnPct", kind: "range", label: "Alternative Market Return", min: 4, max: 11, step: 0.5, unit: "%" },
+			],
+			evaluate: (choiceId, inputs) => {
+				const cardBalance = clamp(getNumInput(inputs, "cardBalance", 8_500), 0, MAX_RANGE_DOLLARS);
+				const autoBalance = clamp(getNumInput(inputs, "autoBalance", 5_500), 0, MAX_RANGE_DOLLARS);
+				const studentBalance = clamp(getNumInput(inputs, "studentBalance", 16_000), 0, MAX_RANGE_DOLLARS);
+				const extraMonthly = clamp(getNumInput(inputs, "extraMonthly", 400), 50, MAX_RANGE_DOLLARS);
+				const investReturn = clamp(getNumInput(inputs, "investReturnPct", 8), 4, MAX_RANGE_PCT) / 100;
+
+				const sim = calcDebtPayoffStrategies({
+					cardBalance,
+					autoBalance,
+					studentBalance,
+					extraMonthly,
+					investReturn,
+					year,
+				});
+				const active =
+					choiceId === "snowball"
+						? sim.snowball
+						: choiceId === "invest-extra"
+							? sim.investExtra
+							: sim.avalanche;
+				const activeNetWorth =
+					choiceId === "snowball"
+						? sim.snowballHorizonNetWorth
+						: choiceId === "invest-extra"
+							? sim.investHorizonNetWorth
+							: sim.avalancheHorizonNetWorth;
+				const plottedYearly = active.yearly.slice(0, sim.plotMaxYear + 1);
+				const snowGap = active.totalInterest - sim.avalanche.totalInterest;
+				const investGap = sim.avalancheHorizonNetWorth - sim.investHorizonNetWorth;
+				const fmtPayoff = (s: { hitDebtFree: boolean; payoffMonths: number }) =>
+					s.hitDebtFree ? `${s.payoffMonths} mo` : "> 120 mo";
+
+				return {
+					verdictTitle:
+						sim.totalDebtStart === 0
+							? "Debt-free! Every spare dollar can compound toward wealth"
+							: choiceId === "avalanche"
+								? sim.avalanche.hitDebtFree
+									? `Avalanche clears ${fmtUSD(sim.totalDebtStart)} in ${sim.avalanche.payoffMonths} mo (saves ${fmtUSD(sim.avalancheInterestSavedVsSnowball)} vs. Snowball)`
+									: `Avalanche cuts ${fmtUSD(sim.avalancheInterestSavedVsSnowball)} in interest vs. Snowball over 10 yrs`
+								: choiceId === "snowball"
+									? `Snowball pays ${fmtUSD(snowGap)} extra interest vs. Avalanche`
+									: `Paying minimums + investing leaves ${fmtUSD(sim.investExtra.totalInterest)} total interest (${fmtUSD(Math.abs(investGap))} ${investGap >= 0 ? "behind" : "ahead of"} Avalanche)`,
+					verdictBody:
+						sim.totalDebtStart === 0
+							? "With $0 consumer debt remaining, all monthly cash flow compounds unobstructed."
+							: `With a ${fmtUSD(sim.totalBudget)}/mo total budget (${fmtUSD(sim.totalBaseMin)} minimums + ${fmtUSD(extraMonthly)} extra), Avalanche pays ${fmtUSD(sim.avalanche.totalInterest)} total interest vs. ${fmtUSD(sim.snowball.totalInterest)} for Snowball and ${fmtUSD(sim.investExtra.totalInterest)} if paying minimums while investing at ${fmtPct(investReturn)}.`,
+					verdictTone:
+						choiceId === "avalanche"
+							? "good"
+							: activeNetWorth >= sim.avalancheHorizonNetWorth - 100
+								? "caution"
+								: "warn",
+					metrics: [
+						{
+							label: "Debt-Free Timeline",
+							value: fmtPayoff(active),
+							hint: active.hitDebtFree ? `${(active.payoffMonths / 12).toFixed(1)} yrs` : "> 10 yrs",
+						},
+						{
+							label: "Total Interest Paid",
+							value: fmtUSD(active.totalInterest),
+							hint: `Avalanche: ${fmtUSD(sim.avalanche.totalInterest)}`,
+						},
+						{
+							label: `Yr-${sim.plotMaxYear} Net Worth`,
+							value: fmtUSD(activeNetWorth),
+							hint: "Investments minus remaining debt",
+						},
+					],
+					comparisonColumns: [
+						choiceId === "snowball"
+							? "Debt Snowball"
+							: choiceId === "invest-extra"
+								? "Minimums + Invest"
+								: "Debt Avalanche",
+						choiceId === "avalanche" ? "Debt Snowball" : "Debt Avalanche",
+					],
+					comparison: [
+						{
+							label: "Months to Zero Debt",
+							primaryValue: fmtPayoff(active),
+							secondaryValue: fmtPayoff(choiceId === "avalanche" ? sim.snowball : sim.avalanche),
+						},
+						{
+							label: "Total Interest Paid",
+							primaryValue: fmtUSD(active.totalInterest),
+							secondaryValue:
+								choiceId === "avalanche"
+									? fmtUSD(sim.snowball.totalInterest)
+									: fmtUSD(sim.avalanche.totalInterest),
+						},
+						{
+							label: `Yr-${sim.plotMaxYear} Net Worth (Equal Budget)`,
+							primaryValue: fmtUSD(activeNetWorth),
+							secondaryValue:
+								choiceId === "avalanche"
+									? fmtUSD(sim.snowballHorizonNetWorth)
+									: fmtUSD(sim.avalancheHorizonNetWorth),
+							highlight: true,
+						},
+					],
+					chartLabel: "Remaining Debt Layers",
+					chart: {
+						kind: "area",
+						title: "Remaining Debt Balances Over Time (Stacked by Loan)",
+						subtitle: `Equal ${fmtUSD(sim.totalBudget)}/mo total cash flow across strategies`,
+						xLabel: "Years",
+						yFormat: "$",
+						series: [
+							{
+								name: "Student Loan (6.52%)",
+								color: "#0284c7",
+								points: plottedYearly.map((p) => ({ x: p.year, y: Math.round(p.studentBalance) })),
+							},
+							{
+								name: "Auto Loan (7.5%)",
+								color: "#d97706",
+								points: plottedYearly.map((p) => ({ x: p.year, y: Math.round(p.autoBalance) })),
+							},
+							{
+								name: "Credit Card (24%)",
+								color: "#dc2626",
+								points: plottedYearly.map((p) => ({ x: p.year, y: Math.round(p.cardBalance) })),
+							},
+						],
+					},
+					alternateChart: {
+						label: "Total Interest Comparison",
+						chart: {
+							kind: "bar",
+							title: "Total Interest Paid Across All 3 Payoff Strategies",
+							unit: "$",
+							items: [
+								{
+									label: "Debt Avalanche",
+									values: [{ name: "Total Interest", value: Math.round(sim.avalanche.totalInterest), color: "#0f766e" }],
+								},
+								{
+									label: "Debt Snowball",
+									values: [{ name: "Total Interest", value: Math.round(sim.snowball.totalInterest), color: "#d97706" }],
+								},
+								{
+									label: "Minimums + Invest",
+									values: [{ name: "Total Interest", value: Math.round(sim.investExtra.totalInterest), color: "#dc2626" }],
+								},
+							],
+						},
+					},
+				};
+			},
+		},
+		quickCheck: [
+			{
+				question: "You owe $8,000 on a 24% APR credit card and $5,000 on a 6.5% student loan. Which payoff order saves the most money?",
+				options: [
+					"Debt Avalanche: put all extra cash toward the 24% credit card first after paying minimums",
+					"Debt Snowball: put all extra cash toward the 6.5% student loan first",
+					"Invest all extra cash in a 4.2% HYSA while paying minimums",
+					"Split extra payments 50/50 forever",
+				],
+				correctIndex: 0,
+				explanation: "Every dollar paid toward 24% APR debt saves nearly 4x the interest of a 6.5% loan—maximizing net worth and speed.",
 			},
 		],
 	},
