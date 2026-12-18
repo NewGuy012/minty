@@ -339,7 +339,7 @@ export function GlossaryView({
 											<strong className="glossary-term">{term.term}</strong>
 										</td>
 										<td className="glossary-cell-stage">
-											<span className="pill pill-neutral glossary-stage-pill">
+											<span className="pill pill-neutral">
 												{stage?.optional ? "Extra" : `Stage ${stage?.number}`}
 											</span>
 										</td>
