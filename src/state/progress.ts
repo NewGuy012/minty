@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
-import { CORE_LESSONS, isExtraLesson, LESSON_BY_SLUG } from "../data/curriculum.ts";
+import {
+	CORE_LESSONS,
+	isExtraLesson,
+	LESSON_BY_SLUG,
+} from "../data/curriculum.ts";
 import type { Lesson } from "../data/types.ts";
 import { parseJsonRecord, readStorage, usePersistStorage } from "./storage.ts";
 
@@ -16,9 +20,15 @@ export function parseProgressJson(raw: string | null): ProgressState {
 	const record = parseJsonRecord(raw);
 	if (!record) return EMPTY_PROGRESS;
 
-	const rawList = Array.isArray(record.completedSlugs) ? record.completedSlugs : [];
+	const rawList = Array.isArray(record.completedSlugs)
+		? record.completedSlugs
+		: [];
 	const validSlugs = Array.from(
-		new Set(rawList.filter((s): s is string => typeof s === "string" && LESSON_BY_SLUG.has(s))),
+		new Set(
+			rawList.filter(
+				(s): s is string => typeof s === "string" && LESSON_BY_SLUG.has(s),
+			),
+		),
 	);
 	const lastSlug =
 		typeof record.lastSlug === "string" && LESSON_BY_SLUG.has(record.lastSlug)
@@ -34,7 +44,8 @@ export function getContinueLesson(
 ): Lesson | undefined {
 	if (progress.lastSlug) {
 		const last = LESSON_BY_SLUG.get(progress.lastSlug);
-		if (last && !isExtraLesson(last) && !completedSet.has(last.slug)) return last;
+		if (last && !isExtraLesson(last) && !completedSet.has(last.slug))
+			return last;
 	}
 	return CORE_LESSONS.find((l) => !completedSet.has(l.slug)) ?? CORE_LESSONS[0];
 }
@@ -55,7 +66,9 @@ export function useProgress() {
 	}, []);
 
 	const setLastVisited = useCallback((slug: string) => {
-		setProgress((prev) => (prev.lastSlug === slug ? prev : { ...prev, lastSlug: slug }));
+		setProgress((prev) =>
+			prev.lastSlug === slug ? prev : { ...prev, lastSlug: slug },
+		);
 	}, []);
 
 	const resetProgress = useCallback(() => {

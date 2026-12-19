@@ -1,4 +1,10 @@
-import { type FocusEvent, type MouseEvent, useEffect, useMemo, useState } from "react";
+import {
+	type FocusEvent,
+	type MouseEvent,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import {
 	CORE_LESSONS,
 	EXTRA_LESSONS,
@@ -10,7 +16,12 @@ import {
 	STAGES,
 } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
-import { type Lesson, type Stage, type StageId, normalizeScenarioInputs } from "../data/types.ts";
+import {
+	type Lesson,
+	type Stage,
+	type StageId,
+	normalizeScenarioInputs,
+} from "../data/types.ts";
 import { useDefaultState, useTaxYear } from "../state/preferences.ts";
 import type { ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
@@ -41,10 +52,15 @@ function LessonArticle({
 	const curriculum = getCurriculum(taxYear, defaultState);
 	const stage = STAGE_BY_ID.get(lesson.stageId);
 	const isExtra = isExtraLesson(lesson);
-	const trackLessons = isExtra ? curriculum.extraLessons : curriculum.coreLessons;
+	const trackLessons = isExtra
+		? curriculum.extraLessons
+		: curriculum.coreLessons;
 	const lessonTerms = getGlossaryIndex(taxYear).byLesson.get(lesson.slug) ?? [];
-	const currentIndex = trackLessons.findIndex((item) => item.slug === lesson.slug);
-	const prevLesson = currentIndex > 0 ? trackLessons[currentIndex - 1] : undefined;
+	const currentIndex = trackLessons.findIndex(
+		(item) => item.slug === lesson.slug,
+	);
+	const prevLesson =
+		currentIndex > 0 ? trackLessons[currentIndex - 1] : undefined;
 	const nextLesson =
 		currentIndex >= 0 && currentIndex < trackLessons.length - 1
 			? trackLessons[currentIndex + 1]
@@ -52,14 +68,18 @@ function LessonArticle({
 	const startLabel = isExtra ? "All Miscellaneous" : "Back to Roadmap";
 	const finishLabel = isExtra ? "Finish Miscellaneous" : "Finish Roadmap";
 	const primerChoice =
-		lesson.scenario.choices.find((c) => c.id === lesson.scenario.primerChoiceId) ??
-		lesson.scenario.choices[0];
+		lesson.scenario.choices.find(
+			(c) => c.id === lesson.scenario.primerChoiceId,
+		) ?? lesson.scenario.choices[0];
 	const primerResult = useMemo(
 		() =>
 			primerChoice
 				? lesson.scenario.evaluate(
 						primerChoice.id,
-						normalizeScenarioInputs(lesson.scenario.controls, primerChoice.defaults),
+						normalizeScenarioInputs(
+							lesson.scenario.controls,
+							primerChoice.defaults,
+						),
 					)
 				: null,
 		[lesson.scenario, primerChoice],
@@ -79,12 +99,22 @@ function LessonArticle({
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
-				<AppLink to={isExtra ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
-					{isExtra ? "Optional · Miscellaneous" : `All ${CORE_LESSONS.length} Decisions`}
+				<AppLink
+					to={isExtra ? "/#extracurricular" : "/"}
+					className="link-crumb"
+					onNavigate={onNavigate}
+				>
+					{isExtra
+						? "Optional · Miscellaneous"
+						: `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				{stage ? (
-					<AppLink to={`/${stage.id}`} className="link-crumb" onNavigate={onNavigate}>
+					<AppLink
+						to={`/${stage.id}`}
+						className="link-crumb"
+						onNavigate={onNavigate}
+					>
 						Stage {stage.number}: {stage.title}
 					</AppLink>
 				) : null}
@@ -103,7 +133,9 @@ function LessonArticle({
 				<h1 className="lesson-title">{lesson.title}</h1>
 				<p className="lesson-subtitle">{lesson.subtitle}</p>
 				<p className="glossary-hint">
-					Tip: Click any <span className="term-hint-sample">underlined term</span> for a quick plain-English definition.
+					Tip: Click any{" "}
+					<span className="term-hint-sample">underlined term</span> for a quick
+					plain-English definition.
 				</p>
 			</header>
 
@@ -117,12 +149,19 @@ function LessonArticle({
 							</p>
 						))}
 						{section.analogy ? (
-							<aside className="analogy-callout" aria-label={`Analogy: ${section.analogy.title}`}>
+							<aside
+								className="analogy-callout"
+								aria-label={`Analogy: ${section.analogy.title}`}
+							>
 								<p className="analogy-title">
-									<span className="analogy-tag">Think of It Like</span> {section.analogy.title}
+									<span className="analogy-tag">Think of It Like</span>{" "}
+									{section.analogy.title}
 								</p>
 								<p className="analogy-body">
-									<RichText text={section.analogy.body} onNavigate={onNavigate} />
+									<RichText
+										text={section.analogy.body}
+										onNavigate={onNavigate}
+									/>
 								</p>
 							</aside>
 						) : null}
@@ -140,7 +179,10 @@ function LessonArticle({
 			</div>
 
 			{lessonTerms.length > 0 ? (
-				<section className="lesson-section-block" aria-labelledby="key-concepts-title">
+				<section
+					className="lesson-section-block"
+					aria-labelledby="key-concepts-title"
+				>
 					<h2 id="key-concepts-title" className="md-h2">
 						Key Concepts in This Lesson
 					</h2>
@@ -169,7 +211,10 @@ function LessonArticle({
 				</section>
 			) : null}
 
-			<section className="lesson-section-block" aria-labelledby="costly-mistakes-title">
+			<section
+				className="lesson-section-block"
+				aria-labelledby="costly-mistakes-title"
+			>
 				<h2 id="costly-mistakes-title" className="md-h2">
 					Costly Mistakes to Avoid
 				</h2>
@@ -187,7 +232,10 @@ function LessonArticle({
 				</div>
 			</section>
 
-			<section className="lesson-section-block" aria-labelledby="common-myths-title">
+			<section
+				className="lesson-section-block"
+				aria-labelledby="common-myths-title"
+			>
 				<h2 id="common-myths-title" className="md-h2">
 					Common Money Myths
 				</h2>
@@ -198,7 +246,8 @@ function LessonArticle({
 								<span className="myth-tag">Myth</span> "{item.myth}"
 							</p>
 							<p className="myth-reality">
-								<strong>Reality:</strong> <RichText text={item.reality} onNavigate={onNavigate} />
+								<strong>Reality:</strong>{" "}
+								<RichText text={item.reality} onNavigate={onNavigate} />
 							</p>
 						</blockquote>
 					))}
@@ -206,13 +255,19 @@ function LessonArticle({
 			</section>
 
 			{lesson.stories && lesson.stories.length > 0 ? (
-				<section className="lesson-section-block" aria-labelledby="real-world-stories-title">
+				<section
+					className="lesson-section-block"
+					aria-labelledby="real-world-stories-title"
+				>
 					<h2 id="real-world-stories-title" className="md-h2">
 						In the Real World
 					</h2>
 					<div className="story-list">
 						{lesson.stories.map((story) => (
-							<article key={`${story.era}-${story.title}`} className="story-card">
+							<article
+								key={`${story.era}-${story.title}`}
+								className="story-card"
+							>
 								<div className="story-head">
 									<span className="story-era-pill">{story.era}</span>
 									<h3 className="story-title">{story.title}</h3>
@@ -233,7 +288,10 @@ function LessonArticle({
 			<hr className="md-rule" />
 
 			{primerResult ? (
-				<section className="lesson-glance" aria-labelledby="lesson-primer-heading">
+				<section
+					className="lesson-glance"
+					aria-labelledby="lesson-primer-heading"
+				>
 					<div className="glance-head">
 						<div>
 							<span className="glance-eyebrow">At a Glance</span>
@@ -249,8 +307,12 @@ function LessonArticle({
 						{primerResult.metrics.map((metric) => (
 							<div key={metric.label} className="glance-stat">
 								<span className="glance-stat-label">{metric.label}</span>
-								<strong className="glance-stat-value tnum">{metric.value}</strong>
-								{metric.hint ? <span className="glance-stat-hint">{metric.hint}</span> : null}
+								<strong className="glance-stat-value tnum">
+									{metric.value}
+								</strong>
+								{metric.hint ? (
+									<span className="glance-stat-hint">{metric.hint}</span>
+								) : null}
 							</div>
 						))}
 					</div>
@@ -262,7 +324,10 @@ function LessonArticle({
 
 			<hr className="md-rule" />
 
-			<section className="lesson-section-block" aria-labelledby="lesson-faq-title">
+			<section
+				className="lesson-section-block"
+				aria-labelledby="lesson-faq-title"
+			>
 				<h2 id="lesson-faq-title" className="md-h2">
 					Frequently Asked Questions
 				</h2>
@@ -285,7 +350,10 @@ function LessonArticle({
 
 			<hr className="md-rule" />
 
-			<section className="lesson-section-block lesson-quick-check" aria-labelledby="quick-check-title">
+			<section
+				className="lesson-section-block lesson-quick-check"
+				aria-labelledby="quick-check-title"
+			>
 				<h2 id="quick-check-title" className="md-h2">
 					Quick Check
 				</h2>
@@ -307,7 +375,9 @@ function LessonArticle({
 												key={opt}
 												type="button"
 												className={`quiz-option${showCorrect ? " is-correct" : ""}${showWrong ? " is-wrong" : ""}`}
-												onClick={() => handleAnswer(qIdx, optIdx, q.correctIndex)}
+												onClick={() =>
+													handleAnswer(qIdx, optIdx, q.correctIndex)
+												}
 											>
 												{opt}
 											</button>
@@ -315,8 +385,11 @@ function LessonArticle({
 									})}
 								</div>
 								{isAnswered ? (
-									<p className={`quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}`}>
-										<strong>{isCorrect ? "Spot on:" : "Not quite:"}</strong> {q.explanation}
+									<p
+										className={`quiz-feedback ${isCorrect ? "is-correct" : "is-wrong"}`}
+									>
+										<strong>{isCorrect ? "Spot on:" : "Not quite:"}</strong>{" "}
+										{q.explanation}
 									</p>
 								) : null}
 							</div>
@@ -329,23 +402,47 @@ function LessonArticle({
 
 			<footer className="lesson-footer">
 				<AppLink
-					to={prevLesson ? `/lesson/${prevLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
+					to={
+						prevLesson
+							? `/lesson/${prevLesson.slug}`
+							: isExtra
+								? "/#extracurricular"
+								: "/"
+					}
 					className="btn-secondary lesson-footer-link"
-					title={prevLesson ? `Back: ${formatLessonTag(prevLesson)} ${prevLesson.title}` : startLabel}
+					title={
+						prevLesson
+							? `Back: ${formatLessonTag(prevLesson)} ${prevLesson.title}`
+							: startLabel
+					}
 					onNavigate={onNavigate}
 				>
 					<span aria-hidden="true">←</span>
-					<span className="lesson-footer-label">{prevLesson ? "Back" : startLabel}</span>
+					<span className="lesson-footer-label">
+						{prevLesson ? "Back" : startLabel}
+					</span>
 				</AppLink>
 
 				<AppLink
-					to={nextLesson ? `/lesson/${nextLesson.slug}` : isExtra ? "/#extracurricular" : "/"}
+					to={
+						nextLesson
+							? `/lesson/${nextLesson.slug}`
+							: isExtra
+								? "/#extracurricular"
+								: "/"
+					}
 					className="btn-primary lesson-footer-link lesson-footer-next"
-					title={nextLesson ? `Next: ${formatLessonTag(nextLesson)} ${nextLesson.title}` : finishLabel}
+					title={
+						nextLesson
+							? `Next: ${formatLessonTag(nextLesson)} ${nextLesson.title}`
+							: finishLabel
+					}
 					onClick={() => onMarkComplete(lesson.slug)}
 					onNavigate={onNavigate}
 				>
-					<span className="lesson-footer-label">{nextLesson ? "Next" : finishLabel}</span>
+					<span className="lesson-footer-label">
+						{nextLesson ? "Next" : finishLabel}
+					</span>
 					<span aria-hidden="true">→</span>
 				</AppLink>
 			</footer>
@@ -365,13 +462,21 @@ function StageTocArticle({
 	onNavigate: (path: string) => void;
 }) {
 	const isOptional = stage.optional === true;
-	const doneCount = lessons.filter((item) => completedSet.has(item.slug)).length;
+	const doneCount = lessons.filter((item) =>
+		completedSet.has(item.slug),
+	).length;
 
 	return (
 		<article className="lesson-main">
 			<div className="lesson-breadcrumb">
-				<AppLink to={isOptional ? "/#extracurricular" : "/"} className="link-crumb" onNavigate={onNavigate}>
-					{isOptional ? "Optional · Miscellaneous" : `All ${CORE_LESSONS.length} Decisions`}
+				<AppLink
+					to={isOptional ? "/#extracurricular" : "/"}
+					className="link-crumb"
+					onNavigate={onNavigate}
+				>
+					{isOptional
+						? "Optional · Miscellaneous"
+						: `All ${CORE_LESSONS.length} Decisions`}
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				<span>
@@ -412,7 +517,9 @@ function StageTocArticle({
 									</span>
 								</span>
 								<span className="extra-row-right">
-									<span className={`extra-row-meta tnum${done ? " is-done" : ""}`}>
+									<span
+										className={`extra-row-meta tnum${done ? " is-done" : ""}`}
+									>
 										{done ? "Explored" : `${item.readMinutes} min`}
 									</span>
 									<span className="extra-row-arrow" aria-hidden="true">
@@ -453,7 +560,8 @@ function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
 				</AppLink>
 				<span aria-hidden="true">/</span>
 				<span>
-					Stage {stage?.number ?? 8} (Special): {stage?.title ?? "Beyond Wealth"}
+					Stage {stage?.number ?? 8} (Special):{" "}
+					{stage?.title ?? "Beyond Wealth"}
 				</span>
 			</div>
 
@@ -465,7 +573,11 @@ function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
 				<h1 className="lesson-title">{stage?.title ?? "Beyond Wealth"}</h1>
 			</header>
 
-			<section id="generosity" className="about-section" aria-labelledby="generosity-title">
+			<section
+				id="generosity"
+				className="about-section"
+				aria-labelledby="generosity-title"
+			>
 				<h2 id="generosity-title" className="about-title">
 					After you acquire wealth, give and give generously.
 				</h2>
@@ -480,7 +592,11 @@ function Stage8Article({ onNavigate }: { onNavigate: (path: string) => void }) {
 			<hr className="md-rule" />
 
 			<footer className="lesson-footer">
-				<AppLink to="/" className="btn-secondary lesson-footer-link" onNavigate={onNavigate}>
+				<AppLink
+					to="/"
+					className="btn-secondary lesson-footer-link"
+					onNavigate={onNavigate}
+				>
 					<span aria-hidden="true">←</span>
 					<span className="lesson-footer-label">Back to Roadmap</span>
 				</AppLink>
@@ -496,7 +612,11 @@ export function LessonView({
 	onNavigate,
 	onMarkComplete,
 }: LessonViewProps) {
-	const currentStageId: StageId = lesson ? lesson.stageId : stage ? stage.id : "stage-8";
+	const currentStageId: StageId = lesson
+		? lesson.stageId
+		: stage
+			? stage.id
+			: "stage-8";
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [desktopExpanded, setDesktopExpanded] = useState(false);
 	const [expandedStages, setExpandedStages] = useState<Set<StageId>>(
@@ -511,7 +631,10 @@ export function LessonView({
 	const taxYear = useTaxYear();
 	const defaultState = useDefaultState();
 	const lessonsByStage = getCurriculum(taxYear, defaultState).lessonsByStage;
-	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
+	const completedSet = useMemo(
+		() => new Set(progress.completedSlugs),
+		[progress.completedSlugs],
+	);
 	const showFullSidebar = desktopExpanded || drawerOpen;
 	const hasTooltip = tooltip !== null;
 
@@ -564,11 +687,17 @@ export function LessonView({
 	const showTooltip = (el: HTMLElement, label: string, meta?: string) => {
 		if (showFullSidebar) return;
 		const rect = el.getBoundingClientRect();
-		setTooltip({ label, meta, top: rect.top + rect.height / 2, left: rect.right + 10 });
+		setTooltip({
+			label,
+			meta,
+			top: rect.top + rect.height / 2,
+			left: rect.right + 10,
+		});
 	};
 
 	const tooltipPropsFor = (label: string, meta?: string) => ({
-		onMouseEnter: (e: MouseEvent<HTMLElement>) => showTooltip(e.currentTarget, label, meta),
+		onMouseEnter: (e: MouseEvent<HTMLElement>) =>
+			showTooltip(e.currentTarget, label, meta),
 		onMouseLeave: () => setTooltip(null),
 		onFocus: (e: FocusEvent<HTMLElement>) => {
 			if (e.currentTarget.matches(":focus-visible")) {
@@ -625,7 +754,11 @@ export function LessonView({
 						className="sidebar-toggle-btn"
 						aria-controls="lesson-sidebar"
 						aria-expanded={desktopExpanded}
-						aria-label={desktopExpanded ? "Collapse curriculum sidebar" : "Expand curriculum sidebar"}
+						aria-label={
+							desktopExpanded
+								? "Collapse curriculum sidebar"
+								: "Expand curriculum sidebar"
+						}
 						onClick={handleToggleDesktop}
 						{...tooltipPropsFor("Expand sidebar")}
 					>
@@ -649,7 +782,9 @@ export function LessonView({
 								/>
 							</svg>
 						</span>
-						{showFullSidebar ? <span className="sidebar-toggle-label">Collapse</span> : null}
+						{showFullSidebar ? (
+							<span className="sidebar-toggle-label">Collapse</span>
+						) : null}
 					</button>
 				</div>
 
@@ -657,18 +792,24 @@ export function LessonView({
 					{STAGES.map((stageItem, idx) => {
 						const items = lessonsByStage.get(stageItem.id) ?? [];
 						const isSpecial = stageItem.special === true;
-						const isOpen = !isSpecial && showFullSidebar && expandedStages.has(stageItem.id);
+						const isOpen =
+							!isSpecial && showFullSidebar && expandedStages.has(stageItem.id);
 						const isCurrentStage = stageItem.id === currentStageId;
 						const isStagePageActive = !lesson && isCurrentStage;
-						const doneCount = items.filter((item) => completedSet.has(item.slug)).length;
-						const allDone = !isSpecial && items.length > 0 && doneCount === items.length;
+						const doneCount = items.filter((item) =>
+							completedSet.has(item.slug),
+						).length;
+						const allDone =
+							!isSpecial && items.length > 0 && doneCount === items.length;
 						const listId = `sidebar-stage-${stageItem.id}`;
 						const stageLabel = isSpecial
 							? `Stage ${stageItem.number} (Special): ${stageItem.title}`
 							: stageItem.optional
 								? `Stage ${stageItem.number} (Optional): ${stageItem.title}`
 								: `Stage ${stageItem.number}: ${stageItem.title}`;
-						const tooltipMeta = isSpecial ? undefined : `${doneCount}/${items.length}`;
+						const tooltipMeta = isSpecial
+							? undefined
+							: `${doneCount}/${items.length}`;
 						const tooltipProps = tooltipPropsFor(stageLabel, tooltipMeta);
 						const stageLinkContent = (
 							<>
@@ -685,7 +826,9 @@ export function LessonView({
 														? `Optional · Stage ${stageItem.number}`
 														: `Stage ${stageItem.number}`}
 											</span>
-											<span className="sidebar-stage-title">{stageItem.title}</span>
+											<span className="sidebar-stage-title">
+												{stageItem.title}
+											</span>
 										</span>
 										{!isSpecial ? (
 											<span className="sidebar-stage-meta">
@@ -695,7 +838,10 @@ export function LessonView({
 											</span>
 										) : (
 											<span className="sidebar-stage-meta">
-												<span className="sidebar-stage-chevron" aria-hidden="true">
+												<span
+													className="sidebar-stage-chevron"
+													aria-hidden="true"
+												>
 													→
 												</span>
 											</span>
@@ -757,7 +903,10 @@ export function LessonView({
 											aria-label={`${isOpen ? "Collapse" : "Expand"} ${stageLabel} lessons`}
 											onClick={() => toggleStageExpanded(stageItem.id)}
 										>
-											<span className="sidebar-stage-chevron" aria-hidden="true">
+											<span
+												className="sidebar-stage-chevron"
+												aria-hidden="true"
+											>
 												{isOpen ? "▾" : "▸"}
 											</span>
 										</button>
@@ -778,7 +927,11 @@ export function LessonView({
 														onNavigate={onNavigate}
 													>
 														<span className="sidebar-num tnum">
-															{done ? "✓" : stageItem.optional ? `E${item.number}` : item.number}
+															{done
+																? "✓"
+																: stageItem.optional
+																	? `E${item.number}`
+																	: item.number}
 														</span>
 														<span>{item.title}</span>
 													</AppLink>
@@ -787,7 +940,9 @@ export function LessonView({
 										})}
 									</ul>
 								) : null}
-								{!stageItem.optional && !stageItem.special && STAGES[idx + 1]?.optional ? (
+								{!stageItem.optional &&
+								!stageItem.special &&
+								STAGES[idx + 1]?.optional ? (
 									<div className="sidebar-divider" aria-hidden="true" />
 								) : null}
 							</div>
@@ -803,7 +958,9 @@ export function LessonView({
 					style={{ top: tooltip.top, left: tooltip.left }}
 				>
 					<span>{tooltip.label}</span>
-					{tooltip.meta ? <span className="sidebar-tooltip-meta tnum">{tooltip.meta}</span> : null}
+					{tooltip.meta ? (
+						<span className="sidebar-tooltip-meta tnum">{tooltip.meta}</span>
+					) : null}
 				</div>
 			) : null}
 

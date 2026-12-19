@@ -23,12 +23,20 @@ export function parseNextDollarJson(raw: string | null): NextDollarState {
 	const record = parseJsonRecord(raw);
 	if (!record) return DEFAULT_NEXT_DOLLAR;
 
-	const rawIds = Array.isArray(record.completedStepIds) ? record.completedStepIds : [];
+	const rawIds = Array.isArray(record.completedStepIds)
+		? record.completedStepIds
+		: [];
 	const validSet = new Set(
-		rawIds.filter((id): id is string => typeof id === "string" && NEXT_DOLLAR_STEP_IDS.has(id)),
+		rawIds.filter(
+			(id): id is string =>
+				typeof id === "string" && NEXT_DOLLAR_STEP_IDS.has(id),
+		),
 	);
-	const orderedIds = NEXT_DOLLAR_STEPS.filter((s) => validSet.has(s.id)).map((s) => s.id);
-	const household: HouseholdMode = record.household === "couple" ? "couple" : "single";
+	const orderedIds = NEXT_DOLLAR_STEPS.filter((s) => validSet.has(s.id)).map(
+		(s) => s.id,
+	);
+	const household: HouseholdMode =
+		record.household === "couple" ? "couple" : "single";
 	const rawSurplus =
 		typeof record.monthlySurplus === "number"
 			? record.monthlySurplus
@@ -54,22 +62,32 @@ export function useNextDollar() {
 			else nextSet.add(stepId);
 			return {
 				...prev,
-				completedStepIds: NEXT_DOLLAR_STEPS.filter((s) => nextSet.has(s.id)).map((s) => s.id),
+				completedStepIds: NEXT_DOLLAR_STEPS.filter((s) =>
+					nextSet.has(s.id),
+				).map((s) => s.id),
 			};
 		});
 	}, []);
 
 	const setHousehold = useCallback((household: HouseholdMode) => {
-		setState((prev) => (prev.household === household ? prev : { ...prev, household }));
+		setState((prev) =>
+			prev.household === household ? prev : { ...prev, household },
+		);
 	}, []);
 
 	const setMonthlySurplus = useCallback((monthlySurplus: number) => {
 		const clean = Math.round(clamp(monthlySurplus, 100, 5_000));
-		setState((prev) => (prev.monthlySurplus === clean ? prev : { ...prev, monthlySurplus: clean }));
+		setState((prev) =>
+			prev.monthlySurplus === clean ? prev : { ...prev, monthlySurplus: clean },
+		);
 	}, []);
 
 	const resetLadder = useCallback(() => {
-		setState((prev) => (prev.completedStepIds.length === 0 ? prev : { ...prev, completedStepIds: [] }));
+		setState((prev) =>
+			prev.completedStepIds.length === 0
+				? prev
+				: { ...prev, completedStepIds: [] },
+		);
 	}, []);
 
 	return { state, toggleStep, setHousehold, setMonthlySurplus, resetLadder };

@@ -28,7 +28,8 @@
 	--chart-crosshair: light-dark(#94a3b8, #64748b);
 	--chart-zero: light-dark(#64748b, #94a3b8);
 	--shadow-sm: 0 1px 2px light-dark(rgba(23, 32, 38, 0.05), rgba(0, 0, 0, 0.3));
-	--shadow-md: 0 8px 24px light-dark(rgba(23, 32, 38, 0.08), rgba(0, 0, 0, 0.45));
+	--shadow-md: 0 8px 24px
+		light-dark(rgba(23, 32, 38, 0.08), rgba(0, 0, 0, 0.45));
 	--hover-tint: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
 	--radius: 14px;
 	--header-h: 3rem;
@@ -62,7 +63,13 @@ body {
 	margin: 0;
 	background: var(--bg);
 	color: var(--ink);
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-family:
+		system-ui,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		sans-serif;
 	line-height: 1.6;
 	-webkit-font-smoothing: antialiased;
 }
@@ -227,7 +234,9 @@ summary:focus-visible,
 	color: var(--ink-muted);
 	cursor: pointer;
 	text-decoration: none;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .nav-link:hover {
@@ -335,7 +344,9 @@ summary:focus-visible,
 	border-radius: 9px;
 	text-decoration: none;
 	color: inherit;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .nav-dropdown-item:hover,
@@ -431,7 +442,9 @@ summary:focus-visible,
 	padding: 0.28rem 0.75rem 0.28rem 2.05rem;
 	font-size: 0.84rem;
 	line-height: 1.35;
-	transition: border-color 0.15s, box-shadow 0.15s;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
 }
 
 .header-search-field input:focus {
@@ -528,7 +541,10 @@ summary:focus-visible,
 	border: 1px solid var(--border);
 	color: var(--ink-muted);
 	cursor: pointer;
-	transition: background 0.15s, border-color 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		border-color 0.15s,
+		color 0.15s;
 }
 
 .settings-btn:hover,
@@ -596,7 +612,10 @@ summary:focus-visible,
 	font-weight: 650;
 	color: var(--ink-muted);
 	cursor: pointer;
-	transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		box-shadow 0.15s;
 }
 
 .segmented-control.segmented-grid .segment-btn {
@@ -1030,7 +1049,12 @@ summary:focus-visible,
 	left: 50%;
 	width: 2px;
 	transform: translateX(-50%);
-	background: linear-gradient(180deg, var(--mint), var(--border) 60%, var(--border));
+	background: linear-gradient(
+		180deg,
+		var(--mint),
+		var(--border) 60%,
+		var(--border)
+	);
 }
 
 .timeline-row {
@@ -1084,7 +1108,10 @@ summary:focus-visible,
 	justify-content: center;
 	box-shadow: var(--shadow-sm);
 	text-decoration: none;
-	transition: border-color 0.15s, background 0.15s, color 0.15s;
+	transition:
+		border-color 0.15s,
+		background 0.15s,
+		color 0.15s;
 }
 
 .timeline-row:hover .timeline-node,
@@ -1123,7 +1150,9 @@ summary:focus-visible,
 	flex-direction: column;
 	gap: 0.5rem;
 	cursor: pointer;
-	transition: border-color 0.15s, box-shadow 0.15s;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
 }
 
 .timeline-card:hover {
@@ -1424,7 +1453,9 @@ summary:focus-visible,
 	color: var(--ink-muted);
 	text-decoration: none;
 	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .sidebar-stage-btn:hover,
@@ -1447,7 +1478,9 @@ summary:focus-visible,
 	align-items: stretch;
 	border-radius: 10px;
 	color: var(--ink-muted);
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .sidebar-stage-link {
@@ -1474,7 +1507,9 @@ summary:focus-visible,
 	color: var(--ink-muted);
 	cursor: pointer;
 	border-radius: 0 10px 10px 0;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .sidebar-stage-toggle:hover {
@@ -1482,7 +1517,8 @@ summary:focus-visible,
 	color: var(--ink);
 }
 
-.lesson-sidebar:not(.is-expanded):not(.is-open) .sidebar-stage-btn.is-done::after {
+.lesson-sidebar:not(.is-expanded):not(.is-open)
+	.sidebar-stage-btn.is-done::after {
 	content: "";
 	position: absolute;
 	top: 6px;
@@ -1604,7 +1640,9 @@ summary:focus-visible,
 	line-height: 1.35;
 	color: var(--ink-muted);
 	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s;
 }
 
 .sidebar-link:hover {
@@ -2285,7 +2323,9 @@ summary:focus-visible,
 	flex-direction: column;
 	gap: 0.25rem;
 	cursor: pointer;
-	transition: background 0.15s, border-color 0.15s;
+	transition:
+		background 0.15s,
+		border-color 0.15s;
 }
 
 .choice-tab:hover {
@@ -2413,7 +2453,9 @@ summary:focus-visible,
 	font-weight: 650;
 	color: var(--ink-muted);
 	cursor: pointer;
-	transition: color 0.15s, border-color 0.15s;
+	transition:
+		color 0.15s,
+		border-color 0.15s;
 }
 
 .chart-tab:hover {
@@ -2861,7 +2903,9 @@ summary:focus-visible,
 	border-radius: 6px;
 	padding: 0.6rem 0.85rem;
 	cursor: pointer;
-	transition: border-color 0.15s, background 0.15s;
+	transition:
+		border-color 0.15s,
+		background 0.15s;
 }
 
 .quiz-option:hover {
@@ -2964,7 +3008,10 @@ summary:focus-visible,
 	font-size: 0.85rem;
 	font-weight: 600;
 	cursor: pointer;
-	transition: border-color 0.15s, background 0.15s, color 0.15s;
+	transition:
+		border-color 0.15s,
+		background 0.15s,
+		color 0.15s;
 }
 
 .filter-pill:hover:not(.is-active) {
@@ -3015,7 +3062,9 @@ summary:focus-visible,
 	letter-spacing: inherit;
 	color: inherit;
 	cursor: pointer;
-	transition: color 0.15s, background 0.15s;
+	transition:
+		color 0.15s,
+		background 0.15s;
 }
 
 .glossary-sort-btn:hover {
@@ -3150,7 +3199,10 @@ summary:focus-visible,
 	font-size: 0.82rem;
 	font-weight: 650;
 	cursor: pointer;
-	transition: border-color 0.15s, color 0.15s, background 0.15s;
+	transition:
+		border-color 0.15s,
+		color 0.15s,
+		background 0.15s;
 }
 
 .glossary-page-btn:hover:not(:disabled):not(.is-active) {
@@ -3412,7 +3464,9 @@ summary:focus-visible,
 
 .ladder-card.is-active {
 	border-color: var(--mint);
-	box-shadow: 0 0 0 2px var(--mint-soft), var(--shadow-sm);
+	box-shadow:
+		0 0 0 2px var(--mint-soft),
+		var(--shadow-sm);
 }
 
 .ladder-card.is-done {
@@ -3440,7 +3494,10 @@ summary:focus-visible,
 	font-weight: 800;
 	font-size: 0.88rem;
 	color: var(--ink-muted);
-	transition: background 0.15s, border-color 0.15s, color 0.15s;
+	transition:
+		background 0.15s,
+		border-color 0.15s,
+		color 0.15s;
 }
 
 .ladder-check:hover {
@@ -3611,7 +3668,10 @@ summary:focus-visible,
 	background: var(--surface);
 	text-align: left;
 	cursor: pointer;
-	transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+	transition:
+		border-color 0.15s,
+		background 0.15s,
+		box-shadow 0.15s;
 }
 
 .checkup-option:hover {
@@ -3784,7 +3844,9 @@ summary:focus-visible,
 	background: var(--surface-alt);
 	font-size: 0.8rem;
 	cursor: pointer;
-	transition: border-color 0.15s, background 0.15s;
+	transition:
+		border-color 0.15s,
+		background 0.15s;
 }
 
 .dash-chip:hover {
@@ -4114,11 +4176,15 @@ summary:focus-visible,
 	}
 
 	.chart-bar-rect {
-		transition: y 0.22s ease, height 0.22s ease;
+		transition:
+			y 0.22s ease,
+			height 0.22s ease;
 	}
 
 	.donut-slice {
-		transition: stroke-width 0.16s ease, opacity 0.16s ease;
+		transition:
+			stroke-width 0.16s ease,
+			opacity 0.16s ease;
 	}
 
 	.progress-fill {
@@ -4136,15 +4202,24 @@ summary:focus-visible,
 	}
 
 	.timeline-node {
-		transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.12s;
+		transition:
+			border-color 0.15s,
+			background 0.15s,
+			color 0.15s,
+			transform 0.12s;
 	}
 
 	.timeline-card {
-		transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+		transition:
+			border-color 0.15s,
+			transform 0.12s,
+			box-shadow 0.15s;
 	}
 
 	.tool-card {
-		transition: transform 0.15s, border-color 0.15s;
+		transition:
+			transform 0.15s,
+			border-color 0.15s;
 	}
 }
 

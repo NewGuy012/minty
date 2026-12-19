@@ -29,7 +29,8 @@ function extractGlossaryIds(text: string): string[] {
 	for (const match of text.matchAll(re)) {
 		const raw = match[1] ?? "";
 		const parts = raw.split("|");
-		const id = (parts.length > 1 ? parts[1] : parts[0])?.trim().toLowerCase() ?? "";
+		const id =
+			(parts.length > 1 ? parts[1] : parts[0])?.trim().toLowerCase() ?? "";
 		if (id) ids.push(id);
 	}
 	return ids;
@@ -93,8 +94,12 @@ describe("curriculum & scenario integrity", () => {
 				expect(lesson.sections[0]?.heading).toBe("What & Why");
 				expect(lesson.sections[1]?.heading).toBe("How It Works");
 				expect(lesson.sections[2]?.heading).toBe("Key Takeaways");
-				expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(true);
-				expect((glossary.byLesson.get(lesson.slug)?.length ?? 0)).toBeGreaterThanOrEqual(1);
+				expect(lesson.sections.some((s) => (s.bullets?.length ?? 0) > 0)).toBe(
+					true,
+				);
+				expect(
+					glossary.byLesson.get(lesson.slug)?.length ?? 0,
+				).toBeGreaterThanOrEqual(1);
 				expect(lesson.mistakes).toHaveLength(2);
 				for (const item of lesson.mistakes) {
 					expect(item.stakes.length).toBeGreaterThan(0);
@@ -145,7 +150,9 @@ describe("curriculum & scenario integrity", () => {
 			for (const term of glossary.terms) {
 				expect(STAGE_BY_ID.has(term.stageId)).toBe(true);
 				expect(curriculum.lessonBySlug.has(term.lessonSlug)).toBe(true);
-				expect(curriculum.lessonBySlug.get(term.lessonSlug)?.stageId).toBe(term.stageId);
+				expect(curriculum.lessonBySlug.get(term.lessonSlug)?.stageId).toBe(
+					term.stageId,
+				);
 				expect(referencedTerms.has(term.id)).toBe(true);
 			}
 		}
@@ -157,7 +164,11 @@ describe("curriculum & scenario integrity", () => {
 				for (const lesson of getCurriculum(year, defaultState).lessons) {
 					expect(lesson.scenario.choices.length).toBeGreaterThanOrEqual(2);
 					if (lesson.scenario.primerChoiceId) {
-						expect(lesson.scenario.choices.some((c) => c.id === lesson.scenario.primerChoiceId)).toBe(true);
+						expect(
+							lesson.scenario.choices.some(
+								(c) => c.id === lesson.scenario.primerChoiceId,
+							),
+						).toBe(true);
 					}
 					const controlIds = new Set(lesson.scenario.controls.map((c) => c.id));
 
@@ -174,14 +185,20 @@ describe("curriculum & scenario integrity", () => {
 								const steps = (ctrl.max - ctrl.min) / ctrl.step;
 								expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
 								const defaultStep = ((val as number) - ctrl.min) / ctrl.step;
-								expect(Math.abs(defaultStep - Math.round(defaultStep))).toBeLessThan(1e-6);
+								expect(
+									Math.abs(defaultStep - Math.round(defaultStep)),
+								).toBeLessThan(1e-6);
 							} else {
 								expect(typeof val).toBe("string");
-								expect(ctrl.options.some((opt) => opt.value === val)).toBe(true);
+								expect(ctrl.options.some((opt) => opt.value === val)).toBe(
+									true,
+								);
 							}
 						}
 
-						assertFiniteResult(lesson.scenario.evaluate(choice.id, choice.defaults));
+						assertFiniteResult(
+							lesson.scenario.evaluate(choice.id, choice.defaults),
+						);
 
 						const minInputs: ScenarioInputs = { ...choice.defaults };
 						const maxInputs: ScenarioInputs = { ...choice.defaults };
@@ -193,13 +210,17 @@ describe("curriculum & scenario integrity", () => {
 								manualMaxInputs[ctrl.id] = getRangeInputMax(ctrl);
 							} else if (ctrl.options.length > 0) {
 								minInputs[ctrl.id] = ctrl.options[0]!.value;
-								maxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
-								manualMaxInputs[ctrl.id] = ctrl.options[ctrl.options.length - 1]!.value;
+								maxInputs[ctrl.id] =
+									ctrl.options[ctrl.options.length - 1]!.value;
+								manualMaxInputs[ctrl.id] =
+									ctrl.options[ctrl.options.length - 1]!.value;
 							}
 						}
 						assertFiniteResult(lesson.scenario.evaluate(choice.id, minInputs));
 						assertFiniteResult(lesson.scenario.evaluate(choice.id, maxInputs));
-						assertFiniteResult(lesson.scenario.evaluate(choice.id, manualMaxInputs));
+						assertFiniteResult(
+							lesson.scenario.evaluate(choice.id, manualMaxInputs),
+						);
 					}
 				}
 			}
@@ -272,8 +293,13 @@ describe("curriculum & scenario integrity", () => {
 		}
 
 		const lesson6 = LESSON_BY_SLUG.get("credit-cards-bnpl")!;
-		const payFullChoice = lesson6.scenario.choices.find((c) => c.id === "pay-full")!;
-		const promoCleared = lesson6.scenario.evaluate("pay-full", payFullChoice.defaults);
+		const payFullChoice = lesson6.scenario.choices.find(
+			(c) => c.id === "pay-full",
+		)!;
+		const promoCleared = lesson6.scenario.evaluate(
+			"pay-full",
+			payFullChoice.defaults,
+		);
 		expect(promoCleared.metrics[1]?.value).toBe("$0");
 		const promoCliff = lesson6.scenario.evaluate("pay-full", {
 			...payFullChoice.defaults,
@@ -300,7 +326,9 @@ describe("curriculum & scenario integrity", () => {
 			monthly529: 250,
 			state: "ca",
 		});
-		expect(lowCare.verdictBody).toContain("Running $6,000 through a 2026 DCFSA");
+		expect(lowCare.verdictBody).toContain(
+			"Running $6,000 through a 2026 DCFSA",
+		);
 
 		const marriageLesson = LESSON_BY_SLUG.get("marriage-joint-taxes-finances")!;
 		const neutralCouple = marriageLesson.scenario.evaluate("unequal-bonus", {
@@ -334,7 +362,9 @@ describe("curriculum & scenario integrity", () => {
 		});
 		expect(hugeDed.metrics[1]?.value).toBe("$4,000");
 
-		const capGainsLesson = LESSON_BY_SLUG.get("capital-gains-taxable-brokerage")!;
+		const capGainsLesson = LESSON_BY_SLUG.get(
+			"capital-gains-taxable-brokerage",
+		)!;
 		const mfjBelowStd = capGainsLesson.scenario.evaluate("ltcg-zero", {
 			ordinaryIncome: 30_000,
 			realizedGain: 2_000,
@@ -342,7 +372,9 @@ describe("curriculum & scenario integrity", () => {
 			status: "mfj",
 		});
 		assertFiniteResult(mfjBelowStd);
-		expect(mfjBelowStd.verdictTitle).toContain("$0 under the standard deduction");
+		expect(mfjBelowStd.verdictTitle).toContain(
+			"$0 under the standard deduction",
+		);
 
 		const indexLesson = LESSON_BY_SLUG.get("investing-stocks-index-funds")!;
 		const extremeGrowth = indexLesson.scenario.evaluate("low-cost-index", {
@@ -364,22 +396,30 @@ describe("curriculum & scenario integrity", () => {
 		});
 		assertFiniteResult(aboveSsCap);
 		expect(aboveSsCap.verdictBody).toContain("12.4% SS SE tax drops to $0");
-		expect<string | undefined>(aboveSsCap.comparison[0]?.secondaryValue).toBe("Medicare only");
+		expect<string | undefined>(aboveSsCap.comparison[0]?.secondaryValue).toBe(
+			"Medicare only",
+		);
 
 		const goingSoloLesson = LESSON_BY_SLUG.get("going-solo-starting-business")!;
-		const sameSalaryTrap = goingSoloLesson.scenario.evaluate("same-salary-trap", {
-			w2Salary: 95_000,
-			soloRevenue: 95_000,
-			expensePct: 15,
-			soloHealthAnnual: 5_500,
-			solo401kContrib: 10_000,
-			state: "ca",
-		});
+		const sameSalaryTrap = goingSoloLesson.scenario.evaluate(
+			"same-salary-trap",
+			{
+				w2Salary: 95_000,
+				soloRevenue: 95_000,
+				expensePct: 15,
+				soloHealthAnnual: 5_500,
+				solo401kContrib: 10_000,
+				state: "ca",
+			},
+		);
 		assertFiniteResult(sameSalaryTrap);
 		expect(sameSalaryTrap.verdictTitle).toContain("break even");
 
 		// CSS light-dark() must only wrap color values, never shadow length shorthands.
-		const stylesCss = readFileSync(resolve(import.meta.dir, "../styles.css"), "utf8");
+		const stylesCss = readFileSync(
+			resolve(import.meta.dir, "../styles.css"),
+			"utf8",
+		);
 		expect(stylesCss).not.toMatch(/light-dark\([^)]*\d+px/);
 
 		// Auto-insurance benchmark bar tracks damage above $100k.
@@ -393,7 +433,9 @@ describe("curriculum & scenario integrity", () => {
 		}
 
 		// 401(k) Roth vs Traditional blended rates add up across bracket cliffs & respect IRS caps.
-		const k401Tx = getCurriculum(2026, "tx").lessonBySlug.get("401k-match-roth-ira")!;
+		const k401Tx = getCurriculum(2026, "tx").lessonBySlug.get(
+			"401k-match-roth-ira",
+		)!;
 		const cliffRes = k401Tx.scenario.evaluate("roth-match", {
 			salary: 70_000,
 			contribPct: 15,
@@ -412,8 +454,13 @@ describe("curriculum & scenario integrity", () => {
 		expect(cappedMatch.verdictBody).not.toContain("leaving $0/yr");
 
 		// Capital gains 0% LTCG preset hits $0 in 2026 and labels ordinary loss offset accurately.
-		const ltcgZeroChoice = capGainsLesson.scenario.choices.find((c) => c.id === "ltcg-zero")!;
-		const ltcgZeroRes = capGainsLesson.scenario.evaluate("ltcg-zero", ltcgZeroChoice.defaults);
+		const ltcgZeroChoice = capGainsLesson.scenario.choices.find(
+			(c) => c.id === "ltcg-zero",
+		)!;
+		const ltcgZeroRes = capGainsLesson.scenario.evaluate(
+			"ltcg-zero",
+			ltcgZeroChoice.defaults,
+		);
 		expect(ltcgZeroRes.metrics[1]?.value).toBe("$0");
 		const ltcgHarvest = capGainsLesson.scenario.evaluate("ltcg-zero", {
 			ordinaryIncome: 55_000,
@@ -421,8 +468,12 @@ describe("curriculum & scenario integrity", () => {
 			harvestedLoss: 15_000,
 			status: "single",
 		});
-		expect(ltcgHarvest.comparison[2]?.primaryValue).toContain("Wage tax saved:");
-		expect(ltcgHarvest.verdictBody).toContain("trimmed $3,000 of ordinary wages");
+		expect(ltcgHarvest.comparison[2]?.primaryValue).toContain(
+			"Wage tax saved:",
+		);
+		expect(ltcgHarvest.verdictBody).toContain(
+			"trimmed $3,000 of ordinary wages",
+		);
 
 		// Childcare negative 5-yr net wording & negative DCFSA+CTC waterfall color.
 		const negCare = lesson7_5.scenario.evaluate("high-cost-care", {
@@ -433,7 +484,9 @@ describe("curriculum & scenario integrity", () => {
 			state: "ca",
 		});
 		expect(negCare.verdictTitle).toContain("and 5-yr net stays");
-		const care2027 = getCurriculum(2027, "ca").lessonBySlug.get("having-kids-childcare-529")!;
+		const care2027 = getCurriculum(2027, "ca").lessonBySlug.get(
+			"having-kids-childcare-529",
+		)!;
 		const negOffset = care2027.scenario.evaluate("dual-dcfsa", {
 			partnerAIncome: 350_000,
 			partnerBIncome: 200_000,

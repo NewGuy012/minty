@@ -1,17 +1,24 @@
 import { useEffect, useRef } from "react";
 
-export function parseJsonRecord(raw: string | null): Record<string, unknown> | null {
+export function parseJsonRecord(
+	raw: string | null,
+): Record<string, unknown> | null {
 	if (!raw) return null;
 	try {
 		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+			return null;
 		return parsed as Record<string, unknown>;
 	} catch {
 		return null;
 	}
 }
 
-export function readStorage<T>(key: string, parse: (raw: string | null) => T, fallback: T): T {
+export function readStorage<T>(
+	key: string,
+	parse: (raw: string | null) => T,
+	fallback: T,
+): T {
 	try {
 		return parse(window.localStorage.getItem(key));
 	} catch {

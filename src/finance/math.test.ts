@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { getBenchmarks, getPropertyTaxProfile, parseStateId } from "./benchmarks.ts";
+import {
+	getBenchmarks,
+	getPropertyTaxProfile,
+	parseStateId,
+} from "./benchmarks.ts";
 import {
 	calcAmortizedLoan,
 	calcBudgetPlan,
@@ -38,7 +42,10 @@ describe("2026 taxes & paycheck math", () => {
 		expect(afterRaise.marginalFederalRate).toBe(0.22);
 		expect(afterRaise.netAnnual).toBeGreaterThan(beforeRaise.netAnnual);
 		// Only the slice above $50,400 taxable is taxed at 22%, so federal tax rises by $2,112.
-		expect(afterRaise.federalTax - beforeRaise.federalTax).toBeCloseTo(2_112, 2);
+		expect(afterRaise.federalTax - beforeRaise.federalTax).toBeCloseTo(
+			2_112,
+			2,
+		);
 	});
 
 	test("FICA caps Social Security at $184,500 and adds 0.9% Medicare above $200,000", () => {
@@ -49,7 +56,10 @@ describe("2026 taxes & paycheck math", () => {
 		const expectedSsCap = b2026.fica.ssWageBase * b2026.fica.ssRate;
 		expect(atCap.socialSecurity).toBeCloseTo(expectedSsCap, 2);
 		expect(highEarner.socialSecurity).toBeCloseTo(expectedSsCap, 2);
-		expect(highEarner.medicare).toBeCloseTo(220_000 * 0.0145 + 20_000 * 0.009, 2);
+		expect(highEarner.medicare).toBeCloseTo(
+			220_000 * 0.0145 + 20_000 * 0.009,
+			2,
+		);
 	});
 
 	test("tax credit beats equal deduction below and above $16,100 standard deduction", () => {
@@ -74,8 +84,16 @@ describe("2026 taxes & paycheck math", () => {
 	});
 
 	test("2026 childless EITC peaks at $664 and phases out to $0 above $19,540", () => {
-		const mid = calcSafetyNet({ annualIncome: 20_000, monthsUnemployed: 6, hasChild: false });
-		const aboveCap = calcSafetyNet({ annualIncome: 30_000, monthsUnemployed: 2, hasChild: false });
+		const mid = calcSafetyNet({
+			annualIncome: 20_000,
+			monthsUnemployed: 6,
+			hasChild: false,
+		});
+		const aboveCap = calcSafetyNet({
+			annualIncome: 30_000,
+			monthsUnemployed: 2,
+			hasChild: false,
+		});
 
 		expect(mid.eitcCredit).toBe(664);
 		expect(aboveCap.eitcCredit).toBe(0);
@@ -85,14 +103,22 @@ describe("2026 taxes & paycheck math", () => {
 
 describe("loans, credit cards, compounding & housing", () => {
 	test("30-yr $300k mortgage at 6.5% matches reference payment, 0% APR guard, and extra principal savings", () => {
-		const base = calcAmortizedLoan({ principal: 300_000, annualRate: 0.065, months: 360 });
+		const base = calcAmortizedLoan({
+			principal: 300_000,
+			annualRate: 0.065,
+			months: 360,
+		});
 		const accelerated = calcAmortizedLoan({
 			principal: 300_000,
 			annualRate: 0.065,
 			months: 360,
 			extraMonthly: 250,
 		});
-		const zeroApr = calcAmortizedLoan({ principal: 12_000, annualRate: 0, months: 24 });
+		const zeroApr = calcAmortizedLoan({
+			principal: 12_000,
+			annualRate: 0,
+			months: 24,
+		});
 
 		expect(base.monthlyPayment).toBeCloseTo(1896.2, 2);
 		expect(accelerated.totalInterest).toBeLessThan(base.totalInterest);
@@ -102,9 +128,21 @@ describe("loans, credit cards, compounding & housing", () => {
 	});
 
 	test("credit card detects negative amortization when payment <= monthly interest", () => {
-		const trapped = calcCreditCardPayoff({ balance: 5_000, apr: 0.24, monthlyPayment: 90 });
-		const paying = calcCreditCardPayoff({ balance: 5_000, apr: 0.24, monthlyPayment: 200 });
-		const overCap = calcCreditCardPayoff({ balance: 10_000, apr: 0.24, monthlyPayment: 200.001 });
+		const trapped = calcCreditCardPayoff({
+			balance: 5_000,
+			apr: 0.24,
+			monthlyPayment: 90,
+		});
+		const paying = calcCreditCardPayoff({
+			balance: 5_000,
+			apr: 0.24,
+			monthlyPayment: 200,
+		});
+		const overCap = calcCreditCardPayoff({
+			balance: 10_000,
+			apr: 0.24,
+			monthlyPayment: 200.001,
+		});
 
 		expect(trapped.neverPaysOff).toBe(true);
 		expect(trapped.payoffMonths).toBeNull();
@@ -126,8 +164,20 @@ describe("loans, credit cards, compounding & housing", () => {
 	});
 
 	test("compound fee drag and rent-vs-buy holding horizon boundaries behave accurately", () => {
-		const lowFee = calcCompound({ principal: 10_000, monthly: 400, annualRate: 0.08, years: 30, feeRate: 0.0004 });
-		const highFee = calcCompound({ principal: 10_000, monthly: 400, annualRate: 0.08, years: 30, feeRate: 0.01 });
+		const lowFee = calcCompound({
+			principal: 10_000,
+			monthly: 400,
+			annualRate: 0.08,
+			years: 30,
+			feeRate: 0.0004,
+		});
+		const highFee = calcCompound({
+			principal: 10_000,
+			monthly: 400,
+			annualRate: 0.08,
+			years: 30,
+			feeRate: 0.01,
+		});
 		expect(highFee.feeDrag).toBeGreaterThan(50_000);
 		expect(lowFee.finalBalance).toBeGreaterThan(highFee.finalBalance);
 
@@ -148,25 +198,55 @@ describe("loans, credit cards, compounding & housing", () => {
 		expect(shortStay.winner).toBe("rent");
 		expect(longStay.winner).toBe("buy");
 
-		const prime = calcCreditScore({ onTimePct: 100, utilizationPct: 4, historyYears: 10, inquiries: 0 });
-		const subprime = calcCreditScore({ onTimePct: 80, utilizationPct: 85, historyYears: 1, inquiries: 5 });
+		const prime = calcCreditScore({
+			onTimePct: 100,
+			utilizationPct: 4,
+			historyYears: 10,
+			inquiries: 0,
+		});
+		const subprime = calcCreditScore({
+			onTimePct: 80,
+			utilizationPct: 85,
+			historyYears: 1,
+			inquiries: 5,
+		});
 		expect(prime.score).toBeGreaterThan(subprime.score);
 		expect(prime.autoApr).toBeLessThan(subprime.autoApr);
 	});
 
 	test("calcSimpleInterest matches principal * rate * years at $0 monthly and stays below calcCompound", () => {
-		const simpleFlat = calcSimpleInterest({ principal: 5_000, monthly: 0, annualRate: 0.08, years: 10 });
+		const simpleFlat = calcSimpleInterest({
+			principal: 5_000,
+			monthly: 0,
+			annualRate: 0.08,
+			years: 10,
+		});
 		expect(simpleFlat.totalGrowth).toBeCloseTo(5_000 * 0.08 * 10, 6);
 		expect(simpleFlat.finalBalance).toBeCloseTo(9_000, 6);
 
-		const simpleMonthly = calcSimpleInterest({ principal: 2_000, monthly: 150, annualRate: 0.07, years: 5 });
-		const compMonthly = calcCompound({ principal: 2_000, monthly: 150, annualRate: 0.07, years: 5 });
+		const simpleMonthly = calcSimpleInterest({
+			principal: 2_000,
+			monthly: 150,
+			annualRate: 0.07,
+			years: 5,
+		});
+		const compMonthly = calcCompound({
+			principal: 2_000,
+			monthly: 150,
+			annualRate: 0.07,
+			years: 5,
+		});
 		expect(simpleMonthly.totalContributed).toBe(compMonthly.totalContributed);
 		expect(simpleMonthly.finalBalance).toBeLessThan(compMonthly.finalBalance);
 	});
 
 	test("calcDeferredInterestPayoff clears inside promo at $0, hits cliff if $1 remains, and detects post-cliff trap", () => {
-		const paidInside = calcDeferredInterestPayoff({ balance: 3_000, apr: 0.26, monthlyPayment: 250, promoMonths: 12 });
+		const paidInside = calcDeferredInterestPayoff({
+			balance: 3_000,
+			apr: 0.26,
+			monthlyPayment: 250,
+			promoMonths: 12,
+		});
 		expect(paidInside.triggeredDeferred).toBe(false);
 		expect(paidInside.retroactiveHit).toBe(0);
 		expect(paidInside.totalInterest).toBe(0);
@@ -190,25 +270,48 @@ describe("loans, credit cards, compounding & housing", () => {
 		expect(oneDollarLeft.neverPaysOff).toBe(false);
 
 		// Paying $10/mo leaves a large post-cliff balance whose monthly interest exceeds $10
-		const trapped = calcDeferredInterestPayoff({ balance: 3_000, apr: 0.26, monthlyPayment: 10, promoMonths: 12 });
+		const trapped = calcDeferredInterestPayoff({
+			balance: 3_000,
+			apr: 0.26,
+			monthlyPayment: 10,
+			promoMonths: 12,
+		});
 		expect(trapped.triggeredDeferred).toBe(true);
 		expect(trapped.neverPaysOff).toBe(true);
 		expect(trapped.payoffMonths).toBeNull();
 	});
 
 	test("calcCreditScore factors remain bounded [0..100] and move monotonically with habits", () => {
-		const weak = calcCreditScore({ onTimePct: 75, utilizationPct: 90, historyYears: 1, inquiries: 6 });
-		const strong = calcCreditScore({ onTimePct: 100, utilizationPct: 5, historyYears: 12, inquiries: 0 });
+		const weak = calcCreditScore({
+			onTimePct: 75,
+			utilizationPct: 90,
+			historyYears: 1,
+			inquiries: 6,
+		});
+		const strong = calcCreditScore({
+			onTimePct: 100,
+			utilizationPct: 5,
+			historyYears: 12,
+			inquiries: 0,
+		});
 		expect(weak.factors).toHaveLength(5);
 		for (const f of [...weak.factors, ...strong.factors]) {
 			expect(f.scorePct).toBeGreaterThanOrEqual(0);
 			expect(f.scorePct).toBeLessThanOrEqual(100);
 		}
 		// Payment History, Utilization, Age, and Inquiries (idx 0,1,2,4) strictly improve
-		expect(strong.factors[0]!.scorePct).toBeGreaterThan(weak.factors[0]!.scorePct);
-		expect(strong.factors[1]!.scorePct).toBeGreaterThan(weak.factors[1]!.scorePct);
-		expect(strong.factors[2]!.scorePct).toBeGreaterThan(weak.factors[2]!.scorePct);
-		expect(strong.factors[4]!.scorePct).toBeGreaterThan(weak.factors[4]!.scorePct);
+		expect(strong.factors[0]!.scorePct).toBeGreaterThan(
+			weak.factors[0]!.scorePct,
+		);
+		expect(strong.factors[1]!.scorePct).toBeGreaterThan(
+			weak.factors[1]!.scorePct,
+		);
+		expect(strong.factors[2]!.scorePct).toBeGreaterThan(
+			weak.factors[2]!.scorePct,
+		);
+		expect(strong.factors[4]!.scorePct).toBeGreaterThan(
+			weak.factors[4]!.scorePct,
+		);
 	});
 
 	test("Roth vs Traditional flips cleanly when retirement tax crosses today's effective marginal rate", () => {
@@ -220,7 +323,9 @@ describe("loans, credit cards, compounding & housing", () => {
 			stateId: "co",
 		});
 		expect(lowRetireTax.marginalCombinedNow).toBeCloseTo(0.164, 3);
-		expect(lowRetireTax.tradAfterTax).toBeGreaterThan(lowRetireTax.rothAfterTax);
+		expect(lowRetireTax.tradAfterTax).toBeGreaterThan(
+			lowRetireTax.rothAfterTax,
+		);
 
 		const highRetireTax = calcRothVsTrad({
 			grossAnnual: 64_000,
@@ -229,7 +334,9 @@ describe("loans, credit cards, compounding & housing", () => {
 			retireTaxRate: 0.22,
 			stateId: "co",
 		});
-		expect(highRetireTax.rothAfterTax).toBeGreaterThan(highRetireTax.tradAfterTax);
+		expect(highRetireTax.rothAfterTax).toBeGreaterThan(
+			highRetireTax.tradAfterTax,
+		);
 
 		const cliff = calcRothVsTrad({
 			grossAnnual: 70_000,
@@ -238,10 +345,9 @@ describe("loans, credit cards, compounding & housing", () => {
 			retireTaxRate: 0.22,
 			stateId: "ca",
 		});
-		expect(cliff.effectiveFedSavedRate + cliff.effectiveStateSavedRate).toBeCloseTo(
-			cliff.marginalCombinedNow,
-			6,
-		);
+		expect(
+			cliff.effectiveFedSavedRate + cliff.effectiveStateSavedRate,
+		).toBeCloseTo(cliff.marginalCombinedNow, 6);
 	});
 
 	test("calcPaycheck caps employer 401(k) match at employee contribution", () => {
@@ -276,18 +382,34 @@ describe("Benefits, family, investing & extracurricular engines", () => {
 		});
 		expect(sim.totalHsaContrib).toBe(getBenchmarks(2026).hsa.selfLimit);
 		expect(sim.employeeHsa).toBe(3_900);
-		expect(sim.hsaTaxSaved).toBeGreaterThan(3_900 * (0.22 + 0.044 + 0.0765) - 250);
+		expect(sim.hsaTaxSaved).toBeGreaterThan(
+			3_900 * (0.22 + 0.044 + 0.0765) - 250,
+		);
 		expect(sim.hsa20YrBalance).toBeGreaterThan(sim.taxable20YrAfterTax);
 
 		// California does not conform to federal HSA income-tax exclusions.
-		const ca = calcHsaVsPpo({ grossIncome: 80_000, expectedMedical: 750, hsaEmployeeContrib: 3_900, stateId: "ca" });
-		const tx = calcHsaVsPpo({ grossIncome: 80_000, expectedMedical: 750, hsaEmployeeContrib: 3_900, stateId: "tx" });
+		const ca = calcHsaVsPpo({
+			grossIncome: 80_000,
+			expectedMedical: 750,
+			hsaEmployeeContrib: 3_900,
+			stateId: "ca",
+		});
+		const tx = calcHsaVsPpo({
+			grossIncome: 80_000,
+			expectedMedical: 750,
+			hsaEmployeeContrib: 3_900,
+			stateId: "tx",
+		});
 		expect(ca.hsaTaxSaved).toBeCloseTo(tx.hsaTaxSaved, 6);
 		expect(ca.hsaTaxSaved).toBeLessThan(sim.hsaTaxSaved);
 	});
 
 	test("calcCapitalGains stacks LTCG at 0%/15%, triggers 3.8% NIIT above $200k, and caps loss offset at $3k", () => {
-		const zeroBracket = calcCapitalGains({ ordinaryIncome: 55_000, realizedGain: 10_000, status: "single" });
+		const zeroBracket = calcCapitalGains({
+			ordinaryIncome: 55_000,
+			realizedGain: 10_000,
+			status: "single",
+		});
 		expect(zeroBracket.longTermTotalTax).toBe(0);
 		expect(zeroBracket.shortTermTotalTax).toBeGreaterThan(0);
 
@@ -321,10 +443,17 @@ describe("Benefits, family, investing & extracurricular engines", () => {
 	});
 
 	test("calcRsuVesting captures 22% supplemental gap above 22% marginal bracket and conserves gross value", () => {
-		const highEarner = calcRsuVesting({ baseSalary: 185_000, vestingValue: 60_000, stateId: "ca" });
+		const highEarner = calcRsuVesting({
+			baseSalary: 185_000,
+			vestingValue: 60_000,
+			stateId: "ca",
+		});
 		expect(highEarner.withheldFed).toBeCloseTo(60_000 * 0.22, 2);
 		expect(highEarner.aprilFedGap).toBeGreaterThan(0);
-		expect(highEarner.netAfterTax + highEarner.totalTax).toBeCloseTo(highEarner.vestingValue, 4);
+		expect(highEarner.netAfterTax + highEarner.totalTax).toBeCloseTo(
+			highEarner.vestingValue,
+			4,
+		);
 		expect(highEarner.diversified3Yr).toBeGreaterThan(highEarner.heldCrash3Yr);
 	});
 
@@ -377,13 +506,20 @@ describe("Benefits, family, investing & extracurricular engines", () => {
 	test("state benchmarks and engines default to California", () => {
 		expect(getBenchmarks(2026).defaultStateProfile.name).toBe("California");
 		expect(parseStateId("unknown")).toBe("ca");
-		expect(getPropertyTaxProfile("unknown")).toEqual(getPropertyTaxProfile("ca"));
+		expect(getPropertyTaxProfile("unknown")).toEqual(
+			getPropertyTaxProfile("ca"),
+		);
 		expect(calcPaycheck({ grossAnnual: 78_000 }).stateTax).toBeCloseTo(
 			calcPaycheck({ grossAnnual: 78_000, stateId: "ca" }).stateTax,
 			6,
 		);
 		expect(
-			calcRothVsTrad({ grossAnnual: 64_000, contribPct: 5, matchPct: 5, retireTaxRate: 0.22 }).rothAfterTax,
+			calcRothVsTrad({
+				grossAnnual: 64_000,
+				contribPct: 5,
+				matchPct: 5,
+				retireTaxRate: 0.22,
+			}).rothAfterTax,
 		).toBeCloseTo(
 			calcRothVsTrad({
 				grossAnnual: 64_000,
@@ -395,7 +531,11 @@ describe("Benefits, family, investing & extracurricular engines", () => {
 			6,
 		);
 		expect(
-			calcHsaVsPpo({ grossIncome: 75_000, expectedMedical: 750, hsaEmployeeContrib: 3_900 }).hsaTaxSaved,
+			calcHsaVsPpo({
+				grossIncome: 75_000,
+				expectedMedical: 750,
+				hsaEmployeeContrib: 3_900,
+			}).hsaTaxSaved,
 		).toBeCloseTo(
 			calcHsaVsPpo({
 				grossIncome: 75_000,
@@ -406,7 +546,11 @@ describe("Benefits, family, investing & extracurricular engines", () => {
 			6,
 		);
 		expect(
-			calcMarriageTaxes({ incomeA: 120_000, incomeB: 40_000, sharedMonthlyBills: 3_250 }).leftoverPropA,
+			calcMarriageTaxes({
+				incomeA: 120_000,
+				incomeB: 40_000,
+				sharedMonthlyBills: 3_250,
+			}).leftoverPropA,
 		).toBeCloseTo(
 			calcMarriageTaxes({
 				incomeA: 120_000,
@@ -430,11 +574,17 @@ describe("expanded decision engines & priority ladder", () => {
 			years: 10,
 		});
 		expect(
-			plan.needsMonthly + plan.sinkingActual + plan.wantsMonthly + plan.savingsMonthly,
+			plan.needsMonthly +
+				plan.sinkingActual +
+				plan.wantsMonthly +
+				plan.savingsMonthly,
 		).toBeCloseTo(4_800, 6);
 		expect(plan.savingsRatePct).toBeCloseTo(20, 2);
 		expect(plan.smartEndWealth).toBeGreaterThan(plan.creepEndWealth);
-		expect(plan.creepOpportunityCost).toBeCloseTo(plan.smartEndWealth - plan.creepEndWealth, 6);
+		expect(plan.creepOpportunityCost).toBeCloseTo(
+			plan.smartEndWealth - plan.creepEndWealth,
+			6,
+		);
 	});
 
 	test("calcDebtPayoffStrategies: Avalanche beats Snowball on interest and handles $0 debt cleanly", () => {
@@ -445,9 +595,15 @@ describe("expanded decision engines & priority ladder", () => {
 			extraMonthly: 400,
 			investReturn: 0.08,
 		});
-		expect(sim.avalanche.totalInterest).toBeLessThan(sim.snowball.totalInterest);
-		expect(sim.avalanche.payoffMonths).toBeLessThanOrEqual(sim.snowball.payoffMonths);
-		expect(sim.avalancheHorizonNetWorth).toBeGreaterThan(sim.investHorizonNetWorth);
+		expect(sim.avalanche.totalInterest).toBeLessThan(
+			sim.snowball.totalInterest,
+		);
+		expect(sim.avalanche.payoffMonths).toBeLessThanOrEqual(
+			sim.snowball.payoffMonths,
+		);
+		expect(sim.avalancheHorizonNetWorth).toBeGreaterThan(
+			sim.investHorizonNetWorth,
+		);
 
 		const zero = calcDebtPayoffStrategies({
 			cardBalance: 0,
@@ -496,7 +652,10 @@ describe("expanded decision engines & priority ladder", () => {
 			annualChildcare: 24_000,
 			monthly529: 500,
 		});
-		expect(highCouple.dcfsaTaxSaved).toBeCloseTo(7_500 * (0.24 + 0.062 + 0.0145 + 0.009), 2);
+		expect(highCouple.dcfsaTaxSaved).toBeCloseTo(
+			7_500 * (0.24 + 0.062 + 0.0145 + 0.009),
+			2,
+		);
 	});
 
 	test("calcRentVsBuy handles negative home appreciation (2008 housing crash) cleanly", () => {
@@ -535,7 +694,10 @@ describe("expanded decision engines & priority ladder", () => {
 		});
 		expect(postFoundations.activeStepId).toBe("tax-advantaged");
 		expect(postFoundations.allocations.length).toBeGreaterThanOrEqual(2);
-		const sum = postFoundations.allocations.reduce((s, a) => s + a.monthlyAmount, 0);
+		const sum = postFoundations.allocations.reduce(
+			(s, a) => s + a.monthlyAmount,
+			0,
+		);
 		expect(sum).toBe(2_500);
 
 		for (const badSurplus of [Number.NaN, Number.POSITIVE_INFINITY, -100]) {
@@ -552,20 +714,47 @@ describe("expanded decision engines & priority ladder", () => {
 describe("2027 benchmarks & tax parity", () => {
 	test("2027 federal brackets, $16,600 standard deduction, $192,300 SS wage base, and Colorado graduated brackets", () => {
 		// In 2027, single 12% ends at $52,025 taxable ($68,625 gross after $16,600 std deduction).
-		const before = calcPaycheck({ grossAnnual: 68_625, stateId: "tx", year: 2027 });
-		const after = calcPaycheck({ grossAnnual: 78_625, stateId: "tx", year: 2027 });
+		const before = calcPaycheck({
+			grossAnnual: 68_625,
+			stateId: "tx",
+			year: 2027,
+		});
+		const after = calcPaycheck({
+			grossAnnual: 78_625,
+			stateId: "tx",
+			year: 2027,
+		});
 		expect(before.marginalFederalRate).toBe(0.12);
 		expect(after.marginalFederalRate).toBe(0.22);
 		expect(after.federalTax - before.federalTax).toBeCloseTo(2_200, 2);
 
-		const atCap = calcPaycheck({ grossAnnual: 192_300, stateId: "tx", year: 2027 });
-		const aboveCap = calcPaycheck({ grossAnnual: 210_000, stateId: "tx", year: 2027 });
-		expect(atCap.socialSecurity).toBeCloseTo(getBenchmarks(2027).fica.ssWageBase * 0.062, 2);
+		const atCap = calcPaycheck({
+			grossAnnual: 192_300,
+			stateId: "tx",
+			year: 2027,
+		});
+		const aboveCap = calcPaycheck({
+			grossAnnual: 210_000,
+			stateId: "tx",
+			year: 2027,
+		});
+		expect(atCap.socialSecurity).toBeCloseTo(
+			getBenchmarks(2027).fica.ssWageBase * 0.062,
+			2,
+		);
 		expect(aboveCap.socialSecurity).toBeCloseTo(atCap.socialSecurity, 2);
 
 		// Colorado 2027 Amendment 87 cuts state tax below 4.4% flat for middle incomes ($80k gross -> $63.4k taxable).
-		const co2026 = calcPaycheck({ grossAnnual: 80_000, stateId: "co", year: 2026 });
-		const co2027 = calcPaycheck({ grossAnnual: 80_000, stateId: "co", year: 2027 });
+		const co2026 = calcPaycheck({
+			grossAnnual: 80_000,
+			stateId: "co",
+			year: 2026,
+		});
+		const co2027 = calcPaycheck({
+			grossAnnual: 80_000,
+			stateId: "co",
+			year: 2027,
+		});
 		expect(co2027.stateTax).toBeLessThan(co2026.stateTax);
 	});
 
@@ -591,13 +780,28 @@ describe("2027 benchmarks & tax parity", () => {
 		expect(famHsa.irsLimit).toBe(9_000);
 		expect(famHsa.totalHsaContrib).toBe(9_000);
 
-		const max401k = calcPaycheck({ grossAnnual: 100_000, preTax401kPct: 30, stateId: "tx", year: 2027 });
+		const max401k = calcPaycheck({
+			grossAnnual: 100_000,
+			preTax401kPct: 30,
+			stateId: "tx",
+			year: 2027,
+		});
 		expect(max401k.employee401k).toBe(25_500);
 
-		const eitc = calcSafetyNet({ annualIncome: 20_000, monthsUnemployed: 6, hasChild: false, year: 2027 });
+		const eitc = calcSafetyNet({
+			annualIncome: 20_000,
+			monthsUnemployed: 6,
+			hasChild: false,
+			year: 2027,
+		});
 		expect(eitc.eitcCredit).toBe(685);
 
-		const zeroLtcg = calcCapitalGains({ ordinaryIncome: 67_000, realizedGain: 500, status: "single", year: 2027 });
+		const zeroLtcg = calcCapitalGains({
+			ordinaryIncome: 67_000,
+			realizedGain: 500,
+			status: "single",
+			year: 2027,
+		});
 		expect(zeroLtcg.longTermTotalTax).toBe(0);
 
 		const kids = calcChildcareAnd529({
@@ -637,7 +841,10 @@ describe("2027 benchmarks & tax parity", () => {
 		});
 		expect(typical.netProfit).toBe(12_000);
 		expect(typical.seTax).toBeCloseTo(12_000 * 0.9235 * 0.153, 2);
-		expect(typical.qbiDeduction).toBeCloseTo((12_000 - typical.halfSeDeduction) * 0.2, 2);
+		expect(typical.qbiDeduction).toBeCloseTo(
+			(12_000 - typical.halfSeDeduction) * 0.2,
+			2,
+		);
 		expect(typical.expenseTaxSaved).toBeGreaterThan(0);
 		expect(typical.netCashKept).toBeCloseTo(12_000 - typical.totalSideTax, 4);
 		expect(typical.quarterlyEstimate).toBeCloseTo(typical.totalSideTax / 4, 4);
@@ -651,7 +858,10 @@ describe("2027 benchmarks & tax parity", () => {
 			year: 2026,
 		});
 		expect(aboveCap.ssTax).toBe(0);
-		expect(aboveCap.medicareTax).toBeCloseTo(20_000 * 0.9235 * (0.029 + 0.009), 2);
+		expect(aboveCap.medicareTax).toBeCloseTo(
+			20_000 * 0.9235 * (0.029 + 0.009),
+			2,
+		);
 
 		// Loss bound: expenses exceeding revenue yield $0 tax without generating negative taxes.
 		const loss = calcSideHustleTax({

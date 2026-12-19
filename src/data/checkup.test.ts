@@ -15,12 +15,24 @@ import { assertFiniteChart, BAD_SIGN_RE } from "./testHelpers.ts";
 
 describe("guided financial checkup", () => {
 	test("scales Needs and Wants dollar ranges dynamically to selected Step 2 take-home income", () => {
-		const lowIncome: CheckupAnswers = { ...INITIAL_CHECKUP_ANSWERS, income: "under-2500" };
-		const highIncome: CheckupAnswers = { ...INITIAL_CHECKUP_ANSWERS, income: "9000-13000" };
+		const lowIncome: CheckupAnswers = {
+			...INITIAL_CHECKUP_ANSWERS,
+			income: "under-2500",
+		};
+		const highIncome: CheckupAnswers = {
+			...INITIAL_CHECKUP_ANSWERS,
+			income: "9000-13000",
+		};
 
-		const lowNeeds = getStepOptions("needs", lowIncome).find((o) => o.id === "balanced");
-		const highNeeds = getStepOptions("needs", highIncome).find((o) => o.id === "balanced");
-		const highWants = getStepOptions("wants", highIncome).find((o) => o.id === "moderate");
+		const lowNeeds = getStepOptions("needs", lowIncome).find(
+			(o) => o.id === "balanced",
+		);
+		const highNeeds = getStepOptions("needs", highIncome).find(
+			(o) => o.id === "balanced",
+		);
+		const highWants = getStepOptions("wants", highIncome).find(
+			(o) => o.id === "moderate",
+		);
 
 		expect(lowNeeds?.badge).toBe("35%–50% · ~$700–$1,000/mo");
 		expect(highNeeds?.badge).toBe("35%–50% · ~$3,850–$5,500/mo");
@@ -112,23 +124,39 @@ describe("guided financial checkup", () => {
 		const deficit = evaluateCheckup(profiles[0]!, 2026);
 		expect(deficit.verdictTone).toBe("warn");
 		expect(deficit.suggestions[0]?.id).toBe("fix-deficit");
-		expect(deficit.suggestions.some((s) => s.id === "capture-match")).toBe(true);
-		expect(deficit.suggestions.some((s) => s.id === "crush-high-apr")).toBe(true);
+		expect(deficit.suggestions.some((s) => s.id === "capture-match")).toBe(
+			true,
+		);
+		expect(deficit.suggestions.some((s) => s.id === "crush-high-apr")).toBe(
+			true,
+		);
 
 		const unsureChecking = evaluateCheckup(profiles[1]!, 2026);
 		expect(unsureChecking.hasPlaceholderEstimate).toBe(true);
-		expect(unsureChecking.suggestions.some((s) => s.id === "30-day-audit")).toBe(true);
-		expect(unsureChecking.suggestions.some((s) => s.id === "move-to-hysa")).toBe(true);
+		expect(
+			unsureChecking.suggestions.some((s) => s.id === "30-day-audit"),
+		).toBe(true);
+		expect(
+			unsureChecking.suggestions.some((s) => s.id === "move-to-hysa"),
+		).toBe(true);
 
 		const optimizer2026 = evaluateCheckup(profiles[2]!, 2026);
 		const optimizer2027 = evaluateCheckup(profiles[2]!, 2027);
 		expect(optimizer2026.verdictTone).toBe("good");
 		expect(optimizer2026.healthScore).toBeGreaterThanOrEqual(85);
-		expect(optimizer2026.suggestions.find((s) => s.id === "tax-advantaged-stack")?.title).toContain("$8,750");
-		expect(optimizer2027.suggestions.find((s) => s.id === "tax-advantaged-stack")?.title).toContain("$9,000");
+		expect(
+			optimizer2026.suggestions.find((s) => s.id === "tax-advantaged-stack")
+				?.title,
+		).toContain("$8,750");
+		expect(
+			optimizer2027.suggestions.find((s) => s.id === "tax-advantaged-stack")
+				?.title,
+		).toContain("$9,000");
 
 		for (const step of CHECKUP_STEPS) {
-			expect(formatAnswerSummary(step.id, profiles[2]!).length).toBeGreaterThan(0);
+			expect(formatAnswerSummary(step.id, profiles[2]!).length).toBeGreaterThan(
+				0,
+			);
 		}
 
 		const deficitSpendingOnly = evaluateCheckup(
@@ -146,14 +174,24 @@ describe("guided financial checkup", () => {
 			2026,
 		);
 		expect(deficitSpendingOnly.suggestions[0]?.id).toBe("fix-deficit");
-		expect(deficitSpendingOnly.suggestions.filter((s) => s.category === "planning")).toHaveLength(0);
+		expect(
+			deficitSpendingOnly.suggestions.filter((s) => s.category === "planning"),
+		).toHaveLength(0);
 	});
 
 	test("maintains strict zero-storage guarantee (no localStorage, sessionStorage, or cookies)", () => {
-		const dataSrc = readFileSync(resolve(import.meta.dir, "checkup.ts"), "utf8");
-		const viewSrc = readFileSync(resolve(import.meta.dir, "../components/CheckupView.tsx"), "utf8");
+		const dataSrc = readFileSync(
+			resolve(import.meta.dir, "checkup.ts"),
+			"utf8",
+		);
+		const viewSrc = readFileSync(
+			resolve(import.meta.dir, "../components/CheckupView.tsx"),
+			"utf8",
+		);
 		for (const src of [dataSrc, viewSrc]) {
-			expect(src).not.toMatch(/localStorage|sessionStorage|document\.cookie|indexedDB/);
+			expect(src).not.toMatch(
+				/localStorage|sessionStorage|document\.cookie|indexedDB/,
+			);
 		}
 	});
 });

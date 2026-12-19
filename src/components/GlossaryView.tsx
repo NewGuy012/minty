@@ -1,5 +1,11 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { formatLessonTag, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import {
+	formatLessonTag,
+	isExtraLesson,
+	LESSON_BY_SLUG,
+	STAGE_BY_ID,
+	STAGES,
+} from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { GlossaryTerm, StageId } from "../data/types.ts";
 import { getScrollBehavior, useTaxYear } from "../state/preferences.ts";
@@ -39,15 +45,20 @@ export function compareGlossaryTerms(
 	if (sortKey === "term") {
 		const termDiff = a.term.localeCompare(b.term);
 		if (termDiff !== 0) return termDiff * dir;
-		return (STAGE_BY_ID.get(a.stageId)?.number ?? 99) - (STAGE_BY_ID.get(b.stageId)?.number ?? 99);
+		return (
+			(STAGE_BY_ID.get(a.stageId)?.number ?? 99) -
+			(STAGE_BY_ID.get(b.stageId)?.number ?? 99)
+		);
 	}
 	if (sortKey === "lesson") {
-		const lessonDiff = getLessonOrder(a.lessonSlug) - getLessonOrder(b.lessonSlug);
+		const lessonDiff =
+			getLessonOrder(a.lessonSlug) - getLessonOrder(b.lessonSlug);
 		if (lessonDiff !== 0) return lessonDiff * dir;
 		return a.term.localeCompare(b.term);
 	}
 	const stageDiff =
-		(STAGE_BY_ID.get(a.stageId)?.number ?? 99) - (STAGE_BY_ID.get(b.stageId)?.number ?? 99);
+		(STAGE_BY_ID.get(a.stageId)?.number ?? 99) -
+		(STAGE_BY_ID.get(b.stageId)?.number ?? 99);
 	if (stageDiff !== 0) return stageDiff * dir;
 	return a.term.localeCompare(b.term);
 }
@@ -66,7 +77,10 @@ export function findGlossaryTermPage(
 }
 
 /** Builds compact page numbers and ellipses for pagination controls. */
-export function getPaginationItems(currentPage: number, totalPages: number): Array<number | "ellipsis"> {
+export function getPaginationItems(
+	currentPage: number,
+	totalPages: number,
+): Array<number | "ellipsis"> {
 	if (totalPages <= 7) {
 		return Array.from({ length: totalPages }, (_, i) => i + 1);
 	}
@@ -86,7 +100,13 @@ export function getPaginationItems(currentPage: number, totalPages: number): Arr
 	return items;
 }
 
-function SortIndicator({ active, dir }: { active: boolean; dir: SortDirection }) {
+function SortIndicator({
+	active,
+	dir,
+}: {
+	active: boolean;
+	dir: SortDirection;
+}) {
 	return (
 		<svg
 			className="glossary-sort-icon"
@@ -126,7 +146,9 @@ export function GlossaryView({
 	onNavigate: (path: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [selectedStages, setSelectedStages] = useState<Set<StageId>>(() => new Set());
+	const [selectedStages, setSelectedStages] = useState<Set<StageId>>(
+		() => new Set(),
+	);
 	const [sortKey, setSortKey] = useState<GlossarySortKey>("stage");
 	const [sortDir, setSortDir] = useState<SortDirection>("asc");
 	const [page, setPage] = useState(1);
@@ -135,7 +157,10 @@ export function GlossaryView({
 	const taxYear = useTaxYear();
 	const glossary = getGlossaryIndex(taxYear);
 
-	const activeTargetId = highlightTermId && glossary.byId.has(highlightTermId) ? highlightTermId : null;
+	const activeTargetId =
+		highlightTermId && glossary.byId.has(highlightTermId)
+			? highlightTermId
+			: null;
 
 	const handleSort = (key: GlossarySortKey) => {
 		pendingScrollRef.current = null;
@@ -166,7 +191,8 @@ export function GlossaryView({
 	const filtered = useMemo(() => {
 		return glossary.terms
 			.filter((term) => {
-				if (selectedStages.size > 0 && !selectedStages.has(term.stageId)) return false;
+				if (selectedStages.size > 0 && !selectedStages.has(term.stageId))
+					return false;
 				if (!normalized) return true;
 				return (
 					term.term.toLowerCase().includes(normalized) ||
@@ -177,17 +203,28 @@ export function GlossaryView({
 			.sort((a, b) => compareGlossaryTerms(a, b, sortKey, sortDir));
 	}, [glossary.terms, normalized, selectedStages, sortKey, sortDir]);
 
-	const totalPages = Math.max(1, Math.ceil(filtered.length / GLOSSARY_PAGE_SIZE));
+	const totalPages = Math.max(
+		1,
+		Math.ceil(filtered.length / GLOSSARY_PAGE_SIZE),
+	);
 	const safePage = Math.min(page, totalPages);
 	const pageStart = (safePage - 1) * GLOSSARY_PAGE_SIZE;
 	const pagedTerms = useMemo(
 		() => filtered.slice(pageStart, pageStart + GLOSSARY_PAGE_SIZE),
 		[filtered, pageStart],
 	);
-	const pageItems = useMemo(() => getPaginationItems(safePage, totalPages), [safePage, totalPages]);
+	const pageItems = useMemo(
+		() => getPaginationItems(safePage, totalPages),
+		[safePage, totalPages],
+	);
 
 	const jumpToTarget = useEffectEvent((targetId: string) => {
-		const targetPage = findGlossaryTermPage(glossary.terms, targetId, sortKey, sortDir);
+		const targetPage = findGlossaryTermPage(
+			glossary.terms,
+			targetId,
+			sortKey,
+			sortDir,
+		);
 		pendingScrollRef.current = { id: targetId, page: targetPage };
 		setSelectedStages((prev) => (prev.size === 0 ? prev : new Set()));
 		setQuery("");
@@ -201,7 +238,13 @@ export function GlossaryView({
 
 	useEffect(() => {
 		const pending = pendingScrollRef.current;
-		if (!pending || safePage !== pending.page || query !== "" || selectedStages.size > 0) return;
+		if (
+			!pending ||
+			safePage !== pending.page ||
+			query !== "" ||
+			selectedStages.size > 0
+		)
+			return;
 		const el = document.getElementById(`term-${pending.id}`);
 		if (!el) return;
 		const raf = requestAnimationFrame(() => {
@@ -227,9 +270,13 @@ export function GlossaryView({
 			<header className="glossary-header">
 				<h1>Personal Finance Glossary</h1>
 				<span className="pill pill-mint">
-					{filtered.length} Plain-English {filtered.length === 1 ? "Term" : "Terms"} · {taxYear} Rules
+					{filtered.length} Plain-English{" "}
+					{filtered.length === 1 ? "Term" : "Terms"} · {taxYear} Rules
 				</span>
-				<p>Every financial acronym and piece of fine print translated into everyday English with real examples.</p>
+				<p>
+					Every financial acronym and piece of fine print translated into
+					everyday English with real examples.
+				</p>
 			</header>
 
 			<div className="glossary-controls">
@@ -247,7 +294,11 @@ export function GlossaryView({
 					/>
 				</label>
 
-				<div className="filter-pills" role="group" aria-label="Filter glossary by life stage">
+				<div
+					className="filter-pills"
+					role="group"
+					aria-label="Filter glossary by life stage"
+				>
 					<button
 						type="button"
 						className={`filter-pill${selectedStages.size === 0 ? " is-active" : ""}`}
@@ -278,7 +329,9 @@ export function GlossaryView({
 			</div>
 
 			{filtered.length === 0 ? (
-				<div className="empty-state">No glossary terms matched "{query.trim()}".</div>
+				<div className="empty-state">
+					No glossary terms matched "{query.trim()}".
+				</div>
 			) : (
 				<div className="glossary-table-wrap" ref={tableWrapRef}>
 					<table className="glossary-table">
@@ -378,7 +431,11 @@ export function GlossaryView({
 								</button>
 								{pageItems.map((item, idx) =>
 									item === "ellipsis" ? (
-										<span key={`ellipsis-${idx}`} className="glossary-page-ellipsis" aria-hidden="true">
+										<span
+											key={`ellipsis-${idx}`}
+											className="glossary-page-ellipsis"
+											aria-hidden="true"
+										>
 											…
 										</span>
 									) : (
@@ -404,7 +461,8 @@ export function GlossaryView({
 								</button>
 							</div>
 							<span className="glossary-page-summary tnum">
-								Showing {pageStart + 1}–{pageStart + pagedTerms.length} of {filtered.length}
+								Showing {pageStart + 1}–{pageStart + pagedTerms.length} of{" "}
+								{filtered.length}
 							</span>
 						</nav>
 					) : null}

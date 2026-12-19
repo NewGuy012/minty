@@ -1,13 +1,13 @@
 <div align="center">
   <img src="./src/assets/minty-logo.svg" alt="Minty logo" width="72" height="72" />
 
-  # Minty
+# Minty
 
-  **Practice real-life money decisions before they cost you.**
+**Practice real-life money decisions before they cost you.**
 
-  Explore 27 interactive scenarios, 3 optional deep dives, planning tools, and 2026–2027 US tax estimates—no spreadsheets or sign-up.
+Explore 27 interactive scenarios, 3 optional deep dives, planning tools, and 2026–2027 US tax estimates—no spreadsheets or sign-up.
 
-  🚀 **[Try Minty Live →](https://minty.juyoung-m-yoo.workers.dev/)**
+🚀 **[Try Minty Live →](https://minty.juyoung-m-yoo.workers.dev/)**
 </div>
 
 ![Minty home screen in dark mode](./docs/screenshot.png)
@@ -17,6 +17,7 @@
 ## ✨ What's Inside
 
 ### 🧭 6 Core Life Stages
+
 1. 👛 **Starting Out & Money Basics** — First paychecks, compound interest, and budgeting without lifestyle creep
 2. 💳 **College, Roommates & Credit** — Splitting rent, checking & HYSAs, credit cards, credit scores, and student loans
 3. 🧾 **First Career: Taxes & Paying Off Debt** — W-2 withholding, tax brackets, credits vs. deductions, side-hustle 1099 taxes, safety nets, and debt payoff
@@ -27,6 +28,7 @@
 Plus ⭐ **3 Miscellaneous Deep Dives** (going solo & starting a business, early retirement / FIRE math, and sizing high-risk crypto speculation) and 💚 **Beyond Wealth** (generosity).
 
 ### 🧰 Built-In Tools
+
 - 🩺 **Financial Checkup** — 9-question private snapshot with tailored next steps (nothing stored)
 - 🎯 **Next-Dollar Priority Ladder** — 8-step checklist for extra monthly cash, with single & couple tips
 - 📖 **Plain-English Glossary** — 105 searchable definitions with real examples

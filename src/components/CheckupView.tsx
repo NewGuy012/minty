@@ -30,7 +30,9 @@ const CATEGORY_LABELS = {
 
 export function CheckupView() {
 	const taxYear = useTaxYear();
-	const [answers, setAnswers] = useState<CheckupAnswers>(INITIAL_CHECKUP_ANSWERS);
+	const [answers, setAnswers] = useState<CheckupAnswers>(
+		INITIAL_CHECKUP_ANSWERS,
+	);
 	const [stepIndex, setStepIndex] = useState(0);
 	const [viewMode, setViewMode] = useState<"wizard" | "results">("wizard");
 	const [editingFromResults, setEditingFromResults] = useState(false);
@@ -39,7 +41,10 @@ export function CheckupView() {
 	const preEditAnswersRef = useRef<CheckupAnswers | null>(null);
 
 	const currentStep = CHECKUP_STEPS[stepIndex] ?? CHECKUP_STEPS[0]!;
-	const currentOptions = useMemo(() => getStepOptions(currentStep.id, answers), [currentStep.id, answers]);
+	const currentOptions = useMemo(
+		() => getStepOptions(currentStep.id, answers),
+		[currentStep.id, answers],
+	);
 
 	const evaluation = useMemo(
 		() => (viewMode === "results" ? evaluateCheckup(answers, taxYear) : null),
@@ -75,7 +80,7 @@ export function CheckupView() {
 		}
 
 		const stepKey = currentStep.id;
-		setAnswers((prev) => ({ ...prev, [stepKey]: optionId }) as CheckupAnswers);
+		setAnswers((prev) => ({ ...prev, [stepKey]: optionId }));
 	};
 
 	const handleContinue = () => {
@@ -148,7 +153,8 @@ export function CheckupView() {
 		const target = e.target as HTMLElement;
 		if (
 			target.closest("button") &&
-			(currentStep.kind !== "single" || !target.closest(".checkup-option.is-selected"))
+			(currentStep.kind !== "single" ||
+				!target.closest(".checkup-option.is-selected"))
 		) {
 			return;
 		}
@@ -160,7 +166,9 @@ export function CheckupView() {
 		const spendingSuggestions = evaluation.suggestions.filter(
 			(s) => s.category === "spending" || s.category === "urgent",
 		);
-		const planningSuggestions = evaluation.suggestions.filter((s) => s.category === "planning");
+		const planningSuggestions = evaluation.suggestions.filter(
+			(s) => s.category === "planning",
+		);
 		const visibleSuggestions =
 			actionFilter === "spending"
 				? spendingSuggestions
@@ -181,22 +189,34 @@ export function CheckupView() {
 					<div>
 						<h1 className="dash-title">Your Financial Checkup Dashboard</h1>
 						<div className="dash-badges">
-							<span className="pill pill-mint">Private · Nothing Stored (In-Memory Only)</span>
+							<span className="pill pill-mint">
+								Private · Nothing Stored (In-Memory Only)
+							</span>
 							<span className="pill pill-neutral tnum">{taxYear} US Rules</span>
 						</div>
 						<p className="dash-subtitle">
-							Built strictly in memory from your selected ranges — refresh or leave this page anytime to wipe everything.
+							Built strictly in memory from your selected ranges — refresh or
+							leave this page anytime to wipe everything.
 						</p>
 					</div>
-					<button type="button" className="btn-secondary" onClick={handleClearAll}>
+					<button
+						type="button"
+						className="btn-secondary"
+						onClick={handleClearAll}
+					>
 						Clear &amp; Start Over
 					</button>
 				</header>
 
-				<section className="dash-panel dash-chips-panel" aria-label="Edit checkup answers">
+				<section
+					className="dash-panel dash-chips-panel"
+					aria-label="Edit checkup answers"
+				>
 					<div className="dash-chips-head">
 						<span className="glance-eyebrow">Your Selected Ranges</span>
-						<span className="dash-chips-hint">Click any chip to adjust and recalculate</span>
+						<span className="dash-chips-hint">
+							Click any chip to adjust and recalculate
+						</span>
 					</div>
 					<div className="dash-chips">
 						{CHECKUP_STEPS.map((step) => (
@@ -207,7 +227,9 @@ export function CheckupView() {
 								onClick={() => handleEditStep(step.id)}
 							>
 								<span className="dash-chip-key">{step.chipLabel}:</span>{" "}
-								<strong className="dash-chip-val tnum">{formatAnswerSummary(step.id, answers)}</strong>
+								<strong className="dash-chip-val tnum">
+									{formatAnswerSummary(step.id, answers)}
+								</strong>
 								<span className="dash-chip-edit" aria-hidden="true">
 									✎
 								</span>
@@ -216,7 +238,10 @@ export function CheckupView() {
 					</div>
 				</section>
 
-				<section className="dash-hero-grid" aria-label="Score and headline metrics">
+				<section
+					className="dash-hero-grid"
+					aria-label="Score and headline metrics"
+				>
 					<div className="dash-panel dash-gauge-card">
 						<ChartRenderer spec={evaluation.scoreGauge} />
 					</div>
@@ -231,7 +256,10 @@ export function CheckupView() {
 							{evaluation.kpis.map((kpi) => (
 								<div key={kpi.label} className="dash-kpi-card">
 									<div className="dash-kpi-top">
-										<span className={`dash-kpi-dot tone-${kpi.tone}`} aria-hidden="true" />
+										<span
+											className={`dash-kpi-dot tone-${kpi.tone}`}
+											aria-hidden="true"
+										/>
 										<span className="dash-kpi-label">{kpi.label}</span>
 									</div>
 									<strong className="dash-kpi-val tnum">{kpi.value}</strong>
@@ -248,7 +276,8 @@ export function CheckupView() {
 							5-Pillar Financial Health Scorecard
 						</h2>
 						<p className="dash-panel-sub">
-							Each pillar carries 20 points toward your 100-point snapshot score.
+							Each pillar carries 20 points toward your 100-point snapshot
+							score.
 						</p>
 					</div>
 
@@ -257,9 +286,13 @@ export function CheckupView() {
 							<div key={pillar.id} className="dash-pillar-card">
 								<div className="dash-pillar-top">
 									<span className="dash-pillar-name">{pillar.label}</span>
-									<span className={`dash-pillar-pill tone-${pillar.tone}`}>{pillar.status}</span>
+									<span className={`dash-pillar-pill tone-${pillar.tone}`}>
+										{pillar.status}
+									</span>
 								</div>
-								<strong className="dash-pillar-val tnum">{pillar.currentLabel}</strong>
+								<strong className="dash-pillar-val tnum">
+									{pillar.currentLabel}
+								</strong>
 								<div
 									className="dash-pillar-track"
 									role="progressbar"
@@ -273,17 +306,26 @@ export function CheckupView() {
 										style={{ width: `${pillar.fillPct}%` }}
 									/>
 								</div>
-								<span className="dash-pillar-target">Target: {pillar.targetLabel}</span>
+								<span className="dash-pillar-target">
+									Target: {pillar.targetLabel}
+								</span>
 							</div>
 						))}
 					</div>
 				</section>
 
-				<section className="dash-analytics-grid" aria-label="Cash-flow and 10-year projections">
+				<section
+					className="dash-analytics-grid"
+					aria-label="Cash-flow and 10-year projections"
+				>
 					<div className="dash-panel">
 						<div className="dash-chart-toolbar">
 							<span className="glance-eyebrow">Monthly Cash-Flow Lens</span>
-							<div className="segmented-control" role="group" aria-label="Cash-flow chart view">
+							<div
+								className="segmented-control"
+								role="group"
+								aria-label="Cash-flow chart view"
+							>
 								{CASH_FLOW_TABS.map((tab) => (
 									<button
 										key={tab.id}
@@ -308,22 +350,39 @@ export function CheckupView() {
 					</div>
 				</section>
 
-				<section className="dash-actions-section" aria-labelledby="action-plan-heading">
+				<section
+					className="dash-actions-section"
+					aria-labelledby="action-plan-heading"
+				>
 					<div className="dash-actions-head">
 						<div>
 							<h2 id="action-plan-heading" className="dash-section-title">
 								Prioritized Spending &amp; Planning Moves
 							</h2>
 							<p className="dash-panel-sub">
-								Ranked by urgency and estimated dollar impact. Lesson links open in a new tab so your temporary dashboard stays visible.
+								Ranked by urgency and estimated dollar impact. Lesson links open
+								in a new tab so your temporary dashboard stays visible.
 							</p>
 						</div>
-						<div className="segmented-control" role="group" aria-label="Filter suggestions by category">
+						<div
+							className="segmented-control"
+							role="group"
+							aria-label="Filter suggestions by category"
+						>
 							{(
 								[
-									{ id: "all", label: `All (${evaluation.suggestions.length})` },
-									{ id: "spending", label: `Spending (${spendingSuggestions.length})` },
-									{ id: "planning", label: `Planning (${planningSuggestions.length})` },
+									{
+										id: "all",
+										label: `All (${evaluation.suggestions.length})`,
+									},
+									{
+										id: "spending",
+										label: `Spending (${spendingSuggestions.length})`,
+									},
+									{
+										id: "planning",
+										label: `Planning (${planningSuggestions.length})`,
+									},
 								] as const
 							).map((opt) => (
 								<button
@@ -343,16 +402,26 @@ export function CheckupView() {
 						<div className="dash-panel dash-empty-filter">
 							{actionFilter === "planning" ? (
 								<p>
-									Your top priorities right now focus on immediate cash-flow and spending wins. Switch back to{" "}
-									<button type="button" className="btn-reset-link" onClick={() => setActionFilter("all")}>
+									Your top priorities right now focus on immediate cash-flow and
+									spending wins. Switch back to{" "}
+									<button
+										type="button"
+										className="btn-reset-link"
+										onClick={() => setActionFilter("all")}
+									>
 										All suggestions
 									</button>{" "}
 									to review them.
 								</p>
 							) : (
 								<p>
-									No urgent spending cuts flagged in this filter — your essentials and wants look well balanced. Switch back to{" "}
-									<button type="button" className="btn-reset-link" onClick={() => setActionFilter("all")}>
+									No urgent spending cuts flagged in this filter — your
+									essentials and wants look well balanced. Switch back to{" "}
+									<button
+										type="button"
+										className="btn-reset-link"
+										onClick={() => setActionFilter("all")}
+									>
 										All suggestions
 									</button>{" "}
 									to review planning optimizations.
@@ -362,7 +431,10 @@ export function CheckupView() {
 					) : (
 						<ol className="dash-actions-list">
 							{visibleSuggestions.map((item, idx) => (
-								<li key={item.id} className={`dash-action-card cat-${item.category}`}>
+								<li
+									key={item.id}
+									className={`dash-action-card cat-${item.category}`}
+								>
 									<div className="dash-action-top">
 										<div className="dash-action-meta">
 											<span className="dash-action-rank tnum">#{idx + 1}</span>
@@ -370,7 +442,9 @@ export function CheckupView() {
 												{CATEGORY_LABELS[item.category]}
 											</span>
 										</div>
-										<span className="dash-impact-pill tnum">{item.impactBadge}</span>
+										<span className="dash-impact-pill tnum">
+											{item.impactBadge}
+										</span>
 									</div>
 
 									<h3 className="dash-action-title">{item.title}</h3>
@@ -391,7 +465,10 @@ export function CheckupView() {
 													rel="noopener noreferrer"
 													className="ladder-lesson-pill"
 												>
-													<span className="tnum">{formatLessonTag(lesson)}</span> {lesson.title} ↗
+													<span className="tnum">
+														{formatLessonTag(lesson)}
+													</span>{" "}
+													{lesson.title} ↗
 												</a>
 											);
 										})}
@@ -422,9 +499,13 @@ export function CheckupView() {
 		<div className="checkup-wizard">
 			<header className="glossary-header checkup-wizard-header">
 				<h1>Guided Financial Checkup</h1>
-				<span className="pill pill-mint">Private · Nothing Stored — In-Memory Only</span>
+				<span className="pill pill-mint">
+					Private · Nothing Stored — In-Memory Only
+				</span>
 				<p>
-					Pick the ranges that fit you best — zero typing required. Your answers stay in temporary browser memory and clear the moment you refresh or leave.
+					Pick the ranges that fit you best — zero typing required. Your answers
+					stay in temporary browser memory and clear the moment you refresh or
+					leave.
 				</p>
 			</header>
 
@@ -435,16 +516,24 @@ export function CheckupView() {
 			>
 				<div className="checkup-progress-meta">
 					<span className="tnum">
-						Step <strong>{stepIndex + 1}</strong> of {CHECKUP_STEPS.length} · {currentStep.chipLabel}
+						Step <strong>{stepIndex + 1}</strong> of {CHECKUP_STEPS.length} ·{" "}
+						{currentStep.chipLabel}
 					</span>
 					{hasAnyAnswer && !editingFromResults ? (
-						<button type="button" className="btn-reset-link" onClick={handleClearAll}>
+						<button
+							type="button"
+							className="btn-reset-link"
+							onClick={handleClearAll}
+						>
 							Start over
 						</button>
 					) : null}
 				</div>
 
-				<div className="progress-track checkup-progress-track" aria-hidden="true">
+				<div
+					className="progress-track checkup-progress-track"
+					aria-hidden="true"
+				>
 					<div className="progress-fill" style={{ width: `${pctDone}%` }} />
 				</div>
 
@@ -469,19 +558,30 @@ export function CheckupView() {
 								key={opt.id}
 								type="button"
 								role={currentStep.kind === "single" ? "radio" : undefined}
-								aria-checked={currentStep.kind === "single" ? isSelected : undefined}
-								aria-pressed={currentStep.kind === "multi" ? isSelected : undefined}
+								aria-checked={
+									currentStep.kind === "single" ? isSelected : undefined
+								}
+								aria-pressed={
+									currentStep.kind === "multi" ? isSelected : undefined
+								}
 								className={`checkup-option${isSelected ? " is-selected" : ""}`}
 								onClick={() => selectOption(opt.id)}
 							>
 								<div className="checkup-option-head">
 									<div className="checkup-option-labels">
 										{opt.badge ? (
-											<span className="checkup-opt-badge tnum">{opt.badge}</span>
+											<span className="checkup-opt-badge tnum">
+												{opt.badge}
+											</span>
 										) : null}
-										<strong className="checkup-option-title">{opt.label}</strong>
+										<strong className="checkup-option-title">
+											{opt.label}
+										</strong>
 									</div>
-									<span className={`checkup-option-check${isSelected ? " is-selected" : ""}`} aria-hidden="true">
+									<span
+										className={`checkup-option-check${isSelected ? " is-selected" : ""}`}
+										aria-hidden="true"
+									>
 										{isSelected ? "✓" : ""}
 									</span>
 								</div>
@@ -494,11 +594,19 @@ export function CheckupView() {
 				<div className="checkup-footer-nav">
 					<div>
 						{editingFromResults ? (
-							<button type="button" className="btn-secondary" onClick={handleBack}>
+							<button
+								type="button"
+								className="btn-secondary"
+								onClick={handleBack}
+							>
 								Cancel
 							</button>
 						) : stepIndex > 0 ? (
-							<button type="button" className="btn-secondary" onClick={handleBack}>
+							<button
+								type="button"
+								className="btn-secondary"
+								onClick={handleBack}
+							>
 								← Back
 							</button>
 						) : null}
@@ -506,7 +614,11 @@ export function CheckupView() {
 
 					<div className="checkup-footer-actions">
 						{currentStep.optional ? (
-							<button type="button" className="btn-ghost" onClick={handleSkipOptional}>
+							<button
+								type="button"
+								className="btn-ghost"
+								onClick={handleSkipOptional}
+							>
 								{answers.leaks.length > 0 ? "Clear & Skip" : "Skip"}
 							</button>
 						) : null}

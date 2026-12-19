@@ -100,11 +100,18 @@ export function calcMarginalTax(
 	status: FilingStatus = "single",
 	year: BenchmarkYear = 2026,
 ) {
-	return applyBrackets(taxableIncome, getBenchmarks(year).federalBrackets[status]);
+	return applyBrackets(
+		taxableIncome,
+		getBenchmarks(year).federalBrackets[status],
+	);
 }
 
 /** Computes state income tax for representative 0%, flat, and progressive states. */
-function calcStateTax(taxableIncome: number, stateId: StateId, year: BenchmarkYear = 2026) {
+function calcStateTax(
+	taxableIncome: number,
+	stateId: StateId,
+	year: BenchmarkYear = 2026,
+) {
 	const b = getBenchmarks(year);
 	const profile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 	const result = applyBrackets(taxableIncome, profile.brackets);
@@ -119,10 +126,19 @@ function calcSs(gross: number, year: BenchmarkYear): number {
 	return Math.min(Math.max(0, gross), ssWageBase) * ssRate;
 }
 
-function calcMedicare(gross: number, status: FilingStatus, year: BenchmarkYear): number {
-	const { medicareRate, additionalMedicareRate, additionalMedicareThreshold } = getBenchmarks(year).fica;
+function calcMedicare(
+	gross: number,
+	status: FilingStatus,
+	year: BenchmarkYear,
+): number {
+	const { medicareRate, additionalMedicareRate, additionalMedicareThreshold } =
+		getBenchmarks(year).fica;
 	const g = Math.max(0, gross);
-	return g * medicareRate + Math.max(0, g - additionalMedicareThreshold[status]) * additionalMedicareRate;
+	return (
+		g * medicareRate +
+		Math.max(0, g - additionalMedicareThreshold[status]) *
+			additionalMedicareRate
+	);
 }
 
 interface PaycheckInput {
@@ -149,11 +165,22 @@ export function calcPaycheck({
 		b.retirement.k401Employee,
 		gross * (clamp(preTax401kPct, 0, 100) / 100),
 	);
-	const employerMatch = Math.min(employee401k, gross * (clamp(employerMatchPct, 0, 100) / 100));
+	const employerMatch = Math.min(
+		employee401k,
+		gross * (clamp(employerMatchPct, 0, 100) / 100),
+	);
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
-	const federal = calcMarginalTax(Math.max(0, gross - employee401k - b.standardDeduction[status]), status, year);
-	const state = calcStateTax(Math.max(0, gross - employee401k - stateProfile.stdDeduction), stateId, year);
+	const federal = calcMarginalTax(
+		Math.max(0, gross - employee401k - b.standardDeduction[status]),
+		status,
+		year,
+	);
+	const state = calcStateTax(
+		Math.max(0, gross - employee401k - stateProfile.stdDeduction),
+		stateId,
+		year,
+	);
 
 	// 401(k) deferrals reduce income tax, not FICA payroll taxes.
 	const socialSecurity = calcSs(gross, year);
@@ -195,7 +222,13 @@ interface CompoundPoint {
 }
 
 /** Projects monthly compounded growth and fee drag across a multi-year horizon. */
-export function calcCompound({ principal, monthly, annualRate, years, feeRate = 0 }: CompoundInput) {
+export function calcCompound({
+	principal,
+	monthly,
+	annualRate,
+	years,
+	feeRate = 0,
+}: CompoundInput) {
 	const yrs = Math.max(0, Math.round(years));
 	const p0 = Math.max(0, principal);
 	const m0 = Math.max(0, monthly);
@@ -205,7 +238,9 @@ export function calcCompound({ principal, monthly, annualRate, years, feeRate = 
 	let balance = p0;
 	let grossBalance = p0;
 	let contributed = p0;
-	const series: CompoundPoint[] = [{ year: 0, balance: p0, contributed: p0, growth: 0 }];
+	const series: CompoundPoint[] = [
+		{ year: 0, balance: p0, contributed: p0, growth: 0 },
+	];
 
 	for (let y = 1; y <= yrs; y++) {
 		for (let m = 0; m < 12; m++) {
@@ -244,7 +279,9 @@ export function calcSimpleInterest({
 
 	let contributed = p0;
 	let interest = 0;
-	const series: CompoundPoint[] = [{ year: 0, balance: p0, contributed: p0, growth: 0 }];
+	const series: CompoundPoint[] = [
+		{ year: 0, balance: p0, contributed: p0, growth: 0 },
+	];
 
 	for (let y = 1; y <= yrs; y++) {
 		for (let m = 0; m < 12; m++) {
@@ -282,7 +319,12 @@ interface LoanYearPoint {
 }
 
 /** Computes standard loan amortization, payoff acceleration, and 0% APR edge cases. */
-export function calcAmortizedLoan({ principal, annualRate, months, extraMonthly = 0 }: LoanInput) {
+export function calcAmortizedLoan({
+	principal,
+	annualRate,
+	months,
+	extraMonthly = 0,
+}: LoanInput) {
 	const p = Math.max(0, principal);
 	const term = Math.max(1, Math.round(months));
 	const extra = Math.max(0, extraMonthly);
@@ -294,13 +336,24 @@ export function calcAmortizedLoan({ principal, annualRate, months, extraMonthly 
 			totalInterest: 0,
 			totalPaid: 0,
 			payoffMonths: 0,
-			series: [{ year: 0, remainingBalance: 0, interestPaidYear: 0, principalPaidYear: 0 }],
+			series: [
+				{
+					year: 0,
+					remainingBalance: 0,
+					interestPaidYear: 0,
+					principalPaidYear: 0,
+				},
+			],
 		};
 	}
 
 	const growth = (1 + r) ** term;
 	const monthlyPayment =
-		r === 0 ? p / term : !Number.isFinite(growth) ? p * r : (p * r * growth) / (growth - 1);
+		r === 0
+			? p / term
+			: !Number.isFinite(growth)
+				? p * r
+				: (p * r * growth) / (growth - 1);
 
 	let balance = p;
 	let totalInterest = 0;
@@ -367,7 +420,8 @@ function simulateRevolvingPayoff({
 	initialSeries?: PayoffPoint[];
 }) {
 	const firstMonthInterest = startBalance * monthlyRate;
-	const neverPaysOff = startBalance > 0.01 && monthlyPayment <= firstMonthInterest + 1e-6;
+	const neverPaysOff =
+		startBalance > 0.01 && monthlyPayment <= firstMonthInterest + 1e-6;
 	let current = startBalance;
 	let totalInterest = initialInterest;
 	let totalPaid = initialPaid;
@@ -379,7 +433,9 @@ function simulateRevolvingPayoff({
 
 	for (let m = startMonth + 1; m <= maxMonths && current > 0.01; m++) {
 		const interest = current * monthlyRate;
-		const payment = neverPaysOff ? monthlyPayment : Math.min(current + interest, monthlyPayment);
+		const payment = neverPaysOff
+			? monthlyPayment
+			: Math.min(current + interest, monthlyPayment);
 		current = Math.max(0, current + interest - payment);
 		totalInterest += interest;
 		totalPaid += payment;
@@ -424,7 +480,11 @@ export function calcCreditCardPayoff({
 		};
 	}
 
-	return simulateRevolvingPayoff({ startBalance: b0, monthlyRate: r, monthlyPayment: pmt });
+	return simulateRevolvingPayoff({
+		startBalance: b0,
+		monthlyRate: r,
+		monthlyPayment: pmt,
+	});
 }
 
 /** Simulates a 0% deferred-interest promo that bills retroactive interest if any balance remains at month promoMonths. */
@@ -534,18 +594,38 @@ export function calcCreditScore({
 	const pulls = clamp(inquiries, 0, 10);
 
 	const payScore = ((onTime - 65) / 35) ** 1.8;
-	const utilScore = util <= 5 ? 1 : util <= 30 ? 1 - ((util - 5) / 25) * 0.25 : 0.75 * (1 - (util - 30) / 70);
+	const utilScore =
+		util <= 5
+			? 1
+			: util <= 30
+				? 1 - ((util - 5) / 25) * 0.25
+				: 0.75 * (1 - (util - 30) / 70);
 	const ageScore = Math.sqrt(yrs / 20);
 	const mixScore = 0.72;
 	const newScore = Math.max(0, 1 - pulls * 0.14);
 
-	const raw = 300 + 550 * (0.35 * payScore + 0.3 * utilScore + 0.15 * ageScore + 0.1 * mixScore + 0.1 * newScore);
+	const raw =
+		300 +
+		550 *
+			(0.35 * payScore +
+				0.3 * utilScore +
+				0.15 * ageScore +
+				0.1 * mixScore +
+				0.1 * newScore);
 	const score = Math.round(clamp(raw, 300, 850));
 
 	const tier =
-		score >= 760 ? "Exceptional" : score >= 700 ? "Good" : score >= 660 ? "Fair" : "Subprime";
-	const autoApr = score >= 760 ? 0.054 : score >= 700 ? 0.069 : score >= 660 ? 0.098 : 0.145;
-	const mortgageApr = score >= 760 ? 0.061 : score >= 700 ? 0.065 : score >= 660 ? 0.071 : 0.079;
+		score >= 760
+			? "Exceptional"
+			: score >= 700
+				? "Good"
+				: score >= 660
+					? "Fair"
+					: "Subprime";
+	const autoApr =
+		score >= 760 ? 0.054 : score >= 700 ? 0.069 : score >= 660 ? 0.098 : 0.145;
+	const mortgageApr =
+		score >= 760 ? 0.061 : score >= 700 ? 0.065 : score >= 660 ? 0.071 : 0.079;
 
 	return {
 		score,
@@ -554,8 +634,14 @@ export function calcCreditScore({
 		mortgageApr,
 		factors: [
 			{ label: "Payment History (35%)", scorePct: Math.round(payScore * 100) },
-			{ label: "Credit Utilization (30%)", scorePct: Math.round(utilScore * 100) },
-			{ label: "Credit History Age (15%)", scorePct: Math.round(ageScore * 100) },
+			{
+				label: "Credit Utilization (30%)",
+				scorePct: Math.round(utilScore * 100),
+			},
+			{
+				label: "Credit History Age (15%)",
+				scorePct: Math.round(ageScore * 100),
+			},
 			{ label: "Credit Mix (10%)", scorePct: Math.round(mixScore * 100) },
 			{ label: "New Inquiries (10%)", scorePct: Math.round(newScore * 100) },
 		],
@@ -587,7 +673,10 @@ export function calcDeductionVsCredit({
 		: Math.max(0, grossIncome - Math.max(stdDed, extraDeduction));
 	const afterDeduction = calcMarginalTax(afterDeductionTaxable, status, year);
 
-	const deductionSavings = Math.max(0, baseline.totalTax - afterDeduction.totalTax);
+	const deductionSavings = Math.max(
+		0,
+		baseline.totalTax - afterDeduction.totalTax,
+	);
 	const creditSavings = Math.min(baseline.totalTax, Math.max(0, taxCredit));
 
 	return {
@@ -595,7 +684,10 @@ export function calcDeductionVsCredit({
 		marginalRate: baseline.marginalRate,
 		deductionSavings,
 		creditSavings,
-		winner: creditSavings >= deductionSavings ? ("credit" as const) : ("deduction" as const),
+		winner:
+			creditSavings >= deductionSavings
+				? ("credit" as const)
+				: ("deduction" as const),
 	};
 }
 
@@ -633,7 +725,11 @@ export function calcRentVsBuy({
 	const sellerClosingPct = 0.06;
 	const yrs = Math.max(1, Math.round(years));
 
-	const loan = calcAmortizedLoan({ principal: loanPrincipal, annualRate: mortgageRate, months: 360 });
+	const loan = calcAmortizedLoan({
+		principal: loanPrincipal,
+		annualRate: mortgageRate,
+		months: 360,
+	});
 	const monthlyPI = loan.monthlyPayment;
 	const monthlyInvestRate = investmentReturnRate / 12;
 
@@ -644,8 +740,16 @@ export function calcRentVsBuy({
 	let monthlyRent = Math.max(0, annualRent) / 12;
 	const rLoan = Math.max(0, mortgageRate) / 12;
 
-	const series: { year: number; buyNetWealth: number; rentNetWealth: number }[] = [
-		{ year: 0, buyNetWealth: downPayment - price * sellerClosingPct, rentNetWealth: rentPortfolio },
+	const series: {
+		year: number;
+		buyNetWealth: number;
+		rentNetWealth: number;
+	}[] = [
+		{
+			year: 0,
+			buyNetWealth: downPayment - price * sellerClosingPct,
+			rentNetWealth: rentPortfolio,
+		},
 	];
 
 	let finalMonthlyBuyCost = 0;
@@ -654,10 +758,16 @@ export function calcRentVsBuy({
 	for (let y = 1; y <= yrs; y++) {
 		for (let m = 0; m < 12; m++) {
 			const interest = remainingLoan * rLoan;
-			const principalPaid = Math.min(remainingLoan, Math.max(0, monthlyPI - interest));
+			const principalPaid = Math.min(
+				remainingLoan,
+				Math.max(0, monthlyPI - interest),
+			);
 			remainingLoan = Math.max(0, remainingLoan - principalPaid);
 
-			const pmi = remainingLoan > price * 0.78 && dpPct < 0.2 ? (loanPrincipal * 0.006) / 12 : 0;
+			const pmi =
+				remainingLoan > price * 0.78 && dpPct < 0.2
+					? (loanPrincipal * 0.006) / 12
+					: 0;
 			const monthlyBuyOutflow =
 				monthlyPI +
 				pmi +
@@ -666,8 +776,10 @@ export function calcRentVsBuy({
 				(homeValue * maintenanceRate) / 12;
 
 			const diff = monthlyBuyOutflow - monthlyRent;
-			rentPortfolio = rentPortfolio * (1 + monthlyInvestRate) + Math.max(0, diff);
-			buySurplusPortfolio = buySurplusPortfolio * (1 + monthlyInvestRate) + Math.max(0, -diff);
+			rentPortfolio =
+				rentPortfolio * (1 + monthlyInvestRate) + Math.max(0, diff);
+			buySurplusPortfolio =
+				buySurplusPortfolio * (1 + monthlyInvestRate) + Math.max(0, -diff);
 
 			homeValue *= 1 + homeAppreciationRate / 12;
 			finalMonthlyBuyCost = monthlyBuyOutflow;
@@ -675,11 +787,20 @@ export function calcRentVsBuy({
 		}
 		monthlyRent *= 1 + rentGrowthRate;
 
-		const netSaleProceeds = homeValue * (1 - sellerClosingPct) - remainingLoan + buySurplusPortfolio;
-		series.push({ year: y, buyNetWealth: netSaleProceeds, rentNetWealth: rentPortfolio });
+		const netSaleProceeds =
+			homeValue * (1 - sellerClosingPct) - remainingLoan + buySurplusPortfolio;
+		series.push({
+			year: y,
+			buyNetWealth: netSaleProceeds,
+			rentNetWealth: rentPortfolio,
+		});
 	}
 
-	const last = series[series.length - 1] ?? { year: 0, buyNetWealth: 0, rentNetWealth: 0 };
+	const last = series[series.length - 1] ?? {
+		year: 0,
+		buyNetWealth: 0,
+		rentNetWealth: 0,
+	};
 	return {
 		downPayment,
 		monthlyPI,
@@ -687,7 +808,10 @@ export function calcRentVsBuy({
 		finalMonthlyRentCost,
 		buyNetWealth: last.buyNetWealth,
 		rentNetWealth: last.rentNetWealth,
-		winner: last.buyNetWealth >= last.rentNetWealth ? ("buy" as const) : ("rent" as const),
+		winner:
+			last.buyNetWealth >= last.rentNetWealth
+				? ("buy" as const)
+				: ("rent" as const),
 		series,
 	};
 }
@@ -724,7 +848,8 @@ export function calcSafetyNet({
 		} else {
 			eitcCredit =
 				eitcRule.maxCredit *
-				((eitcRule.phaseoutEnd - earnedIncome) / (eitcRule.phaseoutEnd - eitcRule.plateauEnd));
+				((eitcRule.phaseoutEnd - earnedIncome) /
+					(eitcRule.phaseoutEnd - eitcRule.plateauEnd));
 		}
 	}
 
@@ -770,10 +895,18 @@ export function calcRothVsTrad({
 }) {
 	const b = getBenchmarks(year);
 	const salary = Math.max(0, grossAnnual);
-	const effectivePct = salary > 0 ? Math.min(contribPct, (b.retirement.k401Employee / salary) * 100) : 0;
+	const effectivePct =
+		salary > 0
+			? Math.min(contribPct, (b.retirement.k401Employee / salary) * 100)
+			: 0;
 	const effectiveMatchPct = Math.min(effectivePct, matchPct);
 
-	const pay0 = calcPaycheck({ grossAnnual: salary, stateId, preTax401kPct: 0, year });
+	const pay0 = calcPaycheck({
+		grossAnnual: salary,
+		stateId,
+		preTax401kPct: 0,
+		year,
+	});
 	const payTrad = calcPaycheck({
 		grossAnnual: salary,
 		stateId,
@@ -786,14 +919,27 @@ export function calcRothVsTrad({
 	const matchAnnual = payTrad.employerMatch;
 	const fedSavedNow = Math.max(0, pay0.federalTax - payTrad.federalTax);
 	const stateSavedNow = Math.max(0, pay0.stateTax - payTrad.stateTax);
-	const taxSavedNow = Math.max(0, payTrad.netAnnual + employeeAnnual - pay0.netAnnual);
+	const taxSavedNow = Math.max(
+		0,
+		payTrad.netAnnual + employeeAnnual - pay0.netAnnual,
+	);
 
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
-	const stateMarginal = calcStateTax(Math.max(0, salary - stateProfile.stdDeduction), stateId, year).marginalRate;
-	const effectiveFedSavedRate = employeeAnnual > 0 ? fedSavedNow / employeeAnnual : pay0.marginalFederalRate;
-	const effectiveStateSavedRate = employeeAnnual > 0 ? stateSavedNow / employeeAnnual : stateMarginal;
+	const stateMarginal = calcStateTax(
+		Math.max(0, salary - stateProfile.stdDeduction),
+		stateId,
+		year,
+	).marginalRate;
+	const effectiveFedSavedRate =
+		employeeAnnual > 0
+			? fedSavedNow / employeeAnnual
+			: pay0.marginalFederalRate;
+	const effectiveStateSavedRate =
+		employeeAnnual > 0 ? stateSavedNow / employeeAnnual : stateMarginal;
 	const marginalCombinedNow =
-		employeeAnnual > 0 ? taxSavedNow / employeeAnnual : pay0.marginalFederalRate + stateMarginal;
+		employeeAnnual > 0
+			? taxSavedNow / employeeAnnual
+			: pay0.marginalFederalRate + stateMarginal;
 
 	const unitCurve = calcCompound({
 		principal: 0,
@@ -802,7 +948,10 @@ export function calcRothVsTrad({
 		years,
 	});
 
-	const fullEffectivePct = salary > 0 ? Math.min(matchPct, (b.retirement.k401Employee / salary) * 100) : 0;
+	const fullEffectivePct =
+		salary > 0
+			? Math.min(matchPct, (b.retirement.k401Employee / salary) * 100)
+			: 0;
 	const fullMatchPay = calcPaycheck({
 		grossAnnual: salary,
 		stateId,
@@ -812,7 +961,10 @@ export function calcRothVsTrad({
 	});
 	const fullEmployeeAnnual = fullMatchPay.employee401k;
 	const fullMatchAnnual = fullMatchPay.employerMatch;
-	const fullTaxSavedNow = Math.max(0, fullMatchPay.netAnnual + fullEmployeeAnnual - pay0.netAnnual);
+	const fullTaxSavedNow = Math.max(
+		0,
+		fullMatchPay.netAnnual + fullEmployeeAnnual - pay0.netAnnual,
+	);
 
 	const series = unitCurve.series.map(({ year, balance: perDollar }) => {
 		const grossBalance = (employeeAnnual + matchAnnual) * perDollar;
@@ -829,7 +981,8 @@ export function calcRothVsTrad({
 			rothAfterTax: empBal + matchBal * (1 - retireTaxRate),
 			tradAfterTax: grossBalance * (1 - retireTaxRate) + reinvestedTaxBreak,
 			fullMatchRothAfterTax: fullEmpBal + fullMatchBal * (1 - retireTaxRate),
-			fullMatchTradAfterTax: fullTotalBal * (1 - retireTaxRate) + fullTaxBreakBal,
+			fullMatchTradAfterTax:
+				fullTotalBal * (1 - retireTaxRate) + fullTaxBreakBal,
 		};
 	});
 
@@ -896,7 +1049,11 @@ export function calcHsaVsPpo({
 	const irsLimit = isFamily ? b.hsa.familyLimit : b.hsa.selfLimit;
 	const gross = Math.max(0, grossIncome);
 	const seed = Math.max(0, employerSeed ?? (isFamily ? 1_000 : 500));
-	const employeeHsa = clamp(hsaEmployeeContrib, 0, Math.max(0, irsLimit - seed));
+	const employeeHsa = clamp(
+		hsaEmployeeContrib,
+		0,
+		Math.max(0, irsLimit - seed),
+	);
 	const totalHsaContrib = employeeHsa + seed;
 
 	const hdhpPremium = isFamily ? 4_800 : 2_160;
@@ -917,37 +1074,75 @@ export function calcHsaVsPpo({
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 	const fedStdDed = b.standardDeduction[filingStatus];
 	const stateStdDed = stateProfile.stdDeduction * (isFamily ? 2 : 1);
-	const fedBefore = calcMarginalTax(Math.max(0, gross - fedStdDed), filingStatus, year).totalTax;
-	const fedAfter = calcMarginalTax(Math.max(0, gross - employeeHsa - fedStdDed), filingStatus, year).totalTax;
+	const fedBefore = calcMarginalTax(
+		Math.max(0, gross - fedStdDed),
+		filingStatus,
+		year,
+	).totalTax;
+	const fedAfter = calcMarginalTax(
+		Math.max(0, gross - employeeHsa - fedStdDed),
+		filingStatus,
+		year,
+	).totalTax;
 	// CA does not conform to federal HSA income-tax exclusions (NJ also non-conforming, not in state list).
 	const stateSaved =
 		stateId === "ca"
 			? 0
 			: calcStateTax(Math.max(0, gross - stateStdDed), stateId, year).tax -
-				calcStateTax(Math.max(0, gross - employeeHsa - stateStdDed), stateId, year).tax;
-	const ssSaved = Math.max(0, calcSs(gross, year) - calcSs(gross - employeeHsa, year));
+				calcStateTax(
+					Math.max(0, gross - employeeHsa - stateStdDed),
+					stateId,
+					year,
+				).tax;
+	const ssSaved = Math.max(
+		0,
+		calcSs(gross, year) - calcSs(gross - employeeHsa, year),
+	);
 	const medSaved = Math.max(
 		0,
-		calcMedicare(gross, filingStatus, year) - calcMedicare(gross - employeeHsa, filingStatus, year),
+		calcMedicare(gross, filingStatus, year) -
+			calcMedicare(gross - employeeHsa, filingStatus, year),
 	);
 
-	const hsaTaxSaved = Math.max(0, fedBefore - fedAfter + stateSaved + ssSaved + medSaved);
+	const hsaTaxSaved = Math.max(
+		0,
+		fedBefore - fedAfter + stateSaved + ssSaved + medSaved,
+	);
 	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
 	const ppoNetCost = ppoPremium + ppoOop;
 
 	// Equal paycheck cash cost invested in taxable brokerage (no employer seed, 15% LTCG tax on growth)
 	const afterTaxSelfCost = Math.max(0, employeeHsa - hsaTaxSaved);
-	const hsaGrowth = calcCompound({ principal: 0, monthly: totalHsaContrib / 12, annualRate: annualReturn, years });
-	const taxableGrowth = calcCompound({ principal: 0, monthly: afterTaxSelfCost / 12, annualRate: annualReturn, years });
+	const hsaGrowth = calcCompound({
+		principal: 0,
+		monthly: totalHsaContrib / 12,
+		annualRate: annualReturn,
+		years,
+	});
+	const taxableGrowth = calcCompound({
+		principal: 0,
+		monthly: afterTaxSelfCost / 12,
+		annualRate: annualReturn,
+		years,
+	});
 	const series = hsaGrowth.series.map((pt, idx) => {
-		const taxPt = taxableGrowth.series[idx] ?? { balance: 0, contributed: 0, growth: 0 };
+		const taxPt = taxableGrowth.series[idx] ?? {
+			balance: 0,
+			contributed: 0,
+			growth: 0,
+		};
 		return {
 			year: pt.year,
 			hsaBalance: pt.balance,
-			taxableAfterTax: taxPt.contributed + Math.max(0, taxPt.growth) * (1 - 0.15),
+			taxableAfterTax:
+				taxPt.contributed + Math.max(0, taxPt.growth) * (1 - 0.15),
 		};
 	});
-	const finalPt = series[series.length - 1] ?? { year: 0, hsaBalance: 0, taxableAfterTax: 0 };
+	const finalPt = series[series.length - 1] ?? {
+		year: 0,
+		hsaBalance: 0,
+		taxableAfterTax: 0,
+	};
 
 	return {
 		irsLimit,
@@ -979,7 +1174,10 @@ function calcStackedLtcgTax(
 	let prev = 0;
 	let tax = 0;
 	for (const [cap, rate] of getBenchmarks(year).ltcgBrackets[status]) {
-		const slice = Math.max(0, Math.min(ordinaryTaxable + g, cap) - Math.max(ordinaryTaxable, prev));
+		const slice = Math.max(
+			0,
+			Math.min(ordinaryTaxable + g, cap) - Math.max(ordinaryTaxable, prev),
+		);
 		tax += slice * rate;
 		prev = cap;
 	}
@@ -1014,11 +1212,17 @@ export function calcCapitalGains({
 		g > 0 ? b.niit.rate * Math.min(g, Math.max(0, income + g - niitThresh)) : 0;
 
 	const baseOrdTax = calcMarginalTax(ordinaryTaxable, status, year).totalTax;
-	const shortTermFedTax = calcMarginalTax(totalTaxableWithGain, status, year).totalTax - baseOrdTax;
+	const shortTermFedTax =
+		calcMarginalTax(totalTaxableWithGain, status, year).totalTax - baseOrdTax;
 	const shortTermNiit = niitForGain(gain);
 	const shortTermTotalTax = shortTermFedTax + shortTermNiit;
 
-	const longTermFedTax = calcStackedLtcgTax(ordinaryTaxable, taxableGain, status, year);
+	const longTermFedTax = calcStackedLtcgTax(
+		ordinaryTaxable,
+		taxableGain,
+		status,
+		year,
+	);
 	const longTermNiit = niitForGain(gain);
 	const longTermTotalTax = longTermFedTax + longTermNiit;
 
@@ -1026,11 +1230,20 @@ export function calcCapitalGains({
 	let harvestedTax: number;
 	let ordinaryLossOffset = 0;
 	if (netAfterLoss >= 0) {
-		const taxableNetGain = Math.max(0, Math.max(0, income + netAfterLoss - stdDed) - ordinaryTaxable);
-		harvestedTax = calcStackedLtcgTax(ordinaryTaxable, taxableNetGain, status, year) + niitForGain(netAfterLoss);
+		const taxableNetGain = Math.max(
+			0,
+			Math.max(0, income + netAfterLoss - stdDed) - ordinaryTaxable,
+		);
+		harvestedTax =
+			calcStackedLtcgTax(ordinaryTaxable, taxableNetGain, status, year) +
+			niitForGain(netAfterLoss);
 	} else {
 		ordinaryLossOffset = Math.min(b.niit.capitalLossOrdinaryCap, -netAfterLoss);
-		const reducedOrdTax = calcMarginalTax(Math.max(0, ordinaryTaxable - ordinaryLossOffset), status, year).totalTax;
+		const reducedOrdTax = calcMarginalTax(
+			Math.max(0, ordinaryTaxable - ordinaryLossOffset),
+			status,
+			year,
+		).totalTax;
 		harvestedTax = -(baseOrdTax - reducedOrdTax);
 	}
 
@@ -1067,13 +1280,20 @@ export function calcRsuVesting({
 	const salary = Math.max(0, baseSalary);
 	const vest = Math.max(0, vestingValue);
 	const basePay = calcPaycheck({ grossAnnual: salary, stateId, status, year });
-	const combinedPay = calcPaycheck({ grossAnnual: salary + vest, stateId, status, year });
+	const combinedPay = calcPaycheck({
+		grossAnnual: salary + vest,
+		stateId,
+		status,
+		year,
+	});
 
 	const actualFedTax = Math.max(0, combinedPay.federalTax - basePay.federalTax);
 	const actualStateTax = Math.max(0, combinedPay.stateTax - basePay.stateTax);
 	const actualFicaTax = Math.max(
 		0,
-		combinedPay.socialSecurity + combinedPay.medicare - (basePay.socialSecurity + basePay.medicare),
+		combinedPay.socialSecurity +
+			combinedPay.medicare -
+			(basePay.socialSecurity + basePay.medicare),
 	);
 	const totalTax = actualFedTax + actualStateTax + actualFicaTax;
 
@@ -1123,8 +1343,18 @@ export function calcMarriageTaxes({
 	const incB = Math.max(0, incomeB);
 	const bills = Math.max(0, sharedMonthlyBills);
 
-	const payA = calcPaycheck({ grossAnnual: incA, stateId, status: "single", year });
-	const payB = calcPaycheck({ grossAnnual: incB, stateId, status: "single", year });
+	const payA = calcPaycheck({
+		grossAnnual: incA,
+		stateId,
+		status: "single",
+		year,
+	});
+	const payB = calcPaycheck({
+		grossAnnual: incB,
+		stateId,
+		status: "single",
+		year,
+	});
 	const combinedSingleFedTax = payA.federalTax + payB.federalTax;
 
 	const mfjTaxable = Math.max(0, incA + incB - b.standardDeduction.mfj);
@@ -1136,11 +1366,22 @@ export function calcMarriageTaxes({
 	const totalIncome = incA + incB;
 	const shareA = totalIncome > 0 ? incA / totalIncome : 0.5;
 	const shareB = 1 - shareA;
-	const fedA = singleFedSum > 0 ? mfjFedTax * (payA.federalTax / singleFedSum) : mfjFedTax * shareA;
+	const fedA =
+		singleFedSum > 0
+			? mfjFedTax * (payA.federalTax / singleFedSum)
+			: mfjFedTax * shareA;
 	const fedB = mfjFedTax - fedA;
 
-	const netMonthlyA = Math.max(0, incA - fedA - payA.stateTax - payA.socialSecurity - payA.medicare) / 12;
-	const netMonthlyB = Math.max(0, incB - fedB - payB.stateTax - payB.socialSecurity - payB.medicare) / 12;
+	const netMonthlyA =
+		Math.max(
+			0,
+			incA - fedA - payA.stateTax - payA.socialSecurity - payA.medicare,
+		) / 12;
+	const netMonthlyB =
+		Math.max(
+			0,
+			incB - fedB - payB.stateTax - payB.socialSecurity - payB.medicare,
+		) / 12;
 
 	const split50Bill = bills / 2;
 	const leftover50A = netMonthlyA - split50Bill;
@@ -1181,9 +1422,8 @@ function simulateFiYears(
 
 	let bal = Math.max(0, startPortfolio);
 	let monthsToFi: number | null = bal >= fiTarget ? 0 : null;
-	const yearlyPoints: { year: number; portfolio: number; fiTarget: number }[] = [
-		{ year: 0, portfolio: bal, fiTarget },
-	];
+	const yearlyPoints: { year: number; portfolio: number; fiTarget: number }[] =
+		[{ year: 0, portfolio: bal, fiTarget }];
 
 	for (let y = 1; y <= horizonYears; y++) {
 		for (let m = 1; m <= 12; m++) {
@@ -1199,7 +1439,8 @@ function simulateFiYears(
 		annualSave,
 		annualSpend,
 		fiTarget,
-		yearsToFi: monthsToFi !== null ? Number((monthsToFi / 12).toFixed(1)) : null,
+		yearsToFi:
+			monthsToFi !== null ? Number((monthsToFi / 12).toFixed(1)) : null,
 		yearlyPoints,
 	};
 }
@@ -1246,7 +1487,10 @@ export function calcFireTimeline({
 		yearsToFi: primary.yearsToFi,
 		coastFireTarget,
 		isCoastReached,
-		fiAge: primary.yearsToFi !== null ? Math.round(currentAge + primary.yearsToFi) : null,
+		fiAge:
+			primary.yearsToFi !== null
+				? Math.round(currentAge + primary.yearsToFi)
+				: null,
 		series,
 		rateBenchmarks,
 	};
@@ -1273,9 +1517,15 @@ export function calcBudgetPlan({
 	const takeHome = Math.max(0, monthlyTakeHome);
 	const needsPct = clamp(fixedNeedsPct, 25, 100);
 	const needsMonthly = takeHome * (needsPct / 100);
-	const sinkingActual = Math.min(Math.max(0, takeHome - needsMonthly), Math.max(0, sinkingMonthly));
+	const sinkingActual = Math.min(
+		Math.max(0, takeHome - needsMonthly),
+		Math.max(0, sinkingMonthly),
+	);
 	const remaining = Math.max(0, takeHome - needsMonthly - sinkingActual);
-	const wantsMonthly = Math.min(remaining, Math.max(takeHome * 0.1, takeHome * 0.3 - sinkingActual));
+	const wantsMonthly = Math.min(
+		remaining,
+		Math.max(takeHome * 0.1, takeHome * 0.3 - sinkingActual),
+	);
 	const savingsMonthly = Math.max(0, remaining - wantsMonthly);
 	const savingsRatePct = takeHome > 0 ? (savingsMonthly / takeHome) * 100 : 0;
 
@@ -1348,7 +1598,9 @@ function runDebtSimulation({
 
 	let totalInterest = 0;
 	let investedPortfolio = 0;
-	let payoffMonths = accounts.every((d) => d.balance <= 0.01) ? 0 : null as number | null;
+	let payoffMonths = accounts.every((d) => d.balance <= 0.01)
+		? 0
+		: (null as number | null);
 	const yearly: {
 		year: number;
 		cardBalance: number;
@@ -1460,27 +1712,61 @@ export function calcDebtPayoffStrategies({
 			id: "card",
 			balance: cardStart,
 			apr: cardApr,
-			minPayment: cardStart > 0 ? Math.max(40, cardStart * (cardApr / 12) + cardStart * 0.015) : 0,
+			minPayment:
+				cardStart > 0
+					? Math.max(40, cardStart * (cardApr / 12) + cardStart * 0.015)
+					: 0,
 		},
 		{
 			id: "auto",
 			balance: autoStart,
 			apr: autoApr,
-			minPayment: autoStart > 0 ? calcAmortizedLoan({ principal: autoStart, annualRate: autoApr, months: 60 }).monthlyPayment : 0,
+			minPayment:
+				autoStart > 0
+					? calcAmortizedLoan({
+							principal: autoStart,
+							annualRate: autoApr,
+							months: 60,
+						}).monthlyPayment
+					: 0,
 		},
 		{
 			id: "student",
 			balance: studentStart,
 			apr: studentApr,
 			minPayment:
-				studentStart > 0 ? calcAmortizedLoan({ principal: studentStart, annualRate: studentApr, months: 120 }).monthlyPayment : 0,
+				studentStart > 0
+					? calcAmortizedLoan({
+							principal: studentStart,
+							annualRate: studentApr,
+							months: 120,
+						}).monthlyPayment
+					: 0,
 		},
 	];
 
 	const horizonMonths = 120;
-	const avalanche = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "avalanche", investReturn, maxMonths: horizonMonths });
-	const snowball = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "snowball", investReturn, maxMonths: horizonMonths });
-	const investExtra = runDebtSimulation({ debts: baseDebts, extraMonthly: extra, mode: "invest", investReturn, maxMonths: horizonMonths });
+	const avalanche = runDebtSimulation({
+		debts: baseDebts,
+		extraMonthly: extra,
+		mode: "avalanche",
+		investReturn,
+		maxMonths: horizonMonths,
+	});
+	const snowball = runDebtSimulation({
+		debts: baseDebts,
+		extraMonthly: extra,
+		mode: "snowball",
+		investReturn,
+		maxMonths: horizonMonths,
+	});
+	const investExtra = runDebtSimulation({
+		debts: baseDebts,
+		extraMonthly: extra,
+		mode: "invest",
+		investReturn,
+		maxMonths: horizonMonths,
+	});
 
 	const totalDebtStart = cardStart + autoStart + studentStart;
 	const totalBaseMin = baseDebts.reduce((s, d) => s + d.minPayment, 0);
@@ -1488,22 +1774,29 @@ export function calcDebtPayoffStrategies({
 		10,
 		Math.max(
 			3,
-			Math.ceil(Math.max(avalanche.payoffMonths, snowball.payoffMonths) / 12) + 1,
+			Math.ceil(Math.max(avalanche.payoffMonths, snowball.payoffMonths) / 12) +
+				1,
 		),
 	);
 	const compareHorizonPt =
-		investExtra.yearly[plotMaxYear] ?? investExtra.yearly[investExtra.yearly.length - 1]!;
+		investExtra.yearly[plotMaxYear] ??
+		investExtra.yearly[investExtra.yearly.length - 1]!;
 	const avalHorizonPt =
-		avalanche.yearly[plotMaxYear] ?? avalanche.yearly[avalanche.yearly.length - 1]!;
+		avalanche.yearly[plotMaxYear] ??
+		avalanche.yearly[avalanche.yearly.length - 1]!;
 	const snowHorizonPt =
-		snowball.yearly[plotMaxYear] ?? snowball.yearly[snowball.yearly.length - 1]!;
+		snowball.yearly[plotMaxYear] ??
+		snowball.yearly[snowball.yearly.length - 1]!;
 
 	return {
 		totalDebtStart,
 		totalBaseMin,
 		totalBudget: totalBaseMin + extra,
 		plotMaxYear,
-		avalancheInterestSavedVsSnowball: Math.max(0, snowball.totalInterest - avalanche.totalInterest),
+		avalancheInterestSavedVsSnowball: Math.max(
+			0,
+			snowball.totalInterest - avalanche.totalInterest,
+		),
 		avalancheHorizonNetWorth: avalHorizonPt.netWorth,
 		snowballHorizonNetWorth: snowHorizonPt.netWorth,
 		investHorizonNetWorth: compareHorizonPt.netWorth,
@@ -1537,19 +1830,40 @@ export function calcChildcareAnd529({
 	const childcare = Math.max(0, annualChildcare);
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
-	const mfjFedOne = calcMarginalTax(Math.max(0, incA - b.standardDeduction.mfj), "mfj", year).totalTax;
-	const mfjFedTwo = calcMarginalTax(Math.max(0, incA + incB - b.standardDeduction.mfj), "mfj", year).totalTax;
+	const mfjFedOne = calcMarginalTax(
+		Math.max(0, incA - b.standardDeduction.mfj),
+		"mfj",
+		year,
+	).totalTax;
+	const mfjFedTwo = calcMarginalTax(
+		Math.max(0, incA + incB - b.standardDeduction.mfj),
+		"mfj",
+		year,
+	).totalTax;
 	const fedIncrementalB = Math.max(0, mfjFedTwo - mfjFedOne);
 
 	const mfjStateStd = stateProfile.stdDeduction * 2;
-	const stateOne = calcStateTax(Math.max(0, incA - mfjStateStd), stateId, year).tax;
-	const stateTwo = calcStateTax(Math.max(0, incA + incB - mfjStateStd), stateId, year).tax;
+	const stateOne = calcStateTax(
+		Math.max(0, incA - mfjStateStd),
+		stateId,
+		year,
+	).tax;
+	const stateTwo = calcStateTax(
+		Math.max(0, incA + incB - mfjStateStd),
+		stateId,
+		year,
+	).tax;
 	const stateIncrementalB = Math.max(0, stateTwo - stateOne);
 
 	const ficaIncrementalB =
-		calcSs(incB, year) + Math.max(0, calcMedicare(incA + incB, "mfj", year) - calcMedicare(incA, "mfj", year));
+		calcSs(incB, year) +
+		Math.max(
+			0,
+			calcMedicare(incA + incB, "mfj", year) - calcMedicare(incA, "mfj", year),
+		);
 
-	const incrementalTaxOnB = fedIncrementalB + stateIncrementalB + ficaIncrementalB;
+	const incrementalTaxOnB =
+		fedIncrementalB + stateIncrementalB + ficaIncrementalB;
 
 	const ctcAmount = (agi: number, fedTax: number) => {
 		const excess = Math.max(0, agi - b.familyTax.ctcPhaseout.mfj);
@@ -1558,7 +1872,8 @@ export function calcChildcareAnd529({
 		return Math.min(grossCtc, Math.max(b.familyTax.ctcRefundableMax, fedTax));
 	};
 
-	const dcfsaUsed = incB > 0 ? Math.min(childcare, incB, b.familyTax.dcfsaLimit) : 0;
+	const dcfsaUsed =
+		incB > 0 ? Math.min(childcare, incB, b.familyTax.dcfsaLimit) : 0;
 	const mfjFedAfterDcfsa = calcMarginalTax(
 		Math.max(0, incA + incB - dcfsaUsed - b.standardDeduction.mfj),
 		"mfj",
@@ -1567,20 +1882,30 @@ export function calcChildcareAnd529({
 	const dcfsaFedSaved = Math.max(0, mfjFedTwo - mfjFedAfterDcfsa);
 	const dcfsaFicaSaved =
 		Math.max(0, calcSs(incB, year) - calcSs(incB - dcfsaUsed, year)) +
-		Math.max(0, calcMedicare(incA + incB, "mfj", year) - calcMedicare(incA + incB - dcfsaUsed, "mfj", year));
+		Math.max(
+			0,
+			calcMedicare(incA + incB, "mfj", year) -
+				calcMedicare(incA + incB - dcfsaUsed, "mfj", year),
+		);
 	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaFicaSaved;
 
 	const ctcOne = ctcAmount(incA, mfjFedOne);
 	const ctcTwo = ctcAmount(incA + incB - dcfsaUsed, mfjFedAfterDcfsa);
 	const ctcDelta = ctcTwo - ctcOne;
 
-	const year1NetCashFromWorking = incB - incrementalTaxOnB - childcare + dcfsaTaxSaved + ctcDelta;
+	const year1NetCashFromWorking =
+		incB - incrementalTaxOnB - childcare + dcfsaTaxSaved + ctcDelta;
 	// 5-year career equity: retained 4% employer 401(k) match + ~3.5%/yr cumulative salary progression compounded
 	const annualMatchSaved = incB * 0.04;
-	const match5Yr = calcCompound({ principal: 0, monthly: annualMatchSaved / 12, annualRate: 0.075, years: 5 }).finalBalance;
+	const match5Yr = calcCompound({
+		principal: 0,
+		monthly: annualMatchSaved / 12,
+		annualRate: 0.075,
+		years: 5,
+	}).finalBalance;
 	let wageGrowthGain5Yr = 0;
 	for (let y = 1; y < 5; y++) {
-		wageGrowthGain5Yr += incB * ((1.035 ** y) - 1) * 0.72;
+		wageGrowthGain5Yr += incB * (1.035 ** y - 1) * 0.72;
 	}
 	const career5YrValue = match5Yr + wageGrowthGain5Yr;
 
@@ -1592,7 +1917,8 @@ export function calcChildcareAnd529({
 		years: years529,
 	});
 	const series529 = plan529.series.map((pt) => {
-		const taxableAfterTax = pt.contributed + Math.max(0, pt.growth) * (1 - 0.15);
+		const taxableAfterTax =
+			pt.contributed + Math.max(0, pt.growth) * (1 - 0.15);
 		return {
 			year: pt.year,
 			contributed: pt.contributed,
@@ -1622,7 +1948,10 @@ export function calcChildcareAnd529({
 		fiveYearWorkingNet: year1NetCashFromWorking * 5 + career5YrValue,
 		final529Balance: final529Pt.balance529,
 		finalTaxableBalance: final529Pt.taxableAfterTax,
-		taxFree529Advantage: Math.max(0, final529Pt.balance529 - final529Pt.taxableAfterTax),
+		taxFree529Advantage: Math.max(
+			0,
+			final529Pt.balance529 - final529Pt.taxableAfterTax,
+		),
 		series529,
 	};
 }
@@ -1660,19 +1989,34 @@ export function calcNextDollarAllocation({
 	year?: BenchmarkYear;
 }) {
 	const b = getBenchmarks(year);
-	const surplus = Number.isFinite(monthlySurplus) ? Math.max(0, Math.round(monthlySurplus)) : 0;
+	const surplus = Number.isFinite(monthlySurplus)
+		? Math.max(0, Math.round(monthlySurplus))
+		: 0;
 	const completed = new Set(completedStepIds);
-	const firstUncheckedIdx = ORDERED_LADDER_IDS.findIndex((id) => !completed.has(id));
-	const activeStepId = firstUncheckedIdx >= 0 ? ORDERED_LADDER_IDS[firstUncheckedIdx]! : null;
+	const firstUncheckedIdx = ORDERED_LADDER_IDS.findIndex(
+		(id) => !completed.has(id),
+	);
+	const activeStepId =
+		firstUncheckedIdx >= 0 ? ORDERED_LADDER_IDS[firstUncheckedIdx]! : null;
 
-	const hsaCapMonthly = Math.round((household === "couple" ? b.hsa.familyLimit : b.hsa.selfLimit) / 12);
-	const rothCapMonthly = Math.round((household === "couple" ? b.retirement.ira * 2 : b.retirement.ira) / 12);
+	const hsaCapMonthly = Math.round(
+		(household === "couple" ? b.hsa.familyLimit : b.hsa.selfLimit) / 12,
+	);
+	const rothCapMonthly = Math.round(
+		(household === "couple" ? b.retirement.ira * 2 : b.retirement.ira) / 12,
+	);
 	const taxAdvCapMonthly = hsaCapMonthly + rothCapMonthly;
 
 	const allocations: NextDollarAllocationItem[] = [];
 
 	if (surplus === 0) {
-		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+		return {
+			activeStepId,
+			taxAdvCapMonthly,
+			hsaCapMonthly,
+			rothCapMonthly,
+			allocations,
+		};
 	}
 
 	if (firstUncheckedIdx === -1) {
@@ -1684,11 +2028,20 @@ export function calcNextDollarAllocation({
 			color: "#0f766e",
 			note: "All 8 foundation rungs checked—every spare dollar compounds toward FI.",
 		});
-		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+		return {
+			activeStepId,
+			taxAdvCapMonthly,
+			hsaCapMonthly,
+			rothCapMonthly,
+			allocations,
+		};
 	}
 
 	if (firstUncheckedIdx < 5) {
-		const gateMeta: Record<string, { title: string; color: string; note: string }> = {
+		const gateMeta: Record<
+			string,
+			{ title: string; color: string; note: string }
+		> = {
 			"checking-buffer": {
 				title: "Checking Buffer & Zero-Overdraft Base",
 				color: "#0f766e",
@@ -1714,9 +2067,10 @@ export function calcNextDollarAllocation({
 			"full-emergency": {
 				title: "Full 3–6 Month HYSA Reserve",
 				color: "#0284c7",
-				note: household === "couple"
-					? "3 months covers dual-income households; target 6 months on 1 income."
-					: "Target 4–6 months of core living costs in an FDIC-insured HYSA.",
+				note:
+					household === "couple"
+						? "3 months covers dual-income households; target 6 months on 1 income."
+						: "Target 4–6 months of core living costs in an FDIC-insured HYSA.",
 			},
 		};
 		const meta = gateMeta[activeStepId!]!;
@@ -1728,7 +2082,13 @@ export function calcNextDollarAllocation({
 			color: meta.color,
 			note: meta.note,
 		});
-		return { activeStepId, taxAdvCapMonthly, hsaCapMonthly, rothCapMonthly, allocations };
+		return {
+			activeStepId,
+			taxAdvCapMonthly,
+			hsaCapMonthly,
+			rothCapMonthly,
+			allocations,
+		};
 	}
 
 	let remaining = surplus;
@@ -1787,7 +2147,11 @@ export function calcNextDollarAllocation({
 	};
 }
 
-function calcSelfEmploymentTax(netProfit: number, existingW2Wages: number, year: BenchmarkYear) {
+function calcSelfEmploymentTax(
+	netProfit: number,
+	existingW2Wages: number,
+	year: BenchmarkYear,
+) {
 	const b = getBenchmarks(year);
 	const profit = Math.max(0, netProfit);
 	const w2 = Math.max(0, existingW2Wages);
@@ -1799,15 +2163,21 @@ function calcSelfEmploymentTax(netProfit: number, existingW2Wages: number, year:
 	const addMedThresh = b.fica.additionalMedicareThreshold.single;
 	const additionalMedicareBase =
 		Math.max(0, w2 + seBase - addMedThresh) - Math.max(0, w2 - addMedThresh);
-	const medicareTax = regularMedicareTax + additionalMedicareBase * b.fica.additionalMedicareRate;
+	const medicareTax =
+		regularMedicareTax + additionalMedicareBase * b.fica.additionalMedicareRate;
 	const seTax = ssTax + medicareTax;
 	const halfSeDeduction = 0.5 * (ssTax + regularMedicareTax);
 
 	return { ssTax, medicareTax, seTax, halfSeDeduction };
 }
 
-function calcQbiDeduction(qbiIncome: number, taxableIncomeBeforeQbi: number, year: BenchmarkYear): number {
-	const { qbiRate, qbiThresholdSingle, qbiPhaseoutRangeSingle } = getBenchmarks(year).selfEmployment;
+function calcQbiDeduction(
+	qbiIncome: number,
+	taxableIncomeBeforeQbi: number,
+	year: BenchmarkYear,
+): number {
+	const { qbiRate, qbiThresholdSingle, qbiPhaseoutRangeSingle } =
+		getBenchmarks(year).selfEmployment;
 	const qbi = Math.max(0, qbiIncome);
 	const preQbiTaxable = Math.max(0, taxableIncomeBeforeQbi);
 	if (qbi === 0 || preQbiTaxable === 0) return 0;
@@ -1839,7 +2209,12 @@ export function calcSideHustleTax({
 	const w2 = Math.max(0, w2Salary);
 	const rev = Math.max(0, sideRevenue);
 	const rawExpenses = Math.max(0, sideExpenses);
-	const basePay = calcPaycheck({ grossAnnual: w2, stateId, status: "single", year });
+	const basePay = calcPaycheck({
+		grossAnnual: w2,
+		stateId,
+		status: "single",
+		year,
+	});
 	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
 	const evalProfitTax = (profit: number) => {
@@ -1848,7 +2223,11 @@ export function calcSideHustleTax({
 		const preQbiTaxable = Math.max(0, agiWithSide - b.standardDeduction.single);
 		const qbiBase = Math.max(0, profit - se.halfSeDeduction);
 		const qbiDeduction = calcQbiDeduction(qbiBase, preQbiTaxable, year);
-		const totalFedTax = calcMarginalTax(Math.max(0, preQbiTaxable - qbiDeduction), "single", year).totalTax;
+		const totalFedTax = calcMarginalTax(
+			Math.max(0, preQbiTaxable - qbiDeduction),
+			"single",
+			year,
+		).totalTax;
 		const incrementalFedTax = Math.max(0, totalFedTax - basePay.federalTax);
 		const totalStateTax = calcStateTax(
 			Math.max(0, agiWithSide - stateProfile.stdDeduction),
@@ -1867,7 +2246,10 @@ export function calcSideHustleTax({
 
 	const netProfit = Math.max(0, rev - rawExpenses);
 	const taxed = evalProfitTax(netProfit);
-	const noExpenseTax = rawExpenses > 0 && rev > 0 ? evalProfitTax(rev).totalSideTax : taxed.totalSideTax;
+	const noExpenseTax =
+		rawExpenses > 0 && rev > 0
+			? evalProfitTax(rev).totalSideTax
+			: taxed.totalSideTax;
 	const expenseTaxSaved = Math.max(0, noExpenseTax - taxed.totalSideTax);
 	const netCashKept = rev - rawExpenses - taxed.totalSideTax;
 
@@ -1944,12 +2326,22 @@ export function calcGoingSolo({
 			empDeferralMax + netSeAfterHalf * 0.2,
 		);
 		const solo401kActual = Math.min(desired401k, solo401kMax);
-		const healthDeduction = Math.min(healthCost, Math.max(0, netSeAfterHalf - solo401kActual));
+		const healthDeduction = Math.min(
+			healthCost,
+			Math.max(0, netSeAfterHalf - solo401kActual),
+		);
 
-		const agi = Math.max(0, netProfit - se.halfSeDeduction - solo401kActual - healthDeduction);
+		const agi = Math.max(
+			0,
+			netProfit - se.halfSeDeduction - solo401kActual - healthDeduction,
+		);
 		const preQbiTaxable = Math.max(0, agi - b.standardDeduction.single);
 		const qbiDeduction = calcQbiDeduction(agi, preQbiTaxable, year);
-		const fedTax = calcMarginalTax(Math.max(0, preQbiTaxable - qbiDeduction), "single", year).totalTax;
+		const fedTax = calcMarginalTax(
+			Math.max(0, preQbiTaxable - qbiDeduction),
+			"single",
+			year,
+		).totalTax;
 		const stateTax = calcStateTax(
 			Math.max(0, agi - stateProfile.stdDeduction),
 			stateId,
@@ -1957,7 +2349,8 @@ export function calcGoingSolo({
 		).tax;
 		const totalTax = se.seTax + fedTax + stateTax;
 
-		const soloSpendableCash = netProfit - totalTax - healthCost - solo401kActual;
+		const soloSpendableCash =
+			netProfit - totalTax - healthCost - solo401kActual;
 		const soloTotalWealth = soloSpendableCash + solo401kActual;
 		return {
 			businessExpenses,
@@ -1976,13 +2369,20 @@ export function calcGoingSolo({
 	let breakEvenRevenue = 0;
 	if (w2TotalWealth > 0) {
 		let lo = 0;
-		let hi = Math.max(10_000, (w2 + healthCost + 50_000) / Math.max(0.1, 1 - expRate));
-		while (hi < 1e12 && evalSolo(hi, requestedSolo401k).soloTotalWealth < w2TotalWealth) {
+		let hi = Math.max(
+			10_000,
+			(w2 + healthCost + 50_000) / Math.max(0.1, 1 - expRate),
+		);
+		while (
+			hi < 1e12 &&
+			evalSolo(hi, requestedSolo401k).soloTotalWealth < w2TotalWealth
+		) {
 			hi *= 2;
 		}
 		for (let i = 0; i < 40; i++) {
 			const mid = (lo + hi) / 2;
-			if (evalSolo(mid, requestedSolo401k).soloTotalWealth >= w2TotalWealth) hi = mid;
+			if (evalSolo(mid, requestedSolo401k).soloTotalWealth >= w2TotalWealth)
+				hi = mid;
 			else lo = mid;
 		}
 		breakEvenRevenue = hi;

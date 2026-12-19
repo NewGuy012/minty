@@ -18,7 +18,10 @@ async function serveStatic(req: Request): Promise<Response> {
 	}
 	if (target !== distDir) {
 		const file = Bun.file(target);
-		const isFile = await file.stat().then((s) => s.isFile()).catch(() => false);
+		const isFile = await file
+			.stat()
+			.then((s) => s.isFile())
+			.catch(() => false);
 		if (isFile) return new Response(file);
 	}
 	return new Response(Bun.file(path.join(distDir, "index.html")));
@@ -26,6 +29,12 @@ async function serveStatic(req: Request): Promise<Response> {
 
 const server = isProd
 	? Bun.serve({ port, fetch: serveStatic })
-	: Bun.serve({ port, routes: { "/*": indexHtml }, development: { hmr: true, console: true } });
+	: Bun.serve({
+			port,
+			routes: { "/*": indexHtml },
+			development: { hmr: true, console: true },
+		});
 
-console.log(`Minty ${isProd ? "preview" : "dev"} server listening at ${server.url}`);
+console.log(
+	`Minty ${isProd ? "preview" : "dev"} server listening at ${server.url}`,
+);

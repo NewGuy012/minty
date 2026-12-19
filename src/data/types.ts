@@ -71,7 +71,10 @@ export const MAX_RANGE_YEARS = 100;
 const MAX_RANGE_MONTHS = 120;
 export const MAX_RANGE_COUNT = 1_000;
 
-const DEFAULT_INPUT_MAX_BY_UNIT: Record<NonNullable<RangeControl["unit"]>, number> = {
+const DEFAULT_INPUT_MAX_BY_UNIT: Record<
+	NonNullable<RangeControl["unit"]>,
+	number
+> = {
 	$: MAX_RANGE_DOLLARS,
 	"%": MAX_RANGE_PCT,
 	yrs: MAX_RANGE_YEARS,
@@ -80,7 +83,9 @@ const DEFAULT_INPUT_MAX_BY_UNIT: Record<NonNullable<RangeControl["unit"]>, numbe
 
 /** Returns the upper bound accepted for manual numeric entry (always >= slider `max`). */
 export function getRangeInputMax(ctrl: RangeControl): number {
-	const fallback = ctrl.unit ? DEFAULT_INPUT_MAX_BY_UNIT[ctrl.unit] : MAX_RANGE_COUNT;
+	const fallback = ctrl.unit
+		? DEFAULT_INPUT_MAX_BY_UNIT[ctrl.unit]
+		: MAX_RANGE_COUNT;
 	return Math.max(ctrl.max, ctrl.inputMax ?? fallback);
 }
 
@@ -279,21 +284,32 @@ export function getNumInput(
 ): number {
 	const raw = inputs[key];
 	const base = typeof raw === "number" && Number.isFinite(raw) ? raw : fallback;
-	const clamped = min !== undefined && max !== undefined ? clamp(base, min, max) : base;
+	const clamped =
+		min !== undefined && max !== undefined ? clamp(base, min, max) : base;
 	return round ? Math.round(clamped) : clamped;
 }
 
-export function getStrInput(inputs: ScenarioInputs, key: string, fallback: string): string {
+export function getStrInput(
+	inputs: ScenarioInputs,
+	key: string,
+	fallback: string,
+): string {
 	const raw = inputs[key];
 	return typeof raw === "string" ? raw : fallback;
 }
 
-export function getStateInput(inputs: ScenarioInputs, defaultState: StateId): StateId {
+export function getStateInput(
+	inputs: ScenarioInputs,
+	defaultState: StateId,
+): StateId {
 	return parseStateId(getStrInput(inputs, "state", defaultState), defaultState);
 }
 
 /** Coerces and clamps scenario inputs against manual-entry bounds (`[min, inputMax]`) or options. */
-export function normalizeScenarioInputs(controls: ScenarioControl[], raw: ScenarioInputs): ScenarioInputs {
+export function normalizeScenarioInputs(
+	controls: ScenarioControl[],
+	raw: ScenarioInputs,
+): ScenarioInputs {
 	const normalized: ScenarioInputs = {};
 	for (const ctrl of controls) {
 		const value = raw[ctrl.id];
@@ -304,7 +320,10 @@ export function normalizeScenarioInputs(controls: ScenarioControl[], raw: Scenar
 					: typeof value === "string" && value.trim() !== ""
 						? Number(value)
 						: ctrl.min;
-			normalized[ctrl.id] = clampRangeInput(ctrl, Number.isFinite(parsed) ? parsed : ctrl.min);
+			normalized[ctrl.id] = clampRangeInput(
+				ctrl,
+				Number.isFinite(parsed) ? parsed : ctrl.min,
+			);
 		} else {
 			const candidate = value !== undefined ? String(value) : "";
 			const valid = ctrl.options.some((opt) => opt.value === candidate);

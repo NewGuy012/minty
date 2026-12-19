@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import {
-	CORE_LESSONS,
-	LESSONS_BY_STAGE,
-	STAGES,
-} from "../data/curriculum.ts";
+import { CORE_LESSONS, LESSONS_BY_STAGE, STAGES } from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
 import { STATE_LABELS } from "../finance/benchmarks.ts";
-import { getScrollBehavior, useDefaultState, useTaxYear } from "../state/preferences.ts";
+import {
+	getScrollBehavior,
+	useDefaultState,
+	useTaxYear,
+} from "../state/preferences.ts";
 import { getContinueLesson, type ProgressState } from "../state/progress.ts";
 import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
@@ -52,8 +52,13 @@ export function RoadmapView({
 		});
 		return () => cancelAnimationFrame(raf);
 	}, [scrollTarget, scrollKey]);
-	const completedSet = useMemo(() => new Set(progress.completedSlugs), [progress.completedSlugs]);
-	const completedCount = CORE_LESSONS.filter((l) => completedSet.has(l.slug)).length;
+	const completedSet = useMemo(
+		() => new Set(progress.completedSlugs),
+		[progress.completedSlugs],
+	);
+	const completedCount = CORE_LESSONS.filter((l) =>
+		completedSet.has(l.slug),
+	).length;
 	const totalAnyCompleted = completedSet.size;
 	const pct = Math.round((completedCount / CORE_LESSONS.length) * 100);
 
@@ -66,8 +71,13 @@ export function RoadmapView({
 		() =>
 			STAGES.map((stage) => {
 				const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
-				const doneCount = stageLessons.filter((l) => completedSet.has(l.slug)).length;
-				const allDone = !stage.special && stageLessons.length > 0 && doneCount === stageLessons.length;
+				const doneCount = stageLessons.filter((l) =>
+					completedSet.has(l.slug),
+				).length;
+				const allDone =
+					!stage.special &&
+					stageLessons.length > 0 &&
+					doneCount === stageLessons.length;
 				return { stage, stageLessons, doneCount, allDone };
 			}),
 		[completedSet],
@@ -78,21 +88,32 @@ export function RoadmapView({
 			<section className="hero-section">
 				<div className="hero-banner">
 					<div className="hero-head">
-						<img src={mintyLogo} alt="" className="hero-logo" width={52} height={52} />
+						<img
+							src={mintyLogo}
+							alt=""
+							className="hero-logo"
+							width={52}
+							height={52}
+						/>
 						<h1 className="hero-title">Minty</h1>
 					</div>
 					<div className="hero-banner-tagline">
 						<span className="glance-eyebrow">
-							{CORE_LESSONS.length} Real-World Decisions · {taxYear} US Rules · {STATE_LABELS[defaultState]}
+							{CORE_LESSONS.length} Real-World Decisions · {taxYear} US Rules ·{" "}
+							{STATE_LABELS[defaultState]}
 						</span>
-						<p className="hero-banner-title">Money decisions, played out before they cost you.</p>
+						<p className="hero-banner-title">
+							Money decisions, played out before they cost you.
+						</p>
 					</div>
 				</div>
 				<p className="hero-copy">
-					Minty is an interactive personal finance app built for young adults to explore major money decisions
-					chronologically—from first paychecks and roommates to taxes, side hustles, debt, benefits, cars, marriage,
-					homes, kids, and investing. Make a choice first, test trade-offs with live sliders, and bust common myths
-					without dry spreadsheets or guesswork.
+					Minty is an interactive personal finance app built for young adults to
+					explore major money decisions chronologically—from first paychecks and
+					roommates to taxes, side hustles, debt, benefits, cars, marriage,
+					homes, kids, and investing. Make a choice first, test trade-offs with
+					live sliders, and bust common myths without dry spreadsheets or
+					guesswork.
 				</p>
 
 				<div className="progress-panel" aria-label="Learning progress">
@@ -164,7 +185,9 @@ export function RoadmapView({
 									<span className="progress-step-node tnum">
 										{allDone ? "✓" : stage.number}
 									</span>
-									<span className="progress-step-label">{STAGE_SHORT_LABELS[stage.id]}</span>
+									<span className="progress-step-label">
+										{STAGE_SHORT_LABELS[stage.id]}
+									</span>
 									<span className="progress-step-count tnum">
 										{doneCount}/{stageLessons.length}
 									</span>
@@ -174,19 +197,28 @@ export function RoadmapView({
 				</div>
 			</section>
 
-			<section id="timeline" className="stages-overview" aria-labelledby="stages-overview-title">
+			<section
+				id="timeline"
+				className="stages-overview"
+				aria-labelledby="stages-overview-title"
+			>
 				<div className="stages-overview-head">
 					<h2 id="stages-overview-title" className="stages-overview-title">
 						Roadmap
 					</h2>
 					<p className="stages-overview-sub">
-						Follow life money milestones chronologically—open any stage to test decisions in the interactive lab.
+						Follow life money milestones chronologically—open any stage to test
+						decisions in the interactive lab.
 					</p>
 				</div>
 
 				<div className="timeline">
 					{stageSummaries.map(({ stage, stageLessons, doneCount, allDone }) => {
-						const rowId = stage.optional ? "extracurricular" : stage.special ? "generosity" : undefined;
+						const rowId = stage.optional
+							? "extracurricular"
+							: stage.special
+								? "generosity"
+								: undefined;
 						const badgeText = stage.special
 							? "Special"
 							: allDone
@@ -208,7 +240,9 @@ export function RoadmapView({
 							>
 								<div className="timeline-age-side">
 									<span className="timeline-age-pill">{stage.ageRange}</span>
-									<span className="timeline-age-stage">Stage {stage.number}</span>
+									<span className="timeline-age-stage">
+										Stage {stage.number}
+									</span>
 								</div>
 
 								<div className="timeline-node-wrap">
@@ -233,7 +267,9 @@ export function RoadmapView({
 											<span className="stage-num">Stage {stage.number}</span>
 											<span className="stage-age">{stage.ageRange}</span>
 										</span>
-										<span className={`stage-badge tnum${allDone ? " is-done" : ""}`}>
+										<span
+											className={`stage-badge tnum${allDone ? " is-done" : ""}`}
+										>
 											{badgeText}
 										</span>
 									</span>
@@ -262,7 +298,11 @@ export function RoadmapView({
 				</div>
 			</section>
 
-			<section id="tools" className="tools-section" aria-labelledby="tools-section-title">
+			<section
+				id="tools"
+				className="tools-section"
+				aria-labelledby="tools-section-title"
+			>
 				<h2 id="tools-section-title" className="stages-overview-title">
 					Tools
 				</h2>
@@ -288,7 +328,12 @@ export function RoadmapView({
 							cta: "Browse →",
 						},
 					].map((tool) => (
-						<AppLink key={tool.to} to={tool.to} className="tool-card" onNavigate={onNavigate}>
+						<AppLink
+							key={tool.to}
+							to={tool.to}
+							className="tool-card"
+							onNavigate={onNavigate}
+						>
 							<div>
 								<strong className="tool-card-title">{tool.title}</strong>
 								<p className="tool-card-desc tnum">{tool.desc}</p>

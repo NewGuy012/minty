@@ -11,11 +11,19 @@ const HOUSEHOLD_OPTIONS: Array<{ id: HouseholdMode; label: string }> = [
 	{ id: "couple", label: "Newlywed / Couple" },
 ];
 
-export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => void }) {
-	const { state, toggleStep, setHousehold, setMonthlySurplus, resetLadder } = useNextDollar();
+export function NextDollarView({
+	onNavigate,
+}: {
+	onNavigate: (path: string) => void;
+}) {
+	const { state, toggleStep, setHousehold, setMonthlySurplus, resetLadder } =
+		useNextDollar();
 	const taxYear = useTaxYear();
 	const steps = getNextDollarSteps(taxYear);
-	const completedSet = useMemo(() => new Set(state.completedStepIds), [state.completedStepIds]);
+	const completedSet = useMemo(
+		() => new Set(state.completedStepIds),
+		[state.completedStepIds],
+	);
 
 	const plan = useMemo(
 		() =>
@@ -41,8 +49,9 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 				<h1>Next-Dollar Priority Ladder</h1>
 				<span className="pill pill-mint tnum">8 Steps · {taxYear} Rules</span>
 				<p>
-					Check off the milestones you already have covered to see your mathematical priority—and simulate where
-					every spare monthly dollar belongs.
+					Check off the milestones you already have covered to see your
+					mathematical priority—and simulate where every spare monthly dollar
+					belongs.
 				</p>
 			</header>
 
@@ -66,16 +75,24 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 						{steps.map((step) => {
 							const isDone = completedSet.has(step.id);
 							const isActive = plan.activeStepId === step.id;
-							const statusText = isDone ? "Done" : isActive ? "Current Focus" : "Up Next";
+							const statusText = isDone
+								? "Done"
+								: isActive
+									? "Current Focus"
+									: "Up Next";
 
 							return (
 								<tr
 									key={step.id}
-									className={isDone ? "is-done" : isActive ? "is-active" : undefined}
+									className={
+										isDone ? "is-done" : isActive ? "is-active" : undefined
+									}
 								>
 									<td className="next-dollar-col-step tnum">{step.number}</td>
 									<td className="next-dollar-col-priority">{step.title}</td>
-									<td className="next-dollar-col-target tnum">{step.targetSummary}</td>
+									<td className="next-dollar-col-target tnum">
+										{step.targetSummary}
+									</td>
 									<td className="next-dollar-col-status">
 										<span
 											className={`ladder-status-pill${isDone ? " is-done" : isActive ? " is-active" : ""}`}
@@ -90,11 +107,18 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 				</table>
 			</section>
 
-			<section className="next-dollar-controls" aria-label="Household and monthly surplus settings">
+			<section
+				className="next-dollar-controls"
+				aria-label="Household and monthly surplus settings"
+			>
 				<div className="next-dollar-ctrl-row">
 					<div className="next-dollar-household">
 						<span className="settings-label">Household Lens</span>
-						<div className="segmented-control" role="group" aria-label="Household mode">
+						<div
+							className="segmented-control"
+							role="group"
+							aria-label="Household mode"
+						>
 							{HOUSEHOLD_OPTIONS.map((opt) => (
 								<button
 									key={opt.id}
@@ -111,8 +135,12 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 
 					<div className="next-dollar-surplus-ctrl">
 						<div className="control-top">
-							<label htmlFor="next-dollar-surplus">Monthly Spare Cash After Bills</label>
-							<strong className="tnum next-dollar-surplus-val">{fmtUSD(state.monthlySurplus)}/mo</strong>
+							<label htmlFor="next-dollar-surplus">
+								Monthly Spare Cash After Bills
+							</label>
+							<strong className="tnum next-dollar-surplus-val">
+								{fmtUSD(state.monthlySurplus)}/mo
+							</strong>
 						</div>
 						<input
 							id="next-dollar-surplus"
@@ -139,17 +167,27 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 						<strong className="tnum">{fmtUSD(plan.taxAdvCapMonthly)}/mo</strong>
 					</span>
 					{doneCount > 0 ? (
-						<button type="button" className="btn-reset-link" onClick={resetLadder}>
+						<button
+							type="button"
+							className="btn-reset-link"
+							onClick={resetLadder}
+						>
 							Clear all checkmarks
 						</button>
 					) : null}
 				</div>
 			</section>
 
-			<section className="next-dollar-plan" aria-live="polite" aria-labelledby="next-dollar-plan-title">
+			<section
+				className="next-dollar-plan"
+				aria-live="polite"
+				aria-labelledby="next-dollar-plan-title"
+			>
 				<div>
 					<span className="glance-eyebrow">
-						{activeStep ? `Step ${activeStep.number} of 8 · Current Focus` : "All 8 Foundation Rungs Complete"}
+						{activeStep
+							? `Step ${activeStep.number} of 8 · Current Focus`
+							: "All 8 Foundation Rungs Complete"}
 					</span>
 					<h2 id="next-dollar-plan-title" className="next-dollar-plan-title">
 						{activeStep
@@ -158,12 +196,19 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 					</h2>
 				</div>
 
-				<div className="alloc-bar" role="img" aria-label="Monthly surplus allocation bar">
+				<div
+					className="alloc-bar"
+					role="img"
+					aria-label="Monthly surplus allocation bar"
+				>
 					{plan.allocations.map((alloc) => (
 						<div
 							key={alloc.stepId}
 							className="alloc-bar-seg"
-							style={{ flex: `${alloc.sharePct} 1 0%`, backgroundColor: alloc.color }}
+							style={{
+								flex: `${alloc.sharePct} 1 0%`,
+								backgroundColor: alloc.color,
+							}}
 							title={`${alloc.title}: ${fmtUSD(alloc.monthlyAmount)}/mo`}
 						/>
 					))}
@@ -174,10 +219,15 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 						<div key={alloc.stepId} className="alloc-card">
 							<div className="alloc-card-top">
 								<span className="alloc-card-label">
-									<span className="legend-dot" style={{ backgroundColor: alloc.color }} />
+									<span
+										className="legend-dot"
+										style={{ backgroundColor: alloc.color }}
+									/>
 									<strong>{alloc.title}</strong>
 								</span>
-								<strong className="alloc-card-amt tnum">{fmtUSD(alloc.monthlyAmount)}/mo</strong>
+								<strong className="alloc-card-amt tnum">
+									{fmtUSD(alloc.monthlyAmount)}/mo
+								</strong>
 							</div>
 							<p className="alloc-card-note">{alloc.note}</p>
 						</div>
@@ -185,7 +235,10 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 				</div>
 			</section>
 
-			<section className="next-dollar-ladder" aria-labelledby="ladder-steps-heading">
+			<section
+				className="next-dollar-ladder"
+				aria-labelledby="ladder-steps-heading"
+			>
 				<h2 id="ladder-steps-heading" className="md-h2">
 					Step-by-Step Checklist
 				</h2>
@@ -193,7 +246,11 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 					{steps.map((step) => {
 						const isDone = completedSet.has(step.id);
 						const isActive = plan.activeStepId === step.id;
-						const statusText = isDone ? "Done" : isActive ? "Current Focus" : "Up Next";
+						const statusText = isDone
+							? "Done"
+							: isActive
+								? "Current Focus"
+								: "Up Next";
 
 						return (
 							<li
@@ -214,8 +271,12 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 
 									<div className="ladder-card-title-wrap">
 										<div className="ladder-card-top-meta">
-											<span className="ladder-step-tag tnum">Step {step.number}</span>
-											<span className={`ladder-status-pill${isDone ? " is-done" : isActive ? " is-active" : ""}`}>
+											<span className="ladder-step-tag tnum">
+												Step {step.number}
+											</span>
+											<span
+												className={`ladder-status-pill${isDone ? " is-done" : isActive ? " is-active" : ""}`}
+											>
 												{statusText}
 											</span>
 										</div>
@@ -227,8 +288,14 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 								<p className="ladder-card-rule">{step.rule}</p>
 
 								<p className="ladder-card-tip">
-									<strong>{state.household === "couple" ? "Newlywed / Couple Tip:" : "Single Tip:"}</strong>{" "}
-									{state.household === "couple" ? step.coupleTip : step.singleTip}
+									<strong>
+										{state.household === "couple"
+											? "Newlywed / Couple Tip:"
+											: "Single Tip:"}
+									</strong>{" "}
+									{state.household === "couple"
+										? step.coupleTip
+										: step.singleTip}
 								</p>
 
 								<div className="ladder-lesson-links">
@@ -242,7 +309,8 @@ export function NextDollarView({ onNavigate }: { onNavigate: (path: string) => v
 												className="ladder-lesson-pill"
 												onNavigate={onNavigate}
 											>
-												<span className="tnum">{formatLessonTag(lesson)}</span> {lesson.title} →
+												<span className="tnum">{formatLessonTag(lesson)}</span>{" "}
+												{lesson.title} →
 											</AppLink>
 										);
 									})}

@@ -92,7 +92,9 @@ function RangeControlField({
 				<label htmlFor={inputId}>{ctrl.label}</label>
 				<span
 					className="control-num-wrap"
-					title={isAboveMax ? `Exceeds slider max (${maxBoundLabel})` : undefined}
+					title={
+						isAboveMax ? `Exceeds slider max (${maxBoundLabel})` : undefined
+					}
 				>
 					{ctrl.unit === "$" ? <span className="control-unit">$</span> : null}
 					<input
@@ -101,7 +103,9 @@ function RangeControlField({
 						inputMode="decimal"
 						className="control-num-input tnum"
 						aria-label={`${ctrl.label} numeric value`}
-						aria-description={isAboveMax ? `Above slider max of ${maxBoundLabel}` : undefined}
+						aria-description={
+							isAboveMax ? `Above slider max of ${maxBoundLabel}` : undefined
+						}
 						style={{ width: `${maxChars + 1.2}ch` }}
 						value={editing ? draft : formatNumDisplay(value)}
 						onMouseDown={() => {
@@ -174,7 +178,11 @@ function RangeControlField({
 				<span>{formatControlBound(ctrl, ctrl.min)}</span>
 				<span
 					className={isAboveMax ? "control-bound-max is-above" : undefined}
-					title={isAboveMax ? `Entered value exceeds ${maxBoundLabel}; drag slider or click right end to return` : undefined}
+					title={
+						isAboveMax
+							? `Entered value exceeds ${maxBoundLabel}; drag slider or click right end to return`
+							: undefined
+					}
 				>
 					{isAboveMax ? `${maxBoundLabel}+` : maxBoundLabel}
 				</span>
@@ -189,15 +197,24 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 		() => scenario.choices[0]?.id ?? null,
 	);
 	const [overrides, setOverrides] = useState<ScenarioInputs>({});
-	const [chartView, setChartView] = useState<"primary" | "alternate">("primary");
+	const [chartView, setChartView] = useState<"primary" | "alternate">(
+		"primary",
+	);
 
 	const selectedChoice = useMemo(
-		() => scenario.choices.find((c) => c.id === selectedChoiceId) ?? scenario.choices[0] ?? null,
+		() =>
+			scenario.choices.find((c) => c.id === selectedChoiceId) ??
+			scenario.choices[0] ??
+			null,
 		[scenario.choices, selectedChoiceId],
 	);
 
 	const inputs = useMemo(
-		() => normalizeScenarioInputs(scenario.controls, { ...selectedChoice?.defaults, ...overrides }),
+		() =>
+			normalizeScenarioInputs(scenario.controls, {
+				...selectedChoice?.defaults,
+				...overrides,
+			}),
 		[scenario.controls, selectedChoice, overrides],
 	);
 
@@ -215,13 +232,22 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 		setOverrides((prev) => ({ ...prev, [id]: value }));
 	};
 
-	const showingAlt = chartView === "alternate" && Boolean(result?.alternateChart);
+	const showingAlt =
+		chartView === "alternate" && Boolean(result?.alternateChart);
 	const displayedChart =
-		showingAlt && result?.alternateChart ? result.alternateChart.chart : result?.chart;
-	const hasSecondary = Boolean(result?.comparison.some((row) => Boolean(row.secondaryValue)));
+		showingAlt && result?.alternateChart
+			? result.alternateChart.chart
+			: result?.chart;
+	const hasSecondary = Boolean(
+		result?.comparison.some((row) => Boolean(row.secondaryValue)),
+	);
 
 	return (
-		<section id="scenario-lab" className="scenario-lab" aria-labelledby="scenario-heading">
+		<section
+			id="scenario-lab"
+			className="scenario-lab"
+			aria-labelledby="scenario-heading"
+		>
 			<div>
 				<span className="lab-eyebrow">Interactive Decision Lab</span>
 				<h2 id="scenario-heading" className="md-h2 scenario-prompt">
@@ -259,7 +285,9 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 							<div key={metric.label} className="stat-cell">
 								<span className="stat-label">{metric.label}</span>
 								<strong className="stat-value tnum">{metric.value}</strong>
-								{metric.hint ? <span className="stat-hint">{metric.hint}</span> : null}
+								{metric.hint ? (
+									<span className="stat-hint">{metric.hint}</span>
+								) : null}
 							</div>
 						))}
 					</div>
@@ -269,7 +297,9 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 							<div className="controls-header">
 								<div>
 									<h3 className="controls-title">Tweak the numbers</h3>
-									<p className="controls-sub">Drag sliders or type exact values.</p>
+									<p className="controls-sub">
+										Drag sliders or type exact values.
+									</p>
 								</div>
 								{selectedChoice ? (
 									<button
@@ -287,7 +317,10 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 									const inputId = `${baseId}-${ctrl.id}`;
 									if (ctrl.kind === "range") {
 										const raw = inputs[ctrl.id];
-										const num = clampRangeInput(ctrl, typeof raw === "number" ? raw : ctrl.min);
+										const num = clampRangeInput(
+											ctrl,
+											typeof raw === "number" ? raw : ctrl.min,
+										);
 										return (
 											<RangeControlField
 												key={ctrl.id}
@@ -328,7 +361,11 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 
 						<div className="chart-panel">
 							{result.alternateChart ? (
-								<div className="chart-tabs" role="group" aria-label="Chart views">
+								<div
+									className="chart-tabs"
+									role="group"
+									aria-label="Chart views"
+								>
 									<button
 										type="button"
 										className={`chart-tab${!showingAlt ? " is-active" : ""}`}
@@ -370,7 +407,10 @@ export function ScenarioPlayer({ scenario }: { scenario: ScenarioSpec }) {
 								</thead>
 								<tbody>
 									{result.comparison.map((row) => (
-										<tr key={row.label} className={row.highlight ? "is-highlight" : undefined}>
+										<tr
+											key={row.label}
+											className={row.highlight ? "is-highlight" : undefined}
+										>
 											<th scope="row">{row.label}</th>
 											<td className="tnum">
 												<strong>{row.primaryValue}</strong>

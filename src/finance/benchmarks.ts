@@ -76,7 +76,10 @@ const SHARED_FICA_BASE = {
 	ssRate: 0.062,
 	medicareRate: 0.0145,
 	additionalMedicareRate: 0.009,
-	additionalMedicareThreshold: { single: 200_000, mfj: 250_000 } as Record<FilingStatus, number>,
+	additionalMedicareThreshold: { single: 200_000, mfj: 250_000 } as Record<
+		FilingStatus,
+		number
+	>,
 };
 
 const SHARED_NIIT = {
@@ -87,8 +90,18 @@ const SHARED_NIIT = {
 
 const SUPPLEMENTAL_WITHHOLDING_RATE = 0.22;
 
-const TX_PROFILE: StateProfile = { name: "Texas", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] };
-const FL_PROFILE: StateProfile = { name: "Florida", kind: "none", stdDeduction: 0, brackets: [[Infinity, 0]] };
+const TX_PROFILE: StateProfile = {
+	name: "Texas",
+	kind: "none",
+	stdDeduction: 0,
+	brackets: [[Infinity, 0]],
+};
+const FL_PROFILE: StateProfile = {
+	name: "Florida",
+	kind: "none",
+	stdDeduction: 0,
+	brackets: [[Infinity, 0]],
+};
 
 const CA_2026_PROFILE: StateProfile = {
 	name: "California",
@@ -197,8 +210,24 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 	stateProfiles: new Map<StateId, StateProfile>([
 		["tx", TX_PROFILE],
 		["fl", FL_PROFILE],
-		["co", { name: "Colorado", kind: "flat", stdDeduction: 16_100, brackets: [[Infinity, 0.044]] }],
-		["il", { name: "Illinois", kind: "flat", stdDeduction: 2_850, brackets: [[Infinity, 0.0495]] }],
+		[
+			"co",
+			{
+				name: "Colorado",
+				kind: "flat",
+				stdDeduction: 16_100,
+				brackets: [[Infinity, 0.044]],
+			},
+		],
+		[
+			"il",
+			{
+				name: "Illinois",
+				kind: "flat",
+				stdDeduction: 2_850,
+				brackets: [[Infinity, 0.0495]],
+			},
+		],
 		["ca", CA_2026_PROFILE],
 		[
 			"ny",
@@ -346,7 +375,15 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 			},
 		],
 		// shortcut: latest published IDOR allowance; 2027 IL-700-T pending
-		["il", { name: "Illinois", kind: "flat", stdDeduction: 2_925, brackets: [[Infinity, 0.0495]] }],
+		[
+			"il",
+			{
+				name: "Illinois",
+				kind: "flat",
+				stdDeduction: 2_925,
+				brackets: [[Infinity, 0.0495]],
+			},
+		],
 		["ca", CA_2027_PROFILE],
 		[
 			"ny",
@@ -374,7 +411,14 @@ export function getBenchmarks(year: BenchmarkYear = 2026): TaxBenchmarks {
 	return year === 2027 ? BENCHMARKS_2027 : BENCHMARKS_2026;
 }
 
-export const STATE_IDS: readonly StateId[] = ["ca", "tx", "fl", "co", "il", "ny"];
+export const STATE_IDS: readonly StateId[] = [
+	"ca",
+	"tx",
+	"fl",
+	"co",
+	"il",
+	"ny",
+];
 
 export const STATE_LABELS: Record<StateId, string> = {
 	ca: "California",
@@ -390,14 +434,19 @@ export function getStateSelectOptions(year: BenchmarkYear) {
 		{ value: "ca", label: "California (progressive)" },
 		{ value: "tx", label: "Texas (0% state tax)" },
 		{ value: "fl", label: "Florida (0% state tax)" },
-		{ value: "co", label: year === 2027 ? "Colorado (3.7%–8.4%)" : "Colorado (4.4% flat)" },
+		{
+			value: "co",
+			label: year === 2027 ? "Colorado (3.7%–8.4%)" : "Colorado (4.4% flat)",
+		},
 		{ value: "il", label: "Illinois (4.95% flat)" },
 		{ value: "ny", label: "New York (progressive)" },
 	];
 }
 
 export function parseStateId(raw: string, fallback: StateId = "ca"): StateId {
-	return BENCHMARKS_2026.stateProfiles.has(raw as StateId) ? (raw as StateId) : fallback;
+	return BENCHMARKS_2026.stateProfiles.has(raw as StateId)
+		? (raw as StateId)
+		: fallback;
 }
 
 interface PropertyTaxProfile {

@@ -1,8 +1,21 @@
 import { type ReactNode, useId, useRef, useState } from "react";
 import type { ScenarioChartSpec } from "../data/types.ts";
-import { clamp, fmtCompact, fmtPct, fmtSignedUSD, fmtUSD } from "../finance/math.ts";
+import {
+	clamp,
+	fmtCompact,
+	fmtPct,
+	fmtSignedUSD,
+	fmtUSD,
+} from "../finance/math.ts";
 
-const PALETTE = ["#0f766e", "#10b981", "#0284c7", "#d97706", "#64748b", "#dc2626"];
+const PALETTE = [
+	"#0f766e",
+	"#10b981",
+	"#0284c7",
+	"#d97706",
+	"#64748b",
+	"#dc2626",
+];
 const Y_TICKS = [0, 0.25, 0.5, 0.75, 1] as const;
 
 function useChartSelection(count: number) {
@@ -67,7 +80,12 @@ function ChartYGrid({
 				return (
 					<g key={t}>
 						<line x1={x1} x2={x2} y1={y} y2={y} className="chart-grid" />
-						<text x={x1 - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
+						<text
+							x={x1 - 8}
+							y={y + 4}
+							textAnchor="end"
+							className="chart-axis-text"
+						>
 							{formatLabel(val)}
 						</text>
 					</g>
@@ -80,7 +98,8 @@ function ChartYGrid({
 function formatMetric(value: number, unit: "$" | "%" | "mo" | "yrs"): string {
 	if (unit === "$") return fmtUSD(value);
 	if (unit === "%") return `${Math.round(value)}%`;
-	if (unit === "yrs") return `${Number.isInteger(value) ? value : value.toFixed(1)} yrs`;
+	if (unit === "yrs")
+		return `${Number.isInteger(value) ? value : value.toFixed(1)} yrs`;
 	return `${Math.round(value)} mo`;
 }
 
@@ -117,15 +136,24 @@ function formatXBadge(xLabel: string | undefined, xVal: number): string {
 	return `${singular} ${xVal}`;
 }
 
-function nearestPoint(points: { x: number; y: number }[], targetX: number): { x: number; y: number } {
+function nearestPoint(
+	points: { x: number; y: number }[],
+	targetX: number,
+): { x: number; y: number } {
 	return points.reduce(
-		(best, pt) => (Math.abs(pt.x - targetX) < Math.abs(best.x - targetX) ? pt : best),
+		(best, pt) =>
+			Math.abs(pt.x - targetX) < Math.abs(best.x - targetX) ? pt : best,
 		points[0] ?? { x: targetX, y: 0 },
 	);
 }
 
 /** Shared pointer/keyboard scrub hook for multi-point time-series SVG charts. */
-function useChartScrub(uniqueXs: number[], width: number, padLeft: number, innerW: number) {
+function useChartScrub(
+	uniqueXs: number[],
+	width: number,
+	padLeft: number,
+	innerW: number,
+) {
 	const svgRef = useRef<SVGSVGElement>(null);
 	const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 	const [dragging, setDragging] = useState(false);
@@ -134,9 +162,13 @@ function useChartScrub(uniqueXs: number[], width: number, padLeft: number, inner
 	const xMax = uniqueXs[uniqueXs.length - 1] ?? 1;
 	const xRange = Math.max(1, xMax - xMin);
 	const mapX = (x: number) => padLeft + ((x - xMin) / xRange) * innerW;
-	const xTicks = Array.from(new Set([xMin, Math.round((xMin + xMax) / 2), xMax]));
+	const xTicks = Array.from(
+		new Set([xMin, Math.round((xMin + xMax) / 2), xMax]),
+	);
 	const activeIdx =
-		hoverIdx !== null && hoverIdx < uniqueXs.length ? hoverIdx : Math.max(0, uniqueXs.length - 1);
+		hoverIdx !== null && hoverIdx < uniqueXs.length
+			? hoverIdx
+			: Math.max(0, uniqueXs.length - 1);
 	const activeX = uniqueXs[activeIdx] ?? xMax;
 
 	const updateScrubFromClientX = (clientX: number) => {
@@ -144,7 +176,11 @@ function useChartScrub(uniqueXs: number[], width: number, padLeft: number, inner
 		if (!svg || uniqueXs.length === 0) return;
 		const rect = svg.getBoundingClientRect();
 		if (rect.width <= 0) return;
-		const svgX = clamp(((clientX - rect.left) / rect.width) * width, padLeft, padLeft + innerW);
+		const svgX = clamp(
+			((clientX - rect.left) / rect.width) * width,
+			padLeft,
+			padLeft + innerW,
+		);
 		const dataX = xMin + ((svgX - padLeft) / innerW) * xRange;
 		let nearestIdx = 0;
 		let bestDist = Infinity;
@@ -213,11 +249,16 @@ function BarChart({ spec }: { spec: BarSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const innerH = height - pad.top - pad.bottom;
 
-	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.items.length);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(
+		spec.items.length,
+	);
 
 	const rawMin = spec.stacked
 		? 0
-		: Math.min(0, ...spec.items.flatMap((item) => item.values.map((v) => v.value)));
+		: Math.min(
+				0,
+				...spec.items.flatMap((item) => item.values.map((v) => v.value)),
+			);
 	const groupTotals = spec.items.map((item) =>
 		spec.stacked
 			? item.values.reduce((sum, v) => sum + Math.max(0, v.value), 0)
@@ -237,14 +278,20 @@ function BarChart({ spec }: { spec: BarSpec }) {
 	for (const item of spec.items) {
 		item.values.forEach((v, idx) => {
 			if (!legendItems.has(v.name)) {
-				legendItems.set(v.name, v.color ?? PALETTE[idx % PALETTE.length] ?? "#0f766e");
+				legendItems.set(
+					v.name,
+					v.color ?? PALETTE[idx % PALETTE.length] ?? "#0f766e",
+				);
 			}
 		});
 	}
 
 	const inspectedItem = spec.items[inspectedIdx];
 	const inspectedTotal = inspectedItem
-		? inspectedItem.values.reduce((sum, v) => sum + (spec.stacked ? Math.max(0, v.value) : v.value), 0)
+		? inspectedItem.values.reduce(
+				(sum, v) => sum + (spec.stacked ? Math.max(0, v.value) : v.value),
+				0,
+			)
 		: 0;
 
 	return (
@@ -254,7 +301,10 @@ function BarChart({ spec }: { spec: BarSpec }) {
 					<div className="chart-legend" aria-hidden="true">
 						{Array.from(legendItems.entries()).map(([name, color]) => (
 							<span key={name} className="legend-chip">
-								<span className="legend-dot" style={{ backgroundColor: color }} />
+								<span
+									className="legend-dot"
+									style={{ backgroundColor: color }}
+								/>
 								{name}
 							</span>
 						))}
@@ -273,12 +323,20 @@ function BarChart({ spec }: { spec: BarSpec }) {
 						</span>
 					))}
 					{spec.stacked && inspectedItem.values.length > 1 ? (
-						<span className="chart-inspect-total"> (Total: {formatMetric(inspectedTotal, spec.unit)})</span>
+						<span className="chart-inspect-total">
+							{" "}
+							(Total: {formatMetric(inspectedTotal, spec.unit)})
+						</span>
 					) : null}
 				</div>
 			) : null}
 
-			<svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={spec.title}>
+			<svg
+				viewBox={`0 0 ${width} ${height}`}
+				className="chart-svg"
+				role="img"
+				aria-label={spec.title}
+			>
 				<desc>
 					{spec.title}.{" "}
 					{spec.items
@@ -299,7 +357,13 @@ function BarChart({ spec }: { spec: BarSpec }) {
 				/>
 
 				{minVal < 0 ? (
-					<line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} className="chart-zero-line" />
+					<line
+						x1={pad.left}
+						x2={width - pad.right}
+						y1={zeroY}
+						y2={zeroY}
+						className="chart-zero-line"
+					/>
 				) : null}
 
 				{spec.items.map((item, idx) => {
@@ -312,7 +376,10 @@ function BarChart({ spec }: { spec: BarSpec }) {
 						: Math.min(66, (slotW * 0.66) / subCount);
 					const totalGroupW = barW * subCount + (subCount - 1) * 6;
 					let runningY = zeroY;
-					const totalVal = item.values.reduce((acc, v) => acc + Math.max(0, v.value), 0);
+					const totalVal = item.values.reduce(
+						(acc, v) => acc + Math.max(0, v.value),
+						0,
+					);
 
 					return (
 						<g
@@ -333,7 +400,8 @@ function BarChart({ spec }: { spec: BarSpec }) {
 									{item.values.map((seg, sIdx) => {
 										const h = totalH(seg.value);
 										runningY -= h;
-										const fill = seg.color ?? PALETTE[sIdx % PALETTE.length] ?? "#0f766e";
+										const fill =
+											seg.color ?? PALETTE[sIdx % PALETTE.length] ?? "#0f766e";
 										return (
 											<rect
 												key={seg.name}
@@ -347,7 +415,12 @@ function BarChart({ spec }: { spec: BarSpec }) {
 											/>
 										);
 									})}
-									<text x={groupCenter} y={Math.max(14, runningY - 6)} textAnchor="middle" className="chart-val-text">
+									<text
+										x={groupCenter}
+										y={Math.max(14, runningY - 6)}
+										textAnchor="middle"
+										className="chart-val-text"
+									>
 										{formatMetric(totalVal, spec.unit)}
 									</text>
 								</>
@@ -355,9 +428,13 @@ function BarChart({ spec }: { spec: BarSpec }) {
 								item.values.map((bar, bIdx) => {
 									const isNeg = bar.value < 0;
 									const barY = isNeg ? zeroY : mapY(bar.value);
-									const h = Math.max(0, isNeg ? mapY(bar.value) - zeroY : zeroY - barY);
+									const h = Math.max(
+										0,
+										isNeg ? mapY(bar.value) - zeroY : zeroY - barY,
+									);
 									const x = groupCenter - totalGroupW / 2 + bIdx * (barW + 6);
-									const fill = bar.color ?? PALETTE[bIdx % PALETTE.length] ?? "#0f766e";
+									const fill =
+										bar.color ?? PALETTE[bIdx % PALETTE.length] ?? "#0f766e";
 									const labelY = isNeg ? barY + h + 13 : Math.max(14, barY - 6);
 									return (
 										<g key={bar.name}>
@@ -370,16 +447,30 @@ function BarChart({ spec }: { spec: BarSpec }) {
 												rx={5}
 												fill={fill}
 											/>
-											<text x={x + barW / 2} y={labelY} textAnchor="middle" className="chart-val-text">
+											<text
+												x={x + barW / 2}
+												y={labelY}
+												textAnchor="middle"
+												className="chart-val-text"
+											>
 												{formatMetric(bar.value, spec.unit)}
 											</text>
 										</g>
 									);
 								})
 							)}
-							<text x={groupCenter} y={height - 34} textAnchor="middle" className="chart-x-text">
+							<text
+								x={groupCenter}
+								y={height - 34}
+								textAnchor="middle"
+								className="chart-x-text"
+							>
 								{lines.map((line, lIdx) => (
-									<tspan key={`${item.label}-l-${lIdx}`} x={groupCenter} dy={lIdx === 0 ? 0 : 13}>
+									<tspan
+										key={`${item.label}-l-${lIdx}`}
+										x={groupCenter}
+										dy={lIdx === 0 ? 0 : 13}
+									>
 										{line}
 									</tspan>
 								))}
@@ -402,7 +493,13 @@ function BarChart({ spec }: { spec: BarSpec }) {
 						{spec.items.map((item) => (
 							<tr key={item.label}>
 								<th scope="row">{item.label}</th>
-								<td>{item.values.map((v) => `${v.name}: ${formatMetric(v.value, spec.unit)}`).join(", ")}</td>
+								<td>
+									{item.values
+										.map(
+											(v) => `${v.name}: ${formatMetric(v.value, spec.unit)}`,
+										)
+										.join(", ")}
+								</td>
 							</tr>
 						))}
 					</tbody>
@@ -427,11 +524,19 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	const yMin = yMinRaw < 0 ? yMinRaw * 1.15 : 0;
 	const yRange = Math.max(1, yMaxRaw * 1.15 - yMin);
 
-	const uniqueXs = Array.from(new Set(allPoints.map((p) => p.x))).sort((a, b) => a - b);
-	const { xMin, xMax, mapX, xTicks, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
+	const uniqueXs = Array.from(new Set(allPoints.map((p) => p.x))).sort(
+		(a, b) => a - b,
+	);
+	const { xMin, xMax, mapX, xTicks, activeX, svgScrubProps } = useChartScrub(
+		uniqueXs,
+		width,
+		pad.left,
+		innerW,
+	);
 
 	const mapY = (y: number) => pad.top + innerH - ((y - yMin) / yRange) * innerH;
-	const formatLineVal = (y: number) => (spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100));
+	const formatLineVal = (y: number) =>
+		spec.yFormat === "$" ? fmtUSD(y) : fmtPct(y / 100);
 
 	const primarySeries = spec.series[0];
 	const secondSeries = spec.series[1];
@@ -441,7 +546,9 @@ function LineChart({ spec }: { spec: LineSpec }) {
 		!spec.highlightSpread && primarySeries && primarySeries.points.length > 0
 			? [
 					`${mapX(primarySeries.points[0]!.x).toFixed(1)},${baseZeroY.toFixed(1)}`,
-					...primarySeries.points.map((pt) => `${mapX(pt.x).toFixed(1)},${mapY(pt.y).toFixed(1)}`),
+					...primarySeries.points.map(
+						(pt) => `${mapX(pt.x).toFixed(1)},${mapY(pt.y).toFixed(1)}`,
+					),
 					`${mapX(primarySeries.points[primarySeries.points.length - 1]!.x).toFixed(1)},${baseZeroY.toFixed(1)}`,
 				].join(" ")
 			: "";
@@ -449,20 +556,24 @@ function LineChart({ spec }: { spec: LineSpec }) {
 	let spreadPolyPts = "";
 	if (spec.highlightSpread && primarySeries && secondSeries) {
 		const s0Min = primarySeries.points[0]?.x ?? xMin;
-		const s0Max = primarySeries.points[primarySeries.points.length - 1]?.x ?? xMax;
+		const s0Max =
+			primarySeries.points[primarySeries.points.length - 1]?.x ?? xMax;
 		const s1Min = secondSeries.points[0]?.x ?? xMin;
-		const s1Max = secondSeries.points[secondSeries.points.length - 1]?.x ?? xMax;
+		const s1Max =
+			secondSeries.points[secondSeries.points.length - 1]?.x ?? xMax;
 		const sharedXs = uniqueXs.filter(
 			(x) => x >= Math.max(s0Min, s1Min) && x <= Math.min(s0Max, s1Max),
 		);
 		if (sharedXs.length >= 2) {
 			const top = sharedXs.map(
-				(x) => `${mapX(x).toFixed(1)},${mapY(nearestPoint(primarySeries.points, x).y).toFixed(1)}`,
+				(x) =>
+					`${mapX(x).toFixed(1)},${mapY(nearestPoint(primarySeries.points, x).y).toFixed(1)}`,
 			);
 			const bottom = [...sharedXs]
 				.reverse()
 				.map(
-					(x) => `${mapX(x).toFixed(1)},${mapY(nearestPoint(secondSeries.points, x).y).toFixed(1)}`,
+					(x) =>
+						`${mapX(x).toFixed(1)},${mapY(nearestPoint(secondSeries.points, x).y).toFixed(1)}`,
 				);
 			spreadPolyPts = [...top, ...bottom].join(" ");
 		}
@@ -470,7 +581,8 @@ function LineChart({ spec }: { spec: LineSpec }) {
 
 	const spreadDelta =
 		spec.highlightSpread && primarySeries && secondSeries
-			? nearestPoint(primarySeries.points, activeX).y - nearestPoint(secondSeries.points, activeX).y
+			? nearestPoint(primarySeries.points, activeX).y -
+				nearestPoint(secondSeries.points, activeX).y
 			: null;
 
 	const valueSummary = `${formatXBadge(spec.xLabel, activeX)}: ${spec.series
@@ -481,7 +593,9 @@ function LineChart({ spec }: { spec: LineSpec }) {
 		<figure className="chart-figure">
 			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<div className="chart-header-right">
-					<span className="chart-x-badge tnum">{formatXBadge(spec.xLabel, activeX)}</span>
+					<span className="chart-x-badge tnum">
+						{formatXBadge(spec.xLabel, activeX)}
+					</span>
 					{spreadDelta !== null ? (
 						<span className="chart-spread-badge tnum">
 							Gap:{" "}
@@ -492,11 +606,15 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					) : null}
 					<div className="chart-legend">
 						{spec.series.map((s, idx) => {
-							const color = s.color ?? PALETTE[idx % PALETTE.length] ?? "#0f766e";
+							const color =
+								s.color ?? PALETTE[idx % PALETTE.length] ?? "#0f766e";
 							const nearest = nearestPoint(s.points, activeX);
 							return (
 								<span key={s.name} className="legend-chip">
-									<span className="legend-dot" style={{ backgroundColor: color }} />
+									<span
+										className="legend-dot"
+										style={{ backgroundColor: color }}
+									/>
 									<span>{s.name}:</span>
 									<strong className="tnum">{formatLineVal(nearest.y)}</strong>
 								</span>
@@ -527,32 +645,72 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					mapY={mapY}
 					x1={pad.left}
 					x2={width - pad.right}
-					formatLabel={(val) => (spec.yFormat === "$" ? fmtCompact(val) : `${Math.round(val)}%`)}
+					formatLabel={(val) =>
+						spec.yFormat === "$" ? fmtCompact(val) : `${Math.round(val)}%`
+					}
 				/>
 
 				{yMin < 0 ? (
-					<line x1={pad.left} x2={width - pad.right} y1={mapY(0)} y2={mapY(0)} className="chart-zero-line" />
+					<line
+						x1={pad.left}
+						x2={width - pad.right}
+						y1={mapY(0)}
+						y2={mapY(0)}
+						className="chart-zero-line"
+					/>
 				) : null}
 
 				{xTicks.map((xVal, i) => (
-					<text key={`${xVal}-${i}`} x={mapX(xVal)} y={height - 12} textAnchor="middle" className="chart-x-text">
+					<text
+						key={`${xVal}-${i}`}
+						x={mapX(xVal)}
+						y={height - 12}
+						textAnchor="middle"
+						className="chart-x-text"
+					>
 						{formatXBadge(spec.xLabel, xVal)}
 					</text>
 				))}
 
-				{spreadPolyPts ? <polygon points={spreadPolyPts} fill={primaryColor} opacity={0.14} /> : null}
-				{primaryAreaPts ? <polygon points={primaryAreaPts} fill={`url(#${areaGradId})`} /> : null}
+				{spreadPolyPts ? (
+					<polygon points={spreadPolyPts} fill={primaryColor} opacity={0.14} />
+				) : null}
+				{primaryAreaPts ? (
+					<polygon points={primaryAreaPts} fill={`url(#${areaGradId})`} />
+				) : null}
 
-				<line x1={mapX(activeX)} x2={mapX(activeX)} y1={pad.top} y2={pad.top + innerH} className="chart-crosshair" />
+				<line
+					x1={mapX(activeX)}
+					x2={mapX(activeX)}
+					y1={pad.top}
+					y2={pad.top + innerH}
+					className="chart-crosshair"
+				/>
 
 				{spec.series.map((s, idx) => {
 					const color = s.color ?? PALETTE[idx % PALETTE.length] ?? "#0f766e";
-					const pts = s.points.map((pt) => `${mapX(pt.x).toFixed(1)},${mapY(pt.y).toFixed(1)}`).join(" ");
+					const pts = s.points
+						.map((pt) => `${mapX(pt.x).toFixed(1)},${mapY(pt.y).toFixed(1)}`)
+						.join(" ");
 					const nearest = nearestPoint(s.points, activeX);
 					return (
 						<g key={s.name}>
-							<polyline fill="none" stroke={color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" points={pts} />
-							<circle cx={mapX(nearest.x)} cy={mapY(nearest.y)} r={5} fill={color} className="chart-dot-ring" strokeWidth={2} />
+							<polyline
+								fill="none"
+								stroke={color}
+								strokeWidth={3}
+								strokeLinejoin="round"
+								strokeLinecap="round"
+								points={pts}
+							/>
+							<circle
+								cx={mapX(nearest.x)}
+								cy={mapY(nearest.y)}
+								r={5}
+								fill={color}
+								className="chart-dot-ring"
+								strokeWidth={2}
+							/>
 						</g>
 					);
 				})}
@@ -561,16 +719,50 @@ function LineChart({ spec }: { spec: LineSpec }) {
 					const ax = mapX(ann.x);
 					const ay = mapY(ann.y);
 					const aColor = ann.color ?? "#0f766e";
-					const pillW = Math.min(200, Math.max(76, ann.label.length * 6.4 + 18));
+					const pillW = Math.min(
+						200,
+						Math.max(76, ann.label.length * 6.4 + 18),
+					);
 					const pillH = 22;
-					const pillX = clamp(ax - pillW / 2, pad.left + 2, width - pad.right - pillW - 2);
+					const pillX = clamp(
+						ax - pillW / 2,
+						pad.left + 2,
+						width - pad.right - pillW - 2,
+					);
 					const pillY = ay - pillH - 10 >= 4 ? ay - pillH - 10 : ay + 10;
 					return (
 						<g key={`${ann.x}-${ann.label}`}>
-							<circle cx={ax} cy={ay} r={8} fill="none" stroke={aColor} strokeWidth={2} opacity={0.35} />
-							<circle cx={ax} cy={ay} r={4.5} fill={aColor} className="chart-dot-ring" strokeWidth={2} />
-							<rect x={pillX} y={pillY} width={pillW} height={pillH} rx={6} fill={aColor} />
-							<text x={pillX + pillW / 2} y={pillY + 14.5} textAnchor="middle" className="chart-ann-text">
+							<circle
+								cx={ax}
+								cy={ay}
+								r={8}
+								fill="none"
+								stroke={aColor}
+								strokeWidth={2}
+								opacity={0.35}
+							/>
+							<circle
+								cx={ax}
+								cy={ay}
+								r={4.5}
+								fill={aColor}
+								className="chart-dot-ring"
+								strokeWidth={2}
+							/>
+							<rect
+								x={pillX}
+								y={pillY}
+								width={pillW}
+								height={pillH}
+								rx={6}
+								fill={aColor}
+							/>
+							<text
+								x={pillX + pillW / 2}
+								y={pillY + 14.5}
+								textAnchor="middle"
+								className="chart-ann-text"
+							>
 								{ann.label}
 							</text>
 						</g>
@@ -608,8 +800,13 @@ function LineChart({ spec }: { spec: LineSpec }) {
 }
 
 function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
-	const { activeIdx, isDimmed, handlers, setRawIdx } = useChartSelection(spec.items.length);
-	const total = Math.max(1, spec.items.reduce((sum, item) => sum + Math.max(0, item.value), 0));
+	const { activeIdx, isDimmed, handlers, setRawIdx } = useChartSelection(
+		spec.items.length,
+	);
+	const total = Math.max(
+		1,
+		spec.items.reduce((sum, item) => sum + Math.max(0, item.value), 0),
+	);
 	const size = 196;
 	const cx = size / 2;
 	const cy = size / 2;
@@ -639,7 +836,12 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 		<figure className="chart-figure">
 			<ChartHeader title={spec.title} subtitle={spec.subtitle} />
 			<div className="breakdown-layout">
-				<svg viewBox={`0 0 ${size} ${size}`} className="donut-svg" role="img" aria-label={spec.title}>
+				<svg
+					viewBox={`0 0 ${size} ${size}`}
+					className="donut-svg"
+					role="img"
+					aria-label={spec.title}
+				>
 					<desc>
 						{spec.title}.{" "}
 						{segments
@@ -649,7 +851,14 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 							)
 							.join("; ")}
 					</desc>
-					<circle cx={cx} cy={cy} r={r} fill="none" className="donut-track" strokeWidth={24} />
+					<circle
+						cx={cx}
+						cy={cy}
+						r={r}
+						fill="none"
+						className="donut-track"
+						strokeWidth={24}
+					/>
 					{segments.map((seg, idx) => {
 						const isActive = activeIdx === idx;
 						return (
@@ -674,15 +883,32 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 					})}
 					{activeSegment ? (
 						<>
-							<text x={cx} y={cy - 1} textAnchor="middle" className="donut-center-label tnum">
-								{spec.unit === "$" ? fmtCompact(activeSegment.safeVal) : `${activeSegment.pct.toFixed(0)}%`}
+							<text
+								x={cx}
+								y={cy - 1}
+								textAnchor="middle"
+								className="donut-center-label tnum"
+							>
+								{spec.unit === "$"
+									? fmtCompact(activeSegment.safeVal)
+									: `${activeSegment.pct.toFixed(0)}%`}
 							</text>
-							<text x={cx} y={cy + 16} textAnchor="middle" className="donut-center-sub tnum">
+							<text
+								x={cx}
+								y={cy + 16}
+								textAnchor="middle"
+								className="donut-center-sub tnum"
+							>
 								{activeSegment.pct.toFixed(0)}%
 							</text>
 						</>
 					) : spec.totalLabel ? (
-						<text x={cx} y={cy + 5} textAnchor="middle" className="donut-center-label tnum">
+						<text
+							x={cx}
+							y={cy + 5}
+							textAnchor="middle"
+							className="donut-center-label tnum"
+						>
 							{spec.totalLabel}
 						</text>
 					) : null}
@@ -697,12 +923,22 @@ function BreakdownChart({ spec }: { spec: BreakdownSpec }) {
 							{...handlers(idx)}
 						>
 							<span className="breakdown-label">
-								<span className="legend-dot" style={{ backgroundColor: seg.color }} />
+								<span
+									className="legend-dot"
+									style={{ backgroundColor: seg.color }}
+								/>
 								{seg.label}
 							</span>
 							<span className="tnum">
-								{spec.unit === "$" ? fmtUSD(seg.safeVal) : `${seg.pct.toFixed(0)}%`}
-								{spec.unit === "$" ? <span className="breakdown-pct"> ({seg.pct.toFixed(0)}%)</span> : null}
+								{spec.unit === "$"
+									? fmtUSD(seg.safeVal)
+									: `${seg.pct.toFixed(0)}%`}
+								{spec.unit === "$" ? (
+									<span className="breakdown-pct">
+										{" "}
+										({seg.pct.toFixed(0)}%)
+									</span>
+								) : null}
 							</span>
 						</li>
 					))}
@@ -719,7 +955,9 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const innerH = height - pad.top - pad.bottom;
 
-	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.steps.length);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(
+		spec.steps.length,
+	);
 
 	let running = 0;
 	const boxes = spec.steps.map((step) => {
@@ -766,14 +1004,24 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 			{inspected ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
 					<strong>{inspected.label}:</strong>{" "}
-					{inspected.isTotal ? fmtUSD(inspected.value) : fmtSignedUSD(inspected.value)}
+					{inspected.isTotal
+						? fmtUSD(inspected.value)
+						: fmtSignedUSD(inspected.value)}
 					{!inspected.isTotal ? (
-						<span className="chart-inspect-total"> (Running: {fmtUSD(inspected.runningAfter)})</span>
+						<span className="chart-inspect-total">
+							{" "}
+							(Running: {fmtUSD(inspected.runningAfter)})
+						</span>
 					) : null}
 				</div>
 			) : null}
 
-			<svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={spec.title}>
+			<svg
+				viewBox={`0 0 ${width} ${height}`}
+				className="chart-svg"
+				role="img"
+				aria-label={spec.title}
+			>
 				<desc>
 					{spec.title}.{" "}
 					{boxes.map((b) => `${b.label}: ${fmtUSD(b.value)}`).join("; ")}
@@ -789,7 +1037,13 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 				/>
 
 				{minVal < 0 ? (
-					<line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} className="chart-zero-line" />
+					<line
+						x1={pad.left}
+						x2={width - pad.right}
+						y1={zeroY}
+						y2={zeroY}
+						className="chart-zero-line"
+					/>
 				) : null}
 
 				{boxes.map((box, idx) => {
@@ -800,8 +1054,13 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 					const lines = wrapLabelLines(box.label, stepCount >= 5 ? 11 : 14);
 					const next = boxes[idx + 1];
 					const endY = mapY(box.end);
-					const valStr = box.isTotal ? fmtCompact(box.value) : fmtSignedUSD(box.value, true);
-					const labelY = box.end < box.start && box.end < 0 ? botY + 13 : Math.max(14, topY - 6);
+					const valStr = box.isTotal
+						? fmtCompact(box.value)
+						: fmtSignedUSD(box.value, true);
+					const labelY =
+						box.end < box.start && box.end < 0
+							? botY + 13
+							: Math.max(14, topY - 6);
 
 					return (
 						<g
@@ -810,7 +1069,13 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 							tabIndex={0}
 							{...handlers(idx)}
 						>
-							<rect x={pad.left + slotW * idx} y={pad.top} width={slotW} height={innerH} fill="transparent" />
+							<rect
+								x={pad.left + slotW * idx}
+								y={pad.top}
+								width={slotW}
+								height={innerH}
+								fill="transparent"
+							/>
 							{next ? (
 								<line
 									x1={cx + barW / 2}
@@ -829,12 +1094,26 @@ function WaterfallChart({ spec }: { spec: WaterfallSpec }) {
 								rx={4}
 								fill={box.color}
 							/>
-							<text x={cx} y={labelY} textAnchor="middle" className="chart-val-text">
+							<text
+								x={cx}
+								y={labelY}
+								textAnchor="middle"
+								className="chart-val-text"
+							>
 								{valStr}
 							</text>
-							<text x={cx} y={height - 34} textAnchor="middle" className="chart-x-text">
+							<text
+								x={cx}
+								y={height - 34}
+								textAnchor="middle"
+								className="chart-x-text"
+							>
 								{lines.map((line, lIdx) => (
-									<tspan key={`${box.label}-l-${lIdx}`} x={cx} dy={lIdx === 0 ? 0 : 13}>
+									<tspan
+										key={`${box.label}-l-${lIdx}`}
+										x={cx}
+										dy={lIdx === 0 ? 0 : 13}
+									>
 										{line}
 									</tspan>
 								))}
@@ -899,7 +1178,8 @@ function GaugeChart({ spec }: { spec: GaugeSpec }) {
 	const tickInner = polar(valT, r - 18);
 	const tickOuter = polar(valT, r + 10);
 	const activeZone =
-		spec.zones.find((z) => spec.value <= z.upTo) ?? spec.zones[spec.zones.length - 1];
+		spec.zones.find((z) => spec.value <= z.upTo) ??
+		spec.zones[spec.zones.length - 1];
 	const markerColor = activeZone?.color ?? "#0f766e";
 
 	return (
@@ -908,17 +1188,26 @@ function GaugeChart({ spec }: { spec: GaugeSpec }) {
 				<div className="chart-legend" aria-hidden="true">
 					{spec.zones.map((z) => (
 						<span key={z.label} className="legend-chip">
-							<span className="legend-dot" style={{ backgroundColor: z.color }} />
+							<span
+								className="legend-dot"
+								style={{ backgroundColor: z.color }}
+							/>
 							{z.label}
 						</span>
 					))}
 				</div>
 			</ChartHeader>
 
-			<svg viewBox={`0 0 ${width} ${height}`} className="chart-svg gauge-svg" role="img" aria-label={`${spec.title}: ${spec.valueLabel}`}>
+			<svg
+				viewBox={`0 0 ${width} ${height}`}
+				className="chart-svg gauge-svg"
+				role="img"
+				aria-label={`${spec.title}: ${spec.valueLabel}`}
+			>
 				<desc>
 					{spec.title}. Current value: {spec.valueLabel}
-					{spec.subLabel ? ` (${spec.subLabel})` : ""}. Range {spec.min} to {spec.max}.
+					{spec.subLabel ? ` (${spec.subLabel})` : ""}. Range {spec.min} to{" "}
+					{spec.max}.
 				</desc>
 
 				{arcs.map((arc) => (
@@ -942,21 +1231,48 @@ function GaugeChart({ spec }: { spec: GaugeSpec }) {
 					strokeWidth={4}
 					strokeLinecap="round"
 				/>
-				<circle cx={dot.x} cy={dot.y} r={8} fill={markerColor} className="chart-dot-ring" strokeWidth={3} />
+				<circle
+					cx={dot.x}
+					cy={dot.y}
+					r={8}
+					fill={markerColor}
+					className="chart-dot-ring"
+					strokeWidth={3}
+				/>
 
-				<text x={cx} y={cy - 34} textAnchor="middle" className="gauge-value-text tnum">
+				<text
+					x={cx}
+					y={cy - 34}
+					textAnchor="middle"
+					className="gauge-value-text tnum"
+				>
 					{spec.valueLabel}
 				</text>
 				{spec.subLabel ? (
-					<text x={cx} y={cy - 12} textAnchor="middle" className="gauge-sub-text">
+					<text
+						x={cx}
+						y={cy - 12}
+						textAnchor="middle"
+						className="gauge-sub-text"
+					>
 						{spec.subLabel}
 					</text>
 				) : null}
 
-				<text x={cx - r} y={cy + 22} textAnchor="middle" className="chart-axis-text tnum">
+				<text
+					x={cx - r}
+					y={cy + 22}
+					textAnchor="middle"
+					className="chart-axis-text tnum"
+				>
 					{spec.min}
 				</text>
-				<text x={cx + r} y={cy + 22} textAnchor="middle" className="chart-axis-text tnum">
+				<text
+					x={cx + r}
+					y={cy + 22}
+					textAnchor="middle"
+					className="chart-axis-text tnum"
+				>
 					{spec.max}
 				</text>
 			</svg>
@@ -974,7 +1290,12 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 	const uniqueXs = Array.from(
 		new Set(spec.series.flatMap((s) => s.points.map((p) => p.x))),
 	).sort((a, b) => a - b);
-	const { mapX, xTicks, activeX, svgScrubProps } = useChartScrub(uniqueXs, width, pad.left, innerW);
+	const { mapX, xTicks, activeX, svgScrubProps } = useChartScrub(
+		uniqueXs,
+		width,
+		pad.left,
+		innerW,
+	);
 
 	const layers: {
 		name: string;
@@ -1015,9 +1336,14 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 					<div className="chart-legend">
 						{layers.map((l) => (
 							<span key={l.name} className="legend-chip">
-								<span className="legend-dot" style={{ backgroundColor: l.color }} />
+								<span
+									className="legend-dot"
+									style={{ backgroundColor: l.color }}
+								/>
 								<span>{l.name}:</span>
-								<strong className="tnum">{fmtUSD(l.pts[activeIdxInUnique]?.val ?? 0)}</strong>
+								<strong className="tnum">
+									{fmtUSD(l.pts[activeIdxInUnique]?.val ?? 0)}
+								</strong>
 							</span>
 						))}
 					</div>
@@ -1044,13 +1370,21 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 				/>
 
 				{xTicks.map((xVal, i) => (
-					<text key={`${xVal}-${i}`} x={mapX(xVal)} y={height - 12} textAnchor="middle" className="chart-x-text">
+					<text
+						key={`${xVal}-${i}`}
+						x={mapX(xVal)}
+						y={height - 12}
+						textAnchor="middle"
+						className="chart-x-text"
+					>
 						{formatXBadge(spec.xLabel, xVal)}
 					</text>
 				))}
 
 				{layers.map((layer) => {
-					const topPts = layer.pts.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.topY).toFixed(1)}`);
+					const topPts = layer.pts.map(
+						(p) => `${mapX(p.x).toFixed(1)},${mapY(p.topY).toFixed(1)}`,
+					);
 					const basePts = [...layer.pts]
 						.reverse()
 						.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.baseY).toFixed(1)}`);
@@ -1059,15 +1393,33 @@ function StackedAreaChart({ spec }: { spec: AreaSpec }) {
 					return (
 						<g key={layer.name}>
 							<polygon points={poly} fill={layer.color} fillOpacity={0.28} />
-							<polyline fill="none" stroke={layer.color} strokeWidth={2.5} points={topPts.join(" ")} />
+							<polyline
+								fill="none"
+								stroke={layer.color}
+								strokeWidth={2.5}
+								points={topPts.join(" ")}
+							/>
 							{activePt ? (
-								<circle cx={mapX(activePt.x)} cy={mapY(activePt.topY)} r={4.5} fill={layer.color} className="chart-dot-ring" strokeWidth={2} />
+								<circle
+									cx={mapX(activePt.x)}
+									cy={mapY(activePt.topY)}
+									r={4.5}
+									fill={layer.color}
+									className="chart-dot-ring"
+									strokeWidth={2}
+								/>
 							) : null}
 						</g>
 					);
 				})}
 
-				<line x1={mapX(activeX)} x2={mapX(activeX)} y1={pad.top} y2={pad.top + innerH} className="chart-crosshair" />
+				<line
+					x1={mapX(activeX)}
+					x2={mapX(activeX)}
+					y1={pad.top}
+					y2={pad.top + innerH}
+					className="chart-crosshair"
+				/>
 			</svg>
 
 			<div className="sr-only">
@@ -1102,7 +1454,9 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 	const innerW = width - pad.left - pad.right;
 	const bucketH = height - pad.top - pad.bottom;
 
-	const { inspectedIdx, isDimmed, handlers } = useChartSelection(spec.buckets.length);
+	const { inspectedIdx, isDimmed, handlers } = useChartSelection(
+		spec.buckets.length,
+	);
 	const count = Math.max(1, spec.buckets.length);
 	const slotW = innerW / count;
 	const boxW = Math.min(82, slotW * 0.72);
@@ -1112,32 +1466,44 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 		<figure className="chart-figure">
 			<ChartHeader title={spec.title} subtitle={spec.subtitle}>
 				<span className="chart-x-badge tnum">
-					Taxable: {fmtUSD(spec.taxableIncome)} · Marginal {fmtPct(spec.marginalRate, 0)}
+					Taxable: {fmtUSD(spec.taxableIncome)} · Marginal{" "}
+					{fmtPct(spec.marginalRate, 0)}
 				</span>
 			</ChartHeader>
 
 			{inspected ? (
 				<div className="chart-inspect-bar tnum" aria-live="polite">
-					<strong>{inspected.label} Bucket:</strong>{" "}
-					{fmtUSD(inspected.filled)} filled
-					{inspected.capacity !== null ? ` of ${fmtUSD(inspected.capacity)} capacity` : " (no cap)"}
+					<strong>{inspected.label} Bucket:</strong> {fmtUSD(inspected.filled)}{" "}
+					filled
+					{inspected.capacity !== null
+						? ` of ${fmtUSD(inspected.capacity)} capacity`
+						: " (no cap)"}
 					{" → "}
 					<strong>{fmtUSD(inspected.tax)} tax</strong>
 				</div>
 			) : null}
 
-			<svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={spec.title}>
+			<svg
+				viewBox={`0 0 ${width} ${height}`}
+				className="chart-svg"
+				role="img"
+				aria-label={spec.title}
+			>
 				<desc>
 					{spec.title}.{" "}
 					{spec.buckets
-						.map((b) => `${b.label}: ${fmtUSD(b.filled)} taxed for ${fmtUSD(b.tax)}`)
+						.map(
+							(b) =>
+								`${b.label}: ${fmtUSD(b.filled)} taxed for ${fmtUSD(b.tax)}`,
+						)
 						.join("; ")}
 				</desc>
 
 				{spec.buckets.map((bucket, idx) => {
 					const cx = pad.left + slotW * (idx + 0.5);
 					const x = cx - boxW / 2;
-					const hasCap = bucket.capacity !== null && Number.isFinite(bucket.capacity);
+					const hasCap =
+						bucket.capacity !== null && Number.isFinite(bucket.capacity);
 					const fillRatio =
 						hasCap && bucket.capacity! > 0
 							? clamp(bucket.filled / bucket.capacity!, 0, 1)
@@ -1146,8 +1512,13 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 								: 0;
 					const fillH = fillRatio * bucketH;
 					const rectH = fillH > 0 ? Math.max(4, fillH) : 0;
-					const isMarginal = bucket.rate === spec.marginalRate && bucket.filled > 0;
-					const color = isMarginal ? "#0f766e" : bucket.filled > 0 ? "#10b981" : "#64748b";
+					const isMarginal =
+						bucket.rate === spec.marginalRate && bucket.filled > 0;
+					const color = isMarginal
+						? "#0f766e"
+						: bucket.filled > 0
+							? "#10b981"
+							: "#64748b";
 
 					return (
 						<g
@@ -1156,7 +1527,14 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 							tabIndex={0}
 							{...handlers(idx)}
 						>
-							<rect x={x} y={pad.top} width={boxW} height={bucketH} rx={8} className="bucket-shell" />
+							<rect
+								x={x}
+								y={pad.top}
+								width={boxW}
+								height={bucketH}
+								rx={8}
+								className="bucket-shell"
+							/>
 							{rectH > 0 ? (
 								<rect
 									x={x + 2}
@@ -1168,13 +1546,28 @@ function TaxBucketsChart({ spec }: { spec: BucketsSpec }) {
 									className="chart-bar-rect"
 								/>
 							) : null}
-							<text x={cx} y={18} textAnchor="middle" className="chart-val-text tnum">
+							<text
+								x={cx}
+								y={18}
+								textAnchor="middle"
+								className="chart-val-text tnum"
+							>
 								{bucket.tax > 0 ? fmtUSD(bucket.tax) : "$0"}
 							</text>
-							<text x={cx} y={height - 30} textAnchor="middle" className="chart-val-text tnum">
+							<text
+								x={cx}
+								y={height - 30}
+								textAnchor="middle"
+								className="chart-val-text tnum"
+							>
 								{bucket.label}
 							</text>
-							<text x={cx} y={height - 14} textAnchor="middle" className="chart-axis-text tnum">
+							<text
+								x={cx}
+								y={height - 14}
+								textAnchor="middle"
+								className="chart-axis-text tnum"
+							>
 								{hasCap ? fmtCompact(bucket.capacity!) : "Top"}
 							</text>
 						</g>

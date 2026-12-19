@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+	Fragment,
+	useCallback,
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { GlossaryTerm } from "../data/types.ts";
 import type { BenchmarkYear } from "../finance/benchmarks.ts";
@@ -10,7 +18,10 @@ type RichTextSegment =
 	| { kind: "term"; label: string; term: GlossaryTerm };
 
 /** Parses inline `[[term-id]]` and `[[Display Text|term-id]]` markers into text and glossary segments. */
-export function parseRichText(text: string, year: BenchmarkYear = 2026): RichTextSegment[] {
+export function parseRichText(
+	text: string,
+	year: BenchmarkYear = 2026,
+): RichTextSegment[] {
 	const segments: RichTextSegment[] = [];
 	const re = /\[\[([^\]]+)\]\]/g;
 	const glossaryById = getGlossaryIndex(year).byId;
@@ -24,7 +35,9 @@ export function parseRichText(text: string, year: BenchmarkYear = 2026): RichTex
 		const raw = match[1] ?? "";
 		const pipeIdx = raw.indexOf("|");
 		const display = (pipeIdx >= 0 ? raw.slice(0, pipeIdx) : raw).trim();
-		const id = (pipeIdx >= 0 ? raw.slice(pipeIdx + 1) : raw).trim().toLowerCase();
+		const id = (pipeIdx >= 0 ? raw.slice(pipeIdx + 1) : raw)
+			.trim()
+			.toLowerCase();
 		const term = glossaryById.get(id);
 		if (term) {
 			segments.push({ kind: "term", label: display || term.term, term });
@@ -47,7 +60,11 @@ interface InlineGlossaryTermProps {
 	onNavigate: (path: string) => void;
 }
 
-function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps) {
+function InlineGlossaryTerm({
+	label,
+	term,
+	onNavigate,
+}: InlineGlossaryTermProps) {
 	const [open, setOpen] = useState(false);
 	const [shiftX, setShiftX] = useState(0);
 	const wrapRef = useRef<HTMLSpanElement>(null);
@@ -125,7 +142,9 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 					aria-label={term.term}
 					id={popoverId}
 					className="term-popover"
-					style={shiftX !== 0 ? { transform: `translateX(${shiftX}px)` } : undefined}
+					style={
+						shiftX !== 0 ? { transform: `translateX(${shiftX}px)` } : undefined
+					}
 				>
 					<span className="term-popover-title">{term.term}</span>
 					<span>{term.short}</span>
@@ -147,7 +166,13 @@ function InlineGlossaryTerm({ label, term, onNavigate }: InlineGlossaryTermProps
 }
 
 /** Renders prose containing inline `[[term-id]]` or `[[Display Text|term-id]]` glossary markers. */
-export function RichText({ text, onNavigate }: { text: string; onNavigate: (path: string) => void }) {
+export function RichText({
+	text,
+	onNavigate,
+}: {
+	text: string;
+	onNavigate: (path: string) => void;
+}) {
 	const taxYear = useTaxYear();
 	const segments = parseRichText(text, taxYear);
 

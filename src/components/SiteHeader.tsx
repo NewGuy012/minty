@@ -1,6 +1,20 @@
-import { Fragment, type FormEvent, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+	Fragment,
+	type FormEvent,
+	type RefObject,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import mintyLogo from "../assets/minty-logo.svg";
-import { formatLessonTag, getCurriculum, LESSONS_BY_STAGE, STAGE_BY_ID, STAGES } from "../data/curriculum.ts";
+import {
+	formatLessonTag,
+	getCurriculum,
+	LESSONS_BY_STAGE,
+	STAGE_BY_ID,
+	STAGES,
+} from "../data/curriculum.ts";
 import { getGlossaryIndex } from "../data/glossary.ts";
 import type { StageId } from "../data/types.ts";
 import {
@@ -15,7 +29,15 @@ import { AppLink } from "./AppLink.tsx";
 import { STAGE_ICONS } from "./stageIcons.tsx";
 
 interface SiteHeaderProps {
-	activeNav: "home" | "roadmap" | "checkup" | "next-dollar" | "glossary" | "lesson" | "stage" | "stage-8";
+	activeNav:
+		| "home"
+		| "roadmap"
+		| "checkup"
+		| "next-dollar"
+		| "glossary"
+		| "lesson"
+		| "stage"
+		| "stage-8";
 	activeStageId?: StageId | null;
 	completedCount: number;
 	totalLessons: number;
@@ -41,15 +63,18 @@ const THEME_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
 	{ id: "dark", label: "Dark" },
 ];
 
-const TAX_YEAR_OPTIONS: Array<{ id: BenchmarkYear; label: string }> = BENCHMARK_YEARS.map((year) => ({
-	id: year,
-	label: String(year),
-}));
+const TAX_YEAR_OPTIONS: Array<{ id: BenchmarkYear; label: string }> =
+	BENCHMARK_YEARS.map((year) => ({
+		id: year,
+		label: String(year),
+	}));
 
-const STATE_OPTIONS: Array<{ id: StateId; label: string }> = STATE_IDS.map((id) => ({
-	id,
-	label: STATE_LABELS[id],
-}));
+const STATE_OPTIONS: Array<{ id: StateId; label: string }> = STATE_IDS.map(
+	(id) => ({
+		id,
+		label: STATE_LABELS[id],
+	}),
+);
 
 const TOOL_ITEMS = [
 	{
@@ -174,22 +199,27 @@ export function SiteHeader({
 		const lessons = getCurriculum(taxYear, defaultState).lessons;
 		const glossaryTerms = getGlossaryIndex(taxYear).terms;
 
-		const matchedLessons = lessons.filter((lesson) => {
-			const stageTitle = STAGE_BY_ID.get(lesson.stageId)?.title.toLowerCase() ?? "";
-			return (
-				lesson.title.toLowerCase().includes(normalizedQuery) ||
-				lesson.subtitle.toLowerCase().includes(normalizedQuery) ||
-				formatLessonTag(lesson).toLowerCase().includes(normalizedQuery) ||
-				`#${lesson.number}`.includes(normalizedQuery) ||
-				stageTitle.includes(normalizedQuery)
-			);
-		}).slice(0, 6);
+		const matchedLessons = lessons
+			.filter((lesson) => {
+				const stageTitle =
+					STAGE_BY_ID.get(lesson.stageId)?.title.toLowerCase() ?? "";
+				return (
+					lesson.title.toLowerCase().includes(normalizedQuery) ||
+					lesson.subtitle.toLowerCase().includes(normalizedQuery) ||
+					formatLessonTag(lesson).toLowerCase().includes(normalizedQuery) ||
+					`#${lesson.number}`.includes(normalizedQuery) ||
+					stageTitle.includes(normalizedQuery)
+				);
+			})
+			.slice(0, 6);
 
-		const matchedGlossary = glossaryTerms.filter(
-			(term) =>
-				term.term.toLowerCase().includes(normalizedQuery) ||
-				term.short.toLowerCase().includes(normalizedQuery),
-		).slice(0, 4);
+		const matchedGlossary = glossaryTerms
+			.filter(
+				(term) =>
+					term.term.toLowerCase().includes(normalizedQuery) ||
+					term.short.toLowerCase().includes(normalizedQuery),
+			)
+			.slice(0, 4);
 
 		return { lessonMatches: matchedLessons, glossaryMatches: matchedGlossary };
 	}, [normalizedQuery, taxYear, defaultState]);
@@ -254,7 +284,12 @@ export function SiteHeader({
 		<header className="site-header">
 			<div className="header-inner">
 				<div className="header-left">
-					<AppLink to="/" className="brand-btn" onClick={closeAllMenus} onNavigate={onNavigate}>
+					<AppLink
+						to="/"
+						className="brand-btn"
+						onClick={closeAllMenus}
+						onNavigate={onNavigate}
+					>
 						<img src={mintyLogo} alt="" width={28} height={28} />
 						<span className="brand-name">Minty</span>
 					</AppLink>
@@ -290,7 +325,9 @@ export function SiteHeader({
 									aria-label="Roadmap stages menu"
 									aria-expanded={showRoadmapMenu}
 									aria-haspopup="menu"
-									aria-controls={showRoadmapMenu ? "header-roadmap-menu" : undefined}
+									aria-controls={
+										showRoadmapMenu ? "header-roadmap-menu" : undefined
+									}
 									onClick={() => toggleMenu("roadmap")}
 								>
 									<span className="nav-dropdown-caret" aria-hidden="true">
@@ -309,7 +346,10 @@ export function SiteHeader({
 									<div className="nav-roadmap-list">
 										{STAGES.map((stage, idx) => {
 											const stageLessons = LESSONS_BY_STAGE.get(stage.id) ?? [];
-											const to = stage.special || stageLessons.length > 0 ? `/${stage.id}` : null;
+											const to =
+												stage.special || stageLessons.length > 0
+													? `/${stage.id}`
+													: null;
 											if (!to) return null;
 
 											const countLabel = `${stageLessons.length} ${stageLessons.length === 1 ? "decision" : "decisions"}`;
@@ -319,7 +359,9 @@ export function SiteHeader({
 													? `Stage ${stage.number} · Optional · ${countLabel}`
 													: `Stage ${stage.number} · ${stage.ageRange} · ${countLabel}`;
 											const showDivider =
-												!stage.optional && !stage.special && STAGES[idx + 1]?.optional;
+												!stage.optional &&
+												!stage.special &&
+												STAGES[idx + 1]?.optional;
 
 											return (
 												<Fragment key={stage.id}>
@@ -330,16 +372,26 @@ export function SiteHeader({
 														onClick={closeAllMenus}
 														onNavigate={onNavigate}
 													>
-														<span className="nav-roadmap-icon" aria-hidden="true">
+														<span
+															className="nav-roadmap-icon"
+															aria-hidden="true"
+														>
 															{STAGE_ICONS[stage.id]}
 														</span>
 														<span className="nav-roadmap-text">
-															<span className="nav-dropdown-title">{stage.title}</span>
-															<span className="nav-dropdown-sub">{subText}</span>
+															<span className="nav-dropdown-title">
+																{stage.title}
+															</span>
+															<span className="nav-dropdown-sub">
+																{subText}
+															</span>
 														</span>
 													</AppLink>
 													{showDivider ? (
-														<div className="nav-dropdown-divider" aria-hidden="true" />
+														<div
+															className="nav-dropdown-divider"
+															aria-hidden="true"
+														/>
 													) : null}
 												</Fragment>
 											);
@@ -368,7 +420,12 @@ export function SiteHeader({
 							</button>
 
 							{showToolsMenu ? (
-								<div id="header-tools-menu" className="nav-dropdown-menu" role="menu" aria-label="Tools">
+								<div
+									id="header-tools-menu"
+									className="nav-dropdown-menu"
+									role="menu"
+									aria-label="Tools"
+								>
 									{TOOL_ITEMS.map((item) => (
 										<AppLink
 											key={item.nav}
@@ -390,9 +447,15 @@ export function SiteHeader({
 
 				<div className="header-right">
 					<div className="header-search-wrap" ref={searchWrapRef}>
-						<form className="header-search-form" role="search" onSubmit={handleSearchSubmit}>
+						<form
+							className="header-search-form"
+							role="search"
+							onSubmit={handleSearchSubmit}
+						>
 							<label className="header-search-field">
-								<span className="sr-only">Search decisions and glossary terms</span>
+								<span className="sr-only">
+									Search decisions and glossary terms
+								</span>
 								<svg
 									className="header-search-icon"
 									viewBox="0 0 20 20"
@@ -411,7 +474,9 @@ export function SiteHeader({
 									placeholder="Search topics..."
 									value={query}
 									aria-expanded={showResults}
-									aria-controls={showResults ? "header-search-results" : undefined}
+									aria-controls={
+										showResults ? "header-search-results" : undefined
+									}
 									onFocus={() => {
 										setHoverMenu(null);
 										setOpenMenu(query.trim() ? "search" : null);
@@ -429,7 +494,9 @@ export function SiteHeader({
 						{showResults ? (
 							<div id="header-search-results" className="header-search-menu">
 								{lessonMatches.length === 0 && glossaryMatches.length === 0 ? (
-									<div className="header-search-empty">No matches for "{query.trim()}".</div>
+									<div className="header-search-empty">
+										No matches for "{query.trim()}".
+									</div>
 								) : (
 									<>
 										{lessonMatches.length > 0 ? (
@@ -446,10 +513,15 @@ export function SiteHeader({
 															onNavigate={onNavigate}
 														>
 															<span className="header-search-title">
-																<span className="tnum">{formatLessonTag(lesson)}</span> {lesson.title}
+																<span className="tnum">
+																	{formatLessonTag(lesson)}
+																</span>{" "}
+																{lesson.title}
 															</span>
 															<span className="header-search-meta">
-																{stage?.optional ? "Optional" : `Stage ${stage?.number}`}
+																{stage?.optional
+																	? "Optional"
+																	: `Stage ${stage?.number}`}
 															</span>
 														</AppLink>
 													);
@@ -468,8 +540,12 @@ export function SiteHeader({
 														onClick={closeAndClearSearch}
 														onNavigate={onNavigate}
 													>
-														<span className="header-search-title">{term.term}</span>
-														<span className="header-search-sub">{term.short}</span>
+														<span className="header-search-title">
+															{term.term}
+														</span>
+														<span className="header-search-sub">
+															{term.short}
+														</span>
 													</AppLink>
 												))}
 											</div>
@@ -506,7 +582,11 @@ export function SiteHeader({
 						</button>
 
 						{settingsOpen ? (
-							<div className="settings-menu" role="dialog" aria-label="Settings">
+							<div
+								className="settings-menu"
+								role="dialog"
+								aria-label="Settings"
+							>
 								<SettingsGroup
 									label="Font size"
 									options={FONT_SIZE_OPTIONS}

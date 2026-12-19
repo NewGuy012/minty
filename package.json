@@ -2,14 +2,17 @@
 	"name": "minty",
 	"private": true,
 	"type": "module",
+	"packageManager": "bun@1.5.0",
 	"scripts": {
 		"dev": "bun --hot scripts/serve.ts",
 		"build": "rm -rf dist/client && bun build ./index.html --outdir=dist/client --production --public-path=/ --sourcemap=linked",
 		"preview": "bun run build && bun scripts/serve.ts --prod",
 		"test": "bun test",
 		"typecheck": "bun check --no-script",
-		"lint": "bun lint --no-script --max-warnings=0 src scripts",
-		"check": "bun run typecheck && bun run lint && bun test && bun run build && bunx wrangler deploy --dry-run",
+		"lint": "bun lint --no-script --type-aware --max-warnings=0 src scripts",
+		"fmt": "bun fmt --no-script --use-tabs",
+		"fmt:check": "bun fmt --no-script --use-tabs --check",
+		"check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run build && bunx wrangler deploy --dry-run",
 		"deploy": "bun run build && bunx wrangler deploy"
 	},
 	"dependencies": {

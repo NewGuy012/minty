@@ -38,11 +38,18 @@ export function assertFiniteChart(chart: ScenarioChartSpec) {
 			expect(Number.isFinite(step.value)).toBe(true);
 		}
 	} else if (chart.kind === "gauge") {
-		expect(Number.isFinite(chart.value) && Number.isFinite(chart.min) && Number.isFinite(chart.max)).toBe(true);
+		expect(
+			Number.isFinite(chart.value) &&
+				Number.isFinite(chart.min) &&
+				Number.isFinite(chart.max),
+		).toBe(true);
 		expect(chart.max).toBeGreaterThan(chart.min);
 		expect(chart.zones.length).toBeGreaterThan(0);
 	} else if (chart.kind === "buckets") {
-		expect(Number.isFinite(chart.taxableIncome) && Number.isFinite(chart.marginalRate)).toBe(true);
+		expect(
+			Number.isFinite(chart.taxableIncome) &&
+				Number.isFinite(chart.marginalRate),
+		).toBe(true);
 		expect(chart.buckets.length).toBeGreaterThan(0);
 		for (const b of chart.buckets) {
 			expect(Number.isFinite(b.filled) && Number.isFinite(b.tax)).toBe(true);

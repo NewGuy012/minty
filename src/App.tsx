@@ -5,7 +5,13 @@ import { LessonView } from "./components/LessonView.tsx";
 import { NextDollarView } from "./components/NextDollarView.tsx";
 import { RoadmapView } from "./components/RoadmapView.tsx";
 import { SiteHeader } from "./components/SiteHeader.tsx";
-import { CORE_LESSONS, getCurriculum, isExtraLesson, LESSON_BY_SLUG, STAGE_BY_ID } from "./data/curriculum.ts";
+import {
+	CORE_LESSONS,
+	getCurriculum,
+	isExtraLesson,
+	LESSON_BY_SLUG,
+	STAGE_BY_ID,
+} from "./data/curriculum.ts";
 import type { StageId } from "./data/types.ts";
 import { STATE_LABELS } from "./finance/benchmarks.ts";
 import {
@@ -25,7 +31,12 @@ export function safeDecodeHash(hash: string): string | null {
 	}
 }
 
-const ROADMAP_HASH_TARGETS = new Set(["tools", "timeline", "extracurricular", "generosity"]);
+const ROADMAP_HASH_TARGETS = new Set([
+	"tools",
+	"timeline",
+	"extracurricular",
+	"generosity",
+]);
 
 export function resolveRoadmapHash(hash: string): string | null {
 	const decoded = safeDecodeHash(hash);
@@ -72,20 +83,40 @@ export function App() {
 		hash: window.location.hash,
 		navSeq: 0,
 	}));
-	const { progress, markCompleted, setLastVisited, resetProgress } = useProgress();
-	const { theme, fontSize, taxYear, defaultState, setTheme, setFontSize, setTaxYear, setDefaultState } = usePreferences();
+	const { progress, markCompleted, setLastVisited, resetProgress } =
+		useProgress();
+	const {
+		theme,
+		fontSize,
+		taxYear,
+		defaultState,
+		setTheme,
+		setFontSize,
+		setTaxYear,
+		setDefaultState,
+	} = usePreferences();
 
 	const route = parseRoute(location.pathname);
 	const curriculum = getCurriculum(taxYear, defaultState);
 	const activeLesson =
-		route.view === "lesson" && route.slug ? curriculum.lessonBySlug.get(route.slug) : undefined;
+		route.view === "lesson" && route.slug
+			? curriculum.lessonBySlug.get(route.slug)
+			: undefined;
 	const isStage8 = route.view === "stage-8";
-	const activeStage = route.view === "stage" ? STAGE_BY_ID.get(route.slug) : undefined;
-	const highlightTermId = route.view === "glossary" ? safeDecodeHash(location.hash) : null;
-	const scrollTarget = route.view === "roadmap" ? resolveRoadmapHash(location.hash) : null;
+	const activeStage =
+		route.view === "stage" ? STAGE_BY_ID.get(route.slug) : undefined;
+	const highlightTermId =
+		route.view === "glossary" ? safeDecodeHash(location.hash) : null;
+	const scrollTarget =
+		route.view === "roadmap" ? resolveRoadmapHash(location.hash) : null;
 	const activeNav =
-		route.view === "roadmap" ? (scrollTarget === "timeline" ? "roadmap" : "home") : route.view;
-	const activeStageId = activeLesson?.stageId ?? activeStage?.id ?? (isStage8 ? "stage-8" : null);
+		route.view === "roadmap"
+			? scrollTarget === "timeline"
+				? "roadmap"
+				: "home"
+			: route.view;
+	const activeStageId =
+		activeLesson?.stageId ?? activeStage?.id ?? (isStage8 ? "stage-8" : null);
 	const completedCoreCount = progress.completedSlugs.filter((slug) => {
 		const item = LESSON_BY_SLUG.get(slug);
 		return item !== undefined && !isExtraLesson(item);
@@ -148,7 +179,9 @@ export function App() {
 						onNavigate={navigate}
 					/>
 
-					<main className={`page-container${activeLesson || activeStage || isStage8 ? " is-lesson-page" : ""}`}>
+					<main
+						className={`page-container${activeLesson || activeStage || isStage8 ? " is-lesson-page" : ""}`}
+					>
 						{activeLesson || activeStage || isStage8 ? (
 							<LessonView
 								lesson={activeLesson}
@@ -182,10 +215,13 @@ export function App() {
 						<div className="footer-inner">
 							<span>Minty · Interactive Personal Finance</span>
 							<span>
-								{taxYear} US tax & rate benchmarks ({STATE_LABELS[defaultState]} default) for educational simulation only — not individualized tax, legal, or investment advice.
+								{taxYear} US tax & rate benchmarks ({STATE_LABELS[defaultState]}{" "}
+								default) for educational simulation only — not individualized
+								tax, legal, or investment advice.
 							</span>
 							<p className="footer-verse">
-								“Wealth gained hastily will dwindle, but whoever gathers little by little will increase it.” — Proverbs 13:11 (ESV)
+								“Wealth gained hastily will dwindle, but whoever gathers little
+								by little will increase it.” — Proverbs 13:11 (ESV)
 							</p>
 						</div>
 					</footer>
