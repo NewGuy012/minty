@@ -2134,7 +2134,9 @@ summary:focus-visible,
 }
 
 .myth-callout {
-	border-top-color: var(--amber);
+	border-top: 1px solid var(--border);
+	border-left: 3px solid var(--amber);
+	border-radius: 0 10px 10px 0;
 }
 
 .mistake-stakes-pill,
