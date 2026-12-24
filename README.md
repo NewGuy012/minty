@@ -19,10 +19,10 @@ Explore 27 interactive scenarios, 3 optional deep dives, planning tools, and 202
 ### 🧭 6 Core Life Stages
 
 1. 👛 **Starting Out & Money Basics** — First paychecks, compound interest, and budgeting without lifestyle creep
-2. 💳 **College, Roommates & Credit** — Splitting rent, checking & HYSAs, credit cards, credit scores, and student loans
-3. 🧾 **First Career: Taxes & Paying Off Debt** — W-2 withholding, tax brackets, credits vs. deductions, side-hustle 1099 taxes, safety nets, and debt payoff
-4. 💼 **Job Benefits, Insurance & Cars** — 401(k) matches, HSAs, RSU equity comp, car buying vs. leasing, and auto insurance
-5. 🏠 **Marriage, Home & Kids** — Joint taxes & bill splits, rent vs. buy, mortgages, property taxes, childcare, and 529s
+2. 💳 **College, Roommates & Credit** — Rent splits, checking/HYSAs, cards, scores, and student loans
+3. 🧾 **First Career: Taxes & Paying Off Debt** — W-2/1099 taxes, brackets, credits, safety nets, and debt
+4. 💼 **Job Benefits, Insurance & Cars** — 401(k)s, HSAs, RSUs, buying vs. leasing, and auto insurance
+5. 🏠 **Marriage, Home & Kids** — Joint taxes, bill splits, rent vs. buy, mortgages, childcare, and 529s
 6. 📈 **Investing & Retirement** — Index funds, capital gains & taxable brokerages, and starting retirement early
 
 Plus ⭐ **3 Miscellaneous Deep Dives** (going solo & starting a business, early retirement / FIRE math, and sizing high-risk crypto speculation) and 💚 **Beyond Wealth** (generosity).
