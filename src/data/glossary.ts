@@ -26,6 +26,9 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 	const capLossCap = fmtUSD(b.niit.capitalLossOrdinaryCap);
 	const solo401kCap = fmtUSD(b.retirement.solo401kTotal);
 	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
+	const qbiMin = fmtUSD(b.selfEmployment.qbiMinDeduction);
+	const form1099Nec = fmtUSD(b.selfEmployment.form1099NecThreshold);
+	const caDcfsaCap = fmtUSD(b.familyTax.caDcfsaLimit);
 
 	return [
 		// Stage 1
@@ -322,9 +325,9 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 			id: "idr",
 			term: "Income-Driven Repayment (IDR)",
 			short:
-				"Federal student loan plans acting like an income-scaled valve—capping monthly payments at a share of discretionary income instead of a rigid 10-year bill.",
+				"Federal student loan plans tying monthly payments to income; post-July 2026 loans use the Repayment Assistance Plan (RAP) at 1%–10% of total AGI ($10/mo min, $50/dependent off, interest subsidy, 30-yr forgiveness) while legacy SAVE ended and PAYE/ICR sunset.",
 			example:
-				"During a low-income residency or layoff year, an IDR plan can drop federal student loan bills dramatically while private loans stay rigid.",
+				"During a low-income residency or layoff year, RAP caps federal bills far below a rigid 10-year standard plan while private loans stay fixed.",
 			stageId: "stage-2",
 			lessonSlug: "college-roi-student-loans",
 		},
@@ -422,7 +425,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 			id: "agi",
 			term: "Adjusted Gross Income (AGI / MAGI)",
 			short:
-				"Your gross income minus above-the-line adjustments (like Traditional 401(k), HSA, or student-loan interest); Modified AGI (MAGI) sets eligibility for credits and Roth IRAs.",
+				"Gross income minus pre-tax payroll exclusions (Traditional 401(k), payroll HSA) and above-the-line adjustments (Traditional IRA, direct HSA, student-loan interest); Modified AGI (MAGI) sets eligibility for credits and Roth IRAs.",
 			example:
 				"Contributing $10,000 to a Traditional 401(k) lowers your AGI by $10,000 before the standard deduction even applies.",
 			stageId: "stage-3",
@@ -440,8 +443,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		{
 			id: "schedule-c",
 			term: "Schedule C & 1099-NEC",
-			short:
-				"Clients report non-employee pay of $2,000+ (federal 2026+ threshold; all net profit remains reportable and SE tax starts at $400) on Form 1099-NEC, and you report gross side-hustle or sole-proprietor revenue minus ordinary business expenses on Form 1040 Schedule C.",
+			short: `Clients report non-employee pay of ${form1099Nec}+ (${year} federal threshold; all net profit remains reportable and SE tax starts at $400) on Form 1099-NEC, and you report gross side-hustle or sole-proprietor revenue minus ordinary business expenses on Form 1040 Schedule C.`,
 			example:
 				"Earning $12,000 on 1099-NECs with $2,500 in legitimate gear and software means you are taxed on $9,500 net Schedule C profit—not $12,000.",
 			stageId: "stage-3",
@@ -460,7 +462,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		{
 			id: "qbi-deduction",
 			term: "QBI Deduction (Section 199A)",
-			short: `A deduction allowing eligible sole proprietors and pass-through business owners with taxable income below ${qbiThresh} (single) to deduct up to 20% of qualified business income from federal income tax—not from SE tax.`,
+			short: `A permanent deduction letting eligible pass-through owners with taxable income below ${qbiThresh} (single) deduct up to 20% of qualified business income (with a ${qbiMin} active-QBI floor in ${year}) from federal income tax—not from SE tax.`,
 			example:
 				"With $10,000 net Schedule C profit (after half-SE tax), the 20% QBI deduction shelters ~$1,859 from federal income tax, saving ~$409 in the 22% bracket.",
 			stageId: "stage-3",
@@ -577,7 +579,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 			id: "hsa",
 			term: "Health Savings Account (HSA)",
 			short: `A triple-tax-advantaged medical investment account (${selfHsa} self / ${famHsa} family in ${year}): tax-free in, growth, and medical withdrawals.`,
-			example: `Maxing ${selfPayroll} through payroll plus a $500 employer seed skips federal, most state (CA/NJ excluded), and 7.65% FICA tax.`,
+			example: `Maxing ${selfPayroll} through payroll plus a $500 employer seed skips federal, most state (CA/NJ tax contributions & seed), and 7.65% FICA tax.`,
 			stageId: "stage-4",
 			lessonSlug: "health-insurance-hsa",
 		},
@@ -811,8 +813,8 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 		{
 			id: "dependent-care-fsa",
 			term: "Dependent Care FSA (DCFSA)",
-			short: `A pre-tax workplace account (${dcfsaCap} household cap in ${year}) covering eligible daycare or after-school care free of federal and FICA tax.`,
-			example: `Running ${dcfsaCap} of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~${dcfsaEstSaved} in taxes.`,
+			short: `A pre-tax workplace account (${dcfsaCap} federal household cap in ${year}; CA PIT remains capped at ${caDcfsaCap}) covering eligible daycare or after-school care free of federal and FICA tax.`,
+			example: `Running ${dcfsaCap} of daycare through a DCFSA in the 22% bracket + 7.65% FICA saves ~${dcfsaEstSaved} in federal taxes.`,
 			stageId: "stage-5",
 			lessonSlug: "having-kids-childcare-529",
 		},
@@ -820,7 +822,7 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 			id: "529-plan",
 			term: "529 Education Savings Plan",
 			short:
-				"A tax-advantaged investment account where earnings grow tax-free and exit tax-free for tuition, books, or up to $35,000 lifetime Roth IRA rollover.",
+				"A tax-advantaged education account growing and withdrawing tax-free for college, trade/credentialing programs, up to $20,000/yr K–12 expenses (2026+), or up to $35,000 lifetime Roth IRA rollover.",
 			example:
 				"Saving $250/mo for 18 years at 7.5% grows to ~$113,000 with $0 federal capital gains tax on ~$59k of growth.",
 			stageId: "stage-5",
@@ -979,9 +981,9 @@ function buildGlossaryTerms(year: BenchmarkYear): GlossaryTerm[] {
 			id: "s-corp",
 			term: "S-Corp Election",
 			short:
-				"A tax election (Form 2553) for profitable LLCs that splits profit into a reasonable W-2 salary (subject to 15.3% payroll tax) and owner distributions (exempt from SE tax)—usually only worth the payroll/CPA fees around $80k–$100k+ net profit.",
+				"A tax election (Form 2553) splitting profit into a reasonable W-2 salary (subject to 15.3% payroll tax) and SE-tax-free distributions—note the W-2 salary trims your 20% QBI base and caps Solo 401(k) employer contributions at 25% of wages.",
 			example:
-				"Paying yourself a $75,000 W-2 salary out of $130,000 net profit keeps the remaining $55,000 distribution free of 15.3% SE tax, easily outweighing ~$2,500 in payroll and S-Corp filing costs.",
+				"Paying yourself a $75,000 W-2 salary out of $130,000 net profit keeps the remaining $55,000 distribution free of 15.3% SE tax, weighing payroll/CPA fees and smaller QBI base.",
 			stageId: "stage-7",
 			lessonSlug: "going-solo-starting-business",
 		},

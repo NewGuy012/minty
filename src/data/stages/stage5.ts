@@ -37,6 +37,8 @@ export function getStage5Lessons(
 	const mfj35Cap = fmtUSD(b.federalBrackets.mfj[5]![0]);
 	const single35Cap = fmtUSD(b.federalBrackets.single[5]![0]);
 	const dcfsa = fmtUSD(b.familyTax.dcfsaLimit);
+	const caDcfsa = fmtUSD(b.familyTax.caDcfsaLimit);
+	const saltCap = fmtUSD(b.saltCap);
 	const ctc = fmtUSD(b.familyTax.ctcMax);
 	const iraCap = fmtUSD(b.retirement.ira);
 	const stateOptions = getStateSelectOptions(year);
@@ -76,7 +78,7 @@ export function getStage5Lessons(
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; a federal marriage penalty mainly appears once combined taxable income crosses ${mfj35Cap} into the compressed 37% top bracket.`,
+						`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; federal marriage penalties hit via the compressed 37% bracket (above ${mfj35Cap} taxable), the 0.9% Additional Medicare Tax ($250k MFJ vs. $200k × 2 Single), NIIT, and the non-doubled ${saltCap} SALT cap${year === 2027 ? " (plus CO Amendment 87 un-doubled brackets above $500k)" : ""}.`,
 						"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ—joint [[AGI|agi]] raises IDR payments.",
 						"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
 					],
@@ -117,7 +119,7 @@ export function getStage5Lessons(
 			faqs: [
 				{
 					question: `When does a genuine federal marriage penalty still happen in ${year}?`,
-					answer: `A true [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] penalty mostly hits two high earners whose combined taxable income crosses ${mfj35Cap} into the 37% MFJ bracket (while single filers don't hit 37% until ${single35Cap} each).`,
+					answer: `A [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] hits high dual earners through four traps: the 37% bracket (starting at ${mfj35Cap} MFJ vs. ${single35Cap} each), the 0.9% Additional Medicare Tax ($250k MFJ vs. $400k combined Single), the 3.8% NIIT ($250k MFJ), and the non-doubled ${saltCap} SALT cap (through 2029).`,
 				},
 				{
 					question:
@@ -246,7 +248,7 @@ export function getStage5Lessons(
 
 					return {
 						verdictTitle: taxHeadline,
-						verdictBody: `Combined federal tax moves from ${fmtUSD(sim.combinedSingleFedTax)} (2 Single) to ${fmtUSD(sim.mfjFedTax)} (MFJ). Splitting ${fmtUSD(sharedBills)}/mo proportionally (${Math.round(sim.shareA * 100)}% / ${Math.round((1 - sim.shareA) * 100)}%) leaves Partner B ${fmtUSD(sim.leftoverPropB)}/mo vs. ${fmtUSD(sim.leftover50B)}/mo under 50/50.`,
+						verdictBody: `Combined federal tax (incl. 0.9% Add'l Medicare${sim.additionalMedicareDelta < -0.5 ? `: ${fmtSignedUSD(sim.additionalMedicareDelta)}` : ""}) moves from ${fmtUSD(sim.combinedSingleFedTax)} to ${fmtUSD(sim.mfjFedTax)} income tax. Splitting ${fmtUSD(sharedBills)}/mo proportionally (${Math.round(sim.shareA * 100)}% / ${Math.round((1 - sim.shareA) * 100)}%) leaves Partner B ${fmtUSD(sim.leftoverPropB)}/mo vs. ${fmtUSD(sim.leftover50B)}/mo under 50/50.`,
 						verdictTone: isPenalty ? "caution" : "good",
 						metrics: [
 							{
@@ -647,8 +649,8 @@ export function getStage5Lessons(
 								: `Renting + investing leads by +${fmtUSD(Math.abs(diff))} after ${years} years`,
 						verdictBody:
 							sim.winner === "rent"
-								? `Over ${years} years${market === "crash-2008" ? " during a 2008-style -5%/yr downturn" : ""}, upfront + 6% selling costs and carrying bills give renting + investing the edge. ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full window."}`
-								: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed mortgage payments and equity win.`,
+								? `Over ${years} years${market === "crash-2008" ? " during a 2008-style -5%/yr downturn" : ""}, upfront + 6% selling costs and carrying bills give renting + investing the edge (after 15% LTCG on taxable gains vs. $500k MFJ § 121 home exclusion${defaultState === "ca" ? "; CA uses 0.70% statewide eff. avg, new Prop 13 buyers pay ~1.1%–1.25%" : ""}). ${probeBreakEven ? `Under these assumptions, buying breaks even around year ${probeBreakEven.year}.` : "Renting stays ahead across the full window."}`
+								: `Buying breaks even around year ${breakEvenPt?.year ?? years}: staying ${years} years spreads closing friction while rising rents let fixed payments and equity win (renter gains taxed at 15% LTCG vs. $500k MFJ § 121 home exclusion${defaultState === "ca" ? "; CA uses 0.70% eff. avg, new buyers pay ~1.1%–1.25%" : ""}).`,
 						verdictTone:
 							sim.winner === "buy"
 								? "good"
@@ -803,7 +805,7 @@ export function getStage5Lessons(
 				{
 					myth: "On a 30-year mortgage, each monthly payment pays down an equal 1/360th slice of the loan balance.",
 					reality:
-						"Thanks to [[Amortization|amortization]], early payments go overwhelmingly to interest. On a $320,000 6.5% loan, year 1 reduces principal by only ~$4,300 while costing ~$20,600 in interest!",
+						"Thanks to [[Amortization|amortization]], early payments go overwhelmingly to interest. On a $320,000 6.5% loan, year 1 reduces principal by only ~$3,600 while costing ~$20,700 in interest!",
 				},
 				{
 					myth: "Putting 5% down saves money forever because I keep more cash upfront.",
@@ -1167,7 +1169,7 @@ export function getStage5Lessons(
 					heading: "How It Works",
 					body: [
 						"PITI plus maintenance is the true cost of owning—mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
-						"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state: a $400,000 home owes ~$2,800/yr in California (0.70% effective), ~$6,520/yr in Texas (1.63%), and ~$8,920/yr in New Jersey (2.23%)—every year, even after the mortgage reaches $0.",
+						"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state (Tax Foundation effective averages): a $400,000 home owes ~$2,800/yr in California (0.70% existing-owner avg; new buyers pay ~1.1%–1.25% under Prop 13), ~$5,600/yr in Texas (1.40%), and ~$7,520/yr in New Jersey (1.88%)—every year, even after the mortgage reaches $0.",
 					],
 				},
 				{
@@ -1210,7 +1212,7 @@ export function getStage5Lessons(
 				{
 					myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
 					reality:
-						"Several 0%-income-tax states (like Texas) collect 1.6%–2.2%+ local property taxes—meaning owning a $400k home can cost $3,700+/year more in property tax than in California.",
+						"Several 0%-income-tax states (like Texas) collect 1.4%–1.9%+ local property taxes—meaning owning a $400k home can cost ~$2,800+/year more in property tax than California's statewide effective average.",
 				},
 			],
 			faqs: [
@@ -1270,9 +1272,9 @@ export function getStage5Lessons(
 					},
 					{
 						id: "nj-highest",
-						label: "New Jersey (2.23%) Property Tax",
+						label: "New Jersey (1.88%) Property Tax",
 						summary:
-							"$743/mo in property taxes forever—almost 1/4 of monthly housing cost.",
+							"$627/mo in property taxes forever—roughly 1/5 of monthly housing cost.",
 						defaults: {
 							homePrice: 400_000,
 							stateKey: "nj",
@@ -1480,7 +1482,7 @@ export function getStage5Lessons(
 					heading: "How It Works",
 					body: [
 						`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, the second paycheck is taxed at the household margin—Partner B's wages stack on top of Partner A's, getting hit immediately at your top federal/state bracket plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
-						"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. And under SECURE 2.0 rules, up to $35,000 of unused 529 funds can even roll into the child's Roth IRA after 15 years—removing the old fear of 'trapped' college money.",
+						"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. Starting in 2026 under federal law, 529s also cover qualified trade/credentialing programs and up to $20,000/yr in K–12 expenses—plus up to $35,000 of unused funds can roll into the child's Roth IRA after 15 years (subject to annual limits & earned income).",
 					],
 					analogy: {
 						title: "Stacking a Second Paycheck Into the Top Tax Bucket",
@@ -1546,7 +1548,7 @@ export function getStage5Lessons(
 				{
 					question:
 						"How does the 529-to-Roth IRA rollover work if funds are left over?",
-					answer: `Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary (subject to annual IRA limits like ${iraCap} in ${year}).`,
+					answer: `Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary—subject to the beneficiary's earned income, annual IRA caps (${iraCap} in ${year}), and the rule excluding contributions made in the prior 5 years.`,
 				},
 				{
 					question:
@@ -1690,7 +1692,7 @@ export function getStage5Lessons(
 								: sim.fiveYearWorkingNet >= 0
 									? `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr, yet 5-yr career + 401(k) reaches ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`
 									: `Year-1 net cash is ${fmtSignedUSD(sim.year1NetCashFromWorking)}/yr and 5-yr net stays ${fmtSignedUSD(sim.fiveYearWorkingNet, true)}`,
-						verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA saves ${fmtUSD(sim.dcfsaTaxSaved)} in tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
+						verdictBody: `On an MFJ return, Partner B's ${fmtUSD(partnerBIncome)} faces ${fmtPct(sim.effectiveMarginalRateOnB)} incremental tax (${fmtUSD(sim.incrementalTaxOnB)}). Running ${fmtUSD(sim.dcfsaUsed)} through a ${year} DCFSA${stateId === "ca" && sim.dcfsaUsed > b.familyTax.caDcfsaLimit ? ` (CA state tax cap stays ${caDcfsa})` : ""} saves ${fmtUSD(sim.dcfsaTaxSaved)} in fed/state/FICA tax, while ${fmtUSD(monthly529)}/mo in a 529 reaches ${fmtCompact(sim.final529Balance)} by age 18 (${fmtUSD(sim.taxFree529Advantage)} ahead of taxable).`,
 						verdictTone:
 							sim.year1NetCashFromWorking >= 10_000
 								? "good"

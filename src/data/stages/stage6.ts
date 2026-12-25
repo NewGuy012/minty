@@ -399,7 +399,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 			stageId: "stage-6",
 			title: "Capital Gains, Dividends & Taxable Brokerage",
 			subtitle:
-				"Holding 366+ days unlocks 0%–15% federal tax brackets—and harvesting losses softens market dips.",
+				"Holding more than 1 year unlocks 0%–15% federal tax brackets—and harvesting losses softens market dips.",
 			readMinutes: 4,
 			sections: [
 				{
@@ -413,7 +413,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					heading: "How It Works",
 					body: [
 						"When you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]—with those capital gains stacking on top of your paycheck income. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
-						`Hold for 366 days or longer, and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
+						`Hold for more than 1 year (1 year + 1 day), and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
 					],
 					analogy: {
 						title: "Trading a Temporarily Dented Camry for an Accord",
@@ -424,7 +424,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Waiting until day 366 before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
+						"Waiting more than 1 year before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
 						"If harvested losses exceed your realized gains, you can deduct up to $3,000/yr against ordinary salary and carry extra losses forward forever.",
 						"Watch the 30-day [[Wash-Sale Rule|wash-sale-rule]]: wait 31 days—or swap into a non-identical index [[ETF|etf]]—when harvesting a loss.",
 					],
@@ -489,7 +489,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					summary:
 						"During 2022, both US stocks and bonds fell sharply together, leaving recent taxable brokerage buyers sitting on paper losses. Investors who practiced [[Tax-Loss Harvesting|tax-loss-harvesting]]—selling losing shares and immediately buying a non-identical broad index ETF—kept 100% market exposure for the 2023–2024 rebound while banking thousands in tax deductions against future [[Capital Gains|capital-gains]] and wages.",
 					takeaway:
-						"Wait 366+ days on winners to claim 0%–15% LTCG rates, and harvest temporary market dips cleanly into similar ETFs.",
+						"Wait more than 1 year on winners to claim 0%–15% LTCG rates, and harvest temporary market dips cleanly into similar ETFs.",
 				},
 			],
 			scenario: {
@@ -640,7 +640,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							{
 								label: hasHarvest
 									? "After Loss Harvest"
-									: "Waiting 366+ Days Saves",
+									: "Waiting >1 Year Saves",
 								value: hasHarvest
 									? fmtUSD(sim.harvestedTax)
 									: fmtUSD(sim.holdingSavings),
@@ -842,7 +842,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					myth: "I'll wait until I earn big money at 35 or 40 and catch up easily by saving triple as much.",
 					reality:
-						"Even saving $1,000/month starting at 42 ($276k total out-of-pocket) typically ends with less than $300/month started at 22 ($154k total out-of-pocket) at age 65!",
+						"Even saving $1,000/month starting at 42 ($276k total out-of-pocket) typically ends with less than $300/month started at 22 (~$155k total out-of-pocket) at age 65!",
 				},
 				{
 					myth: "Retirement investing only matters once I'm earning six figures.",
@@ -870,7 +870,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					question: "Does inflation reduce what $1,000,000 buys at age 65?",
 					answer:
-						"Yes—[[inflation|inflation]] steadily erodes purchasing power, which is why projections using ~7%–7.5% [[real (inflation-adjusted) returns|real-return]] already express your ending nest egg in today's dollars.",
+						"Yes—[[inflation|inflation]] steadily erodes purchasing power, which is why projections using ~5%–7% [[real (inflation-adjusted) returns|real-return]] (for diversified portfolios) express your ending nest egg in today's dollars.",
 				},
 			],
 			stories: [

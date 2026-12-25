@@ -1382,11 +1382,11 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						verdictBody:
 							lifetimePenalty <= 1_000
 								? `Excellent habits unlock prime rates (~${fmtPct(profile.autoApr)} auto, ${fmtPct(profile.mortgageApr)} mortgage), saving tens of thousands over subprime borrowers.`
-								: `Compared to a 760+ prime profile, these rates add roughly ${fmtUSD(lifetimePenalty)} in extra interest across a $24k car loan + $320k mortgage.`,
+								: `Compared to a 740+ prime profile, these rates add roughly ${fmtUSD(lifetimePenalty)} in extra interest across a $24k car loan + $320k mortgage.`,
 						verdictTone:
-							profile.score >= 760
+							profile.score >= 740
 								? "good"
-								: profile.score >= 660
+								: profile.score >= 670
 									? "caution"
 									: "warn",
 						metrics: [
@@ -1406,7 +1406,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 								hint: `${fmtUSD(userHome.monthlyPayment)}/mo on $320k`,
 							},
 						],
-						comparisonColumns: ["Your Profile", "760+ Prime"],
+						comparisonColumns: ["Your Profile", "740+ Prime"],
 						comparison: [
 							{
 								label: "$24k Auto Interest",
@@ -1436,9 +1436,10 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							valueLabel: `${profile.score}`,
 							subLabel: `${profile.tier} Tier`,
 							zones: [
-								{ upTo: 659, label: "Subprime", color: "#dc2626" },
-								{ upTo: 699, label: "Fair", color: "#d97706" },
-								{ upTo: 759, label: "Good", color: "#0284c7" },
+								{ upTo: 579, label: "Poor", color: "#dc2626" },
+								{ upTo: 669, label: "Fair", color: "#d97706" },
+								{ upTo: 739, label: "Good", color: "#0284c7" },
+								{ upTo: 799, label: "Very Good", color: "#0891b2" },
 								{ upTo: 850, label: "Exceptional", color: "#0f766e" },
 							],
 						},
@@ -1538,7 +1539,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
 					reality:
-						"Federal loans include fixed rates, [[income-driven repayment|idr]] caps (watch how filing [[Married Filing Jointly|mfj]] affects joint IDR later), and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
+						"Federal loans include fixed rates, [[income-driven repayment|idr]] (new post-July 2026 loans use RAP at 1%–10% of AGI alongside legacy IBR; filing [[Married Filing Jointly|mfj]] raises joint payments), and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
 				},
 				{
 					myth: "Employers care way more about which name-brand private school you attended than your major or skills.",

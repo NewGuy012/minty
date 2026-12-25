@@ -108,13 +108,13 @@ export function getStage7Lessons(
 					question:
 						"What is the difference between a Sole Proprietorship, an LLC, and an S-Corp?",
 					answer:
-						"A sole prop is the zero-paperwork default; an [[LLC|llc]] adds a legal liability shield between business claims and personal savings; an [[S-Corp Tax Election|s-corp]] is a tax filing option splitting a reasonable W-2 salary from SE-tax-free distributions once profits justify payroll overhead.",
+						"A sole prop is the zero-paperwork default; an [[LLC|llc]] adds a legal liability shield between business claims and personal savings; an [[S-Corp Tax Election|s-corp]] splits profit into a reasonable W-2 salary and SE-tax-free distributions—note the W-2 salary trims your 20% QBI deduction base and caps Solo 401(k) employer contributions at 25% of W-2 wages.",
 				},
 				{
 					question:
 						"How does health insurance work after leaving a W-2 employer?",
 					answer:
-						"Leaving job coverage opens a 60-day ACA marketplace special enrollment window (alongside COBRA), and self-employed founders deduct health premiums above the line—or pair an ACA HDHP with an [[HSA|hsa]].",
+						"Leaving job coverage opens a 60-day ACA marketplace special enrollment window (alongside COBRA), and self-employed founders deduct health premiums above the line—starting in 2026, ACA Bronze and Catastrophic plans also pair directly with an [[HSA|hsa]].",
 				},
 				{
 					question: "Should solo founders pick a Solo 401(k) or a SEP IRA?",

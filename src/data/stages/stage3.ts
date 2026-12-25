@@ -34,6 +34,11 @@ export function getStage3Lessons(
 	const mfjStd = fmtUSD(b.standardDeduction.mfj);
 	const ssCap = fmtUSD(b.fica.ssWageBase);
 	const qbiThresh = fmtUSD(b.selfEmployment.qbiThresholdSingle);
+	const qbiMin = fmtUSD(b.selfEmployment.qbiMinDeduction);
+	const qbiMinActive = fmtUSD(b.selfEmployment.qbiMinActiveIncome);
+	const form1099Nec = fmtUSD(b.selfEmployment.form1099NecThreshold);
+	const saltCap = fmtUSD(b.saltCap);
+	const studentRatePct = `${Number((b.studentLoanRate * 100).toFixed(2))}%`;
 	const stateOptions = getStateSelectOptions(year);
 	const ssCapCompact = `$${(b.fica.ssWageBase / 1_000).toFixed(1)}k`;
 	const fed10Cap = b.federalBrackets.single[0]![0];
@@ -138,7 +143,7 @@ export function getStage3Lessons(
 				{
 					question: "Do I pay a penalty if I owe money in April?",
 					answer:
-						"Generally no underpayment penalty applies if you owe under $1,000 at filing or prepaid at least 90% of this year's tax (or 100% of last year's tax).",
+						"Generally no underpayment penalty applies if you owe under $1,000 at filing or prepaid at least 90% of this year's tax—or 100% of last year's tax (110% if prior-year AGI exceeded $150,000; $75,000 if married filing separately).",
 				},
 			],
 			stories: [
@@ -466,7 +471,7 @@ export function getStage3Lessons(
 				{
 					question: "Do overtime wages get taxed at a permanently higher rate?",
 					answer:
-						"No—payroll software may temporarily over-withhold on a big bonus or overtime check, but any excess withholding comes right back when you file your return.",
+						"No—excess paycheck withholding comes back at filing. Under temporary 2025–2028 federal rules, eligible workers can also deduct up to $12,500 ($25,000 joint) of FLSA overtime premium pay (phasing out above $150k/$300k MAGI), though FICA and state taxes still apply.",
 				},
 			],
 			stories: [
@@ -734,8 +739,8 @@ export function getStage3Lessons(
 					reality: `If you take the ${singleStd} [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.`,
 				},
 				{
-					myth: "Donating $300 to charity always reduces my taxes even when I don't itemize.",
-					reality: `Unless total itemized expenses beat the ${singleStd} [[Standard Deduction|standard-deduction]] (or an explicit above-the-line rule applies), standard-deduction filers get no extra tax break from small itemized receipts.`,
+					myth: "Donating to charity gives you zero federal tax break unless you itemize.",
+					reality: `Starting in 2026, non-itemizers can claim an above-the-line cash charity deduction up to $1,000 single ($2,000 MFJ; DAFs excluded). Most other itemized costs—like mortgage interest and state/local taxes (SALT cap ${saltCap} in ${year}, sunsetting after 2029)—still only save tax once they beat the ${singleStd} [[Standard Deduction|standard-deduction]].`,
 				},
 				{
 					myth: "Tax credits and tax deductions affect my refund in basically the same way.",
@@ -758,7 +763,7 @@ export function getStage3Lessons(
 				{
 					question:
 						"Do most young adults itemize deductions or take the standard deduction?",
-					answer: `Nearly 90% of filers take the [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married in ${year}) because it beats typical rent, student interest, and state taxes combined.`,
+					answer: `Most filers take the [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married in ${year}) because rent is never federally deductible and student-loan interest is claimed above the line—though the temporary ${saltCap} SALT cap (expiring after 2029) lets more homeowners in high-tax states itemize.`,
 				},
 			],
 			scenario: {
@@ -1011,7 +1016,7 @@ export function getStage3Lessons(
 			],
 			myths: [
 				{
-					myth: "Clients only send a federal Form 1099-NEC above $2,000, so side income under $2,000 is tax-free.",
+					myth: `Clients only send a federal Form 1099-NEC above ${form1099Nec}, so side income under ${form1099Nec} is tax-free.`,
 					reality:
 						"Every dollar of business profit is reportable income, and [[Self-Employment Tax|self-employment-tax]] kicks in as soon as annual net side earnings reach $400—with or without a 1099 form.",
 				},
@@ -1035,7 +1040,7 @@ export function getStage3Lessons(
 				},
 				{
 					question: "How does the 20% QBI deduction help side hustlers?",
-					answer: `Below ${qbiThresh} single taxable income in ${year}, the [[QBI Deduction|qbi-deduction]] lets eligible sole proprietors deduct 20% of net business income from federal income tax (though SE tax still applies to net profit).`,
+					answer: `Below ${qbiThresh} single taxable income in ${year}, the [[QBI Deduction|qbi-deduction]] lets eligible sole proprietors deduct 20% of net business income—with a ${qbiMin} minimum for ${qbiMinActive}+ active QBI—from federal income tax (though SE tax still applies).`,
 				},
 				{
 					question:
@@ -1346,17 +1351,17 @@ export function getStage3Lessons(
 				{
 					heading: "How It Works",
 					body: [
-						"Your federal income and payroll withholdings pool into major national programs—including the social safety net you fund every payday—rather than sitting in one giant welfare pot. Over half of combined federal and payroll spending funds Social Security (24%) and healthcare via Medicare and Medicaid (28%), alongside defense, debt interest, and economic stabilization.",
-						"When layoffs hit or wages drop, state [[unemployment insurance (UI)|unemployment-insurance]] temporarily replaces part of lost paychecks, while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
+						"Your federal income and payroll withholdings pool into major national programs—including the social safety net you fund every payday—rather than sitting in one giant welfare pot. Nearly half of federal outlays (FY2025–26 CBO) fund Healthcare via Medicare and Medicaid (26%) and Social Security (22%), alongside safety-net programs, defense, and debt interest.",
+						"When layoffs hit or wages drop, state [[unemployment insurance (UI)|unemployment-insurance]] temporarily replaces part of lost paychecks (note: taxable UI counts toward AGI for credit phase-outs), while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Roughly 52¢ of every combined federal/payroll dollar funds Healthcare & Medicare (28%) and Social Security (24%).",
-						"Another ~20¢ supports safety-net programs, education, and veteran benefits; ~14¢ funds Defense and ~14¢ pays Debt Interest.",
-						"UI benefits are temporary, capped weekly by each state, and count as taxable income—making an HYSA emergency fund essential.",
+						"Roughly 48¢ of every federal dollar (FY2025–26 CBO) funds Healthcare & Medicare (26%) and Social Security (22%).",
+						"Another ~26¢ supports safety-net programs, veterans, education, and other agencies; ~14¢ pays Net Interest—now exceeding ~12¢ for Defense.",
+						"UI benefits are temporary, capped weekly by each state, and count as taxable income (affecting EITC AGI phase-outs)—making an HYSA emergency fund essential.",
 					],
 				},
 			],
@@ -1603,7 +1608,7 @@ export function getStage3Lessons(
 			quickCheck: [
 				{
 					question:
-						"Which two categories make up slightly over half of combined federal and payroll tax spending?",
+						"Which two categories make up nearly half of total federal spending?",
 					options: [
 						"Foreign aid and national parks",
 						"Healthcare (Medicare/Medicaid) and Social Security",
@@ -1612,7 +1617,7 @@ export function getStage3Lessons(
 					],
 					correctIndex: 1,
 					explanation:
-						"Social Security and Healthcare programs together represent roughly 52 cents of every combined federal/payroll dollar.",
+						"Healthcare programs (26%) and Social Security (22%) together represent roughly 48 cents of every federal dollar under FY2025–26 CBO data.",
 				},
 			],
 		},
@@ -1635,7 +1640,7 @@ export function getStage3Lessons(
 				{
 					heading: "How It Works",
 					body: [
-						"Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a 6.52% student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.",
+						`Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a ${studentRatePct} student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.`,
 						"Just as critical is comparing debt payoff against investing via [[Opportunity Cost|opportunity-cost]]: paying off a 24% card delivers an instant, tax-free 24% guaranteed return that stock markets cannot touch. Below ~6%–7%, investing in a 401(k) match or broad index funds often pulls ahead—above ~8%, crushing the debt wins.",
 					],
 					analogy: {
@@ -1884,7 +1889,7 @@ export function getStage3Lessons(
 						verdictBody:
 							sim.totalDebtStart === 0
 								? "With $0 consumer debt remaining, all monthly cash flow compounds unobstructed."
-								: `With a ${fmtUSD(sim.totalBudget)}/mo total budget (${fmtUSD(sim.totalBaseMin)} minimums + ${fmtUSD(extraMonthly)} extra), Avalanche pays ${fmtUSD(sim.avalanche.totalInterest)} total interest vs. ${fmtUSD(sim.snowball.totalInterest)} for Snowball and ${fmtUSD(sim.investExtra.totalInterest)} if paying minimums while investing at ${fmtPct(investReturn)}.`,
+								: `With a ${fmtUSD(sim.totalBudget)}/mo total budget (${fmtUSD(sim.totalBaseMin)} minimums + ${fmtUSD(extraMonthly)} extra), Avalanche pays ${fmtUSD(sim.avalanche.totalInterest)} total interest vs. ${fmtUSD(sim.snowball.totalInterest)} for Snowball and ${fmtUSD(sim.investExtra.totalInterest)} if paying minimums while investing at ${fmtPct(investReturn)} (net worth reflects 15% LTCG on taxable investment gains).`,
 						verdictTone:
 							choiceId === "avalanche"
 								? "good"
@@ -1953,7 +1958,7 @@ export function getStage3Lessons(
 							yFormat: "$",
 							series: [
 								{
-									name: "Student Loan (6.52%)",
+									name: `Student Loan (${studentRatePct})`,
 									color: "#0284c7",
 									points: plottedYearly.map((p) => ({
 										x: p.year,

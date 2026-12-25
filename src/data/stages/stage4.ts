@@ -76,7 +76,7 @@ export function getStage4Lessons(
 					bullets: [
 						"Never leave employer matching dollars unclaimed (check both spouses' plans first if married)—it beats paying extra on low-rate loans or holding idle cash.",
 						"If your combined marginal tax rate today is lower than your expected retirement rate, Roth wins; if higher, Traditional (with tax savings reinvested) wins.",
-						"Employer matching dollars always enter pre-tax even when your own contributions go into a Roth 401(k).",
+						"Employer matching dollars typically enter pre-tax even when your own contributions go into a Roth 401(k)—unless your plan adopts optional SECURE 2.0 Roth matching (taxable in the year allocated).",
 					],
 				},
 			],
@@ -271,6 +271,10 @@ export function getStage4Lessons(
 					const paycheckDropAnnual = isRoth
 						? plan.employeeAnnual
 						: Math.max(0, plan.employeeAnnual - plan.taxSavedNow);
+					const equalBudgetNote =
+						plan.taxableReinvested > 0
+							? ` (${fmtUSD(plan.taxableReinvested)}/yr overflows the ${k401Cap} 401(k) cap into taxable brokerage at 15% LTCG on gains)`
+							: "";
 					const missedMatch = Math.max(
 						0,
 						plan.fullMatchAnnual - plan.matchAnnual,
@@ -293,7 +297,7 @@ export function getStage4Lessons(
 								? `You're leaving ${fmtUSD(missedMatch)}/yr of free match behind! Increasing to ${matchPct}% captures every free employer dollar.`
 								: contribPct === 0
 									? "Even with a 0% employer match, starting a 401(k) or Roth IRA early unlocks decades of tax-advantaged compounding."
-									: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr after reinvesting Traditional's ${fmtUSD(plan.taxSavedNow)}/yr tax break), today's ${fmtPct(plan.marginalCombinedNow, 1)} blended marginal rate (${fmtPct(plan.effectiveFedSavedRate, 1)} fed + ${fmtPct(plan.effectiveStateSavedRate, 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement ${isTie ? "breaks even between Roth and Traditional" : `favors ${betterBucket}`}.`,
+									: `At equal take-home cost (${fmtUSD(plan.employeeAnnual)}/yr; Traditional keeps ${fmtUSD(plan.taxSavedNow)}/yr upfront tax break reinvested${equalBudgetNote}), today's ${fmtPct(plan.marginalCombinedNow, 1)} blended marginal rate (${fmtPct(plan.effectiveFedSavedRate, 1)} fed + ${fmtPct(plan.effectiveStateSavedRate, 1)} ${stateAbbr}) vs ${fmtPct(retireTax, 0)} in retirement ${isTie ? "breaks even between Roth and Traditional" : `favors ${betterBucket}`}.`,
 						verdictTone:
 							missedMatch < 0.5 && contribPct > 0
 								? "good"
@@ -308,10 +312,10 @@ export function getStage4Lessons(
 							},
 							{
 								label: "Monthly Paycheck Impact",
-								value: fmtUSD(-paycheckDropAnnual / 12),
+								value: fmtUSD(-plan.employeeAnnual / 12),
 								hint: isRoth
-									? "After-tax Roth dollars"
-									: `Saves ${fmtUSD(plan.taxSavedNow / 12)}/mo tax now (reinvested)`,
+									? "After-tax Roth budget"
+									: `-${fmtUSD(paycheckDropAnnual / 12)} take-home + ${fmtUSD(plan.taxSavedNow / 12)} tax break reinvested`,
 							},
 							{
 								label: "30-Yr After-Tax Value",
@@ -510,7 +514,7 @@ export function getStage4Lessons(
 			faqs: [
 				{
 					question: `What makes a health plan legally eligible for an HSA in ${year}?`,
-					answer: `Under ${b.hsa.revProc}, an [[HDHP|hdhp]] must have at least a ${minDedSelf} self deductible (${minDedFam} family) and cap annual out-of-pocket costs at ${maxOopSelf} self (${maxOopFam} family).`,
+					answer: `Under ${b.hsa.revProc}, an [[HDHP|hdhp]] must have at least a ${minDedSelf} self deductible (${minDedFam} family) and cap annual out-of-pocket costs at ${maxOopSelf} self (${maxOopFam} family). Starting in 2026 under federal law, ACA Marketplace Bronze and Catastrophic plans also qualify as HSA-eligible.`,
 				},
 				{
 					question: `Does the ${selfHsa} IRS limit include my employer's contribution?`,
@@ -674,6 +678,11 @@ export function getStage4Lessons(
 					const isPpoChoice = choiceId === "ppo-compare";
 					const winnerLabel =
 						sim.annualSavingsVsPpo >= 0 ? "HDHP + HSA wins" : "PPO wins";
+					const hsaTotalOffset =
+						sim.employerSeed -
+						sim.caSeedTax +
+						sim.hsaTaxSaved +
+						sim.hdhpPremTaxSaved;
 					const hsaWealthLead = sim.hsa20YrBalance - sim.taxable20YrAfterTax;
 
 					return {
@@ -682,8 +691,8 @@ export function getStage4Lessons(
 							: `${winnerLabel} Year 1 by ${fmtUSD(Math.abs(sim.annualSavingsVsPpo))} (${coverage === "family" ? "Family" : "Self"})`,
 						verdictBody:
 							sim.annualSavingsVsPpo >= 0
-								? `After ${fmtUSD(sim.employerSeed)} employer seed and ${fmtUSD(sim.hsaTaxSaved)} immediate ${stateId === "ca" ? "federal + FICA payroll tax savings (CA taxes HSA contributions; " : "payroll tax savings ("}capped at ${fmtUSD(sim.irsLimit)} total HSA), HDHP+HSA costs ${fmtUSD(sim.hdhpNetCost)} net vs. ${fmtUSD(sim.ppoNetCost)} on the PPO—while building ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`
-								: `At ${fmtUSD(expectedMedical)} in medical bills, the PPO edges ahead by ${fmtUSD(-sim.annualSavingsVsPpo)} on Year-1 cash cost (${fmtUSD(sim.ppoNetCost)} vs. ${fmtUSD(sim.hdhpNetCost)}). Investing ${fmtUSD(sim.totalHsaContrib)}/yr in the HSA still builds ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`,
+								? `With Section 125 pre-tax premiums on both plans, ${fmtUSD(sim.employerSeed)} seed${sim.caSeedTax > 0 ? ` (less ${fmtUSD(sim.caSeedTax)} CA tax on seed)` : ""}, and ${fmtUSD(sim.hsaTaxSaved)} HSA ${stateId === "ca" ? "federal + FICA savings (CA taxes HSA contributions & growth; " : "payroll tax savings ("}capped at ${fmtUSD(sim.irsLimit)} total HSA), HDHP+HSA costs ${fmtUSD(sim.hdhpNetCost)} net vs. ${fmtUSD(sim.ppoNetCost)} on the PPO—while building ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`
+								: `With Section 125 pre-tax premiums on both plans at ${fmtUSD(expectedMedical)} in medical bills, the PPO edges ahead by ${fmtUSD(-sim.annualSavingsVsPpo)} on Year-1 cash cost (${fmtUSD(sim.ppoNetCost)} vs. ${fmtUSD(sim.hdhpNetCost)}). Investing ${fmtUSD(sim.totalHsaContrib)}/yr in the HSA still builds ${fmtCompact(sim.hsa20YrBalance)} tax-free over 20 years.`,
 						verdictTone:
 							(!isPpoChoice && sim.annualSavingsVsPpo >= 0) ||
 							(isPpoChoice && sim.annualSavingsVsPpo < 0)
@@ -719,9 +728,9 @@ export function getStage4Lessons(
 								secondaryValue: fmtUSD(sim.ppoOop),
 							},
 							{
-								label: "Employer Seed + Tax Break",
-								primaryValue: fmtUSD(-(sim.employerSeed + sim.hsaTaxSaved)),
-								secondaryValue: "$0",
+								label: "Seed + Sec. 125 / HSA Tax Break",
+								primaryValue: fmtUSD(-hsaTotalOffset),
+								secondaryValue: fmtUSD(-sim.ppoPremTaxSaved),
 							},
 							{
 								label: "Total 1-Yr Net Health Cost",
@@ -1226,7 +1235,7 @@ export function getStage4Lessons(
 					question:
 						"Is there a rule of thumb for keeping car costs affordable?",
 					answer:
-						"Many planners suggest the 20/4/10 guideline: put ~20% down (or pay cash), limit loan terms to 3–4 years (36–48 months), and keep total car payment + insurance under 10% of gross income.",
+						"Many planners suggest the 20/4/10 guideline: put ~20% down (or pay cash), limit loan terms to 3–4 years (36–48 months), and keep total car payment + insurance under 10% of gross income. Even with the temporary 2025–2028 federal deduction for new US-assembled auto-loan interest (up to $10k/yr under $100k/$200k MAGI), steep new-car depreciation usually makes reliable used cars cheaper over 6 years.",
 				},
 				{
 					question: "When does an auto lease actually make sense?",
@@ -1294,7 +1303,7 @@ export function getStage4Lessons(
 					{
 						id: "downPayment",
 						kind: "range",
-						label: "Cash Down / Drive-Off",
+						label: "Cash Down (Loans Only)",
 						min: 0,
 						max: 8_000,
 						step: 500,
@@ -1350,8 +1359,8 @@ export function getStage4Lessons(
 					const usedNet = usedDown + usedLoan.totalPaid - 9_500;
 					const new36Net = newDown + new36.totalPaid - 15_000;
 					const new72Net = newDown + new72.totalPaid - 15_000;
-					const leaseDown = Math.min(down, 8_000);
-					const leaseNet = leaseDown * 2 + leaseMo * 72 + 800; // 2 drive-offs + 72 payments + disposition fees, $0 equity
+					// Fixed $2,500 drive-off per 36-mo lease so adjusting loan down payment never distorts lease cost.
+					const leaseNet = 2_500 * 2 + leaseMo * 72 + 800;
 					const usedVsLease = leaseNet - usedNet;
 					const usedVsLeaseText =
 						Math.abs(usedVsLease) < 0.5
@@ -1381,8 +1390,8 @@ export function getStage4Lessons(
 						verdictTitle: `6-Year True Net Cost: ${fmtUSD(activeNet)} (${usedVsLeaseText})`,
 						verdictBody:
 							usedVsLease < -0.5
-								? `At ${fmtPct(apr, 1)} loan APR vs. a ${fmtUSD(leaseMo)}/mo lease, leasing costs less over 6 years here—though you finish year 6 with $0 equity while buying used leaves a ~$9,500 vehicle and zero payments in years 4–6.`
-								: "After 6 years, two leases leave you with $0 equity and another car needed. Buying a $20k used car leaves you payment-free for years 4–6 and still holding a ~$9,500 vehicle.",
+								? `At ${fmtPct(apr, 1)} loan APR vs. a ${fmtUSD(leaseMo)}/mo lease ($2,500 drive-off × 2 + $800 fees), leasing costs less over 6 years here—though you finish year 6 with $0 equity while buying used leaves a ~$9,500 vehicle and zero payments in years 4–6.`
+								: "After 6 years, two leases ($2,500 drive-off × 2 + $800 fees) leave you with $0 equity and another car needed. Buying a $20k used car leaves you payment-free for years 4–6 and still holding a ~$9,500 vehicle.",
 						verdictTone:
 							usedVsLease < -0.5
 								? choiceId === "lease-6yr"

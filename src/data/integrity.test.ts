@@ -353,6 +353,29 @@ describe("curriculum & scenario integrity", () => {
 		});
 		expect(highAprCar.verdictTitle).toContain("leasing leads used");
 		expect(highAprCar.verdictTitle).not.toContain("save -$");
+		const leaseAt0Down = carsLesson.scenario.evaluate("lease-6yr", {
+			aprPct: 6.5,
+			downPayment: 0,
+			leaseMonthly: 410,
+		});
+		const leaseAt8kDown = carsLesson.scenario.evaluate("lease-6yr", {
+			aprPct: 6.5,
+			downPayment: 8_000,
+			leaseMonthly: 410,
+		});
+		expect(leaseAt8kDown.comparison[3]?.secondaryValue).toBe(
+			leaseAt0Down.comparison[3]?.secondaryValue,
+		);
+
+		// 2027 Form 1099-NEC threshold indexes to $2,100 in glossary and Lesson 12.
+		expect(getGlossaryIndex(2027).byId.get("schedule-c")?.short).toContain(
+			"$2,100+",
+		);
+		expect(
+			getCurriculum(2027)
+				.lessonBySlug.get("side-hustles-1099-taxes")
+				?.myths.some((m) => m.myth.includes("$2,100")),
+		).toBe(true);
 
 		const autoInsLesson = LESSON_BY_SLUG.get("auto-insurance")!;
 		const hugeDed = autoInsLesson.scenario.evaluate("strong-1000", {
@@ -492,7 +515,7 @@ describe("curriculum & scenario integrity", () => {
 			partnerBIncome: 200_000,
 			annualChildcare: 6_000,
 			monthly529: 250,
-			state: "ca",
+			state: "tx",
 		});
 		if (negOffset.chart.kind === "waterfall") {
 			expect(negOffset.chart.steps[3]?.color).toBe("#dc2626");
