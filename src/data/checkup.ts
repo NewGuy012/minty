@@ -859,7 +859,7 @@ export function evaluateCheckup(
 			nextMove: `Log into payroll today and raise your 401(k) percentage to the match ceiling (~${fmtUSD(netPayImpact)}/mo out of take-home after tax savings).`,
 			lessonSlugs: ["401k-match-roth-ira", "first-job-paycheck"],
 			includeNextDollar: true,
-			priority: goalKey === "wealth-retire" ? 96 : 93,
+			priority: goalKey === "wealth-retire" ? 96 : 95,
 			annualUpside: estAnnualMatch,
 			monthlyCashLift: Math.round(estAnnualMatch / 12),
 		});
@@ -878,7 +878,7 @@ export function evaluateCheckup(
 				"Pay minimums on every account, automate zero new charges onto revolving cards, and throw every post-match surplus dollar at the highest-APR balance first.",
 			lessonSlugs: ["debt-payoff-avalanche-snowball", "credit-cards-bnpl"],
 			includeNextDollar: true,
-			priority: goalKey === "crush-debt" ? 95 : 89,
+			priority: goalKey === "crush-debt" ? 94 : 89,
 			annualUpside: estAnnualInterest,
 			monthlyCashLift: Math.round(estAnnualInterest / 12),
 		});
@@ -904,7 +904,7 @@ export function evaluateCheckup(
 				"government-assistance-taxes",
 			],
 			includeNextDollar: true,
-			priority: starterStep ? 91 : goalKey === "safety-net" ? 84 : 74,
+			priority: starterStep ? 97 : goalKey === "safety-net" ? 84 : 74,
 			annualUpside: Math.round(targetMilestone * 0.04),
 			monthlyCashLift: 0,
 		});
@@ -1042,9 +1042,11 @@ export function evaluateCheckup(
 		surplusMonthly > 0;
 
 	if (foundationsStrong || goalKey === "wealth-retire") {
-		const estTaxSavings = Math.round(
-			Math.min(surplusMonthly * 12, iraAnnual + hsaAnnual * 0.5) * 0.22,
-		);
+		const annualCapRoom = Math.min(surplusMonthly * 12, hsaAnnual + iraAnnual);
+		const estHsaUsed = Math.min(annualCapRoom, hsaAnnual);
+		const estRothUsed = Math.max(0, annualCapRoom - estHsaUsed);
+		// HSA saves ~29.65% upfront (22% fed + 7.65% FICA); Roth avoids ~1.1%/yr taxable drag rather than upfront deduction.
+		const estTaxSavings = Math.round(estHsaUsed * 0.2965 + estRothUsed * 0.011);
 		const solo401kCap = benchmarks.retirement.solo401kTotal;
 		const noEmployerPlan = matchKey === "none-or-unsure";
 		pushCandidate({
@@ -1073,7 +1075,7 @@ export function evaluateCheckup(
 					],
 			includeNextDollar: true,
 			priority: goalKey === "wealth-retire" ? 77 : 64,
-			annualUpside: Math.max(300, estTaxSavings),
+			annualUpside: Math.max(100, estTaxSavings),
 			monthlyCashLift: 0,
 		});
 	}

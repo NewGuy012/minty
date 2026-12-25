@@ -124,9 +124,9 @@ describe("guided financial checkup", () => {
 		const deficit = evaluateCheckup(profiles[0]!, 2026);
 		expect(deficit.verdictTone).toBe("warn");
 		expect(deficit.suggestions[0]?.id).toBe("fix-deficit");
-		expect(deficit.suggestions.some((s) => s.id === "capture-match")).toBe(
-			true,
-		);
+		// Priority matches Next-Dollar: Deficit -> Starter Emergency Fund -> 401(k) Match -> High-APR Debt.
+		expect(deficit.suggestions[1]?.id).toBe("build-emergency");
+		expect(deficit.suggestions[2]?.id).toBe("capture-match");
 		expect(deficit.suggestions.some((s) => s.id === "crush-high-apr")).toBe(
 			true,
 		);

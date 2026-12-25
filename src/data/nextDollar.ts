@@ -24,6 +24,8 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 	const ctcMax = fmtUSD(b.familyTax.ctcMax);
 	const k401Cap = fmtUSD(b.retirement.k401Employee);
 	const soloCap = fmtUSD(b.retirement.solo401kTotal);
+	const rothPhaseSingle = fmtUSD(b.retirement.rothPhaseoutSingleStart);
+	const rothPhaseMfj = fmtUSD(b.retirement.rothPhaseoutMfjStart);
 
 	return [
 		{
@@ -105,9 +107,9 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 			number: 6,
 			title: `Max HSA & Roth IRA Under ${year} IRS Caps`,
 			targetSummary: `${year} HSA (${selfHsa} self / ${famHsa} family) + Roth IRA (${iraCap} per person)`,
-			rule: "Triple-tax-free HSA investing and tax-free Roth compounding shield decades of growth from future capital gains and income tax.",
-			singleTip: `In ${year}, maxing a ${selfHsa} self HSA (~${selfHsaMo}/mo incl. seed) + ${iraCap} Roth IRA (~${iraMo}/mo) shelters ${year === 2027 ? "$1,000/mo" : "nearly $1,000/mo"} cleanly.`,
-			coupleTip: `Married couples on a family HDHP can shelter ${famHsa} HSA + two ${iraCap} Roth IRAs (${coupleTaxAdvTotal}/yr total)—note the spousal IRA rule if one spouse pauses work.`,
+			rule: "Triple-tax-free HSA investing (if enrolled in an HDHP) and tax-free Roth compounding shield decades of growth; in the 32%+ federal bracket, weigh pre-tax 401(k) deferrals ahead of Roth IRA.",
+			singleTip: `In ${year}, maxing a ${selfHsa} self HSA (~${selfHsaMo}/mo incl. seed; skip if not HDHP-eligible) + ${iraCap} Roth IRA (~${iraMo}/mo) shelters ${year === 2027 ? "$1,000/mo" : "nearly $1,000/mo"}—above ${rothPhaseSingle} MAGI, use Backdoor Roth.`,
+			coupleTip: `On a family HDHP, shelter ${famHsa} HSA + two ${iraCap} Roth IRAs (${coupleTaxAdvTotal}/yr total; skip HSA if PPO-covered, use spousal IRA if one spouse pauses work, and Backdoor Roth above ${rothPhaseMfj} MAGI).`,
 			lessonSlugs: ["health-insurance-hsa", "401k-match-roth-ira"],
 		},
 		{
@@ -134,7 +136,7 @@ function buildNextDollarSteps(year: BenchmarkYear): readonly NextDollarStep[] {
 			targetSummary: `Fill ${year} 401(k) (${k401Cap} cap; ${soloCap} Solo 401(k) if self-employed), taxable low-fee ETFs, and Coast FIRE / FI math`,
 			rule: "Once foundation, high-APR debt, and tax-advantaged accounts are covered, direct surplus to low-fee index funds and diversify RSU vests.",
 			singleTip:
-				"Sell vested RSUs at vest to eliminate concentration risk, hold taxable ETFs >366 days for 0%–15% LTCG rates, and cap crypto at 0%–5%.",
+				"Sell vested RSUs at vest to eliminate concentration risk, hold taxable ETFs more than 1 year for 0%–15% LTCG rates, and cap crypto at 0%–5%.",
 			coupleTip:
 				"Check combined MFJ tax brackets, coordinate tax-loss harvesting across household accounts, and track your shared Coast FIRE milestone.",
 			lessonSlugs: [
