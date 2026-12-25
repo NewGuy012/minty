@@ -106,18 +106,36 @@ export function calcMarginalTax(
 	);
 }
 
-/** Computes state income tax for representative 0%, flat, and progressive states. */
-function calcStateTax(
-	taxableIncome: number,
+/** Computes state income tax with filing-status brackets, exemption phaseouts, and surcharges. */
+function calcStateIncomeTax(
+	agi: number,
 	stateId: StateId,
+	status: FilingStatus = "single",
 	year: BenchmarkYear = 2026,
 ) {
 	const b = getBenchmarks(year);
 	const profile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
-	const result = applyBrackets(taxableIncome, profile.brackets);
+	const cleanAgi = Math.max(0, agi);
+	const phaseout = profile.exemptionPhaseoutAgi?.[status];
+	const stdDed =
+		phaseout !== undefined && cleanAgi > phaseout
+			? 0
+			: profile.stdDeduction[status];
+	const taxable = Math.max(0, cleanAgi - stdDed);
+	const result = applyBrackets(taxable, profile.brackets[status]);
+	const surchargeExcess = profile.surcharge
+		? Math.max(0, taxable - profile.surcharge.threshold)
+		: 0;
+	const surchargeTax = profile.surcharge
+		? surchargeExcess * profile.surcharge.rate
+		: 0;
+	const marginalRate =
+		profile.surcharge && surchargeExcess > 0
+			? result.marginalRate + profile.surcharge.rate
+			: result.marginalRate;
 	return {
-		tax: result.totalTax,
-		marginalRate: result.marginalRate,
+		tax: result.totalTax + surchargeTax,
+		marginalRate,
 	};
 }
 
@@ -169,16 +187,15 @@ export function calcPaycheck({
 		employee401k,
 		gross * (clamp(employerMatchPct, 0, 100) / 100),
 	);
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
-
 	const federal = calcMarginalTax(
 		Math.max(0, gross - employee401k - b.standardDeduction[status]),
 		status,
 		year,
 	);
-	const state = calcStateTax(
-		Math.max(0, gross - employee401k - stateProfile.stdDeduction),
+	const state = calcStateIncomeTax(
+		Math.max(0, gross - employee401k),
 		stateId,
+		status,
 		year,
 	);
 
@@ -615,17 +632,19 @@ export function calcCreditScore({
 	const score = Math.round(clamp(raw, 300, 850));
 
 	const tier =
-		score >= 760
+		score >= 800
 			? "Exceptional"
-			: score >= 700
-				? "Good"
-				: score >= 660
-					? "Fair"
-					: "Subprime";
+			: score >= 740
+				? "Very Good"
+				: score >= 670
+					? "Good"
+					: score >= 580
+						? "Fair"
+						: "Poor";
 	const autoApr =
-		score >= 760 ? 0.054 : score >= 700 ? 0.069 : score >= 660 ? 0.098 : 0.145;
+		score >= 740 ? 0.054 : score >= 670 ? 0.069 : score >= 580 ? 0.098 : 0.145;
 	const mortgageApr =
-		score >= 760 ? 0.061 : score >= 700 ? 0.065 : score >= 660 ? 0.071 : 0.079;
+		score >= 740 ? 0.061 : score >= 670 ? 0.065 : score >= 580 ? 0.071 : 0.079;
 
 	return {
 		score,
@@ -702,9 +721,15 @@ interface RentVsBuyInput {
 	propertyTaxRate?: number;
 	maintenanceRate?: number;
 	years?: number;
+	status?: FilingStatus;
 }
 
-/** Compares buyer net equity (after closing, maintenance, PMI, and selling fees) vs investing renter savings. */
+const TAXABLE_LTCG_RATE = 0.15;
+
+const afterTaxPortfolio = (balance: number, contributed: number): number =>
+	contributed + Math.max(0, balance - contributed) * (1 - TAXABLE_LTCG_RATE);
+
+/** Compares buyer net equity (after closing, upkeep, PMI, and § 121) vs after-tax renter portfolio (15% LTCG). */
 export function calcRentVsBuy({
 	homePrice,
 	downPaymentPct,
@@ -716,6 +741,7 @@ export function calcRentVsBuy({
 	propertyTaxRate = 0.011,
 	maintenanceRate = 0.01,
 	years = 12,
+	status = "mfj",
 }: RentVsBuyInput) {
 	const price = Math.max(0, homePrice);
 	const dpPct = clamp(downPaymentPct, 0, 100) / 100;
@@ -723,6 +749,7 @@ export function calcRentVsBuy({
 	const loanPrincipal = price - downPayment;
 	const buyerClosing = price * 0.03;
 	const sellerClosingPct = 0.06;
+	const homeGainExclusion = status === "mfj" ? 500_000 : 250_000;
 	const yrs = Math.max(1, Math.round(years));
 
 	const loan = calcAmortizedLoan({
@@ -736,7 +763,9 @@ export function calcRentVsBuy({
 	let homeValue = price;
 	let remainingLoan = loanPrincipal;
 	let rentPortfolio = downPayment + buyerClosing;
+	let rentContributed = rentPortfolio;
 	let buySurplusPortfolio = 0;
+	let buySurplusContributed = 0;
 	let monthlyRent = Math.max(0, annualRent) / 12;
 	const rLoan = Math.max(0, mortgageRate) / 12;
 
@@ -776,10 +805,13 @@ export function calcRentVsBuy({
 				(homeValue * maintenanceRate) / 12;
 
 			const diff = monthlyBuyOutflow - monthlyRent;
-			rentPortfolio =
-				rentPortfolio * (1 + monthlyInvestRate) + Math.max(0, diff);
+			const rentAdd = Math.max(0, diff);
+			const buyAdd = Math.max(0, -diff);
+			rentPortfolio = rentPortfolio * (1 + monthlyInvestRate) + rentAdd;
+			rentContributed += rentAdd;
 			buySurplusPortfolio =
-				buySurplusPortfolio * (1 + monthlyInvestRate) + Math.max(0, -diff);
+				buySurplusPortfolio * (1 + monthlyInvestRate) + buyAdd;
+			buySurplusContributed += buyAdd;
 
 			homeValue *= 1 + homeAppreciationRate / 12;
 			finalMonthlyBuyCost = monthlyBuyOutflow;
@@ -787,12 +819,20 @@ export function calcRentVsBuy({
 		}
 		monthlyRent *= 1 + rentGrowthRate;
 
+		const netSaleBeforeTax = homeValue * (1 - sellerClosingPct);
+		const taxableHomeGain = Math.max(
+			0,
+			netSaleBeforeTax - (price + buyerClosing) - homeGainExclusion,
+		);
 		const netSaleProceeds =
-			homeValue * (1 - sellerClosingPct) - remainingLoan + buySurplusPortfolio;
+			netSaleBeforeTax -
+			taxableHomeGain * TAXABLE_LTCG_RATE -
+			remainingLoan +
+			afterTaxPortfolio(buySurplusPortfolio, buySurplusContributed);
 		series.push({
 			year: y,
 			buyNetWealth: netSaleProceeds,
-			rentNetWealth: rentPortfolio,
+			rentNetWealth: afterTaxPortfolio(rentPortfolio, rentContributed),
 		});
 	}
 
@@ -839,28 +879,30 @@ export function calcSafetyNet({
 
 	const eitcRule = hasChild ? b.eitc.oneChild : b.eitc.single;
 
-	let eitcCredit = 0;
-	if (earnedIncome > 0 && earnedIncome < eitcRule.phaseoutEnd) {
-		if (earnedIncome < eitcRule.phaseInEnd) {
-			eitcCredit = eitcRule.maxCredit * (earnedIncome / eitcRule.phaseInEnd);
-		} else if (earnedIncome <= eitcRule.plateauEnd) {
-			eitcCredit = eitcRule.maxCredit;
-		} else {
-			eitcCredit =
-				eitcRule.maxCredit *
-				((eitcRule.phaseoutEnd - earnedIncome) /
-					(eitcRule.phaseoutEnd - eitcRule.plateauEnd));
-		}
-	}
+	// IRS EITC worksheet bases phase-out on the greater of earned income or AGI (incl. taxable UI).
+	const phaseIn =
+		earnedIncome >= eitcRule.phaseInEnd
+			? eitcRule.maxCredit
+			: eitcRule.maxCredit * (earnedIncome / eitcRule.phaseInEnd);
+	const phaseOutIncome = Math.max(earnedIncome, earnedIncome + uiBenefit);
+	const phaseOut =
+		phaseOutIncome <= eitcRule.plateauEnd
+			? eitcRule.maxCredit
+			: phaseOutIncome >= eitcRule.phaseoutEnd
+				? 0
+				: eitcRule.maxCredit *
+					((eitcRule.phaseoutEnd - phaseOutIncome) /
+						(eitcRule.phaseoutEnd - eitcRule.plateauEnd));
+	const eitcCredit = earnedIncome > 0 ? Math.min(phaseIn, phaseOut) : 0;
 
 	const totalResources = earnedIncome + uiBenefit + eitcCredit;
-	// shortcut: representative federal + payroll budget shares for educational illustration
+	// shortcut: FY2025–26 CBO federal outlay shares rounded for educational illustration
 	const taxDollarSplit = [
-		{ label: "Health & Medicare", pct: 28 },
-		{ label: "Social Security", pct: 24 },
-		{ label: "Safety Net & Education", pct: 20 },
-		{ label: "National Defense", pct: 14 },
+		{ label: "Health & Medicare", pct: 26 },
+		{ label: "Social Security", pct: 22 },
+		{ label: "Safety Net, Veterans & Other", pct: 26 },
 		{ label: "Net Interest on Debt", pct: 14 },
+		{ label: "National Defense", pct: 12 },
 	];
 
 	return {
@@ -924,10 +966,10 @@ export function calcRothVsTrad({
 		payTrad.netAnnual + employeeAnnual - pay0.netAnnual,
 	);
 
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
-	const stateMarginal = calcStateTax(
-		Math.max(0, salary - stateProfile.stdDeduction),
+	const stateMarginal = calcStateIncomeTax(
+		salary,
 		stateId,
+		"single",
 		year,
 	).marginalRate;
 	const effectiveFedSavedRate =
@@ -966,18 +1008,50 @@ export function calcRothVsTrad({
 		fullMatchPay.netAnnual + fullEmployeeAnnual - pay0.netAnnual,
 	);
 
-	const series = unitCurve.series.map(({ year, balance: perDollar }) => {
+	// Reinvest Traditional tax savings tax-free inside remaining 401(k) cap; tax overflow gains at 15% LTCG.
+	const taxAdvReinvested = Math.min(
+		taxSavedNow,
+		Math.max(0, b.retirement.k401Employee - employeeAnnual),
+	);
+	const taxableReinvested = Math.max(0, taxSavedNow - taxAdvReinvested);
+	const growSplit = (
+		taxSaved: number,
+		empAnnual: number,
+		yr: number,
+		perDollar: number,
+	) => {
+		const taxAdv = Math.min(
+			taxSaved,
+			Math.max(0, b.retirement.k401Employee - empAnnual),
+		);
+		const taxable = Math.max(0, taxSaved - taxAdv);
+		return (
+			taxAdv * perDollar + afterTaxPortfolio(taxable * perDollar, taxable * yr)
+		);
+	};
+
+	const series = unitCurve.series.map(({ year: yr, balance: perDollar }) => {
 		const grossBalance = (employeeAnnual + matchAnnual) * perDollar;
 		const empBal = employeeAnnual * perDollar;
 		const matchBal = matchAnnual * perDollar;
-		const reinvestedTaxBreak = taxSavedNow * perDollar;
+		const reinvestedTaxBreak = growSplit(
+			taxSavedNow,
+			employeeAnnual,
+			yr,
+			perDollar,
+		);
 		const fullTotalBal = (fullEmployeeAnnual + fullMatchAnnual) * perDollar;
 		const fullEmpBal = fullEmployeeAnnual * perDollar;
 		const fullMatchBal = fullMatchAnnual * perDollar;
-		const fullTaxBreakBal = fullTaxSavedNow * perDollar;
+		const fullTaxBreakBal = growSplit(
+			fullTaxSavedNow,
+			fullEmployeeAnnual,
+			yr,
+			perDollar,
+		);
 
 		return {
-			year,
+			year: yr,
 			rothAfterTax: empBal + matchBal * (1 - retireTaxRate),
 			tradAfterTax: grossBalance * (1 - retireTaxRate) + reinvestedTaxBreak,
 			fullMatchRothAfterTax: fullEmpBal + fullMatchBal * (1 - retireTaxRate),
@@ -999,6 +1073,8 @@ export function calcRothVsTrad({
 		matchAnnual,
 		fullMatchAnnual,
 		taxSavedNow,
+		taxAdvReinvested,
+		taxableReinvested,
 		effectiveFedSavedRate,
 		effectiveStateSavedRate,
 		marginalCombinedNow,
@@ -1071,45 +1147,77 @@ export function calcHsaVsPpo({
 		isFamily ? 7_000 : 3_500,
 	);
 
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 	const fedStdDed = b.standardDeduction[filingStatus];
-	const stateStdDed = stateProfile.stdDeduction * (isFamily ? 2 : 1);
+	const calcPayrollTotalTax = (taxableBase: number) =>
+		calcMarginalTax(Math.max(0, taxableBase - fedStdDed), filingStatus, year)
+			.totalTax +
+		calcStateIncomeTax(taxableBase, stateId, filingStatus, year).tax +
+		calcSs(taxableBase, year) +
+		calcMedicare(taxableBase, filingStatus, year);
+
+	// Section 125 shields both HDHP and PPO payroll premiums from federal, state (incl. CA), and FICA tax.
+	const baseTax = calcPayrollTotalTax(gross);
+	const hdhpPremBase = Math.max(0, gross - hdhpPremium);
+	const hdhpPremTaxSaved = Math.max(
+		0,
+		baseTax - calcPayrollTotalTax(hdhpPremBase),
+	);
+	const ppoPremTaxSaved = Math.max(
+		0,
+		baseTax - calcPayrollTotalTax(Math.max(0, gross - ppoPremium)),
+	);
+
 	const fedBefore = calcMarginalTax(
-		Math.max(0, gross - fedStdDed),
+		Math.max(0, hdhpPremBase - fedStdDed),
 		filingStatus,
 		year,
 	).totalTax;
 	const fedAfter = calcMarginalTax(
-		Math.max(0, gross - employeeHsa - fedStdDed),
+		Math.max(0, hdhpPremBase - employeeHsa - fedStdDed),
 		filingStatus,
 		year,
 	).totalTax;
-	// CA does not conform to federal HSA income-tax exclusions (NJ also non-conforming, not in state list).
+	// CA does not conform to federal HSA exclusions (taxes employee HSA and employer seed).
 	const stateSaved =
 		stateId === "ca"
 			? 0
-			: calcStateTax(Math.max(0, gross - stateStdDed), stateId, year).tax -
-				calcStateTax(
-					Math.max(0, gross - employeeHsa - stateStdDed),
-					stateId,
-					year,
-				).tax;
+			: Math.max(
+					0,
+					calcStateIncomeTax(hdhpPremBase, stateId, filingStatus, year).tax -
+						calcStateIncomeTax(
+							Math.max(0, hdhpPremBase - employeeHsa),
+							stateId,
+							filingStatus,
+							year,
+						).tax,
+				);
+	const caSeedTax =
+		stateId === "ca" && seed > 0
+			? Math.max(
+					0,
+					calcStateIncomeTax(hdhpPremBase + seed, "ca", filingStatus, year)
+						.tax -
+						calcStateIncomeTax(hdhpPremBase, "ca", filingStatus, year).tax,
+				)
+			: 0;
 	const ssSaved = Math.max(
 		0,
-		calcSs(gross, year) - calcSs(gross - employeeHsa, year),
+		calcSs(hdhpPremBase, year) -
+			calcSs(Math.max(0, hdhpPremBase - employeeHsa), year),
 	);
 	const medSaved = Math.max(
 		0,
-		calcMedicare(gross, filingStatus, year) -
-			calcMedicare(gross - employeeHsa, filingStatus, year),
+		calcMedicare(hdhpPremBase, filingStatus, year) -
+			calcMedicare(Math.max(0, hdhpPremBase - employeeHsa), filingStatus, year),
 	);
 
 	const hsaTaxSaved = Math.max(
 		0,
 		fedBefore - fedAfter + stateSaved + ssSaved + medSaved,
 	);
-	const hdhpNetCost = hdhpPremium + hdhpOop - seed - hsaTaxSaved;
-	const ppoNetCost = ppoPremium + ppoOop;
+	const hdhpNetCost =
+		hdhpPremium - hdhpPremTaxSaved + hdhpOop - seed + caSeedTax - hsaTaxSaved;
+	const ppoNetCost = ppoPremium - ppoPremTaxSaved + ppoOop;
 
 	// Equal paycheck cash cost invested in taxable brokerage (no employer seed, 15% LTCG tax on growth)
 	const afterTaxSelfCost = Math.max(0, employeeHsa - hsaTaxSaved);
@@ -1129,13 +1237,11 @@ export function calcHsaVsPpo({
 		const taxPt = taxableGrowth.series[idx] ?? {
 			balance: 0,
 			contributed: 0,
-			growth: 0,
 		};
 		return {
 			year: pt.year,
 			hsaBalance: pt.balance,
-			taxableAfterTax:
-				taxPt.contributed + Math.max(0, taxPt.growth) * (1 - 0.15),
+			taxableAfterTax: afterTaxPortfolio(taxPt.balance, taxPt.contributed),
 		};
 	});
 	const finalPt = series[series.length - 1] ?? {
@@ -1148,8 +1254,11 @@ export function calcHsaVsPpo({
 		irsLimit,
 		employeeHsa,
 		employerSeed: seed,
-		totalHsaContrib,
 		hsaTaxSaved,
+		caSeedTax,
+		hdhpPremTaxSaved,
+		ppoPremTaxSaved,
+		totalHsaContrib,
 		hdhpPremium,
 		ppoPremium,
 		hdhpOop,
@@ -1297,7 +1406,11 @@ export function calcRsuVesting({
 	);
 	const totalTax = actualFedTax + actualStateTax + actualFicaTax;
 
-	const withheldFed = vest * b.supplementalWithholdingRate;
+	// Mandatory 37% federal supplemental withholding applies above $1M per year.
+	const withheldFed =
+		Math.min(vest, b.supplementalHighThreshold) *
+			b.supplementalWithholdingRate +
+		Math.max(0, vest - b.supplementalHighThreshold) * b.supplementalHighRate;
 	const aprilFedGap = actualFedTax - withheldFed;
 	const netAfterTax = Math.max(0, vest - totalTax);
 
@@ -1356,32 +1469,40 @@ export function calcMarriageTaxes({
 		year,
 	});
 	const combinedSingleFedTax = payA.federalTax + payB.federalTax;
-
-	const mfjTaxable = Math.max(0, incA + incB - b.standardDeduction.mfj);
-	const mfjFedTax = calcMarginalTax(mfjTaxable, "mfj", year).totalTax;
-	const marriageDelta = combinedSingleFedTax - mfjFedTax;
-
-	// Allocate joint federal tax across partners cleanly so total household net cash matches.
-	const singleFedSum = combinedSingleFedTax;
 	const totalIncome = incA + incB;
+	const mfjTaxable = Math.max(0, totalIncome - b.standardDeduction.mfj);
+	const mfjFedTax = calcMarginalTax(mfjTaxable, "mfj", year).totalTax;
+	const federalIncomeDelta = combinedSingleFedTax - mfjFedTax;
+
+	const singleMedicare = payA.medicare + payB.medicare;
+	const mfjMedicare = calcMedicare(totalIncome, "mfj", year);
+	const additionalMedicareDelta = singleMedicare - mfjMedicare;
+	const marriageDelta = federalIncomeDelta + additionalMedicareDelta;
+
+	const combinedSingleStateTax = payA.stateTax + payB.stateTax;
+	const mfjStateTax = calcStateIncomeTax(totalIncome, stateId, "mfj", year).tax;
+
+	// Allocate joint taxes proportionally so partner net pay sums exactly to MFJ household take-home.
 	const shareA = totalIncome > 0 ? incA / totalIncome : 0.5;
 	const shareB = 1 - shareA;
-	const fedA =
-		singleFedSum > 0
-			? mfjFedTax * (payA.federalTax / singleFedSum)
-			: mfjFedTax * shareA;
-	const fedB = mfjFedTax - fedA;
+	const splitJoint = (mfjTotal: number, partA: number, partB: number) => {
+		const singleSum = partA + partB;
+		const a =
+			singleSum > 0 ? mfjTotal * (partA / singleSum) : mfjTotal * shareA;
+		return [a, mfjTotal - a] as const;
+	};
+	const [fedA, fedB] = splitJoint(mfjFedTax, payA.federalTax, payB.federalTax);
+	const [stateA, stateB] = splitJoint(
+		mfjStateTax,
+		payA.stateTax,
+		payB.stateTax,
+	);
+	const [medA, medB] = splitJoint(mfjMedicare, payA.medicare, payB.medicare);
 
 	const netMonthlyA =
-		Math.max(
-			0,
-			incA - fedA - payA.stateTax - payA.socialSecurity - payA.medicare,
-		) / 12;
+		Math.max(0, incA - fedA - stateA - payA.socialSecurity - medA) / 12;
 	const netMonthlyB =
-		Math.max(
-			0,
-			incB - fedB - payB.stateTax - payB.socialSecurity - payB.medicare,
-		) / 12;
+		Math.max(0, incB - fedB - stateB - payB.socialSecurity - medB) / 12;
 
 	const split50Bill = bills / 2;
 	const leftover50A = netMonthlyA - split50Bill;
@@ -1395,6 +1516,10 @@ export function calcMarriageTaxes({
 	return {
 		combinedSingleFedTax,
 		mfjFedTax,
+		federalIncomeDelta,
+		additionalMedicareDelta,
+		combinedSingleStateTax,
+		mfjStateTax,
 		marriageDelta,
 		leftover50A,
 		leftover50B,
@@ -1598,6 +1723,7 @@ function runDebtSimulation({
 
 	let totalInterest = 0;
 	let investedPortfolio = 0;
+	let investedContributed = 0;
 	let payoffMonths = accounts.every((d) => d.balance <= 0.01)
 		? 0
 		: (null as number | null);
@@ -1637,6 +1763,7 @@ function runDebtSimulation({
 		let pool = Math.max(0, totalBudget - paidThisMonth);
 		if (mode === "invest") {
 			investedPortfolio += pool;
+			investedContributed += pool;
 		} else if (pool > 0) {
 			const active = accounts
 				.filter((d) => d.balance > 0.01)
@@ -1653,6 +1780,7 @@ function runDebtSimulation({
 			}
 			if (pool > 0) {
 				investedPortfolio += pool;
+				investedContributed += pool;
 			}
 		}
 
@@ -1667,7 +1795,9 @@ function runDebtSimulation({
 				cardBalance: accounts.find((d) => d.id === "card")?.balance ?? 0,
 				autoBalance: accounts.find((d) => d.id === "auto")?.balance ?? 0,
 				studentBalance: accounts.find((d) => d.id === "student")?.balance ?? 0,
-				netWorth: investedPortfolio - remainingTotal,
+				netWorth:
+					afterTaxPortfolio(investedPortfolio, investedContributed) -
+					remainingTotal,
 			});
 		}
 	}
@@ -1828,7 +1958,6 @@ export function calcChildcareAnd529({
 	const incA = Math.max(0, partnerAIncome);
 	const incB = Math.max(0, partnerBIncome);
 	const childcare = Math.max(0, annualChildcare);
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
 	const mfjFedOne = calcMarginalTax(
 		Math.max(0, incA - b.standardDeduction.mfj),
@@ -1842,17 +1971,8 @@ export function calcChildcareAnd529({
 	).totalTax;
 	const fedIncrementalB = Math.max(0, mfjFedTwo - mfjFedOne);
 
-	const mfjStateStd = stateProfile.stdDeduction * 2;
-	const stateOne = calcStateTax(
-		Math.max(0, incA - mfjStateStd),
-		stateId,
-		year,
-	).tax;
-	const stateTwo = calcStateTax(
-		Math.max(0, incA + incB - mfjStateStd),
-		stateId,
-		year,
-	).tax;
+	const stateOne = calcStateIncomeTax(incA, stateId, "mfj", year).tax;
+	const stateTwo = calcStateIncomeTax(incA + incB, stateId, "mfj", year).tax;
 	const stateIncrementalB = Math.max(0, stateTwo - stateOne);
 
 	const ficaIncrementalB =
@@ -1865,32 +1985,68 @@ export function calcChildcareAnd529({
 	const incrementalTaxOnB =
 		fedIncrementalB + stateIncrementalB + ficaIncrementalB;
 
-	const ctcAmount = (agi: number, fedTax: number) => {
+	// Form 8812: $50 phaseout per $1,000 (or fraction) over threshold; ACTC = 15% of earned income over $2,500.
+	const ctcAmount = (agi: number, earnedIncome: number, fedTax: number) => {
 		const excess = Math.max(0, agi - b.familyTax.ctcPhaseout.mfj);
-		const reduction = Math.floor(excess / 1_000) * 50;
+		const reduction = excess > 0 ? Math.ceil(excess / 1_000) * 50 : 0;
 		const grossCtc = Math.max(0, b.familyTax.ctcMax - reduction);
-		return Math.min(grossCtc, Math.max(b.familyTax.ctcRefundableMax, fedTax));
+		const nonRefundable = Math.min(grossCtc, Math.max(0, fedTax));
+		const earnedRefundCap = Math.min(
+			b.familyTax.ctcRefundableMax,
+			Math.max(0, earnedIncome - b.familyTax.ctcEarnedIncomeFloor) *
+				b.familyTax.ctcRefundableRate,
+		);
+		return (
+			nonRefundable +
+			Math.min(Math.max(0, grossCtc - nonRefundable), earnedRefundCap)
+		);
 	};
 
+	const lowerEarner = Math.min(incA, incB);
 	const dcfsaUsed =
-		incB > 0 ? Math.min(childcare, incB, b.familyTax.dcfsaLimit) : 0;
+		incA > 0 && incB > 0
+			? Math.min(childcare, lowerEarner, b.familyTax.dcfsaLimit)
+			: 0;
 	const mfjFedAfterDcfsa = calcMarginalTax(
 		Math.max(0, incA + incB - dcfsaUsed - b.standardDeduction.mfj),
 		"mfj",
 		year,
 	).totalTax;
 	const dcfsaFedSaved = Math.max(0, mfjFedTwo - mfjFedAfterDcfsa);
+	// CA PIT caps DCFSA exclusion at $5,000 (non-conforming to the $7,500 federal OBBBA limit).
+	const dcfsaStateCap =
+		stateId === "ca"
+			? Math.min(dcfsaUsed, b.familyTax.caDcfsaLimit)
+			: dcfsaUsed;
+	const dcfsaStateSaved = Math.max(
+		0,
+		stateTwo -
+			calcStateIncomeTax(
+				Math.max(0, incA + incB - dcfsaStateCap),
+				stateId,
+				"mfj",
+				year,
+			).tax,
+	);
 	const dcfsaFicaSaved =
-		Math.max(0, calcSs(incB, year) - calcSs(incB - dcfsaUsed, year)) +
+		Math.max(
+			0,
+			calcSs(lowerEarner, year) -
+				calcSs(Math.max(0, lowerEarner - dcfsaUsed), year),
+		) +
 		Math.max(
 			0,
 			calcMedicare(incA + incB, "mfj", year) -
-				calcMedicare(incA + incB - dcfsaUsed, "mfj", year),
+				calcMedicare(Math.max(0, incA + incB - dcfsaUsed), "mfj", year),
 		);
-	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaFicaSaved;
+	const dcfsaTaxSaved = dcfsaFedSaved + dcfsaStateSaved + dcfsaFicaSaved;
 
-	const ctcOne = ctcAmount(incA, mfjFedOne);
-	const ctcTwo = ctcAmount(incA + incB - dcfsaUsed, mfjFedAfterDcfsa);
+	const ctcOne = ctcAmount(incA, incA, mfjFedOne);
+	const ctcTwo = ctcAmount(
+		incA + incB - dcfsaUsed,
+		incA + incB - dcfsaUsed,
+		mfjFedAfterDcfsa,
+	);
 	const ctcDelta = ctcTwo - ctcOne;
 
 	const year1NetCashFromWorking =
@@ -1939,6 +2095,8 @@ export function calcChildcareAnd529({
 		incrementalTaxOnB,
 		effectiveMarginalRateOnB: incB > 0 ? incrementalTaxOnB / incB : 0,
 		dcfsaUsed,
+		dcfsaStateCap,
+		dcfsaStateSaved,
 		dcfsaTaxSaved,
 		ctcTwo,
 		ctcDelta,
@@ -2156,6 +2314,9 @@ function calcSelfEmploymentTax(
 	const profit = Math.max(0, netProfit);
 	const w2 = Math.max(0, existingW2Wages);
 	const seBase = profit * b.selfEmployment.seEarningsFactor;
+	if (seBase < b.selfEmployment.seFilingThreshold) {
+		return { ssTax: 0, medicareTax: 0, seTax: 0, halfSeDeduction: 0 };
+	}
 
 	const ssRoom = Math.max(0, b.fica.ssWageBase - w2);
 	const ssTax = Math.min(seBase, ssRoom) * (b.fica.ssRate * 2);
@@ -2176,8 +2337,13 @@ function calcQbiDeduction(
 	taxableIncomeBeforeQbi: number,
 	year: BenchmarkYear,
 ): number {
-	const { qbiRate, qbiThresholdSingle, qbiPhaseoutRangeSingle } =
-		getBenchmarks(year).selfEmployment;
+	const {
+		qbiRate,
+		qbiThresholdSingle,
+		qbiPhaseoutRangeSingle,
+		qbiMinDeduction,
+		qbiMinActiveIncome,
+	} = getBenchmarks(year).selfEmployment;
 	const qbi = Math.max(0, qbiIncome);
 	const preQbiTaxable = Math.max(0, taxableIncomeBeforeQbi);
 	if (qbi === 0 || preQbiTaxable === 0) return 0;
@@ -2188,7 +2354,13 @@ function calcQbiDeduction(
 			: preQbiTaxable >= qbiThresholdSingle + qbiPhaseoutRangeSingle
 				? 0
 				: 1 - (preQbiTaxable - qbiThresholdSingle) / qbiPhaseoutRangeSingle;
-	return Math.min(qbi * qbiRate * phaseRatio, preQbiTaxable * qbiRate);
+	const standardQbi = Math.min(
+		qbi * qbiRate * phaseRatio,
+		preQbiTaxable * qbiRate,
+	);
+	const minQbi =
+		qbi >= qbiMinActiveIncome ? Math.min(qbiMinDeduction, preQbiTaxable) : 0;
+	return Math.max(standardQbi, minQbi);
 }
 
 /** Models stacked Schedule C side-hustle taxes (15.3% SE cap interaction, 20% QBI, and quarterly estimates). */
@@ -2215,7 +2387,6 @@ export function calcSideHustleTax({
 		status: "single",
 		year,
 	});
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
 	const evalProfitTax = (profit: number) => {
 		const se = calcSelfEmploymentTax(profit, w2, year);
@@ -2229,9 +2400,10 @@ export function calcSideHustleTax({
 			year,
 		).totalTax;
 		const incrementalFedTax = Math.max(0, totalFedTax - basePay.federalTax);
-		const totalStateTax = calcStateTax(
-			Math.max(0, agiWithSide - stateProfile.stdDeduction),
+		const totalStateTax = calcStateIncomeTax(
+			agiWithSide,
 			stateId,
+			"single",
 			year,
 		).tax;
 		const incrementalStateTax = Math.max(0, totalStateTax - basePay.stateTax);
@@ -2297,10 +2469,9 @@ export function calcGoingSolo({
 	const expRate = clamp(expensePct, 0, 90) / 100;
 	const healthCost = Math.max(0, soloHealthAnnual);
 	const requestedSolo401k = Math.max(0, solo401kContrib);
-	const stateProfile = b.stateProfiles.get(stateId) ?? b.defaultStateProfile;
 
-	// Baseline W-2 package assumes 4% employee deferral + 4% match and $1,800/yr employee health share.
-	const w2HealthShare = w2 > 0 ? 1_800 : 0;
+	// Baseline W-2 package assumes 4% employee deferral + 4% match and $1,800/yr Section 125 pre-tax health share.
+	const w2HealthShare = w2 > 0 ? Math.min(w2, 1_800) : 0;
 	const w2Pay = calcPaycheck({
 		grossAnnual: w2,
 		stateId,
@@ -2309,7 +2480,47 @@ export function calcGoingSolo({
 		status: "single",
 		year,
 	});
-	const w2SpendableCash = Math.max(0, w2Pay.netAnnual - w2HealthShare);
+	const w2HealthTaxSaved =
+		w2HealthShare > 0
+			? Math.max(
+					0,
+					calcMarginalTax(
+						Math.max(0, w2 - w2Pay.employee401k - b.standardDeduction.single),
+						"single",
+						year,
+					).totalTax -
+						calcMarginalTax(
+							Math.max(
+								0,
+								w2 -
+									w2HealthShare -
+									w2Pay.employee401k -
+									b.standardDeduction.single,
+							),
+							"single",
+							year,
+						).totalTax +
+						(calcStateIncomeTax(
+							w2 - w2Pay.employee401k,
+							stateId,
+							"single",
+							year,
+						).tax -
+							calcStateIncomeTax(
+								Math.max(0, w2 - w2HealthShare - w2Pay.employee401k),
+								stateId,
+								"single",
+								year,
+							).tax) +
+						(calcSs(w2, year) - calcSs(w2 - w2HealthShare, year)) +
+						(calcMedicare(w2, "single", year) -
+							calcMedicare(w2 - w2HealthShare, "single", year)),
+				)
+			: 0;
+	const w2SpendableCash = Math.max(
+		0,
+		w2Pay.netAnnual - w2HealthShare + w2HealthTaxSaved,
+	);
 	const w2RetirementAdded = w2Pay.employee401k + w2Pay.employerMatch;
 	const w2TotalWealth = w2SpendableCash + w2RetirementAdded;
 
@@ -2342,11 +2553,7 @@ export function calcGoingSolo({
 			"single",
 			year,
 		).totalTax;
-		const stateTax = calcStateTax(
-			Math.max(0, agi - stateProfile.stdDeduction),
-			stateId,
-			year,
-		).tax;
+		const stateTax = calcStateIncomeTax(agi, stateId, "single", year).tax;
 		const totalTax = se.seTax + fedTax + stateTax;
 
 		const soloSpendableCash =

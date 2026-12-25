@@ -83,8 +83,13 @@ describe("2026 taxes & paycheck math", () => {
 		expect(itemizer.winner).toBe("credit");
 	});
 
-	test("2026 childless EITC peaks at $664 and phases out to $0 above $19,540", () => {
-		const mid = calcSafetyNet({
+	test("2026 childless EITC peaks at $664, phases out with UI in AGI, and drops to $0 above $19,540", () => {
+		const peak = calcSafetyNet({
+			annualIncome: 10_000,
+			monthsUnemployed: 0,
+			hasChild: false,
+		});
+		const withUi = calcSafetyNet({
 			annualIncome: 20_000,
 			monthsUnemployed: 6,
 			hasChild: false,
@@ -95,7 +100,11 @@ describe("2026 taxes & paycheck math", () => {
 			hasChild: false,
 		});
 
-		expect(mid.eitcCredit).toBe(664);
+		expect(peak.eitcCredit).toBe(664);
+		expect(withUi.earnedIncome).toBe(10_000);
+		expect(withUi.uiBenefit).toBeGreaterThan(4_000);
+		expect(withUi.eitcCredit).toBeLessThan(664);
+		expect(withUi.eitcCredit).toBeGreaterThan(350);
 		expect(aboveCap.eitcCredit).toBe(0);
 		expect(calcMarginalTax(0).totalTax).toBe(0);
 	});
@@ -645,17 +654,44 @@ describe("expanded decision engines & priority ladder", () => {
 			monthly529: 300,
 		});
 		expect(highAgiKids.ctcTwo).toBeLessThan(2_200);
-		// Above $250k MFJ, pre-tax DCFSA also excludes the 0.9% Additional Medicare Tax ($67.50 on $7,500).
+		// Above $250k MFJ, pre-tax DCFSA excludes 0.9% Add'l Medicare + CA PIT on $5,000 non-conforming cap ($465 at 9.3%).
 		const highCouple = calcChildcareAnd529({
 			partnerAIncome: 220_000,
 			partnerBIncome: 110_000,
 			annualChildcare: 24_000,
 			monthly529: 500,
 		});
+		expect(highCouple.dcfsaStateCap).toBe(5_000);
+		expect(highCouple.dcfsaStateSaved).toBeCloseTo(5_000 * 0.093, 2);
 		expect(highCouple.dcfsaTaxSaved).toBeCloseTo(
-			7_500 * (0.24 + 0.062 + 0.0145 + 0.009),
+			7_500 * (0.24 + 0.062 + 0.0145 + 0.009) + 5_000 * 0.093,
 			2,
 		);
+		// Form 8812 CTC phaseout rounds up per $1k fraction and ACTC scales at 15% over $2,500 earned income.
+		expect(
+			calcChildcareAnd529({
+				partnerAIncome: 40_000,
+				partnerBIncome: 0,
+				annualChildcare: 0,
+				monthly529: 0,
+			}).ctcTwo,
+		).toBe(2_200);
+		expect(
+			calcChildcareAnd529({
+				partnerAIncome: 10_000,
+				partnerBIncome: 0,
+				annualChildcare: 0,
+				monthly529: 0,
+			}).ctcTwo,
+		).toBeCloseTo(1_125, 2);
+		expect(
+			calcChildcareAnd529({
+				partnerAIncome: 400_001,
+				partnerBIncome: 0,
+				annualChildcare: 0,
+				monthly529: 0,
+			}).ctcTwo,
+		).toBe(2_150);
 	});
 
 	test("calcRentVsBuy handles negative home appreciation (2008 housing crash) cleanly", () => {
@@ -789,8 +825,8 @@ describe("2027 benchmarks & tax parity", () => {
 		expect(max401k.employee401k).toBe(25_500);
 
 		const eitc = calcSafetyNet({
-			annualIncome: 20_000,
-			monthsUnemployed: 6,
+			annualIncome: 10_000,
+			monthsUnemployed: 0,
 			hasChild: false,
 			year: 2027,
 		});
@@ -925,5 +961,155 @@ describe("2027 benchmarks & tax parity", () => {
 		});
 		expect(zeroRev.solo401kActual).toBe(0);
 		expect(zeroRev.healthDeduction).toBe(0);
+	});
+
+	test("state surcharges, exemption phaseouts, 37% RSU withholding, SE/QBI floors, Medicare penalty & Section 125", () => {
+		// CA 2026 FTB $5,900 deduction + 1% Mental Health surcharge above $1M taxable.
+		const caBase = calcPaycheck({
+			grossAnnual: 1_005_900,
+			stateId: "ca",
+			year: 2026,
+		});
+		const caOver = calcPaycheck({
+			grossAnnual: 1_015_900,
+			stateId: "ca",
+			year: 2026,
+		});
+		expect(caOver.stateTax - caBase.stateTax).toBeCloseTo(10_000 * 0.133, 2);
+
+		// IL 2026 ($2,925) and 2027 ($3,025) exemptions drop to $0 above $250k AGI.
+		const il26Below = calcPaycheck({
+			grossAnnual: 250_000,
+			stateId: "il",
+			year: 2026,
+		});
+		const il26Above = calcPaycheck({
+			grossAnnual: 250_001,
+			stateId: "il",
+			year: 2026,
+		});
+		expect(il26Below.stateTax).toBeCloseTo((250_000 - 2_925) * 0.0495, 2);
+		expect(il26Above.stateTax).toBeCloseTo(250_001 * 0.0495, 2);
+		expect(
+			calcPaycheck({ grossAnnual: 100_000, stateId: "il", year: 2027 })
+				.stateTax,
+		).toBeCloseTo((100_000 - 3_025) * 0.0495, 2);
+
+		// NY 2026 uses Phase 1 3.9% bottom rate and includes 10.3% tier ($5M-$25M).
+		expect(
+			calcPaycheck({ grossAnnual: 16_500, stateId: "ny", year: 2026 }).stateTax,
+		).toBeCloseTo(8_500 * 0.039, 2);
+		expect(
+			calcPaycheck({ grossAnnual: 6_008_000, stateId: "ny", year: 2026 })
+				.stateTax -
+				calcPaycheck({ grossAnnual: 5_008_000, stateId: "ny", year: 2026 })
+					.stateTax,
+		).toBeCloseTo(1_000_000 * 0.103, 2);
+
+		// RSU supplemental withholding jumps to 37% above $1M.
+		const megaRsu = calcRsuVesting({
+			baseSalary: 300_000,
+			vestingValue: 1_200_000,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(megaRsu.withheldFed).toBeCloseTo(
+			1_000_000 * 0.22 + 200_000 * 0.37,
+			2,
+		);
+
+		// SE tax exempt below $400 net earnings; QBI § 199A(i) minimum floor $400 (2026) / $415 (2027).
+		const tinyGig = calcSideHustleTax({
+			w2Salary: 60_000,
+			sideRevenue: 400,
+			sideExpenses: 0,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(tinyGig.seTax).toBe(0);
+		expect(
+			calcSideHustleTax({
+				w2Salary: 60_000,
+				sideRevenue: 1_500,
+				sideExpenses: 0,
+				stateId: "tx",
+				year: 2026,
+			}).qbiDeduction,
+		).toBe(400);
+		expect(
+			calcSideHustleTax({
+				w2Salary: 60_000,
+				sideRevenue: 1_500,
+				sideExpenses: 0,
+				stateId: "tx",
+				year: 2027,
+			}).qbiDeduction,
+		).toBe(415);
+
+		// 0.9% Additional Medicare Tax creates a $1,350 marriage penalty at $450k + $450k.
+		const highPair = calcMarriageTaxes({
+			incomeA: 450_000,
+			incomeB: 450_000,
+			sharedMonthlyBills: 4_500,
+			stateId: "co",
+			year: 2027,
+		});
+		expect(highPair.additionalMedicareDelta).toBeCloseTo(-1_350, 2);
+		expect(highPair.mfjStateTax).toBeGreaterThan(
+			highPair.combinedSingleStateTax,
+		);
+
+		// Section 125 shields both plans' premiums, and CA taxes the employer HSA seed.
+		const caHsa = calcHsaVsPpo({
+			grossIncome: 80_000,
+			expectedMedical: 750,
+			hsaEmployeeContrib: 3_900,
+			stateId: "ca",
+			employerSeed: 500,
+		});
+		expect(caHsa.ppoPremTaxSaved).toBeGreaterThan(caHsa.hdhpPremTaxSaved);
+		expect(caHsa.caSeedTax).toBeGreaterThan(0);
+
+		// Roth vs. Trad ties below 401(k) cap at equal rates, while cap overflow incurs 15% LTCG drag.
+		const belowCap = calcRothVsTrad({
+			grossAnnual: 64_000,
+			contribPct: 5,
+			matchPct: 5,
+			retireTaxRate: 0.12,
+			stateId: "tx",
+		});
+		expect(belowCap.taxableReinvested).toBe(0);
+		expect(belowCap.rothAfterTax).toBeCloseTo(belowCap.tradAfterTax, 2);
+		const atCap = calcRothVsTrad({
+			grossAnnual: 200_000,
+			contribPct: 15,
+			matchPct: 5,
+			retireTaxRate: 0.24,
+			stateId: "tx",
+			year: 2026,
+		});
+		expect(atCap.taxableReinvested).toBeGreaterThan(0);
+		expect(atCap.rothAfterTax).toBeGreaterThan(atCap.tradAfterTax);
+
+		// Rent-vs-Buy applies § 121 exclusion ($250k single vs $500k MFJ) on large home gains.
+		const boomSingle = calcRentVsBuy({
+			homePrice: 400_000,
+			downPaymentPct: 20,
+			mortgageRate: 0.06,
+			annualRent: 24_000,
+			homeAppreciationRate: 0.08,
+			years: 12,
+			status: "single",
+		});
+		const boomMfj = calcRentVsBuy({
+			homePrice: 400_000,
+			downPaymentPct: 20,
+			mortgageRate: 0.06,
+			annualRent: 24_000,
+			homeAppreciationRate: 0.08,
+			years: 12,
+			status: "mfj",
+		});
+		expect(boomMfj.buyNetWealth).toBeGreaterThan(boomSingle.buyNetWealth);
 	});
 });

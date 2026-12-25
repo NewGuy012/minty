@@ -8,8 +8,10 @@ export const BENCHMARK_YEARS: readonly BenchmarkYear[] = [2026, 2027];
 interface StateProfile {
 	name: string;
 	kind: "none" | "flat" | "progressive";
-	stdDeduction: number;
-	brackets: readonly Bracket[];
+	stdDeduction: Record<FilingStatus, number>;
+	brackets: Record<FilingStatus, readonly Bracket[]>;
+	exemptionPhaseoutAgi?: Record<FilingStatus, number>;
+	surcharge?: { threshold: number; rate: number };
 }
 
 interface EitcRule {
@@ -33,12 +35,17 @@ interface TaxBenchmarks {
 		solo401kTotal: number;
 		ira: number;
 		rothPhaseoutSingleStart: number;
+		rothPhaseoutMfjStart: number;
 	};
 	selfEmployment: {
 		seEarningsFactor: number;
+		seFilingThreshold: number;
+		form1099NecThreshold: number;
 		qbiRate: number;
 		qbiThresholdSingle: number;
 		qbiPhaseoutRangeSingle: number;
+		qbiMinDeduction: number;
+		qbiMinActiveIncome: number;
 	};
 	hsa: {
 		revProc: string;
@@ -52,9 +59,13 @@ interface TaxBenchmarks {
 	familyTax: {
 		ctcMax: number;
 		ctcRefundableMax: number;
+		ctcEarnedIncomeFloor: number;
+		ctcRefundableRate: number;
 		ctcPhaseout: Record<FilingStatus, number>;
 		dcfsaLimit: number;
+		caDcfsaLimit: number;
 	};
+	saltCap: number;
 	ltcgBrackets: Record<FilingStatus, readonly Bracket[]>;
 	niit: {
 		rate: number;
@@ -62,6 +73,8 @@ interface TaxBenchmarks {
 		capitalLossOrdinaryCap: number;
 	};
 	supplementalWithholdingRate: number;
+	supplementalHighRate: number;
+	supplementalHighThreshold: number;
 	studentLoanRate: number;
 	eitc: {
 		single: EitcRule;
@@ -89,36 +102,63 @@ const SHARED_NIIT = {
 };
 
 const SUPPLEMENTAL_WITHHOLDING_RATE = 0.22;
+const SUPPLEMENTAL_HIGH_RATE = 0.37;
+const SUPPLEMENTAL_HIGH_THRESHOLD = 1_000_000;
+const ZERO_BRACKETS: readonly Bracket[] = [[Infinity, 0]];
 
 const TX_PROFILE: StateProfile = {
 	name: "Texas",
 	kind: "none",
-	stdDeduction: 0,
-	brackets: [[Infinity, 0]],
+	stdDeduction: { single: 0, mfj: 0 },
+	brackets: { single: ZERO_BRACKETS, mfj: ZERO_BRACKETS },
 };
 const FL_PROFILE: StateProfile = {
 	name: "Florida",
 	kind: "none",
-	stdDeduction: 0,
-	brackets: [[Infinity, 0]],
+	stdDeduction: { single: 0, mfj: 0 },
+	brackets: { single: ZERO_BRACKETS, mfj: ZERO_BRACKETS },
 };
 
-const CA_2026_PROFILE: StateProfile = {
+// CA FTB 2026 Schedule X/Y + 1% Mental Health Services Tax above $1M; 2027 indexes in fall 2027.
+const CA_PROFILE: StateProfile = {
 	name: "California",
 	kind: "progressive",
-	stdDeduction: 5_540,
-	brackets: [
-		[10_756, 0.01],
-		[25_499, 0.02],
-		[40_245, 0.04],
-		[55_866, 0.06],
-		[70_606, 0.08],
-		[360_659, 0.093],
-		[432_787, 0.103],
-		[721_314, 0.113],
-		[Infinity, 0.123],
-	],
+	stdDeduction: { single: 5_900, mfj: 11_800 },
+	brackets: {
+		single: [
+			[11_456, 0.01],
+			[27_157, 0.02],
+			[42_861, 0.04],
+			[59_498, 0.06],
+			[75_197, 0.08],
+			[384_109, 0.093],
+			[460_927, 0.103],
+			[768_213, 0.113],
+			[Infinity, 0.123],
+		],
+		mfj: [
+			[22_912, 0.01],
+			[54_314, 0.02],
+			[85_722, 0.04],
+			[118_996, 0.06],
+			[150_394, 0.08],
+			[768_218, 0.093],
+			[921_854, 0.103],
+			[1_536_426, 0.113],
+			[Infinity, 0.123],
+		],
+	},
+	surcharge: { threshold: 1_000_000, rate: 0.01 },
 };
+
+const CO_2027_BRACKETS: readonly Bracket[] = [
+	[25_000, 0.037],
+	[100_000, 0.042],
+	[500_000, 0.044],
+	[750_000, 0.074],
+	[1_000_000, 0.079],
+	[Infinity, 0.084],
+];
 
 const BENCHMARKS_2026: TaxBenchmarks = {
 	standardDeduction: {
@@ -134,12 +174,17 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 		solo401kTotal: 72_000,
 		ira: 7_500,
 		rothPhaseoutSingleStart: 153_000,
+		rothPhaseoutMfjStart: 242_000,
 	},
 	selfEmployment: {
 		seEarningsFactor: 0.9235,
+		seFilingThreshold: 400,
+		form1099NecThreshold: 2_000,
 		qbiRate: 0.2,
 		qbiThresholdSingle: 201_750,
 		qbiPhaseoutRangeSingle: 75_000,
+		qbiMinDeduction: 400,
+		qbiMinActiveIncome: 1_000,
 	},
 	hsa: {
 		revProc: "Rev. Proc. 2025-19",
@@ -153,9 +198,13 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 	familyTax: {
 		ctcMax: 2_200,
 		ctcRefundableMax: 1_700,
+		ctcEarnedIncomeFloor: 2_500,
+		ctcRefundableRate: 0.15,
 		ctcPhaseout: { single: 200_000, mfj: 400_000 },
 		dcfsaLimit: 7_500,
+		caDcfsaLimit: 5_000,
 	},
+	saltCap: 40_400,
 	ltcgBrackets: {
 		single: [
 			[49_450, 0],
@@ -170,18 +219,20 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 	},
 	niit: SHARED_NIIT,
 	supplementalWithholdingRate: SUPPLEMENTAL_WITHHOLDING_RATE,
+	supplementalHighRate: SUPPLEMENTAL_HIGH_RATE,
+	supplementalHighThreshold: SUPPLEMENTAL_HIGH_THRESHOLD,
 	studentLoanRate: 0.0652,
 	eitc: {
 		single: {
 			maxCredit: 664,
-			phaseInEnd: 8_750,
-			plateauEnd: 10_620,
+			phaseInEnd: 8_680,
+			plateauEnd: 10_860,
 			phaseoutEnd: 19_540,
 		},
 		oneChild: {
 			maxCredit: 4_427,
-			phaseInEnd: 12_730,
-			plateauEnd: 23_350,
+			phaseInEnd: 13_020,
+			plateauEnd: 23_890,
 			phaseoutEnd: 51_593,
 		},
 	},
@@ -205,8 +256,8 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 			[Infinity, 0.37],
 		],
 	},
-	defaultStateProfile: CA_2026_PROFILE,
-	// shortcut: simplified single-filer state schedules for side-by-side comparison
+	defaultStateProfile: CA_PROFILE,
+	// shortcut: omits NY supplemental tax recapture, CA SDI, and local city income taxes
 	stateProfiles: new Map<StateId, StateProfile>([
 		["tx", TX_PROFILE],
 		["fl", FL_PROFILE],
@@ -215,8 +266,8 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 			{
 				name: "Colorado",
 				kind: "flat",
-				stdDeduction: 16_100,
-				brackets: [[Infinity, 0.044]],
+				stdDeduction: { single: 16_100, mfj: 32_200 },
+				brackets: { single: [[Infinity, 0.044]], mfj: [[Infinity, 0.044]] },
 			},
 		],
 		[
@@ -224,48 +275,45 @@ const BENCHMARKS_2026: TaxBenchmarks = {
 			{
 				name: "Illinois",
 				kind: "flat",
-				stdDeduction: 2_850,
-				brackets: [[Infinity, 0.0495]],
+				stdDeduction: { single: 2_925, mfj: 5_850 },
+				brackets: { single: [[Infinity, 0.0495]], mfj: [[Infinity, 0.0495]] },
+				exemptionPhaseoutAgi: { single: 250_000, mfj: 500_000 },
 			},
 		],
-		["ca", CA_2026_PROFILE],
+		["ca", CA_PROFILE],
 		[
 			"ny",
 			{
 				name: "New York",
 				kind: "progressive",
-				stdDeduction: 8_000,
-				brackets: [
-					[8_500, 0.04],
-					[11_700, 0.045],
-					[13_900, 0.0525],
-					[80_650, 0.055],
-					[215_400, 0.06],
-					[1_077_550, 0.0685],
-					[5_000_000, 0.0965],
-					[Infinity, 0.109],
-				],
+				stdDeduction: { single: 8_000, mfj: 16_050 },
+				brackets: {
+					single: [
+						[8_500, 0.039],
+						[11_700, 0.044],
+						[13_900, 0.0515],
+						[80_650, 0.054],
+						[215_400, 0.059],
+						[1_077_550, 0.0685],
+						[5_000_000, 0.0965],
+						[25_000_000, 0.103],
+						[Infinity, 0.109],
+					],
+					mfj: [
+						[17_150, 0.039],
+						[23_600, 0.044],
+						[27_900, 0.0515],
+						[161_550, 0.054],
+						[323_200, 0.059],
+						[2_155_350, 0.0685],
+						[5_000_000, 0.0965],
+						[25_000_000, 0.103],
+						[Infinity, 0.109],
+					],
+				},
 			},
 		],
 	]),
-};
-
-const CA_2027_PROFILE: StateProfile = {
-	name: "California",
-	kind: "progressive",
-	// shortcut: latest published CA FTB indexed schedule (2026 FTB; 2027 indexes in fall 2027)
-	stdDeduction: 5_900,
-	brackets: [
-		[11_456, 0.01],
-		[27_157, 0.02],
-		[42_861, 0.04],
-		[59_498, 0.06],
-		[75_197, 0.08],
-		[384_109, 0.093],
-		[460_927, 0.103],
-		[768_213, 0.113],
-		[Infinity, 0.123],
-	],
 };
 
 const BENCHMARKS_2027: TaxBenchmarks = {
@@ -282,12 +330,17 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 		solo401kTotal: 75_000,
 		ira: 7_500,
 		rothPhaseoutSingleStart: 158_000,
+		rothPhaseoutMfjStart: 250_000,
 	},
 	selfEmployment: {
 		seEarningsFactor: 0.9235,
+		seFilingThreshold: 400,
+		form1099NecThreshold: 2_100,
 		qbiRate: 0.2,
 		qbiThresholdSingle: 208_300,
 		qbiPhaseoutRangeSingle: 75_000,
+		qbiMinDeduction: 415,
+		qbiMinActiveIncome: 1_030,
 	},
 	hsa: {
 		revProc: "Rev. Proc. 2026-24",
@@ -301,9 +354,13 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 	familyTax: {
 		ctcMax: 2_300,
 		ctcRefundableMax: 1_800,
+		ctcEarnedIncomeFloor: 2_500,
+		ctcRefundableRate: 0.15,
 		ctcPhaseout: { single: 200_000, mfj: 400_000 },
 		dcfsaLimit: 7_500,
+		caDcfsaLimit: 5_000,
 	},
+	saltCap: 40_804,
 	ltcgBrackets: {
 		single: [
 			[51_050, 0],
@@ -318,6 +375,8 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 	},
 	niit: SHARED_NIIT,
 	supplementalWithholdingRate: SUPPLEMENTAL_WITHHOLDING_RATE,
+	supplementalHighRate: SUPPLEMENTAL_HIGH_RATE,
+	supplementalHighThreshold: SUPPLEMENTAL_HIGH_THRESHOLD,
 	// 2026–2027 academic year undergrad Direct rate (July 1, 2026–June 30, 2027)
 	studentLoanRate: 0.0652,
 	eitc: {
@@ -354,54 +413,62 @@ const BENCHMARKS_2027: TaxBenchmarks = {
 			[Infinity, 0.37],
 		],
 	},
-	defaultStateProfile: CA_2027_PROFILE,
+	defaultStateProfile: CA_PROFILE,
+	// shortcut: omits NY supplemental tax recapture, CA SDI, and local city income taxes
 	stateProfiles: new Map<StateId, StateProfile>([
 		["tx", TX_PROFILE],
 		["fl", FL_PROFILE],
 		[
 			"co",
 			{
+				// CO Amendment 87 applies identical bracket thresholds to Single and MFJ starting 2027.
 				name: "Colorado",
 				kind: "progressive",
-				stdDeduction: 16_600,
-				brackets: [
-					[25_000, 0.037],
-					[100_000, 0.042],
-					[500_000, 0.044],
-					[750_000, 0.074],
-					[1_000_000, 0.079],
-					[Infinity, 0.084],
-				],
+				stdDeduction: { single: 16_600, mfj: 33_200 },
+				brackets: { single: CO_2027_BRACKETS, mfj: CO_2027_BRACKETS },
 			},
 		],
-		// shortcut: latest published IDOR allowance; 2027 IL-700-T pending
 		[
 			"il",
 			{
 				name: "Illinois",
 				kind: "flat",
-				stdDeduction: 2_925,
-				brackets: [[Infinity, 0.0495]],
+				stdDeduction: { single: 3_025, mfj: 6_050 },
+				brackets: { single: [[Infinity, 0.0495]], mfj: [[Infinity, 0.0495]] },
+				exemptionPhaseoutAgi: { single: 250_000, mfj: 500_000 },
 			},
 		],
-		["ca", CA_2027_PROFILE],
+		["ca", CA_PROFILE],
 		[
 			"ny",
 			{
 				name: "New York",
 				kind: "progressive",
-				stdDeduction: 8_000,
-				brackets: [
-					[8_500, 0.038],
-					[11_700, 0.043],
-					[13_900, 0.0505],
-					[80_650, 0.053],
-					[215_400, 0.058],
-					[1_077_550, 0.0685],
-					[5_000_000, 0.0965],
-					[25_000_000, 0.103],
-					[Infinity, 0.109],
-				],
+				stdDeduction: { single: 8_000, mfj: 16_050 },
+				brackets: {
+					single: [
+						[8_500, 0.038],
+						[11_700, 0.043],
+						[13_900, 0.0505],
+						[80_650, 0.053],
+						[215_400, 0.058],
+						[1_077_550, 0.0685],
+						[5_000_000, 0.0965],
+						[25_000_000, 0.103],
+						[Infinity, 0.109],
+					],
+					mfj: [
+						[17_150, 0.038],
+						[23_600, 0.043],
+						[27_900, 0.0505],
+						[161_550, 0.053],
+						[323_200, 0.058],
+						[2_155_350, 0.0685],
+						[5_000_000, 0.0965],
+						[25_000_000, 0.103],
+						[Infinity, 0.109],
+					],
+				},
 			},
 		],
 	]),
@@ -455,19 +522,19 @@ interface PropertyTaxProfile {
 }
 
 const DEFAULT_PROPERTY_TAX: PropertyTaxProfile = {
-	name: "California (0.70%)",
+	name: "California (0.70% eff. avg)",
 	rate: 0.007,
 };
 
 const PROPERTY_TAX_STATES = new Map<string, PropertyTaxProfile>([
 	["ca", DEFAULT_PROPERTY_TAX],
-	["co", { name: "Colorado (0.51%)", rate: 0.0051 }],
+	["co", { name: "Colorado (0.50%)", rate: 0.005 }],
 	["fl", { name: "Florida (0.78%)", rate: 0.0078 }],
-	["us", { name: "US Average (0.99%)", rate: 0.0099 }],
-	["ny", { name: "New York (1.40%)", rate: 0.014 }],
-	["tx", { name: "Texas (1.63%)", rate: 0.0163 }],
-	["il", { name: "Illinois (2.01%)", rate: 0.0201 }],
-	["nj", { name: "New Jersey (2.23%)", rate: 0.0223 }],
+	["us", { name: "US Average (0.90%)", rate: 0.009 }],
+	["ny", { name: "New York (1.30%)", rate: 0.013 }],
+	["tx", { name: "Texas (1.40%)", rate: 0.014 }],
+	["il", { name: "Illinois (1.88%)", rate: 0.0188 }],
+	["nj", { name: "New Jersey (1.88%)", rate: 0.0188 }],
 ]);
 
 export function getPropertyTaxProfile(key: string): PropertyTaxProfile {
