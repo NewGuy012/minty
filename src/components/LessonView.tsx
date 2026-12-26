@@ -134,7 +134,7 @@ function LessonArticle({
 				<p className="lesson-subtitle">{lesson.subtitle}</p>
 				<p className="glossary-hint">
 					Tip: Click any{" "}
-					<span className="term-hint-sample">underlined term</span> for a quick
+					<span className="term-hint-sample">underlined term</span> for a
 					plain-English definition.
 				</p>
 			</header>

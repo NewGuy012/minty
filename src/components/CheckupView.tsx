@@ -195,8 +195,8 @@ export function CheckupView() {
 							<span className="pill pill-neutral tnum">{taxYear} US Rules</span>
 						</div>
 						<p className="dash-subtitle">
-							Built strictly in memory from your selected ranges — refresh or
-							leave this page anytime to wipe everything.
+							Calculated in memory from your selected ranges. Refresh or leave
+							this page anytime to clear everything.
 						</p>
 					</div>
 					<button
@@ -361,7 +361,7 @@ export function CheckupView() {
 							</h2>
 							<p className="dash-panel-sub">
 								Ranked by urgency and estimated dollar impact. Lesson links open
-								in a new tab so your temporary dashboard stays visible.
+								in a new tab so your dashboard stays visible.
 							</p>
 						</div>
 						<div
@@ -402,8 +402,8 @@ export function CheckupView() {
 						<div className="dash-panel dash-empty-filter">
 							{actionFilter === "planning" ? (
 								<p>
-									Your top priorities right now focus on immediate cash-flow and
-									spending wins. Switch back to{" "}
+									Your top priorities right now are cash-flow and spending wins.
+									Switch back to{" "}
 									<button
 										type="button"
 										className="btn-reset-link"
@@ -415,8 +415,8 @@ export function CheckupView() {
 								</p>
 							) : (
 								<p>
-									No urgent spending cuts flagged in this filter — your
-									essentials and wants look well balanced. Switch back to{" "}
+									No urgent spending cuts flagged—your essentials and wants look
+									balanced. Switch back to{" "}
 									<button
 										type="button"
 										className="btn-reset-link"
@@ -424,7 +424,7 @@ export function CheckupView() {
 									>
 										All suggestions
 									</button>{" "}
-									to review planning optimizations.
+									to review planning moves.
 								</p>
 							)}
 						</div>
@@ -500,12 +500,11 @@ export function CheckupView() {
 			<header className="glossary-header checkup-wizard-header">
 				<h1>Guided Financial Checkup</h1>
 				<span className="pill pill-mint">
-					Private · Nothing Stored — In-Memory Only
+					Private · Nothing Stored (In-Memory Only)
 				</span>
 				<p>
-					Pick the ranges that fit you best — zero typing required. Your answers
-					stay in temporary browser memory and clear the moment you refresh or
-					leave.
+					Pick the ranges that fit you best—no typing needed. Answers stay in
+					temporary browser memory and clear when you refresh or leave.
 				</p>
 			</header>
 

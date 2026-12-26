@@ -49,9 +49,8 @@ export function NextDollarView({
 				<h1>Next-Dollar Priority Ladder</h1>
 				<span className="pill pill-mint tnum">8 Steps · {taxYear} Rules</span>
 				<p>
-					Check off the milestones you already have covered to see your
-					mathematical priority—and simulate where every spare monthly dollar
-					belongs.
+					Check off the steps you already have covered to see your next priority
+					and where every spare monthly dollar belongs.
 				</p>
 			</header>
 
@@ -187,7 +186,7 @@ export function NextDollarView({
 					<span className="glance-eyebrow">
 						{activeStep
 							? `Step ${activeStep.number} of 8 · Current Focus`
-							: "All 8 Foundation Rungs Complete"}
+							: "All 8 Rungs Complete"}
 					</span>
 					<h2 id="next-dollar-plan-title" className="next-dollar-plan-title">
 						{activeStep

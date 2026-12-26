@@ -76,7 +76,7 @@ const TOOL_ITEMS = [
 		nav: "checkup" as const,
 		to: "/checkup",
 		label: "Checkup",
-		sub: "60-second preset financial dashboard",
+		sub: "60-second financial snapshot—nothing stored",
 	},
 	{
 		nav: "next-dollar" as const,

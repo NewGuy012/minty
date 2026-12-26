@@ -216,8 +216,8 @@ export function App() {
 							<span>Minty · Interactive Personal Finance</span>
 							<span>
 								{taxYear} US tax & rate benchmarks ({STATE_LABELS[defaultState]}{" "}
-								default) for educational simulation only — not individualized
-								tax, legal, or investment advice.
+								default) for education only—not tax, legal, or investment
+								advice.
 							</span>
 							<p className="footer-verse">
 								“Wealth gained hastily will dwindle, but whoever gathers little

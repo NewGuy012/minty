@@ -274,8 +274,8 @@ export function GlossaryView({
 					{filtered.length === 1 ? "Term" : "Terms"} · {taxYear} Rules
 				</span>
 				<p>
-					Every financial acronym and piece of fine print translated into
-					everyday English with real examples.
+					Financial acronyms and fine print explained in plain English with real
+					examples.
 				</p>
 			</header>
 

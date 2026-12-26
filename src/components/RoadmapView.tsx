@@ -108,12 +108,10 @@ export function RoadmapView({
 					</div>
 				</div>
 				<p className="hero-copy">
-					Minty is an interactive personal finance app built for young adults to
-					explore major money decisions chronologically—from first paychecks and
-					roommates to taxes, side hustles, debt, benefits, cars, marriage,
-					homes, kids, and investing. Make a choice first, test trade-offs with
-					live sliders, and bust common myths without dry spreadsheets or
-					guesswork.
+					Explore major money decisions in life order—from your first paycheck
+					and taxes to cars, homes, and investing. Pick a choice first, adjust
+					the sliders to test trade-offs, and see the real numbers without
+					spreadsheets.
 				</p>
 
 				<div className="progress-panel" aria-label="Learning progress">
@@ -207,7 +205,7 @@ export function RoadmapView({
 						Roadmap
 					</h2>
 					<p className="stages-overview-sub">
-						Follow life money milestones chronologically—open any stage to test
+						Follow key money milestones in order, or open any stage to test
 						decisions in the interactive lab.
 					</p>
 				</div>
