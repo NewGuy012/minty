@@ -287,7 +287,7 @@ describe("curriculum & scenario integrity", () => {
 			hysaApy: 4.2,
 			cardApr: 30,
 		});
-		expect(unpaid5Yr.metrics[0]?.hint).toContain("> 60 mo");
+		expect(unpaid5Yr.metrics[0]?.hint).toContain("60+ mo");
 		if (unpaid5Yr.chart.kind === "bar") {
 			expect(unpaid5Yr.chart.items[1]?.values[0]?.value).toBeLessThan(0);
 		}

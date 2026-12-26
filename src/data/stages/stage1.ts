@@ -53,24 +53,24 @@ export function getStage1Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"A job offer usually quotes your yearly salary—the total pay before anything is taken out. Your paycheck is what is left after taxes and job benefits are automatically subtracted.",
-						"Knowing the difference matters because you pay rent and groceries with what lands in your bank account, not the big number on your offer letter. Comparing total take-home pay and benefits helps you pick the job that actually leaves you better off.",
+						"A job offer quotes your yearly salary before anything is taken out. Your paycheck is what lands in checking after taxes and benefits are withheld.",
+						"You pay rent and groceries with take-home cash, not the headline offer. Comparing net pay plus benefits shows which job actually leaves you ahead.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`Your first paycheck often feels smaller than expected because of how payroll deductions stack up. If you sign a $58,000 offer, dividing by 12 gives $4,833 a month—but that is your [[Gross Pay|gross-pay]]. Before cash reaches checking, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to ${ssCap} plus 1.45% Medicare).`,
-						"What actually lands in your bank account is your [[Net Pay|net-pay]]. Meanwhile, a slightly lower salary with a 401(k) [[employer match|employer-match]] or lower state taxes often builds more first-year wealth than a flashier headline number.",
+						`A $58,000 salary is $4,833 a month in [[Gross Pay|gross-pay]]. Before cash reaches your account, payroll withholds federal income tax, state income tax (in most states), and [[FICA Taxes|fica]] (6.2% Social Security up to ${ssCap} plus 1.45% Medicare).`,
+						"What remains is your [[Net Pay|net-pay]]. A slightly smaller salary with a 401(k) [[employer match|employer-match]] or lower state taxes often builds more first-year wealth than a bigger base number.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Compare total compensation (net pay + employee 401(k) + employer match), not base salary alone.",
-						"FICA deducts 7.65% from every dollar of gross wages—even dollars deferred into a [[traditional 401(k)|traditional-retirement]].",
-						"High-tax states reduce every paycheck immediately; leaving an employer match unclaimed forfeits an instant 100% return.",
+						"Compare total pay (take-home cash + your 401(k) + employer match), not base salary alone.",
+						"FICA takes 7.65% from every dollar of gross wages, even money put into a [[traditional 401(k)|traditional-retirement]].",
+						"High state taxes shrink your take-home pay from day one; skipping your employer match throws away free money that can double your contributions.",
 					],
 				},
 			],
@@ -78,32 +78,32 @@ export function getStage1Lessons(
 				{
 					stakes: "22% Tax + Clawback",
 					mistake:
-						"Spending a signing bonus before checking withholding and repayment clauses.",
+						"Spending a signing bonus before checking taxes and repayment rules.",
 					instead:
-						"Expect ~22% federal supplemental tax plus [[FICA|fica]] and state tax, and check whether leaving within 12–24 months triggers repayment.",
+						"Plan for ~22% federal withholding plus [[FICA|fica]] and state tax, and check if leaving within 12–24 months requires paying it back.",
 				},
 				{
 					stakes: "30-Day Hard Deadline",
 					mistake: "Missing your new-hire benefits enrollment window.",
 					instead:
-						"Calendar HR's 30-day deadline on day one to enroll in health coverage and set your [[401(k)|401k]] contribution to capture the full [[Employer Match|employer-match]].",
+						"Put HR's 30-day deadline on your calendar on day one. Enroll in health insurance and set your [[401(k)|401k]] to capture the full [[Employer Match|employer-match]].",
 				},
 			],
 			myths: [
 				{
 					myth: "The job with the highest base salary always leaves you wealthiest.",
 					reality:
-						"A $62,000 job in a high-tax state with zero match can leave you with less total wealth and nearly the same [[Net Pay|net-pay]] as a $58,000 offer in a lower-tax state with a 4% [[401(k)|401k]] match.",
+						"A $62,000 job in a high-tax state with no match can leave you with less total wealth and almost the same [[Net Pay|net-pay]] as a $58,000 offer in a lower-tax state with a 4% [[401(k)|401k]] match.",
 				},
 				{
-					myth: "Pre-tax 401(k) contributions exempt those wages from every tax on your pay stub.",
+					myth: "Pre-tax 401(k) contributions skip every tax on your pay stub.",
 					reality:
-						"Traditional 401(k) dollars skip federal and most state income taxes right now, but [[FICA Taxes|fica]] (6.2% Social Security + 1.45% Medicare) still apply to your full gross salary.",
+						"Traditional 401(k) dollars skip federal and most state income taxes today, but [[FICA Taxes|fica]] (6.2% Social Security + 1.45% Medicare) still apply to your full gross pay.",
 				},
 				{
-					myth: "Every job offer's hourly or monthly value equals annual salary divided by 12.",
+					myth: "Your monthly take-home is just annual salary divided by 12.",
 					reality:
-						"Most salaried workers get paid 26 biweekly paychecks per year—so two months have 3 paydays—and health [[premiums|insurance-premium]], parking, and state taxes all subtract from [[Gross Pay|gross-pay]].",
+						"Most salaried jobs pay 26 biweekly checks a year (so two months have 3 paydays), and taxes plus health [[premiums|insurance-premium]] come off your [[Gross Pay|gross-pay]] first.",
 				},
 			],
 			faqs: [
@@ -111,17 +111,17 @@ export function getStage1Lessons(
 					question:
 						"Should I compare offers by gross salary or total compensation?",
 					answer:
-						"Always compare total after-tax compensation: take-home [[Net Pay|net-pay]] plus your [[Employer Match|employer-match]], health insurance cost difference, and any guaranteed cash bonus.",
+						"Always compare total after-tax compensation: take-home [[Net Pay|net-pay]], [[Employer Match|employer-match]], health insurance cost differences, and any guaranteed bonus.",
 				},
 				{
 					question:
 						"Why does FICA look smaller on my paycheck than federal income tax—or vice versa?",
-					answer: `[[FICA Taxes|fica]] is a flat 7.65% from dollar one up to ${ssCap}, whereas federal income tax starts at 0% on your first ${stdDed} standard deduction and climbs gradually.`,
+					answer: `[[FICA Taxes|fica]] is a flat 7.65% from dollar one up to ${ssCap}. Federal income tax starts at 0% on your first ${stdDed} standard deduction, then rises by bracket.`,
 				},
 				{
 					question: "What if my employer match has a vesting schedule?",
 					answer:
-						"Your own 401(k) contributions are 100% yours immediately, while matching dollars may vest over 1–4 years—still grab the full match unless you already plan to leave before vesting.",
+						"Your own 401(k) contributions are always 100% yours. Matching dollars may vest over 1–4 years, but still grab the full match unless you are certain you will leave before vesting.",
 				},
 			],
 			stories: [
@@ -129,19 +129,19 @@ export function getStage1Lessons(
 					era: "2022–2024 Remote Work Wave",
 					title: "Why Six-Figure Tech Workers Left High-Tax Coastal Hubs",
 					summary:
-						"When remote work normalized in 2022–2024, engineers moving from California or New York City to 0%-income-tax states like Texas, Florida, or Washington immediately gave themselves a 7%–11% raise in [[Net Pay|net-pay]] without changing their [[Gross Pay|gross-pay]]—saving $6,000–$12,000+ per year on the exact same salary.",
+						"When remote work took off in 2022–2024, engineers who moved from California or New York City to 0%-income-tax states like Texas, Florida, or Washington gave themselves a 7%–11% bump in [[Net Pay|net-pay]] on the same [[Gross Pay|gross-pay]]. That saved $6,000–$12,000+ a year without a raise.",
 					takeaway:
-						"Always judge an offer by take-home pay plus employer retirement match in that specific state, never by the headline salary number alone.",
+						"Judge every offer by after-tax take-home pay plus retirement match in that state, not by the headline salary.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You have two entry-level offers on the table. Which offer leaves you better off in year one?",
+					"You have two entry-level offers. Which one leaves you better off in year one?",
 				choices: [
 					{
 						id: "offer-a",
 						label: `Offer A: $58,000 in ${stateName} + 4% Match`,
-						summary: `${stateTaxDesc} plus $2,320/yr free retirement match.`,
+						summary: `${stateTaxDesc} plus $2,320/yr in free retirement match.`,
 						defaults: {
 							gross: 58_000,
 							state: defaultState,
@@ -152,7 +152,7 @@ export function getStage1Lessons(
 					{
 						id: "offer-b",
 						label: `Offer B: $62,000 in ${stateName} + 0% Match`,
-						summary: `$4,000 higher base salary in ${stateAbbr}, zero employer match.`,
+						summary: `$4,000 higher base salary in ${stateAbbr}, no employer match.`,
 						defaults: {
 							gross: 62_000,
 							state: defaultState,
@@ -248,7 +248,7 @@ export function getStage1Lessons(
 							choiceId === "offer-a"
 								? `Your Offer builds ${fmtUSD(activeTotalWealth)}/yr in cash + retirement`
 								: `Your Offer pays ${fmtUSD(active.netBiweekly)} biweekly (${fmtPct(active.effectiveTaxRate)} effective tax)`,
-						verdictBody: `Compared against ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your adjusted offer lands ${Math.abs(wealthDiff) < 0.5 ? "even" : `${fmtUSD(Math.abs(wealthDiff))}/yr ${wealthDiff > 0 ? "ahead" : "behind"}`} in cash + retirement wealth (${fmtUSD(active.employerMatch)} from employer match).`,
+						verdictBody: `Compared to ${benchLabel} (${fmtUSD(benchTotalWealth)} total wealth), your offer lands ${Math.abs(wealthDiff) < 0.5 ? "even" : `${fmtUSD(Math.abs(wealthDiff))}/yr ${wealthDiff > 0 ? "ahead" : "behind"}`} in cash + retirement (${fmtUSD(active.employerMatch)} from employer match).`,
 						verdictTone: active.employerMatch > 0 ? "good" : "caution",
 						metrics: [
 							{
@@ -402,28 +402,28 @@ export function getStage1Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Interest is the fee charged for borrowing money—or the reward paid to you for saving and investing it. Simple interest is calculated only on your starting amount, while compound interest adds past interest onto your balance so interest grows on itself and snowballs over time.",
-						"Understanding this matters because compounding is the strongest force in personal finance. When you save early, it quietly builds wealth for you; when you carry unpaid debt, that same snowball works against you.",
+						"Interest is the cost of borrowing money or the reward for saving and investing it. When interest compounds, it grows on top of past interest and snowballs over time.",
+						"Compounding is the strongest force in personal finance. Save early and it quietly builds wealth for you; carry unpaid debt and the same snowball works against you.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Interest on interest is what bends the growth curve upward over time. [[Simple Interest|simple-interest]] pays or charges interest solely on your original [[principal|principal]]—growing in a straight line. [[Compound Interest|compound-interest]] folds prior interest back into the balance each month so tomorrow's growth earns interest on yesterday's gains.",
-						"That distinction explains why banks quote [[APY|apy]] on savings (including intra-year compounding) and [[APR|apr]] on debt (the nominal base rate before compounding). Whichever side of compounding you stand on shapes your [[net worth|net-worth]] dramatically.",
+						"[[Simple Interest|simple-interest]] applies only to your original [[principal|principal]], so growth stays a straight line. [[Compound Interest|compound-interest]] adds past interest to your balance each period, bending growth upward over time.",
+						"That is why savings accounts quote [[APY|apy]] (which includes compounding during the year) while loans quote [[APR|apr]] (the base yearly rate before compounding). Which side of compounding you sit on shapes your [[net worth|net-worth]].",
 					],
 					analogy: {
 						title: "Hiring Workers Who Hire Their Own Workers",
-						body: "With [[Simple Interest|simple-interest]], your original dollars work alone—generating the exact same flat paycheck every year. With [[Compound Interest|compound-interest]], each dollar of interest stays on the payroll and hires its own helpers, bending growth upward every month—which is why a rate's compounded [[APY|apy]] outpaces its base [[APR|apr]], and why unpaid card debt snowballs faster the longer it sits.",
+						body: "With [[Simple Interest|simple-interest]], your original dollars work alone and produce the exact same flat output every year. With [[Compound Interest|compound-interest]], every dollar of interest stays on the payroll and hires helpers of its own, speeding up growth month after month.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Compare savings accounts by APY and loans by APR + compounding frequency so rates stay apples-to-apples.",
-						"Compounding starts gently in years 1–5 and bends steeply upward in years 15–30—time matters more than timing.",
-						"High-APR revolving debt uses the exact same exponential curve in reverse if balances stay unpaid.",
+						"Compare savings by APY and loans by APR plus compounding frequency so rates are apples-to-apples.",
+						"Compounding looks slow in years 1–5 and steep in years 15–30. Time in the market beats timing.",
+						"High-APR credit card debt follows the exact same exponential curve in reverse when left unpaid.",
 					],
 				},
 			],
@@ -433,50 +433,50 @@ export function getStage1Lessons(
 					mistake:
 						"Cashing out long-term investments early for a non-emergency upgrade or scary headline.",
 					instead:
-						"Keep goals under 3–5 years in cash so you never interrupt the steep back-end of [[Compound Interest|compound-interest]] where most wealth grows.",
+						"Keep cash needed within 3–5 years out of stocks so you never interrupt the steep later years of [[Compound Interest|compound-interest]].",
 				},
 				{
 					stakes: "Post-Promo Rate Jump",
 					mistake:
-						"Chasing a teaser rate without checking ongoing APR, daily compounding, or monthly fees.",
+						"Chasing a teaser rate without checking the ongoing APR, daily compounding, or monthly fees.",
 					instead:
-						"Read the account disclosure for the regular [[APR|apr]] and any maintenance fee that can quietly wipe out [[APY|apy]] on smaller balances.",
+						"Check the fine print for the regular [[APR|apr]] and any monthly fee that can wipe out [[APY|apy]] on smaller balances.",
 				},
 			],
 			myths: [
 				{
 					myth: "8% interest means earning 8% of my starting deposit every year—basically a straight line.",
 					reality:
-						"With [[Compound Interest|compound-interest]], year 20 earns 8% on your entire accumulated balance, not just year 1's deposit—producing more than double what [[Simple Interest|simple-interest]] earns over 25 years.",
+						"With [[Compound Interest|compound-interest]], year 20 earns 8% on your entire accumulated balance, not just your first deposit. Over 25 years, that produces more than double [[Simple Interest|simple-interest]].",
 				},
 				{
-					myth: "APR and APY are just different words for the exact same annual percentage rate.",
+					myth: "APR and APY are just different words for the same annual rate.",
 					reality:
-						"[[APR|apr]] excludes intra-year compounding while [[APY|apy]] includes it—so a credit card charging 24% APR compounded daily actually costs roughly 27.1% APY over a year.",
+						"[[APR|apr]] ignores compounding within the year while [[APY|apy]] includes it. A 24% APR credit card compounded daily actually costs about 27.1% APY.",
 				},
 				{
-					myth: "You need tens of thousands of dollars before compound interest actually matters.",
+					myth: "You need tens of thousands of dollars before compound interest really matters.",
 					reality:
-						"Time does the heavy lifting: $150/month compounded at 8% beats large late lump sums because early dollars get multiple doubling cycles.",
+						"Time does the heavy lifting: $150/month compounded at 8% beats much larger late lump sums because early dollars get more doubling cycles.",
 				},
 			],
 			faqs: [
 				{
 					question: "How does the Rule of 72 work with compound interest?",
 					answer:
-						"Divide 72 by your annual return percentage to estimate how many years it takes to double your money—at 8%, money doubles roughly every 9 years (72 ÷ 8 = 9).",
+						"Divide 72 by your annual return rate to estimate how many years it takes to double your money. At 8%, money doubles roughly every 9 years (72 ÷ 8 = 9).",
 				},
 				{
 					question:
 						"Why do savings accounts advertise APY while loans advertise APR?",
 					answer:
-						"Banks advertise [[APY|apy]] on savings because compounding makes the yield look higher, while lenders highlight [[APR|apr]] on credit cards and loans because it looks lower than the effective compounded cost.",
+						"Banks advertise [[APY|apy]] on savings because compounding makes the yield look bigger. Lenders highlight [[APR|apr]] on loans and cards because it looks smaller than the compounded cost.",
 				},
 				{
 					question:
 						"Do student loans and auto loans use simple or compound interest?",
 					answer:
-						"Most federal student loans and standard auto loans accrue simple daily interest on unpaid [[principal|principal]]—whereas unpaid credit card interest capitalizes into the balance and compounds rapidly.",
+						"Most federal student loans and standard auto loans charge simple daily interest on unpaid [[principal|principal]]. Unpaid credit card interest folds into your balance and compounds.",
 				},
 			],
 			stories: [
@@ -484,14 +484,14 @@ export function getStage1Lessons(
 					era: "1942–Present · Long-Term Compounding",
 					title: "How Over 99% of Warren Buffett's Wealth Arrived After Age 50",
 					summary:
-						"Warren Buffett bought his first stock at age 11 in 1942, crossed $1 million around age 30, and held roughly $300 million at age 50—yet over 99% of his eventual $100B+ fortune arrived after his 50th birthday. That staggering late-life curve wasn't luckier investing at 70; it was eight decades of uninterrupted [[Compound Interest|compound-interest]] bending steeply upward.",
+						"Warren Buffett bought his first stock at age 11 in 1942, hit $1 million around age 30, and had ~$300 million at age 50. Yet over 99% of his $100B+ fortune arrived after his 50th birthday—not from luckier picks at 70, but from eight uninterrupted decades of [[Compound Interest|compound-interest]].",
 					takeaway:
-						"Compounding looks slow in years 1–10 and looks magical in years 25–40—protect your early decades so time does the heavy lifting.",
+						"Compounding looks slow in years 1–10 and explosive in years 25–40. Protect your early decades so time does the heavy lifting.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You put $5,000 to work (plus $150/month) at 8%. Compare simple interest vs monthly compounding:",
+					"Put $5,000 to work (plus $150/month) at 8%. Compare simple interest vs. monthly compounding:",
 				choices: [
 					{
 						id: "compound",
@@ -592,7 +592,7 @@ export function getStage1Lessons(
 							choiceId === "compound"
 								? `Compounding adds +${fmtUSD(gap)} extra growth over simple interest`
 								: `Simple interest leaves ${fmtUSD(gap)} on the table over ${years} years`,
-						verdictBody: `At ${fmtPct(rate)} nominal rate (${fmtPct(apy, 2)} APY compounded monthly), you contribute ${fmtUSD(comp.totalContributed)}. Compounding ends at ${fmtUSD(comp.finalBalance)} vs. ${fmtUSD(simpleFinal)} with simple interest.`,
+						verdictBody: `At ${fmtPct(rate)} (${fmtPct(apy, 2)} APY compounded monthly), you put in ${fmtUSD(comp.totalContributed)}. Compounding reaches ${fmtUSD(comp.finalBalance)} vs. ${fmtUSD(simpleFinal)} with simple interest.`,
 						verdictTone: choiceId === "compound" ? "good" : "caution",
 						metrics: [
 							{
@@ -725,30 +725,30 @@ export function getStage1Lessons(
 			stageId: "stage-1",
 			title: "Budgeting, Lifestyle Creep & Sinking Funds",
 			subtitle:
-				"How the 50/30/20 framework and banking half of every raise prevent earning more while saving $0.",
+				"Use the 50/30/20 split and bank half of every raise so bigger paychecks build real wealth.",
 			readMinutes: 4,
 			sections: [
 				{
 					heading: "What & Why",
 					body: [
-						"A budget is simply a rough plan for where your money goes each month—covering bills, fun, upcoming irregular costs, and savings. Lifestyle creep is the slow habit of spending more every time your paycheck grows.",
-						"Having a simple plan and guarding against lifestyle creep matters because without guardrails, extra income quietly vanishes into upgrades and subscriptions. A light framework lets you enjoy your money guilt-free while still moving closer to your goals.",
+						"A budget is a simple monthly plan for bills, fun, upcoming irregular costs, and savings. Lifestyle creep is letting your spending rise to swallow every raise.",
+						"Without a few guardrails, extra income quietly disappears into upgrades and subscriptions. A light plan lets you spend guilt-free while your savings grow.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Give every paycheck dollar a job before it leaks. When living at home with low fixed expenses, the [[50/30/20 Budget|fifty-thirty-twenty]] lets you bank far more than 20% for future independence—and once bills kick in, aim to keep fixed Needs (housing, groceries, utilities, transit, minimums) near 50% of take-home pay, discretionary Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically routed to savings and investing on payday.",
-						"Most budgets break for two predictable reasons: forgetting irregular costs like car tires and annual insurance (solved by sinking funds) and [[Lifestyle Creep|lifestyle-creep]]—upgrading rent, cars, and subscriptions by 100% of every raise so your savings stays stuck at year-one levels.",
+						"Give every paycheck a job before it leaks. Under the [[50/30/20 Budget|fifty-thirty-twenty]], aim to keep fixed Needs (housing, groceries, utilities, transit, debt minimums) near 50% of take-home pay, Wants plus [[Sinking Funds|sinking-fund]] near 30%, and at least 20% automatically sent to savings on payday. If you live at home with low bills, bank even more.",
+						"Most budgets fail for two reasons: forgetting predictable irregular costs like car tires or annual insurance (solved with sinking funds) and [[Lifestyle Creep|lifestyle-creep]]—upgrading rent, cars, and apps by 100% of every raise.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Automate savings and sinking-fund transfers the morning after payday so spending adapts to what remains.",
-						"Pre-commit to banking at least 50% of every future raise or bonus—you still enjoy half the lifestyle upgrade immediately.",
-						"When fixed Needs climb past 60%–65% of net pay (high rent + car payment), discretionary cuts barely move the needle—focus on big fixed costs.",
+						"Automate savings and sinking-fund transfers the morning after payday so spending fits what is left.",
+						"Pre-commit to saving at least 50% of every raise or bonus. You still enjoy half the upgrade right away.",
+						"If fixed Needs pass 60%–65% of take-home pay, skipping lattes barely helps. Focus on big bills like rent and car payments.",
 					],
 				},
 			],
@@ -756,33 +756,33 @@ export function getStage1Lessons(
 				{
 					stakes: "Autopay Leaks",
 					mistake:
-						"Letting free trials, stacked apps, and annual renewals silently drain checking.",
+						"Letting free trials, stacked apps, and annual renewals drain checking.",
 					instead:
-						"Audit 90 days of statements each quarter, cancel unused subscriptions immediately, and set calendar alerts 3 days before free trials convert.",
+						"Scan 90 days of statements each quarter, cancel unused subscriptions, and set calendar alerts 3 days before trials renew.",
 				},
 				{
 					stakes: "Fixed-Cost Lock-In",
 					mistake:
-						"Upgrading rent and car payments the week a promotion or bonus hits.",
+						"Upgrading rent and car payments the week a raise or bonus lands.",
 					instead:
-						"Wait 90 days to see your true after-tax pay before raising fixed bills so temporary [[Lifestyle Creep|lifestyle-creep]] doesn't lock in permanent stress.",
+						"Wait 90 days to see your real after-tax paycheck before raising fixed bills so [[Lifestyle Creep|lifestyle-creep]] does not lock in monthly stress.",
 				},
 			],
 			myths: [
 				{
-					myth: "Making $95,000 instead of $55,000 automatically solves saving money—budgeting is only for tight paychecks.",
+					myth: "Making $95,000 instead of $55,000 automatically solves saving—budgeting is only for tight paychecks.",
 					reality:
-						"Without guardrails against [[Lifestyle Creep|lifestyle-creep]], higher earners routinely upgrade apartments, leases, and dining until a $95k earner saves no more cash than they did at $55k.",
+						"Without guardrails against [[Lifestyle Creep|lifestyle-creep]], higher earners often upgrade apartments, leases, and dining until a $95k earner saves no more than they did at $55k.",
 				},
 				{
 					myth: "Car repairs, wedding gifts, and holiday travel are 'unpredictable emergencies' that belong on a credit card.",
 					reality:
-						"Your car will need tires and December arrives every year—funding a dedicated [[Sinking Fund|sinking-fund]] in an HYSA turns lumpy annual spikes into smooth monthly line items.",
+						"Cars always need tires and December comes every year. Funding a [[Sinking Fund|sinking-fund]] in an HYSA turns lumpy yearly costs into smooth monthly transfers.",
 				},
 				{
-					myth: "Budgeting means banning fun spending and tracking every $4 purchase in a spreadsheet forever.",
+					myth: "Budgeting means banning fun and tracking every $4 coffee in a spreadsheet forever.",
 					reality:
-						"Once your 20%+ savings and sinking funds automate on payday under the [[50/30/20 Budget|fifty-thirty-twenty]], every remaining dollar in your Wants bucket is guilt-free spending.",
+						"Once your 20%+ savings and sinking funds automate on payday under the [[50/30/20 Budget|fifty-thirty-twenty]], every dollar left in Wants is yours to spend guilt-free.",
 				},
 			],
 			stories: [
@@ -791,33 +791,32 @@ export function getStage1Lessons(
 					title:
 						"Antoine Walker ($108M NBA Earnings) vs. Ronald Read ($8M Janitor Estate)",
 					summary:
-						"Former NBA All-Star Antoine Walker earned over $108 million during his career, yet luxury cars, oversized housing, and unbridled [[Lifestyle Creep|lifestyle-creep]] drove him into Chapter 7 bankruptcy just two years after retiring. In contrast, Vermont gas-station attendant and janitor Ronald Read quietly saved a high share of modest wages into diversified blue-chip stocks for decades—leaving behind an $8 million estate upon his passing in 2014.",
+						"Former NBA All-Star Antoine Walker earned over $108 million, yet luxury cars, oversized homes, and unchecked [[Lifestyle Creep|lifestyle-creep]] pushed him into bankruptcy two years after retiring. Meanwhile, Vermont janitor Ronald Read steadily invested modest wages into diversified blue-chip stocks for decades and left an $8 million estate in 2014.",
 					takeaway:
-						"[[Net Worth|net-worth]] isn't how much enters your checking account—it is the gap between what you earn and what lifestyle creep quietly consumes.",
+						"[[Net Worth|net-worth]] is not what enters your checking account. It is the gap between what you earn and what you spend.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"What should go into a sinking fund vs. my regular emergency fund?",
+					question: "What belongs in a sinking fund vs. my emergency fund?",
 					answer:
-						"Keep your [[Emergency Fund|emergency-fund]] strictly for true shocks (layoffs, medical bills, major breakdowns), while a [[Sinking Fund|sinking-fund]] covers known upcoming expenses like auto maintenance, travel, weddings, future moving costs, and gifts.",
+						"Save your [[Emergency Fund|emergency-fund]] for true shocks like layoffs, medical bills, or major breakdowns. Use a [[Sinking Fund|sinking-fund]] for expected irregular costs like car upkeep, travel, weddings, moving, and gifts.",
 				},
 				{
 					question:
-						"What if living in a high-cost metro pushes my Needs above 50% of take-home pay?",
+						"What if a high-cost city pushes my Needs above 50% of take-home pay?",
 					answer:
-						"Treat 50/30/20 as a compass, not an all-or-nothing rule: if rent puts Needs at 58%, trim Wants toward 22% so investing stays near 20% while you grow income or split housing.",
+						"Treat 50/30/20 as a guide, not an all-or-nothing rule. If rent puts Needs at 58%, trim Wants toward 22% to keep investing near 20% while you grow pay or share housing.",
 				},
 				{
 					question: "Does my 401(k) count inside the 20% savings bucket?",
 					answer:
-						"Yes! Include employee 401(k), HSA, Roth IRA, and extra debt principal payments when tallying your savings rate (using gross pay or adding payroll deductions back into net pay so the denominator stays consistent).",
+						"Yes. Count your 401(k), HSA, Roth IRA, and extra debt principal payments—just add payroll deductions back into your take-home pay (or use gross pay) so the math stays consistent.",
 				},
 			],
 			scenario: {
 				prompt:
-					"Structure your $4,800/month take-home paycheck and test how saving 50% of annual raises beats lifestyle creep over 10 years:",
+					"Split a $4,800/month paycheck and see how banking half of each raise beats lifestyle creep over 10 years:",
 				primerChoiceId: "balanced-anti-creep",
 				choices: [
 					{
@@ -955,8 +954,8 @@ export function getStage1Lessons(
 								? annualRaisePct === 0
 									? `At 0% annual raises, saving stays at ${fmtUSD(plan.savingsMonthly)}/mo (${fmtUSD(plan.smartEndWealth)} in 10 yrs)`
 									: `Lifestyle creep leaves ${fmtUSD(plan.savingsMonthly)}/mo saving flat for 10 years`
-								: `${fmtUSD(plan.savingsMonthly)}/mo Year-1 investing -> ${fmtUSD(plan.smartEndWealth)} in 10 yrs (+${fmtUSD(plan.creepOpportunityCost)})`,
-						verdictBody: `After ${fmtUSD(plan.needsMonthly)}/mo Needs (${fixedNeedsPct}%) and ${fmtUSD(plan.sinkingActual)}/mo Sinking Funds, you have ${fmtUSD(plan.wantsMonthly)}/mo Wants and ${fmtUSD(plan.savingsMonthly)}/mo Savings (${plan.savingsRatePct.toFixed(0)}%). ${annualRaisePct === 0 ? `With 0% raises, monthly saving remains ${fmtUSD(plan.savingsMonthly)}/mo across all 10 years.` : `Directing ${saveRaisePct}% of ${annualRaisePct}% annual raises to investments lifts Year-10 saving to ${fmtUSD(plan.finalMonthlySmartSave)}/mo.`}`,
+								: `${fmtUSD(plan.savingsMonthly)}/mo Year-1 investing → ${fmtUSD(plan.smartEndWealth)} in 10 yrs (+${fmtUSD(plan.creepOpportunityCost)})`,
+						verdictBody: `After ${fmtUSD(plan.needsMonthly)}/mo for Needs (${fixedNeedsPct}%) and ${fmtUSD(plan.sinkingActual)}/mo for Sinking Funds, you have ${fmtUSD(plan.wantsMonthly)}/mo for Wants and ${fmtUSD(plan.savingsMonthly)}/mo for Savings (${plan.savingsRatePct.toFixed(0)}%). ${annualRaisePct === 0 ? `With 0% raises, monthly saving stays at ${fmtUSD(plan.savingsMonthly)}/mo across all 10 years.` : `Saving ${saveRaisePct}% of ${annualRaisePct}% annual raises grows Year-10 saving to ${fmtUSD(plan.finalMonthlySmartSave)}/mo.`}`,
 						verdictTone:
 							plan.savingsRatePct >= 18 && saveRaisePct >= 40
 								? "good"

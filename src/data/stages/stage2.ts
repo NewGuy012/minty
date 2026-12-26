@@ -92,24 +92,24 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"When you move out, you sign a lease agreeing to pay monthly rent plus shared living costs like electricity, internet, and upfront move-in fees. Choosing whether to live alone or split a place with roommates is the biggest decision in that budget.",
-						"This choice matters because rent is a locked-in bill you owe every single month, good month or bad. Keeping housing affordable gives you room to save, enjoy life, and handle surprises without feeling stretched thin.",
+						"Moving out locks in a lease for monthly rent, utilities, internet, and move-in fees. Deciding whether to live alone or split a place with roommates is the biggest budget choice you will make.",
+						"Rent is due every single month, good month or bad. Keeping housing affordable leaves room to save, enjoy life, and handle surprises without stress.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Housing sets the ceiling on everything else in your budget. Before signing a lease, tally the refundable [[Security Deposit|security-deposit]], first-month rent, utilities, internet, and renters insurance—not just the sticker rent. The [[30% Housing Rule|thirty-percent-rule]] targets keeping total housing under 30% of gross income.",
-						"Renting a solo studio early in your career often consumes 40%–50% of take-home pay. Splitting a 2-bedroom apartment cuts rent, power, and internet simultaneously, freeing $500–$800 every month for emergency savings and retirement.",
+						"Before signing a lease, add up the refundable [[Security Deposit|security-deposit]], first month's rent, utilities, Wi-Fi, and renters insurance—not just the listed rent. The [[30% Housing Rule|thirty-percent-rule]] aims to keep total housing under 30% of gross pay.",
+						"A solo studio early in your career often eats 40%–50% of take-home pay. Splitting a 2-bedroom cuts rent, power, and internet together, freeing $500–$800 every month to save and invest.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Budget ~2x monthly rent upfront to cover first month plus your security deposit and utility hookups.",
-						"Sign clear roommate or partner agreements covering lease dates, proportional bill splits when incomes differ, and guest/cleaning expectations.",
-						"Automate the monthly rent savings directly into an HYSA or brokerage on payday so lifestyle creep never eats it.",
+						"Save ~2× monthly rent upfront for month one, your security deposit, and utility setup.",
+						"Put roommate or partner expectations in writing: lease dates, proportional splits when pay differs, guests, and chores.",
+						"Auto-transfer your monthly rent savings into an HYSA or brokerage on payday so lifestyle creep never eats it.",
 					],
 				},
 			],
@@ -119,31 +119,31 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					mistake:
 						"Signing a shared lease without realizing you owe the full rent if a roommate bails.",
 					instead:
-						"Most joint leases carry joint-and-several liability—vet roommates' income carefully, ask about individual-room leases, and hold extra buffer cash.",
+						"Most shared leases carry joint-and-several liability. Vet roommates' income, ask about individual-room leases, and keep extra cash on hand.",
 				},
 				{
 					stakes: "Forfeited Deposit",
 					mistake:
-						"Skipping move-in photos and getting billed for pre-existing wear at move-out.",
+						"Skipping move-in photos and getting billed for prior wear at move-out.",
 					instead:
-						"Record a timestamped video walkthrough on day one and email existing defects to your landlord to protect your [[Security Deposit|security-deposit]].",
+						"Film a timestamped walkthrough on day one and email existing defects to your landlord to protect your [[Security Deposit|security-deposit]].",
 				},
 			],
 			myths: [
 				{
-					myth: "Saving $550/month with a roommate is tiny compared to making more money later.",
+					myth: "Saving $550/month with a roommate is tiny compared to earning more later.",
 					reality:
-						"Investing $550/month saved from splitting rent for just 5 years grows to over $39,000 at 7%—and if left invested until retirement, compounds into well over $300,000.",
+						"Investing $550/month for 5 years grows past $39,000 at 7%. Left invested until retirement, that early head start compounds past $300,000.",
 				},
 				{
-					myth: "If my landlord approves me for a studio, that means I can comfortably afford it.",
+					myth: "If a landlord approves me for a studio, I can comfortably afford it.",
 					reality:
-						"Many landlords approve applicants earning 3x rent (~33% of gross pay before utilities), which can still eat 45%+ of your actual take-home [[Net Pay|net-pay]] once taxes and bills hit.",
+						"Landlords often approve applicants earning 3× rent (~33% of gross pay before utilities), which can still consume 45%+ of your actual [[Net Pay|net-pay]] once taxes and bills hit.",
 				},
 				{
-					myth: "My monthly housing cost is just the base rent printed on the apartment listing.",
+					myth: "My monthly housing cost is just the rent printed on the listing.",
 					reality:
-						"Electric, gas, water, Wi-Fi, parking, pet fees, and renters insurance routinely add $180–$350/month on top of base rent—all of which drop in half with roommates.",
+						"Power, gas, water, Wi-Fi, parking, pet fees, and renters insurance routinely add $180–$350/month—and roommates cut those bills in half too.",
 				},
 			],
 			faqs: [
@@ -151,19 +151,18 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					question:
 						"Is the 30% housing rule based on gross pay or take-home pay?",
 					answer:
-						"The traditional [[30% Housing Rule|thirty-percent-rule]] uses gross pay including utilities, though in high-tax or high-debt budgets aiming for 30%–35% of take-home pay keeps cash flow much healthier.",
+						"The classic [[30% Housing Rule|thirty-percent-rule]] uses gross pay including utilities. In high-tax states or with heavy debt, aiming for 30%–35% of take-home pay keeps your budget much healthier.",
 				},
 				{
 					question:
 						"How much cash should I save before moving out for the first time?",
 					answer:
-						"Aim for first month's rent + [[Security Deposit|security-deposit]] + ~$500 for utility hookups and basics—typically 2x–2.5x monthly rent before touching your emergency fund.",
+						"Plan for first month's rent, your [[Security Deposit|security-deposit]], and ~$500 for setup and basics—usually 2×–2.5× monthly rent on top of your emergency fund.",
 				},
 				{
-					question:
-						"What protects me financially when signing a joint lease with roommates?",
+					question: "How do I protect myself financially on a shared lease?",
 					answer:
-						"Check whether your lease is 'joint and several' (meaning anyone can be billed if a roommate skips out), confirm utility accounts are shared transparently, and write down move-out rules upfront.",
+						"Check if the lease is 'joint and several' (meaning any tenant can be billed if someone skips out), share utility logins openly, and agree on move-out notice in writing.",
 				},
 			],
 			stories: [
@@ -171,14 +170,14 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					era: "2021–2024 Metro Rent Surge",
 					title: "When Solo Studios Crossed 40%–50% of Starting Take-Home Pay",
 					summary:
-						"Between 2021 and 2024, asking rents in major US cities rose roughly 20%–30% while entry-level wages lagged. Young grads insisting on solo 1-bedroom apartments routinely crossed 45% of net pay—while peers splitting 2- or 3-bedroom apartments stayed comfortably below the [[30% Housing Rule|thirty-percent-rule]] and saved $7,000–$10,000/yr toward retirement and home down payments.",
+						"From 2021 to 2024, asking rents in major US cities jumped 20%–30% while starting wages lagged. Grads renting solo 1-bedrooms routinely spent over 45% of take-home pay, while peers splitting 2- or 3-bedrooms stayed under the [[30% Housing Rule|thirty-percent-rule]] and saved $7,000–$10,000/year.",
 					takeaway:
-						"Sharing space for 2–4 years out of school is the single fastest way to protect your savings rate when metro rents surge.",
+						"Sharing an apartment for 2–4 years after school is the fastest way to protect your savings rate in expensive cities.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You earn $4,500/month gross (~$3,450 take-home). Do you rent a solo studio or split a 2-bedroom?",
+					"You earn $4,500/month gross (~$3,450 take-home). Rent a solo studio or split a 2-bedroom?",
 				choices: [
 					{
 						id: "roommates",
@@ -290,13 +289,13 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					return {
 						verdictTitle:
 							rawDiff < 0
-								? `Splitting costs ${fmtUSD(-rawDiff)}/mo more than solo here—solo is cheaper`
+								? `Splitting costs ${fmtUSD(-rawDiff)}/mo more here—solo is cheaper`
 								: choiceId === "roommates"
-									? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo -> ${fmtUSD(invested.finalBalance)} in ${years} yrs`
-									: `Solo studio eats ${fmtPct(soloRatio, 0)} of gross income (${fmtUSD(monthlyDiff)}/mo opportunity cost)`,
+									? `Roommate plan frees ${fmtUSD(monthlyDiff)}/mo → ${fmtUSD(invested.finalBalance)} in ${years} yrs`
+									: `Solo studio takes ${fmtPct(soloRatio, 0)} of gross pay (${fmtUSD(monthlyDiff)}/mo cost vs. splitting)`,
 						verdictBody:
 							rawDiff < 0
-								? `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Because your shared 2-bed cost (${fmtUSD(split)}/mo) exceeds the solo studio (${fmtUSD(solo)}/mo), living solo actually saves ${fmtUSD(-rawDiff)}/mo.`
+								? `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Your 2-bed share (${fmtUSD(split)}/mo) costs more than the solo studio (${fmtUSD(solo)}/mo), so solo saves ${fmtUSD(-rawDiff)}/mo.`
 								: `At ${fmtUSD(gross)}/mo gross, 30% is ${fmtUSD(gross * 0.3)}/mo. Splitting rent keeps housing at ${fmtPct(splitRatio, 0)} and turns ${fmtUSD(monthlyDiff)}/mo of savings into ${fmtUSD(invested.finalBalance)} at 7% annual return.`,
 						verdictTone:
 							activePct <= 30 ? "good" : activePct <= 38 ? "caution" : "warn",
@@ -304,7 +303,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							{
 								label: "Your Housing Ratio",
 								value: fmtPct(activeRatio, 0),
-								hint: "Target <= 30% of gross",
+								hint: "Target 30% or less of gross",
 							},
 							{
 								label: "Monthly Cash Freed",
@@ -382,9 +381,9 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 											? "Tight Fit"
 											: "Housing Squeeze",
 								zones: [
-									{ upTo: 30, label: "<= 30% Target", color: "#0f766e" },
-									{ upTo: 38, label: "31–38% Tight", color: "#d97706" },
-									{ upTo: 60, label: "> 38% Squeeze", color: "#dc2626" },
+									{ upTo: 30, label: "Up to 30% Target", color: "#0f766e" },
+									{ upTo: 38, label: "31%–38% Tight", color: "#d97706" },
+									{ upTo: 60, label: "Over 38% Squeeze", color: "#dc2626" },
 								],
 							},
 						},
@@ -398,7 +397,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					options: ["$1,000/mo", "$1,500/mo", "$2,250/mo", "$3,000/mo"],
 					correctIndex: 1,
 					explanation:
-						"30% of $5,000 is $1,500/month—leaving room for taxes, savings, food, and transportation.",
+						"30% of $5,000 is $1,500/month, leaving room for taxes, savings, food, and transit.",
 				},
 			],
 		},
@@ -414,24 +413,24 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"A checking account is your everyday spending hub for paychecks, bills, and debit card purchases. An emergency fund is a separate pile of safe cash set aside strictly for real surprises like a car repair, medical bill, or sudden job loss.",
-						"Separating the two matters because backup cash sitting in regular checking earns almost nothing and is too easy to accidentally spend. Keeping an emergency cushion in a high-yield savings account lets your cash earn real interest while protecting you from expensive debt when life happens.",
+						"Checking is your everyday account for paychecks, bills, and debit purchases. An emergency fund is a separate pool of safe cash reserved strictly for surprises like car repairs, medical bills, or job loss.",
+						"Backup cash in regular checking earns almost nothing and is too easy to spend by mistake. Keeping it in a high-yield savings account earns real interest and keeps surprises off high-interest credit cards.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Checking is for daily bills; an HYSA is for backup cash. Your [[Debit Card|debit-card]] pulls straight from checking, making it simple for everyday spending—unless a surprise charge triggers a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses as a checking buffer prevents bounced payments while capping exposure if your card is lost.",
-						"Your [[Emergency Fund|emergency-fund]] belongs in a [[High-Yield Savings Account (HYSA)|hysa]]. Big-bank savings often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same [[FDIC protection|fdic-insurance]]—turning a $1,800 repair into a quick transfer instead of 24% credit card debt.",
+						"Your [[Debit Card|debit-card]] pulls straight from checking, so a surprise bill can trigger a $35 [[Overdraft Fee|overdraft-fee]]. Keeping ~1 month of expenses in checking prevents bounced payments while limiting losses if your card is stolen.",
+						"Keep your [[Emergency Fund|emergency-fund]] in a [[High-Yield Savings Account (HYSA)|hysa]]. Big banks often pay 0.01% APY, while online HYSAs pay around 4%+ APY with the exact same [[FDIC protection|fdic-insurance]]—turning a $1,800 repair into a quick transfer instead of 24% card debt.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Using idle cash beats carrying 24% APR debt—every $1 left on a card costs 24¢/yr while checking earns 0.01¢.",
-						"Turn off 'courtesy overdraft' on debit cards so declining at the register replaces $35 bank fees.",
-						"Separate personal checking, any side-hustle business checking, and your HYSA so emergency reserves stay out of sight—aiming for 6–12 months of [[founder runway|business-runway]] if relying on variable or self-employed income.",
+						"Paying emergencies in cash beats 24% APR debt: every $1 on a card costs 24¢/yr while checking earns 0.01¢.",
+						"Turn off 'courtesy overdraft' on debit cards. A declined swipe costs $0 instead of a $35 fee.",
+						"Keep personal checking, any side-hustle checking, and your HYSA separate. Aim for 6–12 months of [[founder runway|business-runway]] if your income is variable or self-employed.",
 					],
 				},
 			],
@@ -439,51 +438,51 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					stakes: "Direct Checking Risk",
 					mistake:
-						"Using a debit card for hotels, rental cars, or unfamiliar online checkouts.",
+						"Using a debit card for hotels, rental cars, or unfamiliar online sites.",
 					instead:
-						"Holds and fraud on a [[Debit Card|debit-card]] freeze your rent checking account—use a credit card paid in full or a separate spending account.",
+						"Holds and fraud on a [[Debit Card|debit-card]] freeze your rent money. Use a credit card paid in full or a separate spending account.",
 				},
 				{
 					stakes: "Market & Rate Drift",
 					mistake:
-						"Investing emergency cash in stocks—or ignoring a bank that quietly slashes your APY.",
+						"Investing emergency cash in stocks—or missing a bank quietly cutting your APY.",
 					instead:
-						"Keep your [[Emergency Fund|emergency-fund]] in an [[FDIC-insured|fdic-insurance]] [[HYSA|hysa]] and verify once a year that your rate hasn't dropped after a promo.",
+						"Keep your [[Emergency Fund|emergency-fund]] in an [[FDIC-insured|fdic-insurance]] [[HYSA|hysa]] and check once a year that your rate stays competitive.",
 				},
 			],
 			myths: [
 				{
-					myth: "Leaving $6,000 in my regular checking account is safest and doesn't cost me anything.",
+					myth: "Leaving $6,000 in my regular checking account is safest and costs nothing.",
 					reality:
-						"At 0.01%, $6,000 earns $0.60 a year while [[inflation|inflation]] erodes it—plus one lost [[Debit Card|debit-card]] exposes your whole cushion. Putting $4,000+ into a 4.2% [[HYSA|hysa]] earns real interest and shields your emergency cash.",
+						"At 0.01%, $6,000 earns 60¢ a year while [[inflation|inflation]] shrinks it, and one stolen [[Debit Card|debit-card]] exposes the whole pile. Moving $4,000+ to a 4.2% [[HYSA|hysa]] earns real interest and separates your cushion.",
 				},
 				{
-					myth: "If I need emergency cash from an online HYSA, I'll have to wait weeks to access it.",
+					myth: "Getting emergency cash out of an online HYSA takes weeks.",
 					reality:
-						"FDIC-insured online HYSAs transfer to your checking account via ACH in 1–2 business days (and you can bridge urgent repairs on a card until the transfer clears).",
+						"FDIC-insured online HYSAs transfer to checking via ACH in 1–2 business days. You can cover an urgent bill on a card and pay it off as soon as the transfer lands.",
 				},
 				{
-					myth: "Overdraft protection on a debit card is a helpful free perk from my bank.",
+					myth: "Debit card overdraft protection is a helpful free perk.",
 					reality:
-						"Opting into debit card overdraft lets the bank approve a $6 coffee when checking hits $0 and tack on a $35 [[Overdraft Fee|overdraft-fee]]—declining at the terminal costs $0.",
+						"Opting in lets your bank approve a $6 coffee when checking hits $0 and charge a $35 [[Overdraft Fee|overdraft-fee]]. Declining at the register costs $0.",
 				},
 			],
 			faqs: [
 				{
 					question: "How big should my starter emergency fund be?",
 					answer:
-						"Start with $1,000–$2,000 in an [[HYSA|hysa]] to stop minor car or medical shocks from hitting credit cards, then build up to 3–4 months of core expenses for stable dual-income couples—or 6 months if relying on one paycheck or planning for kids.",
+						"Start with $1,000–$2,000 in an [[HYSA|hysa]] to keep small shocks off credit cards. Then build to 3–4 months of core bills for stable two-income households, or 6 months on one paycheck or when planning for kids.",
 				},
 				{
-					question: "Are high-yield online savings accounts actually safe?",
+					question: "Are online high-yield savings accounts actually safe?",
 					answer:
-						"Yes—as long as the bank is [[FDIC-insured (or NCUA-insured for credit unions)|fdic-insurance]], deposits up to $250,000 per depositor carry the exact same federal backing as brick-and-mortar banks.",
+						"Yes. As long as the bank is [[FDIC-insured (or NCUA-insured for credit unions)|fdic-insurance]], up to $250,000 per depositor has the exact same federal backing as a major branch bank.",
 				},
 				{
 					question:
 						"Should I pay off 24% credit card debt before building a full 6-month HYSA?",
 					answer:
-						"Keep a small 1-month buffer in your [[Emergency Fund|emergency-fund]] so surprises don't push you deeper into debt, then attack 20%+ APR balances aggressively.",
+						"Keep a starter buffer in your [[Emergency Fund|emergency-fund]] so surprises do not push you deeper into debt, then attack 20%+ APR balances aggressively.",
 				},
 			],
 			stories: [
@@ -491,14 +490,14 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					era: "2022–2024 Rate Surge & SVB",
 					title: "0.01% Big-Bank Inertia & The $250,000 FDIC Limit Lesson",
 					summary:
-						"As the Federal Reserve hiked interest rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while major brick-and-mortar banks kept savings accounts at 0.01%—costing idle savers $400+ a year per $10,000. Meanwhile, Silicon Valley Bank's March 2023 collapse reminded savers that keeping cash inside [[FDIC-insured|fdic-insurance]] banks under $250,000 per depositor protects [[principal|principal]] through bank failures.",
+						"When the Fed raised rates past 5% in 2022–2023, online [[HYSAs|hysa]] jumped to 4%–5% APY while big branch banks left savings at 0.01%, costing savers $400+ a year per $10,000. Silicon Valley Bank's 2023 collapse also proved why keeping cash under $250,000 per [[FDIC-insured|fdic-insurance]] bank protects your [[principal|principal]].",
 					takeaway:
-						"Move emergency reserves out of 0.01% big-bank accounts into an FDIC-insured 4%+ HYSA, and never leave uninsured deposits sitting in one place.",
+						"Move emergency cash out of 0.01% accounts into an FDIC-insured 4%+ HYSA, and stay within insured limits.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You've saved $4,500 after starting work. Then a $1,800 transmission repair hits. How do you structure your cash?",
+					"You have $4,500 saved, then a $1,800 transmission repair hits. How do you handle your cash?",
 				choices: [
 					{
 						id: "hysa-buffer",
@@ -612,9 +611,9 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						verdictBody:
 							choiceId === "hysa-buffer"
 								? shortfall === 0
-									? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} interest earned).`
-									: `Paying ${fmtUSD(cash)} in cash leaves a ${fmtUSD(shortfall)} shortfall on the ${fmtPct(cardApr, 0)} card—burning ${fmtUSD(hysaPlan.cardInterest)} in interest${hysaPlan.payoffMonths === null ? ` (${fmtUSD(hysaPlan.remainingDebt)} still unpaid after 60 months)` : ` over ${hysaPlan.payoffMonths} months`} and ending at ${fmtUSD(hysaPlan.netWorth)} net cash.`
-								: `Directing $120/mo to the ${fmtPct(cardApr, 0)} card ${cardPlan.payoffMonths === null ? `still leaves ${fmtUSD(cardPlan.remainingDebt)} unpaid after 60 months` : `takes ${cardPlan.payoffMonths} months`} and burns ${fmtUSD(cardPlan.cardInterest)} in interest${cardPlan.payoffMonths === null ? "" : " before savings resume"}—leaving ${fmtUSD(cardPlan.netWorth)} net cash vs ${fmtUSD(hysaPlan.netWorth)} in the HYSA plan.`,
+									? `With the same $120/mo budget over 5 years, paying cash leaves ${fmtUSD(remainingCash)} earning ${fmtPct(hysaApy)} APY and reaches ${fmtUSD(hysaPlan.netWorth)} net cash (${fmtUSD(hysaPlan.savingsInterest)} in interest).`
+									: `Paying ${fmtUSD(cash)} in cash leaves ${fmtUSD(shortfall)} on the ${fmtPct(cardApr, 0)} card. That costs ${fmtUSD(hysaPlan.cardInterest)} in interest${hysaPlan.payoffMonths === null ? ` (${fmtUSD(hysaPlan.remainingDebt)} still unpaid after 60 months)` : ` over ${hysaPlan.payoffMonths} months`} and ends at ${fmtUSD(hysaPlan.netWorth)} net cash.`
+								: `Putting $120/mo toward the ${fmtPct(cardApr, 0)} card ${cardPlan.payoffMonths === null ? `still leaves ${fmtUSD(cardPlan.remainingDebt)} unpaid after 60 months` : `takes ${cardPlan.payoffMonths} months`} and burns ${fmtUSD(cardPlan.cardInterest)} in interest${cardPlan.payoffMonths === null ? "" : " before savings resume"}. You end at ${fmtUSD(cardPlan.netWorth)} net cash vs. ${fmtUSD(hysaPlan.netWorth)} with the HYSA plan.`,
 						verdictTone:
 							choiceId === "hysa-buffer" && shortfall === 0 ? "good" : "warn",
 						metrics: [
@@ -625,7 +624,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 									activePlan.cardInterest === 0
 										? "Paid in cash"
 										: activePlan.payoffMonths === null
-											? `> 60 mo (${fmtUSD(activePlan.remainingDebt)} left)`
+											? `60+ mo (${fmtUSD(activePlan.remainingDebt)} left)`
 											: `${activePlan.payoffMonths} mo to clear`,
 							},
 							{
@@ -723,28 +722,28 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"A credit card lets you borrow money for everyday purchases and pay it back once a month. Buy Now, Pay Later (BNPL) apps split a single checkout into smaller payments over a few weeks or months.",
-						"Using them carefully matters because borrowing feels painless at the register, yet unpaid balances can snowball with steep interest or surprise fees. Paid on time and in full, a credit card is a helpful tool—carried month to month, it becomes one of the costliest debts you can hold.",
+						"A credit card lets you borrow for everyday purchases and repay once a month. Buy Now, Pay Later (BNPL) apps split one checkout into smaller installments over weeks or months.",
+						"Borrowing feels painless at checkout, yet unpaid balances quickly pile on steep interest and fees. Paid in full every month, a credit card is a useful tool; carried month to month, it becomes one of the costliest debts you can hold.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Credit cards turn into silent traps in two main ways. They work cleanly when you pay the full [[Statement Balance|statement-balance]] by the due date—you owe $0 interest and keep fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, however, and almost every dollar goes straight toward interest while [[principal|principal]] barely moves.",
-						"The second trap comes from retail '0% for 12 months' [[Deferred Interest|deferred-interest]] promos and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans. Unlike true 0% APR cards, deferred-interest financing tracks interest from day one and dumps the entire year's accrued bill onto your balance if $1 remains past the deadline.",
+						"Pay your full [[Statement Balance|statement-balance]] by the due date and you owe $0 interest while keeping fraud protection. Drop to the [[Minimum Payment|minimum-payment]] at 24% APR, and almost every dollar pays interest while [[principal|principal]] barely shrinks.",
+						"Retail '0% for 12 months' [[Deferred Interest|deferred-interest]] offers and stacked [[Buy Now, Pay Later (BNPL)|bnpl]] plans hide a second trap. Unlike true 0% intro APR cards, deferred interest tracks interest from day one and adds the whole year's bill at once if even $1 is left unpaid past the deadline.",
 					],
 					analogy: {
 						title: "A Hidden Taxi Meter Running Behind a Curtain",
-						body: "Unlike a true 0% intro APR card—where the meter is unplugged for a year—retail [[Deferred Interest|deferred-interest]] keeps a 26% meter ticking silently from day one. Clear the balance to $0 before the deadline and the driver tears up the tab; leave even $1 unpaid past midnight and the entire year's meter dumps onto your bill at once.",
+						body: "On a true 0% intro APR card, the meter is unplugged for the promo window. On store [[Deferred Interest|deferred-interest]], the meter ticks silently behind a curtain from day one: hit $0 on time and the driver tears up the tab; leave even $1 past midnight and the whole ride drops onto your bill.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Set autopay to 'Statement Balance' so a busy week never triggers 24%–29% APR charges.",
-						"If a payment fails to cover month 1's interest charge, negative amortization causes your balance to climb.",
-						"Divide any deferred-interest balance by 11 months (never 12) so the promo clears before the cliff date.",
+						"Set autopay to 'Statement Balance' so a busy week never triggers 24%–29% APR interest.",
+						"If your payment does not cover monthly interest, negative amortization makes your balance grow every month.",
+						"Divide any 12-month deferred-interest purchase by 11 months so you clear it before the deadline.",
 					],
 				},
 			],
@@ -754,49 +753,49 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					mistake:
 						"Leaving even $10 unpaid past the due date and triggering interest on every new swipe.",
 					instead:
-						"Carrying any balance usually kills your [[Grace Period|grace-period]] immediately—pay the full [[Statement Balance|statement-balance]] two consecutive cycles to restore it.",
+						"Carrying any balance kills your [[Grace Period|grace-period]] right away. Pay the full [[Statement Balance|statement-balance]] for two straight cycles to get it back.",
 				},
 				{
 					stakes: "~30% Instant APR",
 					mistake: "Funding P2P apps, crypto, or ATM cash with a credit card.",
 					instead:
-						"Cash advances charge a 3%–5% upfront fee and compound daily with zero grace period—fund bank transfers and ATM withdrawals from checking.",
+						"Cash advances charge a 3%–5% upfront fee and accrue daily interest with no grace period. Fund transfers and ATM cash from checking.",
 				},
 			],
 			myths: [
 				{
-					myth: "Store '0% interest for 12 months' cards only charge interest on whatever tiny balance is left at month 13.",
+					myth: "Store '0% for 12 months' cards only charge interest on whatever is left at month 13.",
 					reality:
-						"Most retail promo cards use [[Deferred Interest|deferred-interest]]: miss the payoff deadline by $1 or one late day and the lender adds retroactive interest from day one on the original purchase amount.",
+						"Most store promos use [[Deferred Interest|deferred-interest]]. Miss the deadline by $1 or one day and the lender bills retroactive interest from day one on the original purchase.",
 				},
 				{
-					myth: "Making the minimum payment on time protects me from building bigger debt.",
+					myth: "Making the minimum payment on time keeps my debt under control.",
 					reality:
-						"Paying only the [[Minimum Payment|minimum-payment]] stretches a $3,000 furniture purchase over nearly 6 years and adds ~$2,600+ in interest—and if the payment doesn't cover monthly interest, the balance actually grows.",
+						"Paying only the [[Minimum Payment|minimum-payment]] stretches a $3,000 balance over nearly 6 years and adds ~$2,600+ in interest. If the payment is below monthly interest, the debt actually grows.",
 				},
 				{
-					myth: "Using four Buy Now, Pay Later plans instead of a credit card has zero financial risk.",
+					myth: "Using four Buy Now, Pay Later plans instead of a credit card is risk-free.",
 					reality:
-						"Stacking multiple [[BNPL|bnpl]] schedules hides total monthly obligations, triggers late fees or overdrafts on autopay, and offers weaker dispute protection than paying a credit card in full.",
+						"Stacking [[BNPL|bnpl]] plans hides what you owe each month, risks autopay overdrafts and late fees, and gives weaker dispute protection than a credit card paid in full.",
 				},
 			],
 			faqs: [
 				{
 					question:
-						"If I pay my statement balance in full every month, do I owe any credit card interest?",
+						"If I pay my statement balance in full every month, do I owe any interest?",
 					answer:
-						"No—paying your full [[Statement Balance|statement-balance]] by the due date preserves your [[grace period|grace-period]], so you pay $0 interest while keeping fraud protections and rewards.",
+						"No. Paying the full [[Statement Balance|statement-balance]] by the due date keeps your [[grace period|grace-period]] active, so you pay $0 interest while keeping rewards and fraud protection.",
 				},
 				{
 					question:
 						"How can I tell a true 0% intro APR card apart from deferred interest?",
 					answer:
-						"Look for the words 'if not paid in full within X months, interest will be charged from the purchase date'—that phrase signals [[Deferred Interest|deferred-interest]].",
+						"Watch for the phrase 'if not paid in full within X months, interest will be charged from the purchase date.' That wording means [[Deferred Interest|deferred-interest]].",
 				},
 				{
 					question: "What happens if I miss one payment on a 0% promo?",
 					answer:
-						"Many card issuers immediately cancel the promo rate, apply a ~29% penalty APR, and—on store deferred-interest promos—bill every cent of back-interest accrued since day one.",
+						"Many issuers immediately cancel the promo rate, switch you to a ~29% penalty APR, and—on store deferred-interest plans—add all back-interest accrued since day one.",
 				},
 			],
 			stories: [
@@ -804,14 +803,14 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					era: "2021–2025 BNPL Wave",
 					title: "How '4 Easy Interest-Free Payments' Became Phantom Debt",
 					summary:
-						"Federal Reserve and CFPB consumer studies in 2023–2025 documented shoppers splitting groceries, concert tickets, and electronics across 3–5 concurrent [[BNPL|bnpl]] apps simultaneously. Because installments drafted every two weeks across separate logins, borrowers hit overdraft spirals and ended up rolling retail balances onto 24%–30% [[APR|apr]] cards.",
+						"Federal Reserve and CFPB studies in 2023–2025 found shoppers splitting groceries, tickets, and electronics across 3–5 [[BNPL|bnpl]] apps at once. With biweekly autopay hitting from separate logins, many triggered overdrafts and rolled balances onto 24%–30% [[APR|apr]] credit cards.",
 					takeaway:
-						"Never stack multiple installment plans or retail 0% promos—treat BNPL and credit cards like debit by buying only what cash in checking already covers.",
+						"Do not stack installment plans or store promos. Treat BNPL and credit cards like debit: buy only what checking can cover today.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You buy $3,000 of furniture & gear on a 24% APR card (or a 12-month deferred-interest promo). Choose your payoff plan:",
+					"You buy $3,000 of furniture on a 24% APR card (or a 12-month deferred-interest promo). Pick your payoff plan:",
 				primerChoiceId: "min-payment",
 				choices: [
 					{
@@ -924,7 +923,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					const payoffLabel = sim.neverPaysOff
 						? "Never"
 						: overCap
-							? "> 600 mo"
+							? "600+ mo"
 							: `${sim.payoffMonths} mo`;
 					const payoffText = overCap
 						? "over 600 months"
@@ -932,7 +931,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					const fastMonthsLabel = fast.neverPaysOff
 						? "Never"
 						: fast.payoffMonths === null
-							? "> 600 mo"
+							? "600+ mo"
 							: `${fast.payoffMonths} mo`;
 					const fastLabel =
 						fast.payoffMonths !== null
@@ -973,8 +972,8 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						verdictBody: sim.neverPaysOff
 							? `${triggeredDeferred ? "After the month-12 deferred cliff, monthly" : "First-month"} interest reaches ${fmtUSD(sim.firstMonthInterest, 2)}. Paying ${fmtUSD(monthlyPay)}/mo causes your balance to grow forever.`
 							: triggeredDeferred
-								? `Leaving a balance past month 12 added ${fmtUSD(retroactiveHit)} of accrued promo interest at month 12, stretching payoff to ${payoffText} and ${fmtUSD(effectiveInterest)} total interest.`
-								: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest across ${payoffText}. Paying statement balances in full—or clearing promos early—keeps interest at zero.`,
+								? `Leaving a balance past month 12 added ${fmtUSD(retroactiveHit)} of promo interest all at once, stretching payoff to ${payoffText} and ${fmtUSD(effectiveInterest)} in total interest.`
+								: `Paying ${fmtUSD(monthlyPay)}/mo costs ${fmtUSD(effectiveInterest)} in interest over ${payoffText}. Paying statement balances in full (or clearing promos early) keeps interest at $0.`,
 						verdictTone:
 							sim.neverPaysOff ||
 							overCap ||
@@ -991,7 +990,7 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 								hint: sim.neverPaysOff
 									? "Negative amortization"
 									: overCap
-										? "> 50 yrs"
+										? "50+ yrs"
 										: `${((sim.payoffMonths ?? 0) / 12).toFixed(1)} yrs`,
 							},
 							{
@@ -1148,28 +1147,28 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"A credit score is a three-digit report card—usually from 300 to 850—that tells lenders how reliably you pay back borrowed money. Banks, landlords, and even some insurers check it before deciding whether to approve you and what rate to charge.",
-						"Building a strong score matters because it acts like a lifelong discount pass. A higher score can save you tens of thousands of dollars in lower interest on future car loans and mortgages, and makes renting an apartment much easier.",
+						"A credit score is a 300–850 report card showing how reliably you repay debt. Lenders, landlords, and some insurers check it before setting approvals and rates.",
+						"A strong score works like a lifelong discount pass. It makes renting easier and can save tens of thousands in interest on future car loans and mortgages.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Your 300–850 [[Credit Score (FICO)|credit-score]] is driven by five weighted buckets, with two habits controlling 65% of the score: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your total card limits (30%).",
-						"Length of credit history (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) fill in the rest. Crossing from 640 into the 760+ tier cuts auto loan APRs roughly in half and saves tens of thousands on a mortgage.",
+						"Five weighted factors drive your [[Credit Score (FICO)|credit-score]], and two control 65% of it: paying every bill on time (35%) and keeping [[Credit Utilization|credit-utilization]] well under 10%–30% of your card limits (30%).",
+						"Account age (15%), credit mix (10%), and recent [[Hard Inquiry|hard-inquiry]] checks (10%) make up the rest. Jumping from 640 to 760+ often cuts auto APRs in half and unlocks prime mortgage rates.",
 					],
 					analogy: {
 						title: "A Monthly Photo of How Packed Your Backpack Is",
-						body: "[[Credit Utilization|credit-utilization]] works like a snapshot your card issuer takes on the statement closing date—not the payment due date—showing how stuffed your credit limit looks. Showing 85% full makes lenders nervous even if you pay it to $0 a week later, yet because utilization keeps no long-term memory, paying the balance down before next month's photo resets that 30% slice of your [[Credit Score|credit-score]] right away.",
+						body: "[[Credit Utilization|credit-utilization]] is a snapshot your card issuer takes on the statement closing date—not the due date. Looking 85% stuffed makes lenders nervous even if you pay $0 a week later, but paying early makes next month's photo look clean right away.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Utilization has no long-term memory—paying down a high card balance before the statement closes boosts scores within ~30 days.",
-						"Even one 30-day late payment lingers for up to 7 years; put minimums on autopay as a safety net.",
-						"Keep your oldest zero-fee credit card open so your average account age keeps climbing.",
+						"Utilization has no memory. Paying a card down before the statement closes lifts your score within ~30 days.",
+						"One 30-day late payment stays on your report for up to 7 years. Put minimums on autopay as a safety net.",
+						"Keep your oldest no-fee credit card open so your average account age keeps growing.",
 					],
 				},
 			],
@@ -1179,31 +1178,31 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					mistake:
 						"Maxing out a $500 starter card—even if you pay in full by the due date.",
 					instead:
-						"Issuers typically report balances on the statement closing date; pay down before closing or request a no-hard-pull limit increase to keep [[Credit Utilization|credit-utilization]] low.",
+						"Issuers usually report your balance on the statement closing date. Pay early or ask for a soft-pull limit increase to keep [[Credit Utilization|credit-utilization]] low.",
 				},
 				{
 					stakes: "100% Debt Exposure",
 					mistake:
-						"Cosigning a friend's or partner's auto loan or lease without being ready to pay it.",
+						"Cosigning a friend's or partner's loan or lease without being ready to pay it yourself.",
 					instead:
-						"Cosigning puts the entire loan and any late marks directly on your [[Credit Score|credit-score]] report—and even after marriage, partners keep separate individual scores (though joint mortgages price off the lower middle score).",
+						"Cosigning puts the full balance and any late marks on your [[Credit Score|credit-score]]. Even after marriage, spouses keep separate scores—and joint mortgages price off the lower middle score.",
 				},
 			],
 			myths: [
 				{
-					myth: "Carrying a small unpaid balance on my credit card each month helps build my credit score faster.",
+					myth: "Carrying a small unpaid card balance builds credit faster.",
 					reality:
-						"False! Paying the full statement balance on time every month builds maximum score with $0 interest—carrying a balance only burns money and raises [[Credit Utilization|credit-utilization]].",
+						"False. Paying your full statement balance on time every month builds top credit for $0 interest. Carrying a balance only wastes money and raises [[Credit Utilization|credit-utilization]].",
 				},
 				{
-					myth: "Checking my own credit score lowers it because it counts as a hard inquiry.",
+					myth: "Checking my own credit score lowers it.",
 					reality:
-						"Checking your own credit report or score is a soft pull with zero score impact; only applying for new loans or credit cards creates a [[Hard Inquiry|hard-inquiry]].",
+						"Checking your own score or report is a soft pull with zero impact. Only applying for new loans or cards creates a [[Hard Inquiry|hard-inquiry]].",
 				},
 				{
-					myth: "Earning a high salary automatically gives you an 800 credit score.",
+					myth: "A high salary automatically gives you an 800 credit score.",
 					reality:
-						"Income is not even part of the [[Credit Score (FICO)|credit-score]] formula—a high earner with missed payments or maxed-out cards can sit below 620 while a frugal grad hits 780+.",
+						"Income is not in the [[Credit Score (FICO)|credit-score]] formula. A high earner with late bills or maxed cards can sit below 620 while a frugal grad hits 780+.",
 				},
 			],
 			faqs: [
@@ -1211,19 +1210,19 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					question:
 						"How fast can paying down card balances raise my credit score?",
 					answer:
-						"[[Credit Utilization|credit-utilization]] resets every billing cycle with no memory—paying a card from 80% down to under 10% before the statement date can jump your score within 30 days.",
+						"[[Credit Utilization|credit-utilization]] resets every billing cycle. Dropping a card from 80% to under 10% before the statement date can lift your score within 30 days.",
 				},
 				{
 					question:
 						"Should I close my oldest credit card once I stop using it?",
 					answer:
-						"If it has no annual fee, keep it open with a tiny recurring bill on autopay—closing it shrinks total available credit (spiking utilization) and eventually drops your account history length.",
+						"If it has no annual fee, keep it open with a tiny recurring bill on autopay. Closing it cuts your available credit (raising utilization) and eventually lowers account age.",
 				},
 				{
 					question:
-						"How many points matter between a 660 score and a 760 score?",
+						"How much money is at stake between a 660 score and a 760 score?",
 					answer:
-						"On a $320,000 30-year mortgage and $24,000 auto loan, jumping from subprime/fair to the 760+ prime tier routinely saves $40,000–$80,000+ in lifetime interest.",
+						"Across a $320,000 30-year mortgage and a $24,000 auto loan, reaching the 760+ prime tier routinely saves $40,000–$80,000+ in lifetime interest.",
 				},
 			],
 			stories: [
@@ -1232,9 +1231,9 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					title:
 						"Why Higher Interest Rates Doubled the Price of a 640 Credit Score",
 					summary:
-						"When auto loan and mortgage rates climbed sharply in 2022–2024, lenders widened risk spreads for sub-680 borrowers. Shoppers with a 640 [[Credit Score (FICO)|credit-score]] routinely got quoted 13%–15% auto APRs while 760+ prime borrowers qualified near 5.5%–6%—turning one missed payment or 80% card [[Credit Utilization|credit-utilization]] spike into tens of thousands in extra loan interest.",
+						"When loan rates climbed in 2022–2024, lenders widened the gap for sub-680 borrowers. Drivers with a 640 [[Credit Score (FICO)|credit-score]] saw 13%–15% auto APRs while 760+ borrowers got ~5.5%–6%, turning a missed payment or 80% [[Credit Utilization|credit-utilization]] into tens of thousands in extra interest.",
 					takeaway:
-						"Autopay minimums and pay cards down below 10% utilization 30–60 days before any auto or mortgage application.",
+						"Autopay minimums and pay cards under 10% utilization 30–60 days before applying for any car loan or mortgage.",
 				},
 			],
 			scenario: {
@@ -1498,24 +1497,24 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"Student loans let you borrow money to pay for college tuition and living costs, then pay it back with interest after you leave school. Federal loans come from the government with built-in protections, while private loans come from banks with fewer safety nets.",
-						"Comparing your options upfront matters because the price of the exact same career path can vary by tens of thousands of dollars depending on where you enroll. Keeping debt realistic compared to your expected pay lets you graduate with freedom instead of decades of heavy monthly payments.",
+						"Student loans cover college tuition and living costs, to be repaid with interest after you leave school. Federal loans come with built-in borrower protections; private bank loans offer far fewer safety nets.",
+						"The exact same career path can cost tens of thousands more depending on where you enroll. Keeping debt realistic compared to your expected pay lets you graduate with freedom instead of crushing monthly bills.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`Price a degree against your expected starting pay: a reliable ceiling is keeping total graduation debt below your realistic first-year salary. Submitting the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] funding (${studentRatePct}% undergrad rate ${year === 2027 ? "for 2026–27" : "in 2026"}) where the government covers interest while you're enrolled.`,
-						"Starting at a community college for two years before transferring to an in-state public university delivers the exact same bachelor's diploma at a fraction of out-of-state or private tuition—while avoiding expensive private student loans.",
+						`Aim to keep total graduation debt below your realistic first-year salary. Filing the [[FAFSA|fafsa]] early unlocks Pell Grants and [[Subsidized Federal Loan|subsidized-loan]] options (${studentRatePct}% undergrad rate ${year === 2027 ? "for 2026–27" : "in 2026"}) where the government pays interest while you are in school.`,
+						"Spending two years at a community college before transferring to an in-state public university earns the exact same bachelor's diploma at a fraction of out-of-state or private tuition—helping you skip expensive private loans.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Max out scholarships, work-study, [[529 plans|529-plan]], and federal subsidized loans before ever considering private cosigned debt.",
-						"Check median starting salaries for your specific major rather than campus-wide averages before borrowing.",
-						"Every extra $10,000 borrowed at 6.5% adds ~$114/month for 10 years right when you're trying to move out.",
+						"Exhaust scholarships, work-study, [[529 plans|529-plan]], and federal subsidized loans before considering private cosigned debt.",
+						"Check median starting pay for your specific major, not school-wide averages, before borrowing.",
+						"Every extra $10,000 borrowed at 6.5% adds ~$114/month for 10 years right as you are starting out.",
 					],
 				},
 			],
@@ -1525,51 +1524,50 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					mistake:
 						"Ignoring unsubsidized interest piling up across four years of school.",
 					instead:
-						"Unlike a [[Subsidized Federal Loan|subsidized-loan]], unsubsidized and private loans accrue interest from day one—even $25–$50/mo during school trims graduation balances.",
+						"Unlike a [[Subsidized Federal Loan|subsidized-loan]], unsubsidized and private loans charge interest from day one. Even $25–$50/mo during school shrinks your balance at graduation.",
 				},
 				{
 					stakes: "Missed Grant Pools",
 					mistake:
 						"Forgetting to re-file the FAFSA every year or missing priority state deadlines.",
 					instead:
-						"[[FAFSA|fafsa]] isn't one-and-done—set an annual fall reminder when the form opens because state and school grants often run out first-come, first-served.",
+						"The [[FAFSA|fafsa]] is annual, not one-and-done. Set a fall reminder when it opens because state and school grants often run out first-come, first-served.",
 				},
 			],
 			myths: [
 				{
-					myth: "Private student loans work just like federal student loans, so only the interest rate matters.",
+					myth: "Private student loans work just like federal ones, so only the rate matters.",
 					reality:
-						"Federal loans include fixed rates, [[income-driven repayment|idr]] (new post-July 2026 loans use RAP at 1%–10% of AGI alongside legacy IBR; filing [[Married Filing Jointly|mfj]] raises joint payments), and death/disability discharge—while private loans often run 9–13% APR with few hardship protections.",
+						"Federal loans come with fixed rates, death/disability discharge, and [[income-driven repayment|idr]]—new post-July 2026 loans use RAP at 1%–10% of AGI alongside legacy IBR (note that filing [[Married Filing Jointly|mfj]] raises joint payments). Private loans often run 9%–13% APR with few hardship options.",
 				},
 				{
-					myth: "Employers care way more about which name-brand private school you attended than your major or skills.",
+					myth: "Employers care more about a brand-name private school than your major or skills.",
 					reality:
-						"Beyond a tiny slice of Wall Street or elite consulting pipelines, starting pay tracks your field, internships, and portfolio far more than whether your degree started at community college.",
+						"Outside a small slice of Wall Street or elite consulting, starting pay tracks your field, internships, and portfolio far more than whether you started at community college.",
 				},
 				{
-					myth: "Submitting the FAFSA is pointless unless your family makes very low income.",
+					myth: "Filing the FAFSA is pointless unless your family has very low income.",
 					reality:
-						"Many colleges require the [[FAFSA|fafsa]] even for merit aid, work-study, and low-rate federal student loans—leaving it blank forfeits options automatically.",
+						"Many schools require the [[FAFSA|fafsa]] for merit aid, work-study, and low-rate federal loans. Skipping it automatically leaves aid on the table.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"What is a safe rule of thumb for how much to borrow for a degree?",
+					question: "How much student debt is safe to take on for a degree?",
 					answer:
-						"Keep total student debt at graduation below your realistic first-year starting salary so standard 10-year loan payments stay around 10%–12% of gross pay.",
+						"Keep total debt at graduation below your realistic first-year salary. That keeps standard 10-year payments near 10%–12% of gross pay.",
 				},
 				{
 					question:
-						"What's the difference between subsidized and unsubsidized federal loans?",
+						"What is the difference between subsidized and unsubsidized federal loans?",
 					answer:
-						"On a [[Subsidized Federal Loan|subsidized-loan]], the government pays interest while you're enrolled at least half-time; unsubsidized loans accrue interest from the day funds disburse.",
+						"On a [[Subsidized Federal Loan|subsidized-loan]], the government pays interest while you are enrolled at least half-time. Unsubsidized loans start charging interest the day funds disburse.",
 				},
 				{
 					question:
 						"Does transferring from community college show up negatively on a diploma?",
 					answer:
-						"No—your final bachelor's diploma comes solely from the 4-year university you graduate from, identical to classmates who paid 4 years of university tuition.",
+						"No. Your bachelor's diploma comes solely from the 4-year university you graduate from, identical to classmates who paid all four years there.",
 				},
 			],
 			stories: [
@@ -1578,14 +1576,14 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					title:
 						"Federal Hardship Protections vs. Unforgiving Private Student Debt",
 					summary:
-						"During 2020–2023, federal student loan borrowers received 42 months of automatic 0% interest and payment pauses—while peers carrying 9%–12% private cosigned loans kept paying every single month or watched balances capitalize. Borrowers who kept total loans below Year-1 pay exited school with flexibility rather than crushed cash flow.",
+						"From 2020 to 2023, federal borrowers got 42 months of 0% interest and paused payments, while borrowers with 9%–12% private cosigned loans kept paying every month or watched balances grow. Grads who kept total loans under Year-1 pay left school with breathing room.",
 					takeaway:
-						"Exhaust grants, 2+2 in-state transfers, and federal student loans before signing high-APR private student debt with zero hardship protections.",
+						"Exhaust grants, 2+2 in-state transfers, and federal loans before signing high-APR private student debt with no safety nets.",
 				},
 			],
 			scenario: {
 				prompt:
-					"Compare three degree paths for a bachelor's degree—plus federal vs. private loan rates:",
+					"Compare three bachelor's degree paths and federal vs. private loan rates:",
 				primerChoiceId: "in-state",
 				choices: [
 					{
@@ -1734,8 +1732,8 @@ export function getStage2Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							},
 							{
 								label: "Debt / Salary Ratio",
-								value: `${debtToSalary.toFixed(2)}x`,
-								hint: "Target < 1.0x",
+								value: `${debtToSalary.toFixed(2)}×`,
+								hint: "Target under 1.0×",
 							},
 						],
 						comparisonColumns: ["Your Plan", "2+2 Transfer ($22k)"],
