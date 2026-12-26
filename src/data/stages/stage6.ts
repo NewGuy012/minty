@@ -39,29 +39,28 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					heading: "What & Why",
 					body: [
-						"Buying a stock means owning a tiny slice of a single company—when the business grows and earns profits, your share can become more valuable. An index fund is a ready-made bundle that lets you own small pieces of hundreds or thousands of companies all at once.",
-						"Investing in broad, low-fee funds matters because cash in a savings account barely outpaces rising prices over the long run. Owning a wide slice of the whole market lets everyday people build long-term wealth without having to guess which individual company will win.",
+						"Buying a stock gives you a slice of one company. An index fund bundles hundreds or thousands of companies into a single purchase.",
+						"Savings accounts barely keep up with rising prices over decades. Owning the broad market in low-fee funds builds long-term wealth without guessing which single stock will win.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Instead of hunting for one winning needle, own the whole haystack and cut the fee drag. Betting on one hot stock leaves your savings vulnerable if that single company falters, whereas a broad [[Index Fund|index-fund]] delivers instant [[Diversification|diversification]] across hundreds or thousands of companies in one purchase—so rising businesses automatically offset declining ones.",
-						"Just as decisive over 30 years is the fund's [[Expense Ratio|expense-ratio]]. A 1.00% annual fee looks small next to an 8% return, yet compounded across three decades it quietly syphons off nearly a fifth of your final portfolio compared to a 0.04% index [[ETF|etf]].",
+						"Own the whole haystack instead of hunting for one needle. A broad [[Index Fund|index-fund]] gives you instant [[Diversification|diversification]] across hundreds or thousands of companies, so growing winners offset declining firms.",
+						"Keep the [[Expense Ratio|expense-ratio]] near zero. A 1.00% annual fee looks small next to an 8% return, yet over 30 years it drains nearly a fifth of your final balance compared to a 0.04% index [[ETF|etf]].",
 					],
 					analogy: {
-						title:
-							"A 1% Headwind Blowing Against Your Entire Balance Every Year",
-						body: "A 1.00% [[Expense Ratio|expense-ratio]] sounds tiny next to an 8% return because people picture a one-time 1% ticket fee—not a steady headwind shaving 1% off your entire growing balance every single year, win or lose. Over 30 years of compounding, that quiet annual drag costs nearly a fifth of your final wealth compared to a 0.04% broad [[Index Fund|index-fund]] or [[ETF|etf]].",
+						title: "A 1% Headwind Against Your Whole Balance Every Year",
+						body: "An [[Expense Ratio|expense-ratio]] isn't a one-time ticket fee on your deposit. It is a steady headwind shaving a percentage off your entire growing portfolio every year, win or lose. Cutting that drag with a low-cost [[Index Fund|index-fund]] or [[ETF|etf]] keeps decades of compounding on your side.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Look for broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
-						"Single-stock losses hurt asymmetrically: a -50% drop requires a +100% rebound just to break even.",
-						"Stay invested through routine market dips—missing just a few recovery months crushes long-term returns.",
+						"Pick broad US or Total World index funds with expense ratios under 0.10% (often 0.03%–0.05%).",
+						"Single-stock losses hurt asymmetrically: a 50% drop needs a 100% rebound just to break even.",
+						"Stay invested through routine market dips. Missing just a few rebound months cuts long-term returns sharply.",
 					],
 				},
 			],
@@ -69,52 +68,51 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					stakes: "False Diversification",
 					mistake:
-						"Thinking owning five US large-cap or tech ETFs spreads out your risk.",
+						"Buying five US large-cap or tech ETFs and assuming you're diversified.",
 					instead:
-						"S&P 500, Nasdaq-100, and growth funds hold nearly the same mega-cap stocks—keep [[Diversification|diversification]] clean with 1–3 broad total-market [[Index Funds|index-fund]] or a [[Target-Date Fund|target-date-fund]].",
+						"S&P 500, Nasdaq-100, and growth funds hold many of the same giant stocks. Keep [[Diversification|diversification]] simple with 1–3 total-market [[Index Funds|index-fund]] or a [[Target-Date Fund|target-date-fund]].",
 				},
 				{
 					stakes: "Buy-High / Sell-Low Gap",
 					mistake:
 						"Chasing last year's hottest sector fund or panic-selling during a routine 15%–20% dip.",
 					instead:
-						"Automate fixed monthly buys and pick a stock/bond mix you can hold through a -30% drop without flinching.",
+						"Automate fixed monthly buys and pick a stock/bond mix you can hold through a 30% drop without selling.",
 				},
 			],
 			myths: [
 				{
-					myth: "A 1% annual management fee is tiny—you barely notice 1% compared to an 8% market return.",
+					myth: "A 1% annual fee barely matters next to an 8% market return.",
 					reality:
-						"Because fees compound against you every year, a 1.00% [[Expense Ratio|expense-ratio]] vs. a 0.04% [[Index Fund|index-fund]] eats roughly 18%–22% of your ending wealth over 30 years!",
+						"Fees compound against you every year. Over 30 years, a 1.00% [[Expense Ratio|expense-ratio]] costs roughly 18%–22% of your ending wealth compared to a 0.04% [[Index Fund|index-fund]].",
 				},
 				{
-					myth: "Investing in the stock market is basically gambling unless you watch charts every day.",
+					myth: "Stock market investing is gambling unless you watch charts daily.",
 					reality:
-						"Day-trading hot tickers is speculation, whereas holding a broad [[Index Fund|index-fund]] across hundreds of profitable businesses for 10–40 years has historically rewarded patient owners.",
+						"Day-trading hot tickers is speculation. Holding a broad [[Index Fund|index-fund]] across hundreds of profitable businesses for 10–40 years has historically rewarded patient owners.",
 				},
 				{
-					myth: "I should wait until the market dips or stops feeling 'overvalued' before investing.",
+					myth: "I should wait for a dip or cheaper market before investing.",
 					reality:
-						"Trying to time tops and bottoms usually leaves cash sitting out during big rebound days—consistent monthly investing buys more shares when prices dip and keeps compounding nonstop.",
+						"Waiting for the perfect entry usually leaves cash sitting out big rebound days. Consistent monthly buying picks up more shares on dips and keeps compounding running.",
 				},
 			],
 			faqs: [
 				{
 					question:
-						"What is the difference between an S&P 500 index fund and a Total Stock Market fund?",
+						"What's the difference between an S&P 500 fund and a Total Stock Market fund?",
 					answer:
-						"An S&P 500 [[Index Fund|index-fund]] holds ~500 of the largest US companies (~80% of the US market), while a Total Market fund holds ~3,500+ large, mid, and small US companies—both perform very similarly over decades.",
+						"An S&P 500 [[Index Fund|index-fund]] holds ~500 of the largest US companies (~80% of the US market). A Total Market fund adds ~3,000+ mid- and small-cap stocks, and both perform very similarly over decades.",
 				},
 				{
-					question:
-						"Do I pay taxes just because my index fund went up in value?",
+					question: "Do I owe taxes just because my index fund went up?",
 					answer:
-						"Inside a 401(k) or Roth IRA, gains aren't taxed annually; in a regular taxable brokerage account, you pay capital gains tax only when you sell (holding >1 year qualifies for lower long-term rates).",
+						"Not inside a 401(k) or Roth IRA. In a taxable brokerage account, you pay capital gains tax only when you sell—and holding over 1 year unlocks lower long-term rates.",
 				},
 				{
-					question: "How do I find a fund's expense ratio before buying?",
+					question: "How do I check a fund's expense ratio before buying?",
 					answer:
-						"Every [[ETF|etf]] or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page—aim for 0.03%–0.10% for broad equity index funds and avoid 0.75%–1.25%+ actively managed retail funds.",
+						"Every [[ETF|etf]] or mutual fund lists its [[Expense Ratio|expense-ratio]] on its quote page. Target 0.03%–0.10% for broad stock index funds and skip 0.75%–1.25%+ active funds.",
 				},
 			],
 			stories: [
@@ -123,39 +121,38 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					title:
 						"Cisco's 25-Year Wait: Peaking at $80.06 in March 2000, Recovering in Dec 2025",
 					summary:
-						"During the 1999–2000 Dot-Com mania, Cisco briefly became the world's most valuable company at $80.06 per share before crashing 80%+ in the bust. Even though Cisco remained a real, profitable internet giant, investors who concentrated at the top waited 25 years—until December 2025 during the AI networking wave—just to break even on share price.",
+						"During the 1999–2000 Dot-Com boom, Cisco briefly became the world's most valuable company at $80.06 per share, then plunged 80%+. Even though Cisco stayed a real, profitable internet giant, buyers at the peak waited 25 years—until December 2025's AI networking wave—just to break even on share price.",
 					takeaway:
-						"Even owning a real winner of a tech revolution doesn't protect you from overpaying or single-stock concentration risk.",
+						"Even picking a real tech winner won't protect you from overpaying or single-stock concentration risk.",
 				},
 				{
 					era: "2023–2026 AI Boom & Bust Risk",
 					title:
 						"The $600 Billion DeepSeek Shock & Mega-Cap Index Concentration",
 					summary:
-						"As AI spending soared in 2023–2025, mega-cap chip and cloud stocks carried most of the S&P 500's returns. In January 2025, Chinese startup DeepSeek released an ultra-low-cost reasoning model that sparked a 17% single-day plunge in Nvidia—erasing nearly $600 billion in market value overnight and proving how brutally [[Volatility|volatility]] punishes concentrated bets.",
+						"As AI spending surged in 2023–2025, mega-cap chip and cloud stocks drove most S&P 500 gains. In January 2025, Chinese startup DeepSeek released a low-cost reasoning model that sparked a 17% one-day plunge in Nvidia, wiping out nearly $600 billion overnight and showing how fast [[Volatility|volatility]] hits concentrated bets.",
 					takeaway:
-						"Let broad total-market [[Index Funds|index-fund]] capture technological revolutions automatically instead of betting your nest egg on one AI or tech ticker.",
+						"Let broad total-market [[Index Funds|index-fund]] capture tech waves automatically instead of betting your nest egg on one ticker.",
 				},
 				{
 					era: "2008–2017 · $1 Million Bet",
 					title:
 						"Warren Buffett vs. Hedge Funds: 125.8% vs. ~36% Over 10 Years",
 					summary:
-						"In 2008, Warren Buffett wagered $1 million that a plain S&P 500 [[Index Fund|index-fund]] would beat a basket of five elite hedge 'funds of funds' over a full decade—through the 2008 crash and recovery. By December 2017, the low-fee S&P 500 gained 125.8% while the high-fee active basket averaged ~36%.",
+						"In 2008, Warren Buffett bet $1 million that a plain S&P 500 [[Index Fund|index-fund]] would beat five elite hedge 'funds of funds' over 10 years, including the 2008 crash. By December 2017, the low-fee index gained 125.8% while the high-fee funds averaged ~36%.",
 					takeaway:
-						"Cutting your [[Expense Ratio|expense-ratio]] from 1%+ to 0.04% keeps decades of compounding in your account instead of Wall Street's.",
+						"Dropping your [[Expense Ratio|expense-ratio]] from 1%+ to 0.04% keeps decades of compounding in your account instead of Wall Street's.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You invest $10,000 + $450/month for 30 years. Compare Buffett's low-fee index approach, 1.1% active fee drag, and Dot-Com/AI single-stock concentration risk:",
+					"You invest $10,000 + $450/month for 30 years. Compare Buffett's low-fee index, a 1.1% active fee, and a single-stock bet:",
 				primerChoiceId: "high-fee-fund",
 				choices: [
 					{
 						id: "low-cost-index",
 						label: "Broad Index Fund (0.04% · Buffett Bet Winner)",
-						summary:
-							"Diversified across 500+ companies, virtually zero fee drag.",
+						summary: "Diversified across 500+ companies with minimal fee drag.",
 						defaults: {
 							principal: 10_000,
 							monthly: 450,
@@ -168,7 +165,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						id: "high-fee-fund",
 						label: "High-Fee Active / Hedge Fund (1.10% Fee)",
 						summary:
-							"Looks similar initially, quietly loses massive wealth to fees.",
+							"Looks similar early on, then quietly loses huge wealth to fees.",
 						defaults: {
 							principal: 10_000,
 							monthly: 450,
@@ -181,7 +178,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						id: "single-stock",
 						label: "Dot-Com / AI Hype Single-Stock Bet",
 						summary:
-							"Massive upside hype paired with -58% to -80% single-company crash risk.",
+							"Big upside hype paired with 58%–80% single-company crash risk.",
 						defaults: {
 							principal: 10_000,
 							monthly: 450,
@@ -290,12 +287,12 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 								: `A ${fmtPct(feePct, 2)} fee costs ${fmtUSD(userFund.feeDrag)} in lost compounding`,
 						verdictBody:
 							choiceId === "single-stock"
-								? "Individual companies can go bankrupt or lag for decades even when the overall market climbs. Keeping core wealth in diversified index funds protects you from single-stock disasters."
+								? "Single companies can fail or lag for decades even as the broader market climbs. Keeping core wealth in diversified index funds shields you from single-stock blow-ups."
 								: Math.abs(vsIndex) < 0.5
-									? `Over ${years} years, your ${fmtPct(feePct, 2)} index fund matches the 0.04% benchmark at ${fmtUSD(userFund.finalBalance)} (${fmtUSD(userFund.feeDrag)} total fee drag vs. 0% gross).`
+									? `Over ${years} years, your ${fmtPct(feePct, 2)} index fund matches the 0.04% benchmark at ${fmtUSD(userFund.finalBalance)} (${fmtUSD(userFund.feeDrag)} fee drag vs. 0% gross).`
 									: vsIndex > 0
-										? `Over ${years} years, keeping fees at 0.04% grows to ${fmtUSD(lowCost.finalBalance)}, whereas your ${fmtPct(feePct, 2)} fee leaves ${fmtUSD(userFund.finalBalance)} (${fmtUSD(vsIndex)} behind the 0.04% index).`
-										: `Over ${years} years, your ${fmtPct(feePct, 2)} fee grows to ${fmtUSD(userFund.finalBalance)}—${fmtUSD(-vsIndex)} ahead of a 0.04% index fund (${fmtUSD(userFund.feeDrag)} total fee drag vs. 0% gross).`,
+										? `Over ${years} years, a 0.04% index reaches ${fmtUSD(lowCost.finalBalance)}, while your ${fmtPct(feePct, 2)} fee leaves ${fmtUSD(userFund.finalBalance)} (${fmtUSD(vsIndex)} behind).`
+										: `Over ${years} years, your ${fmtPct(feePct, 2)} fee reaches ${fmtUSD(userFund.finalBalance)}—${fmtUSD(-vsIndex)} ahead of a 0.04% index (${fmtUSD(userFund.feeDrag)} total fee drag vs. 0% gross).`,
 						verdictTone:
 							choiceId === "single-stock"
 								? "warn"
@@ -399,34 +396,34 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 			stageId: "stage-6",
 			title: "Capital Gains, Dividends & Taxable Brokerage",
 			subtitle:
-				"Holding more than 1 year unlocks 0%–15% federal tax brackets—and harvesting losses softens market dips.",
+				"Hold over 1 year for 0%–15% federal tax brackets—and harvest losses to soften market dips.",
 			readMinutes: 4,
 			sections: [
 				{
 					heading: "What & Why",
 					body: [
-						"A taxable brokerage account is a regular investing account with no yearly contribution limit and no age restriction on taking your money out. When you sell an investment for more than you paid, the profit is called a capital gain and gets taxed.",
-						"Learning the rules matters because simple timing—like waiting just over a year before selling—can dramatically cut the tax rate on your profits. Knowing how dividends, holding periods, and market losses work lets you keep more of what you invest outside retirement accounts.",
+						"A taxable brokerage account has no annual contribution cap and no age lock on withdrawals. When you sell an investment for more than you paid, the profit is a capital gain and gets taxed.",
+						"Timing matters. Waiting just over a year before selling can cut your gain tax rate sharply, and knowing how dividends and losses work helps you keep more of every dollar invested outside retirement accounts.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"When you sell an investment in a taxable brokerage account, you only owe tax on the profit above your [[Cost Basis|cost-basis]]—never on your original [[principal|principal]]—with those capital gains stacking on top of your paycheck income. If you held the shares for 1 year or less, short-term [[Capital Gains|capital-gains]] are taxed at your full ordinary income bracket (10%–37%).",
-						`Hold for more than 1 year (1 year + 1 day), and ${year} long-term rates drop sharply: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above—plus a 3.8% [[Net Investment Income Tax (NIIT)|niit]] once income clears $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
+						"You only owe tax on profit above your [[Cost Basis|cost-basis]], never on your original [[principal|principal]], and gains stack on top of your paycheck income. Selling after 1 year or less triggers short-term [[Capital Gains|capital-gains]] at your ordinary income rate (10%–37%).",
+						`Hold past 1 year (1 year + 1 day), and ${year} long-term rates drop: 0% up to ${ltcg0Single} taxable income (${ltcg0Mfj} joint), 15% up to ${ltcg15Single} (${ltcg15Mfj} joint), and 20% above. High earners also owe a 3.8% [[Net Investment Income Tax (NIIT)|niit]] above $200,000 ($250,000 joint). During dips, [[Tax-Loss Harvesting|tax-loss-harvesting]] locks in losses to cancel gains dollar-for-dollar.`,
 					],
 					analogy: {
 						title: "Trading a Temporarily Dented Camry for an Accord",
-						body: "[[Tax-Loss Harvesting|tax-loss-harvesting]] an S&P 500 ETF during a dip and immediately buying a Total US Market ETF is like swapping a dipped Camry for an Accord at the exact same price: you stay on the road for the recovery while locking in the paper loss to cut your taxes. The 30-day [[Wash-Sale Rule|wash-sale-rule]] simply blocks the write-off if you buy back the exact same car within 30 days.",
+						body: "[[Tax-Loss Harvesting|tax-loss-harvesting]] an S&P 500 ETF during a dip and immediately buying a Total US Market ETF is like trading a dented Camry for an Accord at the same price. You stay on the road for the recovery while locking in the tax write-off. The 30-day [[Wash-Sale Rule|wash-sale-rule]] simply blocks the deduction if you buy back the exact same car within 30 days.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Waiting more than 1 year before selling a winning stock routinely slashes your tax bill by 7–17 percentage points.",
-						"If harvested losses exceed your realized gains, you can deduct up to $3,000/yr against ordinary salary and carry extra losses forward forever.",
-						"Watch the 30-day [[Wash-Sale Rule|wash-sale-rule]]: wait 31 days—or swap into a non-identical index [[ETF|etf]]—when harvesting a loss.",
+						"Waiting over 1 year before selling a winner often cuts your tax bill by 7–17 percentage points.",
+						"If harvested losses exceed realized gains, deduct up to $3,000/yr against ordinary wages and carry the rest forward forever.",
+						"Respect the 30-day [[Wash-Sale Rule|wash-sale-rule]]: wait 31 days or swap into a non-identical index [[ETF|etf]] when harvesting a loss.",
 					],
 				},
 			],
@@ -434,7 +431,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					stakes: "Disallowed Tax Loss",
 					mistake:
-						"Triggering accidental wash sales via DRIP—or buying mutual funds right before December payouts.",
+						"Triggering wash sales through DRIP or buying mutual funds right before December payouts.",
 					instead:
 						"Pause automatic dividend reinvestment before [[Tax-Loss Harvesting|tax-loss-harvesting]] to avoid the 30-day [[Wash-Sale Rule|wash-sale-rule]], and check year-end distribution dates before buying mutual funds.",
 				},
@@ -443,43 +440,42 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					mistake:
 						'Selling shares under default FIFO ("First-In, First-Out") instead of Specific Identification.',
 					instead:
-						"FIFO sells your oldest, lowest-[[Cost Basis|cost-basis]] lots first—switch your brokerage method to Specific Identification (SpecID) to select high-basis or long-term lots.",
+						"FIFO sells your oldest, lowest-[[Cost Basis|cost-basis]] shares first. Switch to Specific Identification (SpecID) to pick high-basis or long-term lots.",
 				},
 			],
 			myths: [
 				{
 					myth: "Selling $15,000 of stock means paying capital gains tax on all $15,000.",
 					reality:
-						"Tax only applies to the profit above your [[Cost Basis|cost-basis]]. If you bought those shares for $11,000, only the $4,000 gain is taxable.",
+						"You only pay tax on profit above your [[Cost Basis|cost-basis]]. If you bought those shares for $11,000, only the $4,000 gain is taxed.",
 				},
 				{
-					myth: "Everyone pays 15% or 20% on long-term stock gains regardless of income.",
-					reality: `Under ${year} IRS brackets, single filers with taxable income under ${ltcg0Single} (roughly ${grossZeroLtcg} gross after the ${singleStd} standard deduction) pay 0% federal tax on [[Long-Term Capital Gains|capital-gains]].`,
+					myth: "Everyone pays 15% or 20% on long-term gains regardless of income.",
+					reality: `In ${year}, single filers with taxable income under ${ltcg0Single} (about ${grossZeroLtcg} gross after the ${singleStd} standard deduction) pay 0% federal tax on [[Long-Term Capital Gains|capital-gains]].`,
 				},
 				{
-					myth: "Harvesting an investment loss erases my portfolio forever—it's just locking in failure.",
+					myth: "Harvesting a loss locks in failure and pulls me out of the market.",
 					reality:
-						"Smart [[Tax-Loss Harvesting|tax-loss-harvesting]] immediately reinvests the sale proceeds into a similar (not 'substantially identical') broad ETF—keeping you invested while harvesting the tax deduction.",
+						"Smart [[Tax-Loss Harvesting|tax-loss-harvesting]] immediately reinvests the proceeds into a similar (not 'substantially identical') broad ETF, keeping you invested while capturing the tax break.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"How do dividends get taxed in a taxable brokerage account?",
+					question: "How are dividends taxed in a brokerage account?",
 					answer:
-						"[[Qualified dividends|qualified-dividends]] from US and major international index [[ETFs|etf]] receive the same favorable 0%/15%/20% [[Long-Term Capital Gains|capital-gains]] tax brackets as long-term stock sales.",
+						"[[Qualified dividends|qualified-dividends]] from US and major international index [[ETFs|etf]] get the same 0%/15%/20% rates as [[Long-Term Capital Gains|capital-gains]].",
 				},
 				{
 					question:
-						"What happens if I realize $12,000 in losses and only $5,000 in gains this year?",
+						"What if I have $12,000 in losses and only $5,000 in gains this year?",
 					answer:
-						"The first $5,000 cancels your gains completely, up to $3,000 offsets ordinary wages this year, and the remaining $4,000 carries forward indefinitely to future years.",
+						"The first $5,000 cancels your gains, up to $3,000 offsets ordinary wages this year, and the remaining $4,000 carries forward indefinitely.",
 				},
 				{
 					question:
-						"Does buying the exact same ETF in my IRA within 30 days trigger a wash sale?",
+						"Does buying the same ETF in my IRA within 30 days trigger a wash sale?",
 					answer:
-						"Yes—the IRS [[wash-sale rule|wash-sale-rule]] spans all accounts you (or your spouse) control, including IRAs, permanently disallowing the loss if triggered inside an IRA.",
+						"Yes. The IRS [[wash-sale rule|wash-sale-rule]] spans all accounts you or your spouse control, including IRAs—and a wash sale inside an IRA permanently erases the loss.",
 				},
 			],
 			stories: [
@@ -487,21 +483,21 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					era: "2022 Stock & Bond Sell-Off",
 					title: "Turning Temporary -18% Drawdowns Into Future Tax Shields",
 					summary:
-						"During 2022, both US stocks and bonds fell sharply together, leaving recent taxable brokerage buyers sitting on paper losses. Investors who practiced [[Tax-Loss Harvesting|tax-loss-harvesting]]—selling losing shares and immediately buying a non-identical broad index ETF—kept 100% market exposure for the 2023–2024 rebound while banking thousands in tax deductions against future [[Capital Gains|capital-gains]] and wages.",
+						"In 2022, US stocks and bonds fell together, leaving recent brokerage buyers with paper losses. Investors who used [[Tax-Loss Harvesting|tax-loss-harvesting]]—selling losing shares and immediately buying a non-identical index ETF—stayed fully invested for the 2023–2024 rebound while banking thousands in deductions against future [[Capital Gains|capital-gains]] and wages.",
 					takeaway:
-						"Wait more than 1 year on winners to claim 0%–15% LTCG rates, and harvest temporary market dips cleanly into similar ETFs.",
+						"Hold winners over 1 year for 0%–15% LTCG rates, and harvest temporary dips cleanly into similar ETFs.",
 				},
 			],
 			scenario: {
 				prompt:
-					"Compare selling a winning taxable investment inside 1 year (short-term) vs. holding >1 year (long-term) vs. harvesting losses:",
+					"Compare selling a taxable winner within 1 year (short-term), holding over 1 year (long-term), and harvesting losses:",
 				primerChoiceId: "mid-ltcg",
 				choices: [
 					{
 						id: "ltcg-zero",
 						label: "0% LTCG Sweet Spot ($55k Income)",
 						summary:
-							"Shows how lower-income gap years let you realize gains at 0% federal tax.",
+							"Lower-income years let you realize gains at 0% federal tax.",
 						defaults: {
 							ordinaryIncome: 55_000,
 							realizedGain: 10_000,
@@ -511,7 +507,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					},
 					{
 						id: "mid-ltcg",
-						label: "Hold >1 Yr vs. Short-Term ($110k Income)",
+						label: "Hold Over 1 Yr vs. Short-Term ($110k Income)",
 						summary: "15% LTCG vs. 22%–24% ordinary rates on a $20,000 gain.",
 						defaults: {
 							ordinaryIncome: 110_000,
@@ -613,14 +609,14 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 
 					return {
 						verdictTitle: hasHarvest
-							? `Holding >1 yr + harvesting saves ${fmtUSD(sim.holdingSavings + sim.harvestingSavings)} in federal tax`
+							? `Holding over 1 yr + harvesting saves ${fmtUSD(sim.holdingSavings + sim.harvestingSavings)} in federal tax`
 							: sim.holdingSavings < 0.5
 								? "Both short-term and long-term federal tax are $0 under the standard deduction"
-								: `Holding >1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
+								: `Holding over 1 year cuts gain tax from ${fmtUSD(sim.shortTermTotalTax)} to ${fmtUSD(sim.longTermTotalTax)} (-${fmtUSD(sim.holdingSavings)})`,
 						verdictBody:
 							sim.longTermTotalTax === 0
-								? `Because your taxable ordinary income sits below the ${year} 0% LTCG ceiling, holding past 1 year drops federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. selling short-term).${lossOffsetNote}`
-								: `Long-term treatment drops your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${lossOffsetNote}`,
+								? `Your taxable ordinary income sits below the ${year} 0% LTCG ceiling, so holding past 1 year cuts federal gain tax to $0 (saving ${fmtUSD(sim.holdingSavings)} vs. short-term).${lossOffsetNote}`
+								: `Long-term rates cut your effective federal tax on the ${fmtUSD(realizedGain)} gain to ${fmtPct(sim.effectiveLtcgRate)}${sim.longTermNiit > 0 ? ` (including ${fmtUSD(sim.longTermNiit)} in 3.8% NIIT)` : ""}.${lossOffsetNote}`,
 						verdictTone:
 							sim.longTermTotalTax === 0 ||
 							sim.holdingSavings + sim.harvestingSavings > 1_000
@@ -630,7 +626,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							{
 								label: "Short-Term Tax",
 								value: fmtUSD(sim.shortTermTotalTax),
-								hint: "Sold <= 1 year",
+								hint: "Sold in 1 yr or less",
 							},
 							{
 								label: "Long-Term Tax",
@@ -640,24 +636,24 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							{
 								label: hasHarvest
 									? "After Loss Harvest"
-									: "Waiting >1 Year Saves",
+									: "Waiting Over 1 Year Saves",
 								value: hasHarvest
 									? fmtUSD(sim.harvestedTax)
 									: fmtUSD(sim.holdingSavings),
 								hint: hasHarvest
 									? `Saves ${fmtUSD(sim.harvestingSavings)} vs. unharvested`
-									: "Guaranteed tax alpha",
+									: "Guaranteed tax savings",
 							},
 						],
 						comparisonColumns: ["Federal Tax", "Net Profit Kept"],
 						comparison: [
 							{
-								label: "Tax If Sold Short-Term (<=1 yr)",
+								label: "Tax If Sold Short-Term (1 yr or less)",
 								primaryValue: fmtUSD(sim.shortTermTotalTax),
 								secondaryValue: `${fmtUSD(sim.netProceedsShortTerm)} kept`,
 							},
 							{
-								label: "Tax If Held Long-Term (>1 yr)",
+								label: "Tax If Held Long-Term (over 1 yr)",
 								primaryValue: fmtUSD(sim.longTermTotalTax),
 								secondaryValue: `${fmtUSD(sim.netProceedsLongTerm)} kept`,
 							},
@@ -679,7 +675,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							unit: "$",
 							items: [
 								{
-									label: "Short-Term (<=1 yr)",
+									label: "Short-Term (up to 1 yr)",
 									values: [
 										{
 											name: "Tax Owed",
@@ -689,7 +685,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 									],
 								},
 								{
-									label: "Long-Term (>1 yr)",
+									label: "Long-Term (over 1 yr)",
 									values: [
 										{
 											name: "Tax Owed",
@@ -791,34 +787,34 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 			stageId: "stage-6",
 			title: "Retirement: Why Starting Early Wins",
 			subtitle:
-				"How $300/month at age 22 crushes $1,000/month started at age 42—and the 4% rule.",
+				"How $300/month at age 22 beats $1,000/month at age 42—and how the 4% rule works.",
 			readMinutes: 3,
 			sections: [
 				{
 					heading: "What & Why",
 					body: [
-						"Saving for retirement means gradually building an investment nest egg so that one day your money can cover your living expenses when you stop working. The earlier you put money in, the more decades it gets to grow on top of its own growth.",
-						"Starting early matters because time does more heavy lifting than a huge paycheck. Small, steady contributions in your twenties can grow into more money than much larger contributions started in your forties—making future retirement far easier to afford.",
+						"Retirement saving builds an investment nest egg that covers your living costs once you stop working. Every extra decade lets your returns earn returns of their own.",
+						"Time does more heavy lifting than a big paycheck. Modest, steady deposits in your twenties often outgrow much larger deposits started in your forties.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Time in the market beats monthly dollar size because [[Compound Interest|compound-interest]] accelerates fastest in its final decade—waiting until age 35 or 42 sacrifices the heaviest doubling years. Putting $300/month away at age 22 gives every early dollar 43 years to compound before age 65.",
-						"To turn a final nest egg into a sustainable annual retirement paycheck, planners commonly reference the [[4% Withdrawal Rule|four-percent-rule]]: dividing target annual retirement spending by 0.04 (25x annual expenses) estimates the portfolio required.",
+						"Time in the market beats monthly dollar size because [[Compound Interest|compound-interest]] accelerates fastest in its final decade. Waiting until age 35 or 42 gives up the biggest doubling years, while $300/month at age 22 gets 43 years to compound before 65.",
+						"To turn a nest egg into an annual retirement paycheck, planners use the [[4% Withdrawal Rule|four-percent-rule]]: divide target annual retirement spending by 0.04 (25× annual expenses) to estimate the portfolio you need.",
 					],
 					analogy: {
 						title: "Picking Apples Each Fall Without Chopping Down the Orchard",
-						body: "The [[4% Withdrawal Rule|four-percent-rule]] treats your retirement nest egg like a mature apple orchard: pick roughly 4% of its value in year one (adjusted for [[Inflation|inflation]]) and long-term market growth typically regrows the crop for 30+ years without felling the trees. That is why funding $40,000/year of spending takes a $1,000,000 orchard—25 times your annual basket.",
+						body: "The [[4% Withdrawal Rule|four-percent-rule]] treats your nest egg like a mature apple orchard. Pick roughly 4% in year one (adjusted for [[Inflation|inflation]]) and long-term growth typically regrows the crop for 30+ years without cutting down the trees. Funding $40,000/year takes a $1,000,000 orchard—25 times your annual basket.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo despite investing $120k+ less out of pocket.",
-						"Automate monthly transfers right after payday so compounding works in the background without willpower.",
-						"Your 4% rule target shrinks significantly if Social Security or paid-off housing covers part of fixed expenses.",
+						"Starting at 22 with $300/mo often beats starting at 42 with $1,000/mo while putting $120k+ less out of pocket.",
+						"Automate monthly transfers right after payday so compounding runs without willpower.",
+						"Your 4% rule target drops sharply when Social Security or a paid-off home covers part of your bills.",
 					],
 				},
 			],
@@ -826,51 +822,50 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 				{
 					stakes: "Stuck at 3% Default",
 					mistake:
-						"Leaving auto-enrollment at 3% for years—or forgetting to update account beneficiaries.",
+						"Leaving auto-enrollment stuck at 3% for years, or forgetting to update beneficiaries.",
 					instead:
-						"Raise your deferral 1%–2% with every raise toward 15%+, and update 401(k)/IRA beneficiary forms right after getting married or having kids because they override your will.",
+						"Bump your deferral 1%–2% with every raise toward 15%+, and update 401(k)/IRA beneficiaries after marriage or kids because those forms override your will.",
 				},
 				{
 					stakes: "Missing Sale Prices",
 					mistake:
-						"Pausing automated retirement contributions during a scary market downturn.",
+						"Pausing automated retirement contributions during a market downturn.",
 					instead:
-						"Stopping payroll deferrals in a dip forfeits [[Employer Match|employer-match]] and cheap share prices—keep contributions running so recoveries compound faster.",
+						"Stopping payroll deferrals in a dip gives up your [[Employer Match|employer-match]] and discounted shares. Keep contributions running so the rebound compounds faster.",
 				},
 			],
 			myths: [
 				{
-					myth: "I'll wait until I earn big money at 35 or 40 and catch up easily by saving triple as much.",
+					myth: "I can wait until I earn more at 35 or 40 and catch up by saving triple.",
 					reality:
-						"Even saving $1,000/month starting at 42 ($276k total out-of-pocket) typically ends with less than $300/month started at 22 (~$155k total out-of-pocket) at age 65!",
+						"Saving $1,000/month from 42 to 65 ($276k out of pocket) still typically trails $300/month started at 22 (~$155k out of pocket).",
 				},
 				{
-					myth: "Retirement investing only matters once I'm earning six figures.",
+					myth: "Retirement investing only matters once I earn six figures.",
 					reality:
-						"Automating $100–$300/month in your early twenties buys the longest compounding runway of your life—habits formed at $45k scale effortlessly as raises arrive.",
+						"Automating $100–$300/month in your early twenties buys your longest compounding runway, and habits built at $45k scale automatically with raises.",
 				},
 				{
-					myth: "Social Security alone will comfortably cover my retirement lifestyle.",
+					myth: "Social Security alone will comfortably cover retirement.",
 					reality:
-						"Social Security typically replaces ~35%–40% of pre-retirement wages for average earners—meaning personal retirement savings supply the majority of comfortable retirement spending.",
+						"Social Security typically replaces ~35%–40% of pre-retirement wages for average earners, so personal savings supply most of a comfortable retirement.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"How does the 4% withdrawal rule estimate my retirement target?",
+					question: "How does the 4% rule estimate my retirement target?",
 					answer:
-						"The [[4% Withdrawal Rule|four-percent-rule]] multiplies your desired annual portfolio income by 25—for instance, needing $40,000/yr beyond Social Security points to a ~$1,000,000 nest egg.",
+						"The [[4% Withdrawal Rule|four-percent-rule]] multiplies your needed annual portfolio income by 25. Needing $40,000/yr beyond Social Security points to a ~$1,000,000 nest egg.",
 				},
 				{
-					question: "What if I'm already 30 or 35—is it too late to start?",
+					question: "I'm already 30 or 35—is it too late to start?",
 					answer:
-						"Not at all! You still have 30–35 years of [[Compound Interest|compound-interest]] ahead to age 65—start automating today and raise your savings rate 1%–2% with every annual raise.",
+						"Not at all. You still have 30–35 years of [[Compound Interest|compound-interest]] before 65—automate contributions today and raise your rate 1%–2% with every raise.",
 				},
 				{
-					question: "Does inflation reduce what $1,000,000 buys at age 65?",
+					question: "Does inflation shrink what $1,000,000 buys at age 65?",
 					answer:
-						"Yes—[[inflation|inflation]] steadily erodes purchasing power, which is why projections using ~5%–7% [[real (inflation-adjusted) returns|real-return]] (for diversified portfolios) express your ending nest egg in today's dollars.",
+						"Yes. [[Inflation|inflation]] steadily erodes buying power, so modeling ~5%–7% [[real (inflation-adjusted) returns|real-return]] (for diversified portfolios) keeps your ending target in today's dollars.",
 				},
 			],
 			stories: [
@@ -879,9 +874,9 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					title:
 						"How Everyday 401(k) Savers Became Millionaires Without Six-Figure Salaries",
 					summary:
-						"When Vanguard founder Jack Bogle launched the first retail S&P 500 [[Index Fund|index-fund]] in 1976, Wall Street mocked it as 'Bogle's folly.' Yet Fidelity data in recent years counted hundreds of thousands of everyday '401(k) millionaires'—teachers, nurses, and engineers who never picked stocks, simply automated contributions from their 20s and held through every market crash.",
+						"When Vanguard founder Jack Bogle launched the first retail S&P 500 [[Index Fund|index-fund]] in 1976, Wall Street mocked it as 'Bogle's folly.' Decades later, Fidelity counted hundreds of thousands of everyday 401(k) millionaires—teachers, nurses, and engineers who never picked stocks, simply automated contributions from their 20s and held through every crash.",
 					takeaway:
-						"Starting automated contributions at 22–25 beats frantically trying to catch up with triple-sized deposits at 42.",
+						"Automated deposits started at 22–25 beat scrambling to catch up with triple-sized deposits at 42.",
 				},
 			],
 			scenario: {
@@ -905,7 +900,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 						id: "start-42",
 						label: "Wait Until Age 42 ($1,000/mo)",
 						summary:
-							"Over 3x the monthly cash required, only 23 years to grow.",
+							"Over 3× the monthly cash required, with only 23 years to grow.",
 						defaults: { startAge: 42, monthly: 1_000, returnPct: 7.5 },
 					},
 				],
@@ -973,8 +968,8 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					const annualIncome4Pct = user.finalBalance * 0.04;
 
 					return {
-						verdictTitle: `${fmtUSD(user.finalBalance)} at age 65 -> ${fmtUSD(annualIncome4Pct)}/yr (4% rule)`,
-						verdictBody: `Starting at age ${startAge} puts ${fmtUSD(user.totalContributed)} out of pocket over ${years} years and generates ${fmtUSD(user.totalGrowth)} in compound growth (${fmtPct(user.totalGrowth / Math.max(1, user.finalBalance), 0)} of the final balance).`,
+						verdictTitle: `${fmtUSD(user.finalBalance)} at age 65 → ${fmtUSD(annualIncome4Pct)}/yr (4% rule)`,
+						verdictBody: `Starting at age ${startAge} puts ${fmtUSD(user.totalContributed)} out of pocket over ${years} years and adds ${fmtUSD(user.totalGrowth)} in compound growth (${fmtPct(user.totalGrowth / Math.max(1, user.finalBalance), 0)} of the final balance).`,
 						verdictTone:
 							startAge <= 26 ? "good" : startAge <= 35 ? "caution" : "warn",
 						metrics: [
@@ -1052,7 +1047,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 							label: "Contributions vs. Compound Growth",
 							chart: {
 								kind: "area",
-								title: `Your Path (Age ${startAge} -> 65): Cash Put In vs. Compound Growth`,
+								title: `Your Path (Age ${startAge} → 65): Cash Put In vs. Compound Growth`,
 								xLabel: "Age",
 								yFormat: "$",
 								series: [
@@ -1085,7 +1080,7 @@ export function getStage6Lessons(year: BenchmarkYear = 2026): Lesson[] {
 					options: ["$400,000", "$600,000", "$1,000,000", "$2,500,000"],
 					correctIndex: 2,
 					explanation:
-						"$40,000 / 0.04 = $1,000,000 (25x your annual spending target).",
+						"$40,000 / 0.04 = $1,000,000 (25× your annual spending target).",
 				},
 			],
 		},
