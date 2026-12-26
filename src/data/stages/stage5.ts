@@ -53,34 +53,34 @@ export function getStage5Lessons(
 			stageId: "stage-5",
 			title: "Marriage, Joint Taxes (MFJ) & Splitting Finances",
 			subtitle:
-				"When filing jointly delivers a multi-thousand-dollar tax bonus—and why proportional bill splitting beats 50/50 when incomes differ.",
+				"When filing jointly delivers a tax bonus—and why splitting bills by income beats 50/50.",
 			readMinutes: 4,
 			sections: [
 				{
 					heading: "What & Why",
 					body: [
-						"Long before a wedding, dating seriously or moving in together means aligning on existing debts, spending habits, and how to split rent, groceries, and savings fairly. Getting married then adds one combined tax return—called Married Filing Jointly—which pools both incomes and uses wider tax brackets.",
-						"Talking through money early matters because hidden debt and mismatched expectations are top sources of relationship stress, and marriage can change your tax bill by thousands of dollars. A clear, fair plan for shared expenses and taxes keeps both partners secure and on the same page.",
+						"Long before a wedding, moving in together means agreeing on debts, spending habits, and a fair way to split rent and groceries. Marriage adds a combined tax return—Married Filing Jointly—that pools both incomes into wider brackets.",
+						"Hidden debt and unfair bill splits are leading sources of couple stress, and marriage can swing your tax bill by thousands. A clear plan for shared bills and taxes keeps both partners secure.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`Filing [[Married Filing Jointly (MFJ)|mfj]] in ${year} doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets up through the 32% bracket (${mfj32Cap} taxable). That creates a sizable [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more than the other, their combined income drops into wider joint brackets and saves thousands.`,
-						"Inside the household, how you divide rent and shared bills shapes daily fairness just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner paycheck-to-paycheck while the higher earner piles up cash; splitting bills proportionally by income keeps both partners' breathing room balanced.",
+						`In ${year}, [[Married Filing Jointly (MFJ)|mfj]] doubles the standard deduction from ${singleStd} to ${mfjStd} and doubles federal brackets through the 32% tier (${mfj32Cap} taxable). That creates a [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]]: when one spouse earns far more, combined income drops into wider joint brackets and saves thousands.`,
+						"Daily bill splits matter just as much. When incomes differ ($120,000 vs. $40,000), a strict 50/50 split can leave the lower earner stretched thin while the higher earner piles up cash. Splitting shared bills by income keeps both partners' budgets balanced.",
 					],
 					analogy: {
 						title: "Pouring Overflow Into Your Spouse's Empty Lower Buckets",
-						body: "Remember how single tax brackets fill up like sequential buckets? When a $120,000 earner and a $40,000 earner file [[Married Filing Jointly|mfj]], their buckets merge to double width—letting the higher earner's top dollars spill out of the 22%–24% buckets down into the lower earner's unused 10% and 12% space.",
+						body: "When an unequal-income couple files [[Married Filing Jointly|mfj]], their single tax buckets merge to double width. The higher earner's top dollars spill down out of the 22%–24% buckets into the lower earner's unused 10% and 12% space.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						`Middle-income equal earners are largely tax-neutral under ${year} MFJ brackets; federal marriage penalties hit via the compressed 37% bracket (above ${mfj35Cap} taxable), the 0.9% Additional Medicare Tax ($250k MFJ vs. $200k × 2 Single), NIIT, and the non-doubled ${saltCap} SALT cap${year === 2027 ? " (plus CO Amendment 87 un-doubled brackets above $500k)" : ""}.`,
-						"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ—joint [[AGI|agi]] raises IDR payments.",
-						"Many couples combine both peace of mind and autonomy with a 'Yours / Mine / Ours' system: one shared account funded proportionally for bills, plus personal discretionary accounts.",
+						`Equal-earning middle-income couples pay roughly the same tax married or single under ${year} MFJ brackets. Federal marriage penalties hit high dual earners through four rules: the compressed 37% bracket above ${mfj35Cap} taxable income, the 0.9% Additional Medicare Tax ($250k MFJ vs. $400k combined Single), the 3.8% NIIT, and the flat ${saltCap} SALT cap${year === 2027 ? "—plus Colorado's un-doubled brackets above $500k under Amendment 87" : ""}.`,
+						"If either spouse has student loans on [[Income-Driven Repayment (IDR)|idr]], compare Married Filing Separately before defaulting to MFJ because joint [[AGI|agi]] raises IDR payments.",
+						"A 'Yours / Mine / Ours' setup balances teamwork and freedom: one shared account funded by income for bills, plus personal spending accounts.",
 					],
 				},
 			],
@@ -90,48 +90,48 @@ export function getStage5Lessons(
 					mistake:
 						'Switching both spouses\' W-4s to "Married Filing Jointly" without checking Step 2 ("Multiple Jobs").',
 					instead:
-						"Omitting Step 2 on [[Form W-4|w4]] tells each payroll system your spouse earns $0—keep both set to Single/MFJ-with-Step-2 or run the IRS Withholding Estimator.",
+						"Skipping Step 2 on [[Form W-4|w4]] tells each payroll system your spouse earns $0. Keep both set to Single or MFJ with Step 2 checked, or run the IRS Withholding Estimator.",
 				},
 				{
 					stakes: "Pro-Rata Tax Bill",
 					mistake:
-						"Attempting a Backdoor Roth IRA while holding pre-tax Traditional or Rollover IRA balances.",
+						"Doing a Backdoor Roth IRA while holding pre-tax Traditional or Rollover IRA balances.",
 					instead:
-						"Roll pre-tax IRAs into a workplace 401(k) before using a [[Backdoor Roth IRA|backdoor-roth]], and use your 30-day wedding window to compare both employers' health plans.",
+						"Roll pre-tax IRAs into a workplace 401(k) before using a [[Backdoor Roth IRA|backdoor-roth]]. Also use your 30-day wedding window to compare both employers' health plans.",
 				},
 			],
 			myths: [
 				{
-					myth: "Getting married automatically triggers a 'marriage tax penalty' for most dual-income couples.",
-					reality: `In ${year}, [[MFJ|mfj]] brackets are an exact 2x multiple of Single brackets all the way through ${mfj32Cap} taxable income—most couples experience zero penalty or a big tax bonus.`,
+					myth: "Getting married triggers a 'marriage tax penalty' for most two-income couples.",
+					reality: `In ${year}, [[MFJ|mfj]] brackets are an exact 2× multiple of Single brackets all the way through ${mfj32Cap} taxable income. Most couples see no penalty or a sizable bonus.`,
 				},
 				{
-					myth: "Splitting shared bills 50/50 is always the fairest financial arrangement between partners.",
+					myth: "Splitting shared bills 50/50 is always the fairest arrangement.",
 					reality:
-						"When one partner earns 2–3x more, a 50/50 split forces the lower earner to spend most of their paycheck on fixed bills while an income-proportional split preserves equal savings rates.",
+						"When one partner earns 2×–3× more, a 50/50 split eats most of the lower earner's paycheck. Splitting proportionally by income gives both partners equal breathing room.",
 				},
 				{
-					myth: "Filing jointly means both spouses must close every personal bank account and merge every dollar.",
+					myth: "Filing jointly means closing personal bank accounts and merging every dollar.",
 					reality:
-						"Tax filing status and household banking are completely separate choices—many married couples file [[MFJ|mfj]] for the tax savings while keeping joint bills + personal spending accounts.",
+						"Tax filing status and daily banking are separate choices. Many couples file [[MFJ|mfj]] for tax savings while keeping a shared bills account alongside personal accounts.",
 				},
 			],
 			faqs: [
 				{
-					question: `When does a genuine federal marriage penalty still happen in ${year}?`,
-					answer: `A [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] hits high dual earners through four traps: the 37% bracket (starting at ${mfj35Cap} MFJ vs. ${single35Cap} each), the 0.9% Additional Medicare Tax ($250k MFJ vs. $400k combined Single), the 3.8% NIIT ($250k MFJ), and the non-doubled ${saltCap} SALT cap (through 2029).`,
+					question: `When does a real federal marriage penalty happen in ${year}?`,
+					answer: `A [[Marriage Tax Bonus vs. Penalty|marriage-penalty-bonus]] hits high dual earners in four places: the 37% bracket (${mfj35Cap} MFJ vs. ${single35Cap} each), the 0.9% Additional Medicare Tax ($250k MFJ vs. $400k combined Single), the 3.8% NIIT ($250k MFJ), and the non-doubled ${saltCap} SALT cap (through 2029).`,
 				},
 				{
 					question:
-						"How does an income-proportional bill split actually work each month?",
+						"How does an income-proportional bill split work each month?",
 					answer:
-						"Add both gross (or net) incomes together—if Partner A earns 75% of the household total and Partner B earns 25%, Partner A covers 75% of shared bills and Partner B covers 25%.",
+						"Add both incomes together. If Partner A earns 75% of the total and Partner B earns 25%, Partner A pays 75% of shared bills and Partner B pays 25%.",
 				},
 				{
 					question:
-						"Does marriage affect Roth IRA income phaseouts or student loan repayment?",
+						"Does marriage affect Roth IRA income limits or student loans?",
 					answer:
-						"Yes—joint income can push high earners over Roth IRA limits (requiring [[Backdoor Roth|backdoor-roth]]) or raise [[IDR|idr]] student loan payments, which is worth checking before choosing MFJ vs. MFS.",
+						"Yes. Joint income can push high earners past Roth IRA limits (requiring a [[Backdoor Roth|backdoor-roth]]) or raise [[IDR|idr]] loan payments—compare MFJ vs. MFS before filing.",
 				},
 			],
 			stories: [
@@ -139,13 +139,13 @@ export function getStage5Lessons(
 					era: `2018–${year} Joint Bracket Alignment`,
 					title:
 						"Why Most Couples Save Money on Taxes—Even When Household Splits Feel Tight",
-					summary: `Before 2018, dual-earner couples often hit federal 'marriage penalties' right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets up to ${mfj32Cap} taxable, creating widespread tax bonuses—yet relationship surveys still show money fights spike when unequal-income couples split rent 50/50 instead of proportionally.`,
+					summary: `Before 2018, dual-earner couples often hit marriage penalties right inside middle-class brackets. Today, [[MFJ|mfj]] doubles single brackets through ${mfj32Cap} taxable, creating widespread bonuses—yet money fights still spike when unequal-income couples split rent 50/50 instead of by income.`,
 					takeaway:
-						"Claim the MFJ tax bonus where it saves money, and adopt an income-proportional shared bill split so neither partner runs a monthly deficit.",
+						"Take the MFJ tax bonus when it saves money, and split shared bills proportionally so neither partner runs short each month.",
 				},
 			],
 			scenario: {
-				prompt: `Test how combined partner incomes affect ${year} joint taxes (MFJ vs. 2 Single returns) and monthly leftover cash under 50/50 vs. proportional bill splits:`,
+				prompt: `See how combined incomes affect ${year} joint taxes (MFJ vs. 2 Single returns) and leftover cash under 50/50 vs. proportional splits:`,
 				primerChoiceId: "unequal-bonus",
 				choices: [
 					{
@@ -258,7 +258,7 @@ export function getStage5Lessons(
 									? "Annual tax bonus"
 									: isPenalty
 										? "Annual tax penalty"
-										: "Exact 2x brackets",
+										: "Exact 2× brackets",
 							},
 							{
 								label: "50/50 Leftover (A / B)",
@@ -390,28 +390,28 @@ export function getStage5Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Renting means paying a landlord for a place to live with flexibility to move and no repair bills. Buying means taking ownership—usually with a down payment and a home loan—so you build equity over time while taking on taxes, upkeep, and selling costs.",
-						"Running the real numbers before deciding whether to rent or buy matters because buying a home isn't automatically the smarter money move. Depending on home prices, local rents, and how soon you might move, renting and investing the difference can actually leave you wealthier.",
+						"Renting trades ownership for flexibility and zero repair bills. Buying builds equity over time, but comes with a down payment, mortgage interest, taxes, upkeep, and steep selling fees.",
+						"Buying is not automatically the smarter money move. Depending on local prices, rents, and how long you plan to stay, renting and investing the difference can leave you wealthier.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Unrecoverable costs exist on both sides: renting isn't automatically 'throwing money away,' because homeownership carries steep sunk costs too—mortgage interest, property tax, insurance, ~1% annual upkeep, and roughly 8%–9% round-trip [[Closing Costs|closing-costs]] when buying and selling.",
-						"What decides the winner is holding horizon, rent vs. purchase price, and whether a renter actually invests the down payment and monthly savings. Under 5 years, renting plus investing usually builds more wealth; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
+						"Both paths carry unrecoverable costs. Renting pays a landlord, while owning carries mortgage interest, property tax, insurance, ~1%/yr upkeep, and ~8%–9% in round-trip [[Closing Costs|closing-costs]] to buy and sell.",
+						"Your stay length and savings discipline decide the winner. Under 5 years, renting and investing the down payment plus monthly savings usually wins; over 8–10+ years, fixed mortgage payments and [[Home Equity|equity]] tend to pull ahead.",
 					],
 					analogy: {
 						title: "Renting a Roof vs. Renting the Money—Plus an 8% Tollbooth",
-						body: 'Renters pay a landlord to rent shelter, while buyers "rent" money from the bank (interest), pay property taxes, and fund upkeep—so both paths carry unrecoverable monthly costs. Buying also puts an 8%–9% round-trip [[Closing Costs|closing-costs]] tollbooth at the entrance and exit, which is why moving within 3–5 years rarely gives [[Home Equity|equity]] enough time to clear the toll.',
+						body: 'Renters pay a landlord for shelter, while buyers "rent" money from the bank. Buying also puts an 8%–9% [[Closing Costs|closing-costs]] tollbooth at both ends—so moving within 3–5 years rarely gives [[Home Equity|equity]] enough time to clear the toll.',
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Round-trip transaction friction (~3% buy + ~6% sell) takes years of appreciation and loan paydown to recover.",
-						"Renting only wins financially if you invest the down payment and monthly cost difference rather than spending it.",
-						"Plan to stay at least 5–7+ years in one home before buying unless price-to-rent ratios are unusually low.",
+						"Round-trip buying (~3%) and selling (~6%) fees take years of appreciation and loan paydown to earn back.",
+						"Renting only wins financially if you actually invest your down payment and monthly savings instead of spending them.",
+						"Plan to stay at least 5–7+ years before buying unless home prices are unusually low compared to rent.",
 					],
 				},
 			],
@@ -419,52 +419,50 @@ export function getStage5Lessons(
 				{
 					stakes: "House-Poor Day One",
 					mistake:
-						"Draining your entire emergency fund just to hit the down payment and closing costs.",
+						"Draining your entire emergency fund just to cover the down payment and closing costs.",
 					instead:
-						"Budget 2%–5% for [[Closing Costs|closing-costs]] and moving while keeping 3–6 months of cash intact so a year-one furnace repair doesn't hit a credit card.",
+						"Budget 2%–5% for [[Closing Costs|closing-costs]] and moving while keeping 3–6 months of cash intact so a year-one furnace repair stays off credit cards.",
 				},
 				{
 					stakes: "$15k–$40k Surprises",
 					mistake:
-						"Waiving an independent inspection or skipping HOA reserve reviews in a bidding war.",
+						"Waiving an independent inspection or skipping HOA reserve checks in a bidding war.",
 					instead:
-						"Hire your own licensed inspector to check roof, sewer, and foundation—and inspect HOA reserve studies for looming special assessments before committing.",
+						"Hire your own licensed inspector to check roof, sewer, and foundation, and read HOA reserve studies for looming special assessments before closing.",
 				},
 			],
 			myths: [
 				{
-					myth: "Renting is always throwing money away—buying a home makes you wealthier even if you move in 3 years.",
+					myth: "Renting is always throwing money away—buying makes you wealthier even if you move in 3 years.",
 					reality:
-						"Buying and selling a $400,000 home burns ~$36,000 in [[Closing Costs|closing-costs]] alone! Over 3–5 years, investing the down payment + monthly savings frequently beats buying.",
+						"Buying and selling a $400,000 home burns ~$36,000 in [[Closing Costs|closing-costs]] alone. Over 3–5 years, investing the down payment and monthly savings often beats buying.",
 				},
 				{
-					myth: "If my monthly mortgage payment equals my current rent, buying is automatically cheaper.",
+					myth: "If a monthly mortgage equals my rent, buying is automatically cheaper.",
 					reality:
-						"Rent is the *maximum* you pay for housing each month, whereas a mortgage is the *minimum*—you still pay property taxes, insurance, HOA fees, and ~1% annual maintenance on top.",
+						"Rent is the maximum you pay for housing each month, while a mortgage is the minimum. Owners still pay property taxes, insurance, HOA dues, and ~1%/yr in repairs on top.",
 				},
 				{
-					myth: "Real estate always goes up fast enough to erase closing costs within a year or two.",
+					myth: "Home prices always rise fast enough to erase closing costs in a year or two.",
 					reality:
-						"Historically US home prices grow roughly ~3%–4% per year long-term, and local markets can stay flat or dip—meaning short stays easily lose money after ~9% round-trip fees.",
+						"US home prices average about 3%–4% growth per year long-term and can stay flat or drop locally, so short stays easily lose money after ~9% round-trip fees.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"How long should I plan to stay before buying makes financial sense?",
+					question: "How long should I plan to stay before buying makes sense?",
 					answer:
-						"In most US metros, buying typically needs 5–8+ years to overcome upfront and selling [[Closing Costs|closing-costs]] unless price-to-rent ratios are unusually low—so factor in partner career stability and future family space needs before buying.",
+						"In most US cities, buying takes 5–8+ years to overcome [[Closing Costs|closing-costs]] unless prices are unusually cheap vs. rent. Factor in job stability and future space needs before signing.",
 				},
 				{
-					question:
-						"What makes renting + investing actually work in real life?",
+					question: "What makes renting + investing work in real life?",
 					answer:
-						"Renting only wins financially if you genuinely invest the down payment cash and monthly housing savings into diversified index funds rather than spending the difference.",
+						"Discipline: renting beats buying only when you actually invest your down-payment cash and monthly savings in index funds instead of letting lifestyle creep spend them.",
 				},
 				{
-					question: "What non-financial factors still matter in rent vs. buy?",
+					question: "What non-financial factors matter in rent vs. buy?",
 					answer:
-						"Stability against sudden rent hikes or landlord sales, freedom to remodel, and wanting roots in one school district matter—just price out the true 5-year math before deciding.",
+						"Protection from rent hikes or landlord sales, freedom to remodel, and staying in one school district all matter—just run the 5-year math first so you know the price of those perks.",
 				},
 			],
 			stories: [
@@ -473,14 +471,14 @@ export function getStage5Lessons(
 					title:
 						"Case-Shiller Dropped 27.4%—Wiping Out Short-Stay, Low-Equity Buyers",
 					summary:
-						"Between Q1 2006 and Q1 2012, US home prices fell roughly 27.4% nationally on the S&P CoreLogic Case-Shiller index—and tumbled 50%+ in fast-growing metros like Las Vegas, Phoenix, and Miami. Families who bought with 3%–5% down expecting to upgrade after 3–4 years ended up deeply underwater with negative [[Home Equity|equity]], unable to cover 6% selling [[Closing Costs|closing-costs]] without bringing tens of thousands in cash to close.",
+						"From 2006 to 2012, US home prices fell 27.4% nationally on the Case-Shiller index—and over 50% in metros like Las Vegas, Phoenix, and Miami. Short-stay buyers who put 3%–5% down ended up deeply underwater with negative [[Home Equity|equity]], unable to cover 6% selling [[Closing Costs|closing-costs]] without bringing tens of thousands to closing.",
 					takeaway:
-						"Only buy when your horizon is 5–7+ years and your cash reserves survive flat or falling prices without forcing a distressed sale.",
+						"Buy only with a 5–7+ year horizon and enough cash reserves to ride out flat or falling prices without a forced sale.",
 				},
 			],
 			scenario: {
 				prompt:
-					"Compare net wealth at the end of your stay: buying a $400,000 home vs. renting and investing—including a 2008-style market stress test:",
+					"Compare net wealth buying a $400,000 home vs. renting and investing—including a 2008-style crash test:",
 				primerChoiceId: "stay-12yr",
 				choices: [
 					{
@@ -760,28 +758,28 @@ export function getStage5Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"A mortgage is a long-term loan—usually 15 or 30 years—used to buy a house, where the home itself serves as security for the lender. Amortization is simply the schedule showing how each monthly payment splits between paying interest to the bank and shrinking what you actually owe.",
-						"Understanding how home loans get paid off matters because a mortgage is likely the largest debt you'll ever sign. Small choices upfront—like your down payment, loan length, or occasional extra payments—can save you tens or hundreds of thousands of dollars in interest.",
+						"A mortgage is a long-term home loan (usually 15 or 30 years) backed by the house itself. Amortization is the schedule showing how each monthly check splits between interest and shrinking your loan balance.",
+						"A mortgage is likely the largest debt you will ever sign. Upfront choices like down payment size, loan term, and occasional extra payments can easily save tens or hundreds of thousands in interest.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Where your mortgage payment goes each month shifts dramatically over the life of the loan. Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment stays flat—but year 1 sends roughly 85% to interest and only 15% toward principal. As your balance falls, that mix flips until late payments pay down mostly principal.",
-						"Putting less than 20% down triggers [[PMI (Private Mortgage Insurance)|pmi]], adding ~$150–$250/month protecting the lender until equity clears ~22%. Meanwhile, adding $200–$300/month in extra principal cuts years off a 30-year mortgage and eliminates tens of thousands in interest.",
+						"Under fixed-rate [[Amortization|amortization]], your combined [[principal|principal]]-and-interest payment never changes, but the mix flips over time. Year 1 sends roughly 85% to interest and only 15% to principal; late years pay down mostly principal.",
+						"Putting under 20% down adds [[PMI (Private Mortgage Insurance)|pmi]] (~$150–$250/month protecting the lender) until equity reaches ~22%. Adding even $200–$300/month in extra principal cuts years off a 30-year loan and eliminates tens of thousands in interest.",
 					],
 					analogy: {
 						title: "Renting a 10-Room House While Buying One Room at a Time",
-						body: `Each fixed monthly mortgage check pays "rent" (interest) on the rooms the bank still owns and puts whatever is left toward buying another room ([[principal|principal]]). In year 1 the bank owns almost all 10 rooms, so ~85% of your check goes to rent; every room you buy shrinks next month's rent so the exact same check buys rooms faster and faster—and an extra early principal payment buys a room on day one, erasing decades of rent on it.`,
+						body: 'Each monthly mortgage check pays "rent" (interest) on the rooms the bank still owns and buys a little more of the next room ([[principal|principal]]). Every room you buy trims next month\'s rent so the same payment buys rooms faster—and an early extra payment buys a room outright, wiping out decades of rent on it.',
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Reach 20% down if possible—avoiding PMI gives you an immediate risk-free monthly saving.",
-						"Even modest extra principal payments early in the loan eliminate far more interest than late-year overpayments.",
-						"Keep an adequate emergency fund before locking extra cash into home equity, and stress-test payments on one paycheck in case one parent pauses work for childcare later.",
+						"Aim for 20% down if possible. Skipping PMI gives you an immediate, guaranteed monthly saving.",
+						"Modest extra principal payments early in a mortgage cut far more interest than bigger overpayments late in the loan.",
+						"Keep a solid emergency fund before locking cash into home equity, and stress-test payments on one paycheck in case one parent pauses work later.",
 					],
 				},
 			],
@@ -789,53 +787,52 @@ export function getStage5Lessons(
 				{
 					stakes: "0.25%–0.50% Rate Gap",
 					mistake:
-						"Accepting the first lender's quote—or paying upfront points without checking break-even time.",
+						"Taking the first lender's quote—or paying upfront points without checking break-even time.",
 					instead:
-						"Compare 3–4 Loan Estimates inside a 14–45 day shopping window (one credit pull) and calculate points break-even in case you move or refinance early.",
+						"Compare 3–4 Loan Estimates within a 14–45 day window (counted as one credit pull), and check points break-even in case you move or refinance early.",
 				},
 				{
 					stakes: "Extra PMI & Loan Delays",
 					mistake:
-						"Assuming PMI drops automatically at 20% equity—or opening new debt before closing.",
+						"Assuming PMI drops automatically at 20% equity—or taking on new debt before closing.",
 					instead:
-						"Request [[PMI|pmi]] removal in writing at 80% LTV (auto-cancellation waits until 78%), and avoid new car loans or job changes during underwriting.",
+						"Ask for [[PMI|pmi]] removal in writing at 80% LTV (auto-removal waits until 78%), and avoid new car loans or job changes during underwriting.",
 				},
 			],
 			myths: [
 				{
-					myth: "On a 30-year mortgage, each monthly payment pays down an equal 1/360th slice of the loan balance.",
+					myth: "On a 30-year mortgage, every monthly payment knocks off an equal 1/360th of the balance.",
 					reality:
-						"Thanks to [[Amortization|amortization]], early payments go overwhelmingly to interest. On a $320,000 6.5% loan, year 1 reduces principal by only ~$3,600 while costing ~$20,700 in interest!",
+						"Under [[Amortization|amortization]], early payments go mostly to interest. On a $320,000 loan at 6.5%, year 1 cuts principal by ~$3,600 while charging ~$20,700 in interest.",
 				},
 				{
 					myth: "Putting 5% down saves money forever because I keep more cash upfront.",
 					reality:
-						"Putting under 20% down adds [[PMI|pmi]] (~$150–$250/mo protecting only the lender) plus interest on a larger loan balance—though waiting too long while prices surge has trade-offs too.",
+						"Under 20% down adds [[PMI|pmi]] (~$150–$250/mo for the lender) plus interest on a bigger loan—though waiting years while prices climb has trade-offs too.",
 				},
 				{
-					myth: "Once you pick a 30-year mortgage, you're stuck paying all 30 years of interest.",
+					myth: "Picking a 30-year mortgage locks you into paying 30 years of interest.",
 					reality:
-						"Most standard fixed mortgages have zero prepayment penalty—adding even $150–$250/month toward extra principal cuts years and tens of thousands of interest off your loan.",
+						"Standard fixed mortgages have no prepayment penalty. Adding $150–$250/month toward principal shaves years and tens of thousands of interest off the loan.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"How do I get rid of PMI if I originally put less than 20% down?",
+					question: "How do I remove PMI if I put less than 20% down?",
 					answer:
-						"On conventional loans, you can request [[PMI|pmi]] removal once scheduled or appraised equity hits 20%, and lenders must automatically cancel it at 22% of the original purchase price.",
+						"On conventional loans, you can request [[PMI|pmi]] removal in writing once equity reaches 20% (by schedule or appraisal). Lenders must cancel it automatically at 22% of the original price.",
 				},
 				{
 					question:
-						"Should I pick a 15-year mortgage or a 30-year mortgage with extra principal payments?",
+						"Should I pick a 15-year loan or a 30-year loan with extra principal?",
 					answer:
-						"A 15-year loan locks in a lower interest rate (~0.5%–0.75% less), while a 30-year loan with optional extra principal gives safety-valve flexibility if income ever dips.",
+						"A 15-year mortgage locks in a lower rate (~0.5%–0.75% less). A 30-year mortgage with optional extra principal gives you a lower required payment if income dips.",
 				},
 				{
 					question:
-						"Should extra money go to mortgage principal or retirement index funds?",
+						"Should extra cash go to mortgage principal or retirement index funds?",
 					answer:
-						"First capture any 401(k) match and eliminate high-APR debt; then compare your guaranteed mortgage rate (e.g., 6.5%) against expected after-tax investing returns.",
+						"Grab any 401(k) match and clear high-APR debt first. Then weigh your guaranteed mortgage rate (like 6.5%) against expected after-tax stock returns.",
 				},
 			],
 			stories: [
@@ -843,18 +840,18 @@ export function getStage5Lessons(
 					era: "2008 Subprime Crisis",
 					title: "Teaser ARMs, Zero-Down Loans & The Wave of Foreclosures",
 					summary:
-						"Before 2008, subprime lenders handed out adjustable-rate '2/28' and interest-only loans with 0%–3% down. When introductory rates reset upward right as home values slid, borrowers had zero equity cushion to refinance or sell—triggering over 4 million US foreclosures between 2007 and 2011.",
+						"Before 2008, lenders issued adjustable '2/28' and interest-only mortgages with 0%–3% down. When teaser rates jumped just as home values dropped, borrowers had no equity cushion to refinance or sell—leading to over 4 million US foreclosures from 2007 to 2011.",
 					takeaway:
-						"Fixed-rate mortgages plus a solid down payment (ideally 20% to drop [[PMI|pmi]]) ensure your monthly payment never shocks upward in a downturn.",
+						"Fixed-rate mortgages and a real down payment (ideally 20% to skip [[PMI|pmi]]) keep your monthly payment predictable through any downturn.",
 				},
 				{
 					era: "2022–2025 Lock-In Effect",
 					title:
 						"Why Fixed-Rate Borrowers at 3% Clung to Their Mortgages at 6.8%",
 					summary:
-						"Homeowners who locked in 30-year fixed loans around 2.8%–3.5% in 2020–2021 saw rates jump near 6.5%–7% in 2022–2025—doubling monthly interest costs for new buyers on identical houses and illustrating why fixed-rate debt protects household cash flow for decades.",
+						"Owners who locked 30-year fixed loans near 2.8%–3.5% in 2020–2021 saw rates climb to 6.5%–7% by 2022–2025—doubling interest costs for new buyers on identical homes and showing how fixed-rate debt shields household cash flow for decades.",
 					takeaway:
-						"Locking a sustainable fixed payment lets time and extra principal payments work in your favor regardless of future rate spikes.",
+						"A sustainable fixed payment lets time and extra principal work for you no matter where future rates go.",
 				},
 			],
 			scenario: {
@@ -1014,12 +1011,12 @@ export function getStage5Lessons(
 						verdictTitle: `${fmtUSD(userLoan.monthlyPayment + estMonthlyPmi)}/mo P&I${hasPmi ? " + PMI" : ""} · ${fmtUSD(userLoan.totalInterest)} total interest`,
 						verdictBody:
 							loanAmt <= 0
-								? "Paying 100% cash eliminates the mortgage, PMI, and lifetime loan interest completely."
+								? "Paying 100% cash eliminates the mortgage, PMI, and lifetime loan interest."
 								: extra > 0
 									? `Adding ${fmtUSD(extra)}/mo extra principal pays off your loan in ${(userLoan.payoffMonths / 12).toFixed(1)} years instead of ${termYears}, slashing lifetime interest.`
 									: hasPmi
-										? `With ${downPct}% down (<20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
-										: `Putting 20%+ down eliminates PMI immediately, keeping every dollar going toward equity and interest.`,
+										? `With ${downPct}% down (under 20%), PMI adds ~${fmtUSD(estMonthlyPmi)}/mo on top of principal & interest until equity reaches 22%.`
+										: "Putting 20%+ down eliminates PMI right away, keeping every dollar going toward equity and interest.",
 						verdictTone:
 							!hasPmi && userLoan.totalInterest < base30.totalInterest * 0.8
 								? "good"
@@ -1161,24 +1158,24 @@ export function getStage5Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Property tax is an annual fee charged by your city or county based on what your home is worth. Along with homeowners insurance and routine repairs, it is part of the ongoing cost of owning a house beyond the loan itself.",
-						"Budgeting for these costs matters because a house payment is never just the loan—and property taxes, insurance, and upkeep never go away, even after the mortgage is paid off. Knowing the full monthly total keeps you from buying a home that stretches your budget too far.",
+						"Property tax is an annual city or county tax based on your home's value. Together with homeowners insurance and repairs, it makes up the ongoing cost of owning beyond the loan itself.",
+						"A house payment is never just the mortgage—and taxes, insurance, and upkeep continue even after the loan reaches $0. Pricing the full monthly total keeps you from buying too much house.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"PITI plus maintenance is the true cost of owning—mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most homeowners pay [[PITI|piti]]—Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—collected monthly into an [[Escrow Account|escrow]]—plus ~1%/yr in ongoing repairs and PMI if putting under 20% down.",
-						"Property taxes fund local schools, fire protection, and roads, and vary dramatically by state (Tax Foundation effective averages): a $400,000 home owes ~$2,800/yr in California (0.70% existing-owner avg; new buyers pay ~1.1%–1.25% under Prop 13), ~$5,600/yr in Texas (1.40%), and ~$7,520/yr in New Jersey (1.88%)—every year, even after the mortgage reaches $0.",
+						"Mortgage ads quoting only Principal & Interest hide up to half your real housing bill. Most owners pay [[PITI|piti]] (Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance) through a monthly [[Escrow Account|escrow]], plus ~1%/yr for repairs and PMI if under 20% down.",
+						"Property taxes fund local schools, fire services, and roads, and vary widely by state (Tax Foundation effective averages). A $400,000 home owes ~$2,800/yr in California (0.70% existing-owner avg; new Prop 13 buyers pay ~1.1%–1.25%), ~$5,600/yr in Texas (1.40%), and ~$7,520/yr in New Jersey (1.88%)—every year, even after payoff.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"States with 0% income tax (like Texas) often collect much higher local property taxes—always run the combined math.",
-						"Expect monthly escrow payments to climb over time as home assessments and homeowners insurance premiums rise.",
-						"Set aside ~1% of home value per year for roof, HVAC, water heater, and appliance replacements.",
+						"States with 0% income tax (like Texas) often charge higher local property taxes. Always compare the combined bill.",
+						"Expect monthly escrow payments to climb as home assessments and homeowners insurance premiums rise.",
+						"Save ~1% of your home's value each year for roofs, HVAC, water heaters, and appliances.",
 					],
 				},
 			],
@@ -1186,51 +1183,51 @@ export function getStage5Lessons(
 				{
 					stakes: "Year-Two Escrow Shock",
 					mistake:
-						"Budgeting around the seller's old tax bill instead of the post-sale reassessed value.",
+						"Budgeting from the seller's old tax bill instead of the post-sale reassessed value.",
 					instead:
-						"Purchase-price reassessments—especially on new builds taxed initially as bare land—spike [[Property Tax|property-tax]] and cause [[Escrow|escrow]] shortages; model taxes off your purchase price.",
+						"Post-sale reassessments—especially on new builds taxed initially as bare land—spike [[Property Tax|property-tax]] and cause [[Escrow|escrow]] shortages. Estimate taxes off your purchase price.",
 				},
 				{
 					stakes: "Missed Tax Exemption",
 					mistake:
-						"Forgetting to file your county homestead exemption—or overlooking rising HOA dues.",
+						"Forgetting to file your county homestead exemption—or missing rising HOA dues.",
 					instead:
-						"File your homestead exemption right after moving in to cut annual property taxes, and review two years of HOA minutes for deferred maintenance.",
+						"File your homestead exemption right after moving in to trim annual taxes, and read two years of HOA minutes for deferred maintenance.",
 				},
 			],
 			myths: [
 				{
-					myth: "Once I pay off my mortgage, living in my house is basically free.",
+					myth: "Once my mortgage is paid off, living in my house is basically free.",
 					reality:
-						"Even with $0 mortgage left, [[Property Tax|property-tax]], homeowners insurance, and maintenance on a $400,000 house still run $550–$1,200+/month depending on your county!",
+						"Even with $0 mortgage left, [[Property Tax|property-tax]], insurance, and maintenance on a $400,000 home still cost $550–$1,200+/month depending on your county.",
 				},
 				{
-					myth: "With a fixed-rate mortgage, my total monthly escrow payment stays locked forever.",
+					myth: "With a fixed-rate mortgage, my total monthly escrow bill never changes.",
 					reality:
-						"Only Principal & Interest stay fixed—as county [[Property Tax|property-tax]] assessments and homeowners insurance [[premiums|insurance-premium]] rise, your monthly [[Escrow Account|escrow]] bill climbs too.",
+						"Only Principal & Interest stay fixed. When [[Property Tax|property-tax]] assessments or insurance [[premiums|insurance-premium]] rise, your [[Escrow Account|escrow]] bill rises too.",
 				},
 				{
-					myth: "Moving to a state with 0% state income tax guarantees a much lower overall tax bill as a homeowner.",
+					myth: "Moving to a 0%-income-tax state always lowers my total tax bill as a homeowner.",
 					reality:
-						"Several 0%-income-tax states (like Texas) collect 1.4%–1.9%+ local property taxes—meaning owning a $400k home can cost ~$2,800+/year more in property tax than California's statewide effective average.",
+						"Several 0%-income-tax states (like Texas) charge 1.4%–1.9%+ in property tax, so a $400k home can cost ~$2,800+/year more in property tax than California's statewide effective average.",
 				},
 			],
 			faqs: [
 				{
 					question: "What does PITI stand for on a mortgage quote?",
 					answer:
-						"Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance—plus PMI if you put under 20% down and ~1%/yr in repairs you budget yourself.",
+						"Principal, Interest, [[Property Tax|property-tax]], and Homeowners Insurance. Add PMI if under 20% down, plus ~1%/yr you set aside for repairs.",
 				},
 				{
 					question:
-						"Why did my monthly mortgage payment jump in year 2 if my interest rate is fixed?",
+						"Why did my monthly mortgage bill jump in year 2 if my rate is fixed?",
 					answer:
-						"Often your home's property tax reassessment after sale (or an insurance rate hike) caused an [[Escrow Account|escrow]] shortage, increasing next year's monthly escrow collection.",
+						"A post-sale property tax reassessment or insurance hike often creates an [[Escrow Account|escrow]] shortage, raising next year's monthly collection.",
 				},
 				{
 					question: "How much should a homeowner keep for surprise repairs?",
 					answer:
-						"Setting aside roughly 1% of your home's value per year ($4,000/yr or ~$333/mo on a $400k home) in an HYSA covers big irregular bills like roofs, HVAC, and appliances.",
+						"Set aside ~1% of home value per year ($4,000/yr or ~$333/mo on a $400k home) in an HYSA for big irregular fixes like roofs, HVAC, and appliances.",
 				},
 			],
 			stories: [
@@ -1239,9 +1236,9 @@ export function getStage5Lessons(
 					title:
 						"Why Fixed-Rate Buyers Still Saw $300–$600+/Mo Mortgage Bill Jumps",
 					summary:
-						"Buyers moving into Texas, Florida, and Colorado in 2021–2023 on fixed-rate mortgages were stunned a year later when county [[Property Tax|property-tax]] reassessments and surging homeowners insurance premiums hit simultaneously—causing [[Escrow Account|escrow]] shortages that pushed total monthly housing bills up by $350–$600/month.",
+						"Fixed-rate buyers moving into Texas, Florida, and Colorado in 2021–2023 were blindsided a year later when county [[Property Tax|property-tax]] reassessments and surging home insurance hit together—causing [[Escrow Account|escrow]] shortages that added $350–$600/month.",
 					takeaway:
-						"Never budget right up to your pre-approval limit on Principal & Interest—leave margin for rising taxes, insurance, and 1% upkeep.",
+						"Never stretch to your pre-approval limit on Principal & Interest. Leave room for rising taxes, insurance, and 1% upkeep.",
 				},
 			],
 			scenario: {
@@ -1355,7 +1352,7 @@ export function getStage5Lessons(
 
 					return {
 						verdictTitle: `${fmtUSD(totalMonthly)}/mo true cost (${fmtUSD(monthlyPropTax)}/mo property tax${monthlyPmi > 0 ? ` + ${fmtUSD(monthlyPmi)}/mo PMI` : ""})`,
-						verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I${monthlyPmi > 0 ? ` (plus ${fmtUSD(monthlyPmi)}/mo PMI for <20% down)` : ""}—plus ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
+						verdictBody: `In ${taxProfile.name}, escrow adds ${fmtUSD(monthlyPropTax + monthlyInsurance)}/mo on top of ${fmtUSD(loan.monthlyPayment)}/mo P&I${monthlyPmi > 0 ? ` (plus ${fmtUSD(monthlyPmi)}/mo PMI for under 20% down)` : ""}, plus ~${fmtUSD(monthlyMaint)}/mo for roof, HVAC, and plumbing upkeep.`,
 						verdictTone:
 							monthlyPmi > 0 || taxProfile.rate > 0.017
 								? "warn"
@@ -1436,7 +1433,7 @@ export function getStage5Lessons(
 								...(monthlyPmi > 0
 									? [
 											{
-												label: "PMI (<20% Down)",
+												label: "PMI (Under 20% Down)",
 												value: Math.round(monthlyPmi),
 												color: "#dc2626",
 											},
@@ -1474,28 +1471,28 @@ export function getStage5Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Having a child brings major new expenses—especially full-time childcare—alongside helpful tax breaks and 529 plans, which are special investment accounts where money for education grows tax-free.",
-						"Looking at the full picture matters because comparing daycare costs to a second paycheck isn't as simple as it looks once taxes, retirement matches, and future career growth are counted. Planning early for both childcare and college takes the guesswork out of big family decisions.",
+						"Having a child brings major costs—especially full-time daycare—alongside family tax breaks and 529 plans, which grow education savings tax-free.",
+						"Comparing daycare to a second paycheck is trickier than it looks once taxes, 401(k) matches, and future raises enter the math. Running the full numbers takes guesswork out of childcare and college planning.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`When new parents weigh paying $18,000–$30,000/yr for daycare against one spouse stepping out of the workforce, comparing gross salary to daycare tuition misses two opposing forces. First, on a joint return, the second paycheck is taxed at the household margin—Partner B's wages stack on top of Partner A's, getting hit immediately at your top federal/state bracket plus 7.65% FICA. Yet working also unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax limit), preserves employer 401(k) matches, and prevents 5-year salary trajectory losses—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] shaves up to ${ctc} directly off your tax bill.`,
-						"For future college costs, funding a [[529 Education Savings Plan|529-plan]] early puts 18 years of tax-free compounding on your side. Starting in 2026 under federal law, 529s also cover qualified trade/credentialing programs and up to $20,000/yr in K–12 expenses—plus up to $35,000 of unused funds can roll into the child's Roth IRA after 15 years (subject to annual limits & earned income).",
+						`Weighing $18,000–$30,000/yr daycare against leaving a job involves two opposing forces. On a joint return, Partner B's pay stacks on top of Partner A's, getting hit right away at your top federal and state bracket plus 7.65% FICA. Yet staying employed unlocks the ${year} [[Dependent Care FSA (DCFSA)|dependent-care-fsa]] (${dcfsa} pre-tax), keeps employer 401(k) matches, and protects 5-year career raises—while the ${year} [[Child Tax Credit (CTC)|child-tax-credit]] cuts up to ${ctc} off your tax bill.`,
+						"For education, a [[529 Education Savings Plan|529-plan]] gives you 18 years of tax-free compounding. Starting in 2026, 529s also cover trade and credentialing programs plus up to $20,000/yr in K–12 costs, and up to $35,000 of unused funds can roll into the child's Roth IRA after 15 years (subject to annual IRA limits and earned income).",
 					],
 					analogy: {
 						title: "Stacking a Second Paycheck Into the Top Tax Bucket",
-						body: `Picture the joint tax buckets from [[Married Filing Jointly|mfj]]: because Partner A's salary fills the lower buckets first, Partner B's wages pour straight into the household's top marginal bucket—making Year-1 daycare look like it eats the whole paycheck. Yet stepping out also steps off a multi-year career escalator of raises, 401(k) matches, and ${year} [[Dependent Care FSA|dependent-care-fsa]] (${dcfsa}) tax savings that outlast daycare years.`,
+						body: "Under [[Married Filing Jointly|mfj]], Partner A's salary fills the lower tax buckets first, so Partner B's pay pours straight into your top bracket—making Year-1 daycare look like it eats the whole check. Stepping out, though, also steps off a multi-year escalator of raises, 401(k) matches, and [[Dependent Care FSA|dependent-care-fsa]] tax breaks that outlast daycare.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Always evaluate childcare over a 5-year career horizon (lost 401(k) match + missed raises), not just Year-1 cash net.",
-						"Don't sacrifice your own retirement savings or emergency fund to overfund a 529—students can borrow for tuition, retirees cannot.",
-						`Use the ${year} ${dcfsa} DCFSA whenever both spouses have earned income and your employer sponsors one.`,
+						"Judge childcare over a 5-year horizon (including 401(k) matches and missed raises), not just Year-1 cash flow.",
+						"Never sacrifice your own retirement or emergency fund for a 529. Students can borrow for college; retirees cannot.",
+						`Use a ${year} ${dcfsa} DCFSA whenever both spouses work and an employer offers one.`,
 					],
 				},
 			],
@@ -1503,32 +1500,32 @@ export function getStage5Lessons(
 				{
 					stakes: "30-Day Cutoff & Forfeiture",
 					mistake:
-						"Missing the 30-day birth window for health insurance—or leaving unspent DCFSA funds at year-end.",
+						"Missing the 30-day birth window for health insurance—or leaving unspent DCFSA money at year-end.",
 					instead:
-						"Contact HR right after birth to enroll your newborn within 30 days, and only elect [[Dependent Care FSA|dependent-care-fsa]] dollars you are certain to spend that calendar year.",
+						"Call HR right after birth to add your newborn within 30 days, and elect only [[Dependent Care FSA|dependent-care-fsa]] dollars you are certain to spend that year.",
 				},
 				{
 					stakes: "Unprotected Family",
 					mistake:
-						"Delaying term life insurance and wills—or naming a minor directly as a 401(k) beneficiary.",
+						"Putting off term life insurance and wills—or naming a minor directly on a 401(k).",
 					instead:
-						"Lock in affordable level-term life insurance once a child depends on your income, draft guardianship wills, and use a trust or UTMA custodian instead of naming minors directly.",
+						"Get level-term life insurance once a child depends on your pay, write guardianship wills, and name a trust or UTMA custodian instead of a minor directly.",
 				},
 			],
 			myths: [
 				{
-					myth: "If Partner B's entire after-tax paycheck equals the daycare bill, staying home is financially identical.",
+					myth: "If a second after-tax paycheck equals the daycare bill, staying home breaks even financially.",
 					reality:
-						"Daycare ends in ~4–5 years when kindergarten starts, whereas leaving the workforce permanently forfeits employer 401(k) matches, Social Security credits, and years of cumulative raises.",
+						"Daycare ends in ~4–5 years when kindergarten starts, while pausing work gives up employer 401(k) matches, Social Security credits, and years of raises.",
 				},
 				{
-					myth: "Money put into a 529 plan is lost or heavily penalized if your child gets a scholarship or skips college.",
+					myth: "529 money is lost or heavily penalized if your child gets a scholarship or skips college.",
 					reality:
-						"Scholarships waive the 10% non-qualified penalty (you only owe tax on gains), you can change beneficiaries to another family member, or roll up to $35,000 lifetime into the beneficiary's Roth IRA after 15 years.",
+						"Scholarships waive the 10% penalty (you owe tax only on gains). You can also switch beneficiaries to another family member, or roll up to $35,000 lifetime into the child's Roth IRA after 15 years.",
 				},
 				{
-					myth: "Daycare payments come purely out of post-tax dollars—there is no tax shelter for working parents.",
-					reality: `In ${year}, a [[Dependent Care FSA|dependent-care-fsa]] lets working couples run up to ${dcfsa} of daycare expenses pre-tax—skipping federal income tax and 7.65% FICA immediately.`,
+					myth: "There is no tax break for paying daycare as working parents.",
+					reality: `In ${year}, a [[Dependent Care FSA|dependent-care-fsa]] lets working couples pay up to ${dcfsa} of daycare pre-tax, skipping federal income tax and 7.65% FICA right away.`,
 				},
 			],
 			stories: [
@@ -1536,25 +1533,25 @@ export function getStage5Lessons(
 					era: `2023–${year} Childcare Cost Squeeze`,
 					title:
 						"When Metro Daycare Rivaled In-State Tuition—and 2026 Raised the DCFSA Cap to $7,500",
-					summary: `Across major US cities in 2023–2025, infant care routinely climbed past $18,000–$28,000/yr—more than public university tuition. Recognizing the squeeze, Congress raised the annual [[Dependent Care FSA|dependent-care-fsa]] limit from $5,000 to $7,500 and boosted the [[Child Tax Credit|child-tax-credit]] starting in 2026 (${ctc} in ${year})—helping working parents offset a meaningful slice of early-years care.`,
-					takeaway: `Price childcare against 5-year career compounding, claim the full ${dcfsa} DCFSA + ${ctc} CTC, and start modest automatic 529 gifts early.`,
+					summary: `Across major US cities in 2023–2025, infant care routinely topped $18,000–$28,000/yr—more than public college tuition. Starting in 2026, Congress raised the [[Dependent Care FSA|dependent-care-fsa]] cap from $5,000 to $7,500 and boosted the [[Child Tax Credit|child-tax-credit]] (${ctc} in ${year}) to help working parents offset early-years costs.`,
+					takeaway: `Measure daycare against 5-year career growth, claim the full ${dcfsa} DCFSA and ${ctc} CTC, and automate modest 529 gifts early.`,
 				},
 			],
 			faqs: [
 				{
 					question: `Can we claim both the ${dcfsa} Dependent Care FSA and the Child Tax Credit?`,
-					answer: `Yes! The ${ctc} [[Child Tax Credit|child-tax-credit]] depends on having a qualifying child under 17 and household [[AGI|agi]], while the ${dcfsa} [[Dependent Care FSA|dependent-care-fsa]] specifically offsets work-related childcare costs (you simply cannot double-dip the same ${dcfsa} for the separate Child and Dependent Care Credit).`,
+					answer: `Yes. The ${ctc} [[Child Tax Credit|child-tax-credit]] depends on having a qualifying child under 17 and household [[AGI|agi]], while the ${dcfsa} [[Dependent Care FSA|dependent-care-fsa]] offsets work-related childcare. You just cannot double-dip the same ${dcfsa} for the separate Child and Dependent Care Credit.`,
 				},
 				{
 					question:
-						"How does the 529-to-Roth IRA rollover work if funds are left over?",
-					answer: `Once a [[529 Plan|529-plan]] has been open for 15+ years, you can roll over up to $35,000 lifetime into a Roth IRA for the beneficiary—subject to the beneficiary's earned income, annual IRA caps (${iraCap} in ${year}), and the rule excluding contributions made in the prior 5 years.`,
+						"How does the 529-to-Roth IRA rollover work for leftover funds?",
+					answer: `Once a [[529 Plan|529-plan]] has been open 15+ years, you can roll up to $35,000 lifetime into the beneficiary's Roth IRA—subject to their earned income, annual IRA caps (${iraCap} in ${year}), and excluding contributions from the last 5 years.`,
 				},
 				{
 					question:
-						"Should new parents fund a 529 before finishing their own retirement match or emergency fund?",
+						"Should new parents fund a 529 before their own 401(k) match or emergency fund?",
 					answer:
-						"No—secure your 3–6 month HYSA and workplace 401(k) match first, then direct $100–$300/month (plus grandparent birthday gifts) into a low-cost target-enrollment 529.",
+						"No. Lock down your 3–6 month HYSA and workplace 401(k) match first, then send $100–$300/month (plus family gifts) into a low-cost target-enrollment 529.",
 				},
 			],
 			scenario: {
