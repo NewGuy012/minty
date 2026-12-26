@@ -2184,7 +2184,7 @@ export function calcNextDollarAllocation({
 			monthlyAmount: surplus,
 			sharePct: 100,
 			color: "#0f766e",
-			note: "All 8 foundation rungs checked—every spare dollar compounds toward FI.",
+			note: "All 8 rungs checked—every spare dollar compounds toward FI.",
 		});
 		return {
 			activeStepId,
@@ -2214,20 +2214,20 @@ export function calcNextDollarAllocation({
 				title: "Full Workplace 401(k) Match",
 				color: "#10b981",
 				note: !completed.has("high-apr-debt")
-					? "Capture your 100% payroll match first, then aim remaining cash at Step 4 high-APR debt."
+					? "Capture your full payroll match first, then send extra cash to Step 4 high-APR debt."
 					: "Instant 50%–100% guaranteed return before any other investing.",
 			},
 			"high-apr-debt": {
 				title: "Crush 8%+ APR Debt (Avalanche)",
 				color: "#d97706",
-				note: "Direct 100% of post-match surplus to highest-APR balances first.",
+				note: "Send 100% of post-match surplus to your highest-APR balance first.",
 			},
 			"full-emergency": {
 				title: "Full 3–6 Month HYSA Reserve",
 				color: "#0284c7",
 				note:
 					household === "couple"
-						? "3 months covers dual-income households; target 6 months on 1 income."
+						? "3 months fits dual-income couples; target 6 months on one income."
 						: "Target 4–6 months of core living costs in an FDIC-insured HYSA.",
 			},
 		};
@@ -2264,7 +2264,7 @@ export function calcNextDollarAllocation({
 			color: "#0f766e",
 			note:
 				alloc6 >= taxAdvCapMonthly
-					? `Hits full ${year} ${household === "couple" ? "couple" : "single"} IRS caps (${fmtUSD(taxAdvCapMonthly)}/mo); overflow cascades forward.`
+					? `Fills ${year} ${household === "couple" ? "couple" : "single"} IRS caps (${fmtUSD(taxAdvCapMonthly)}/mo); overflow moves to the next rung.`
 					: `Fills ${Math.round((alloc6 / taxAdvCapMonthly) * 100)}% of ${year} HSA + Roth IRA space first.`,
 		});
 		remaining -= alloc6;
@@ -2279,7 +2279,7 @@ export function calcNextDollarAllocation({
 				monthlyAmount: alloc7,
 				sharePct: (alloc7 / surplus) * 100,
 				color: "#0284c7",
-				note: "Keep 1–5 yr down-payment cash safe in HYSA while funding 529 or moderate debt.",
+				note: "Keep 1–5 yr goal cash safe in an HYSA while funding a 529 or moderate debt.",
 			});
 			remaining -= alloc7;
 		}
@@ -2288,11 +2288,11 @@ export function calcNextDollarAllocation({
 	if (remaining > 0) {
 		allocations.push({
 			stepId: "wealth-acceleration",
-			title: "Max 401(k), Taxable Index & <=5% Speculation",
+			title: "Max 401(k), Taxable Index & Up to 5% Speculation",
 			monthlyAmount: remaining,
 			sharePct: (remaining / surplus) * 100,
 			color: "#10b981",
-			note: "Compounds beyond Roth/HSA caps toward Financial Independence.",
+			note: "Compounds beyond Roth/HSA limits toward Financial Independence.",
 		});
 	}
 

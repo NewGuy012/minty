@@ -76,15 +76,15 @@ export const CHECKUP_STEPS: readonly CheckupStep[] = [
 		chipLabel: "Household",
 		title: "What best describes your household?",
 		subtitle:
-			"Sets your emergency-runway benchmark (3 months for two incomes vs. 6 months on one) and IRS limits.",
+			"Sets your emergency-fund target (3 months on two incomes, 6 months on one) and IRS limits.",
 		kind: "single",
 	},
 	{
 		id: "income",
 		chipLabel: "Take-Home",
-		title: "Roughly how much hits your checking each month after taxes?",
+		title: "Roughly how much hits checking each month after taxes?",
 		subtitle:
-			"Pick the closest take-home range. We use this to scale the spending choices on the next steps.",
+			"Pick your closest take-home range. We scale the next two steps to match.",
 		kind: "single",
 	},
 	{
@@ -92,13 +92,13 @@ export const CHECKUP_STEPS: readonly CheckupStep[] = [
 		chipLabel: "Fixed Needs",
 		title: "About how much goes to essential fixed bills each month?",
 		subtitle:
-			"Include housing, utilities, groceries, insurance, transportation, and minimum debt payments.",
+			"Housing, utilities, groceries, insurance, transportation, and minimum debt payments.",
 		kind: "single",
 	},
 	{
 		id: "wants",
 		chipLabel: "Wants",
-		title: "About how much goes to flexible & discretionary spending?",
+		title: "About how much goes to flexible spending each month?",
 		subtitle:
 			"Dining out, delivery, travel, entertainment, shopping, subscriptions, and hobbies.",
 		kind: "single",
@@ -107,8 +107,7 @@ export const CHECKUP_STEPS: readonly CheckupStep[] = [
 		id: "leaks",
 		chipLabel: "Focus Areas",
 		title: "Which spending areas feel tightest or hardest to control?",
-		subtitle:
-			"Pick up to 3 areas you want targeted ideas for, or skip this step.",
+		subtitle: "Pick up to 3 for targeted ideas, or skip this step.",
 		kind: "multi",
 		maxSelect: 3,
 		optional: true,
@@ -116,9 +115,9 @@ export const CHECKUP_STEPS: readonly CheckupStep[] = [
 	{
 		id: "emergency",
 		chipLabel: "Cash Cushion",
-		title: "How much emergency cash could you access within 1–2 days?",
+		title: "How much emergency cash can you access within 1–2 days?",
 		subtitle:
-			"Count checking buffer and high-yield savings — not retirement accounts or credit cards.",
+			"Count checking buffers and high-yield savings—not retirement accounts or credit cards.",
 		kind: "single",
 	},
 	{
@@ -126,23 +125,23 @@ export const CHECKUP_STEPS: readonly CheckupStep[] = [
 		chipLabel: "Debt",
 		title: "Outside of a mortgage, where do your debts stand?",
 		subtitle:
-			"Interest rates drive the math: clearing a 20%+ card beats almost any safe investment.",
+			"Interest rates drive the math: paying off a 20%+ card beats almost any investment.",
 		kind: "single",
 	},
 	{
 		id: "match",
 		chipLabel: "401(k) Match",
-		title: "Are you capturing any workplace 401(k) / 403(b) match?",
+		title: "Are you getting a workplace 401(k) or 403(b) match?",
 		subtitle:
-			"Employer matching is an instant 50%–100% guaranteed return on those payroll dollars.",
+			"An employer match pays an instant 50%–100% guaranteed return on those payroll dollars.",
 		kind: "single",
 	},
 	{
 		id: "goal",
 		chipLabel: "Top Goal",
-		title: "What matters most to you over the next 1–5 years?",
+		title: "What matters most over the next 1–5 years?",
 		subtitle:
-			"We rank your dashboard suggestions around this priority alongside urgent cash-flow or debt math.",
+			"We rank your suggestions around this goal alongside urgent cash-flow or debt math.",
 		kind: "single",
 	},
 ];
@@ -175,7 +174,7 @@ const NEEDS_TIERS: Record<
 		pct: 30,
 		maxPct: 35,
 		label: "Lean fixed base",
-		desc: "Lots of built-in margin for saving, debt payoff, or life changes.",
+		desc: "Strong margin for saving, debt payoff, or life changes.",
 		score: 20,
 		status: "Strong",
 	},
@@ -184,7 +183,7 @@ const NEEDS_TIERS: Record<
 		minPct: 35,
 		maxPct: 50,
 		label: "On-target essentials",
-		desc: "Right inside the classic 50% ceiling for core bills.",
+		desc: "Inside the classic 50% ceiling for core bills.",
 		score: 18,
 		status: "On Target",
 	},
@@ -193,7 +192,7 @@ const NEEDS_TIERS: Record<
 		minPct: 51,
 		maxPct: 65,
 		label: "Tight fixed bills",
-		desc: "Manageable, though big rent or car payments leave less breathing room.",
+		desc: "Manageable, though rent or car payments leave less room.",
 		score: 11,
 		status: "Tight",
 	},
@@ -202,7 +201,7 @@ const NEEDS_TIERS: Record<
 		minPct: 66,
 		maxPct: 80,
 		label: "Heavy fixed load",
-		desc: "Core bills crowd out flexibility and slow down emergency savings.",
+		desc: "Core bills crowd out flexibility and slow emergency saving.",
 		score: 5,
 		status: "Heavy",
 	},
@@ -210,14 +209,14 @@ const NEEDS_TIERS: Record<
 		pct: 86,
 		minPct: 80,
 		label: "Overloaded essentials",
-		desc: "Fixed commitments eat almost every dollar before flexible spending starts.",
+		desc: "Fixed bills eat nearly every dollar before flexible spending starts.",
 		score: 1,
 		status: "Action Needed",
 	},
 	unsure: {
 		pct: 58,
 		label: "Not sure yet",
-		desc: "No problem — we'll use a cautious middle estimate and include a quick audit tip.",
+		desc: "No problem. We'll use a cautious middle estimate and include a quick audit tip.",
 		score: 10,
 		status: "Needs Check",
 	},
@@ -239,7 +238,7 @@ const WANTS_TIERS: Record<
 		pct: 11,
 		maxPct: 15,
 		label: "Minimal discretionary",
-		desc: "Very intentional flexible spending with high cash-flow discipline.",
+		desc: "Intentional flexible spending with strong cash-flow discipline.",
 		score: 20,
 		status: "Strong",
 	},
@@ -248,7 +247,7 @@ const WANTS_TIERS: Record<
 		minPct: 15,
 		maxPct: 25,
 		label: "Balanced flexible spending",
-		desc: "Leaves plenty of room to hit a 20%+ savings rate.",
+		desc: "Leaves clear room to hit a 20%+ savings rate.",
 		score: 18,
 		status: "Healthy",
 	},
@@ -257,7 +256,7 @@ const WANTS_TIERS: Record<
 		minPct: 26,
 		maxPct: 35,
 		label: "Elevated wants",
-		desc: "Comfortable lifestyle, but trimming a slice can supercharge goals.",
+		desc: "Comfortable lifestyle; trimming a slice speeds up your goals.",
 		score: 11,
 		status: "Elevated",
 	},
@@ -265,14 +264,14 @@ const WANTS_TIERS: Record<
 		pct: 41,
 		minPct: 35,
 		label: "High discretionary",
-		desc: "Likely squeezing savings or fueling card balances.",
+		desc: "Likely squeezing savings or building card balances.",
 		score: 4,
 		status: "High",
 	},
 	unsure: {
 		pct: 28,
 		label: "Not sure yet",
-		desc: "We'll use an illustrative 28% placeholder and flag where to look first.",
+		desc: "We'll use a 28% placeholder and flag where to check first.",
 		score: 11,
 		status: "Needs Check",
 	},
@@ -283,51 +282,49 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 		{
 			id: "single",
 			label: "Single / Solo",
-			description:
-				"Relying on one paycheck — target 6 months of core bills in reserve.",
+			description: "One paycheck—target 6 months of core bills in reserve.",
 		},
 		{
 			id: "couple-dual",
 			label: "Couple (2 Incomes)",
-			description:
-				"Two paychecks sharing core costs — 3 months of bills covers typical risk.",
+			description: "Two paychecks sharing bills—3 months covers typical risk.",
 		},
 		{
 			id: "couple-single",
 			label: "Couple / Family (1 Income)",
 			description:
-				"Multiple people on one paycheck — aim for a full 6-month safety net.",
+				"Multiple people on one paycheck—aim for a full 6-month safety net.",
 		},
 	],
 	income: [
 		{
 			id: "under-2500",
-			label: "Under $2,500 / mo",
+			label: "Under $2,500/mo",
 			description: "Early career, student, or part-time take-home.",
 		},
 		{
 			id: "2500-4000",
-			label: "$2,500 – $4,000 / mo",
-			description: "Roughly $38k – $60k gross annual pay.",
+			label: "$2,500–$4,000/mo",
+			description: "About $38k–$60k gross annual pay.",
 		},
 		{
 			id: "4000-6000",
-			label: "$4,000 – $6,000 / mo",
-			description: "Roughly $60k – $92k gross annual pay.",
+			label: "$4,000–$6,000/mo",
+			description: "About $60k–$92k gross annual pay.",
 		},
 		{
 			id: "6000-9000",
-			label: "$6,000 – $9,000 / mo",
-			description: "Roughly $92k – $140k gross household take-home.",
+			label: "$6,000–$9,000/mo",
+			description: "About $92k–$140k gross household pay.",
 		},
 		{
 			id: "9000-13000",
-			label: "$9,000 – $13,000 / mo",
-			description: "Roughly $140k – $210k gross household take-home.",
+			label: "$9,000–$13,000/mo",
+			description: "About $140k–$210k gross household pay.",
 		},
 		{
 			id: "over-13000",
-			label: "Over $13,000 / mo",
+			label: "Over $13,000/mo",
 			description: "Higher-earning household or dual professional incomes.",
 		},
 	],
@@ -368,45 +365,45 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 			id: "none",
 			label: "Under $1,000",
 			description:
-				"One surprise car repair or copay risks landing on a credit card.",
+				"One surprise car repair or copay risks going on a credit card.",
 		},
 		{
 			id: "starter",
-			label: "$1,000 – $2,000",
-			description: "Solid starter buffer against everyday surprises.",
+			label: "$1,000–$2,000",
+			description: "Solid starter buffer for everyday surprises.",
 		},
 		{
 			id: "mid-checking",
 			label: "1–2 months (Checking)",
-			description:
-				"Have cash, though standard checking usually pays ~0.01% APY.",
+			description: "You have cash, though standard checking pays ~0.01% APY.",
 		},
 		{
 			id: "mid-hysa",
 			label: "1–2 months (HYSA)",
-			description: "Earning 4%+ interest while building toward full target.",
+			description:
+				"Earning 4%+ interest while building toward your full target.",
 		},
 		{
 			id: "strong",
 			label: "3–6+ months (HYSA)",
 			description:
-				"Full liquid safety net parked in an FDIC-insured high-yield account.",
+				"Full liquid safety net in an FDIC-insured high-yield account.",
 		},
 	],
 	debt: [
 		{
 			id: "none",
 			label: "Debt-free (or mortgage only)",
-			description: "Zero consumer, auto, or student debt balances.",
+			description: "No consumer, auto, or student debt.",
 		},
 		{
 			id: "low-apr",
-			label: "Low-APR only (< 6%)",
+			label: "Low-APR only (under 6%)",
 			description: "Older student or auto loans under 6% APR.",
 		},
 		{
 			id: "mid-apr",
-			label: "Moderate APR (6% – 10%)",
+			label: "Moderate APR (6%–10%)",
 			description:
 				"Auto loans, recent federal student loans, or personal loans.",
 		},
@@ -425,13 +422,12 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 		{
 			id: "full",
 			label: "Getting full employer match",
-			description: "Capturing 100% of free workplace retirement matching.",
+			description: "Claiming 100% of free workplace matching.",
 		},
 		{
 			id: "partial",
 			label: "Getting a partial match",
-			description:
-				"Contributing some, but still below the full match threshold.",
+			description: "Contributing some, but below the full match cap.",
 		},
 		{
 			id: "missing",
@@ -442,7 +438,7 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 			id: "none-or-unsure",
 			label: "No match / Not sure",
 			description:
-				"No workplace match offered, self-employed, or need to verify HR benefits.",
+				"No match offered, self-employed, or need to check HR benefits.",
 		},
 	],
 	goal: [
@@ -450,7 +446,7 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 			id: "breathing-room",
 			label: "More monthly breathing room",
 			description:
-				"Ease cash-flow pressure and eliminate paycheck-to-paycheck stress.",
+				"Ease cash-flow pressure and stop paycheck-to-paycheck stress.",
 		},
 		{
 			id: "crush-debt",
@@ -466,7 +462,7 @@ const STATIC_STEP_OPTIONS: Partial<Record<CheckupStepId, CheckupOption[]>> = {
 		{
 			id: "major-purchase",
 			label: "Save for a home, car, or family goal",
-			description: "Fund a 1–5 year milestone without over-borrowing.",
+			description: "Fund a 1–5 year goal without over-borrowing.",
 		},
 		{
 			id: "wealth-retire",
@@ -602,49 +598,49 @@ const LEAK_SUGGESTION_META: Record<
 > = {
 	housing: {
 		title: "Cap Housing & Utilities Pressure",
-		why: "Rent, utilities, and household fixed costs are the hardest expenses to adjust mid-year and can quietly lock out savings.",
+		why: "Rent, utilities, and fixed housing costs are hardest to cut mid-year and can crowd out saving.",
 		nextMove:
-			"Compare lease-renewal vs. roommate/move math before signing, and run an off-peak utility & insurance quote check.",
+			"Compare lease renewal vs. roommate or moving math before signing, and re-shop utility and insurance rates.",
 		lessonSlugs: ["moving-out-roommates", "rent-vs-buy-home"],
 		monthlyPct: 0.05,
 	},
 	auto: {
 		title: "Lower True 6-Year Vehicle & Insurance Drag",
-		why: "Car payments, depreciation, and full-coverage premiums regularly become the #2 budget squeeze after housing.",
+		why: "Car payments, depreciation, and full-coverage insurance often become the #2 budget squeeze after housing.",
 		nextMove:
-			"Re-shop auto insurance with a higher deductible if you hold a starter emergency fund, and compare reliable used ownership vs. rolling loans/leases.",
+			"Re-shop auto insurance with a higher deductible if you have a starter fund, and compare used ownership vs. rolling loans or leases.",
 		lessonSlugs: ["cars-lease-vs-buy", "auto-insurance"],
 		monthlyPct: 0.04,
 	},
 	dining: {
 		title: "Put a Weekly Guardrail on Dining & Delivery",
-		why: "Delivery markups and frequent restaurant runs often cost 2×–3× grocery equivalents without feeling like a major purchase.",
+		why: "Delivery markups and frequent restaurant runs often cost 2×–3× groceries without feeling like a big splurge.",
 		nextMove:
-			"Give yourself a dedicated weekly guilt-free dining amount (separate card or sub-account) so takeout never crowds out savings.",
+			"Set a weekly guilt-free dining cap on a separate card or account so takeout never crowds out savings.",
 		lessonSlugs: ["budgeting-lifestyle-creep"],
 		monthlyPct: 0.035,
 	},
 	subscriptions: {
 		title: "Run a 15-Minute Subscription Reset",
-		why: "Auto-renewing streaming bundles, apps, and memberships silently drain $75–$200+/mo in forgotten friction.",
+		why: "Auto-renewing streaming bundles, apps, and memberships quietly drain $75–$200+/mo.",
 		nextMove:
-			"Export last month's card statement, cancel every unused recurring charge today, and rotate 1–2 streaming apps at a time.",
+			"Scan last month's card statement, cancel unused recurring charges today, and rotate 1–2 streaming services at a time.",
 		lessonSlugs: ["budgeting-lifestyle-creep", "credit-cards-bnpl"],
 		monthlyPct: 0.02,
 	},
 	shopping: {
 		title: "Automate Savings First to Beat Lifestyle Creep",
-		why: "Discretionary upgrades expand automatically to match whatever sits in checking — especially after a raise or bonus.",
+		why: "Discretionary spending expands to fill whatever sits in checking, especially after raises or bonuses.",
 		nextMove:
-			"Route savings/investing automatically on payday and apply a 72-hour cooling-off rule on non-essential purchases over $75.",
+			"Automate savings on payday and use a 72-hour wait rule on non-essential buys over $75.",
 		lessonSlugs: ["budgeting-lifestyle-creep", "simple-vs-compound-interest"],
 		monthlyPct: 0.04,
 	},
 	family: {
 		title: "Capture Childcare & Student Loan Tax Offsets",
-		why: "Childcare and education debt strain monthly cash flow, yet pre-tax accounts and credits often soften the real net hit.",
+		why: "Childcare and student loans squeeze monthly cash flow, yet pre-tax accounts and credits often cut the net cost.",
 		nextMove:
-			"Check workplace Dependent Care FSA eligibility and run student-loan payoff vs. investing math at your actual interest rate.",
+			"Check workplace Dependent Care FSA eligibility and weigh extra student-loan payments against investing at your actual APR.",
 		lessonSlugs: ["having-kids-childcare-529", "college-roi-student-loans"],
 		monthlyPct: 0.03,
 	},
@@ -698,7 +694,7 @@ export function evaluateCheckup(
 	> = {
 		none: {
 			score: 2,
-			monthsLabel: "< 0.5 mo",
+			monthsLabel: "Under 0.5 mo",
 			tone: "warn",
 			status: "Exposed",
 		},
@@ -741,7 +737,7 @@ export function evaluateCheckup(
 		none: { score: 20, label: "Debt-free", tone: "good", status: "Strong" },
 		"low-apr": {
 			score: 17,
-			label: "< 6% APR",
+			label: "Under 6% APR",
 			tone: "good",
 			status: "Manageable",
 		},
@@ -753,7 +749,7 @@ export function evaluateCheckup(
 		},
 		"high-apr-small": {
 			score: 6,
-			label: "15%+ (<$5k)",
+			label: "15%+ (under $5k)",
 			tone: "warn",
 			status: "High APR",
 		},
@@ -832,8 +828,8 @@ export function evaluateCheckup(
 			category: "urgent",
 			title: `Close Your Estimated ~${fmtUSD(monthlyGap)}/mo Cash-Flow Deficit First`,
 			impactBadge: `Reclaim ~${fmtUSD(monthlyGap)}/mo`,
-			why: `Based on your selected ranges, fixed needs (${needsPct}%) plus wants (${wantsPct}%) exceed take-home by roughly ${fmtUSD(monthlyGap)}/mo, which drains savings or builds card balances.`,
-			nextMove: `Trim discretionary wants by ~${fmtUSD(Math.max(100, targetWantsCut || monthlyGap))}/mo immediately and review ~${fmtUSD(targetNeedsCut)}/mo in fixed bills before renewals.`,
+			why: `Your ranges put fixed needs (${needsPct}%) plus wants (${wantsPct}%) about ${fmtUSD(monthlyGap)}/mo over take-home, draining savings or adding card debt.`,
+			nextMove: `Cut wants by ~${fmtUSD(Math.max(100, targetWantsCut || monthlyGap))}/mo now and review ~${fmtUSD(targetNeedsCut)}/mo in fixed bills before renewals.`,
 			lessonSlugs: ["budgeting-lifestyle-creep", "first-job-paycheck"],
 			priority: 100,
 			annualUpside: monthlyGap * 12,
@@ -855,8 +851,8 @@ export function evaluateCheckup(
 					? "Claim Your Uncollected 401(k) Employer Match"
 					: "Bump Payroll 401(k) Contribution to the Full Match Cap",
 			impactBadge: `~${fmtUSD(estAnnualMatch)}/yr free match`,
-			why: "An employer match delivers an immediate 50%–100% guaranteed return — outperforming paying down debt or investing in a brokerage.",
-			nextMove: `Log into payroll today and raise your 401(k) percentage to the match ceiling (~${fmtUSD(netPayImpact)}/mo out of take-home after tax savings).`,
+			why: "An employer match pays an instant 50%–100% guaranteed return, beating debt payoff or brokerage investing.",
+			nextMove: `Raise your payroll 401(k) rate to the full match cap today (~${fmtUSD(netPayImpact)}/mo from take-home after tax savings).`,
 			lessonSlugs: ["401k-match-roth-ira", "first-job-paycheck"],
 			includeNextDollar: true,
 			priority: goalKey === "wealth-retire" ? 96 : 95,
@@ -873,9 +869,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: "Attack 15%+ APR Debt with the Avalanche Method",
 			impactBadge: `Save ~${fmtUSD(estAnnualInterest)}/yr interest`,
-			why: "Credit cards and BNPL stacks around 22% APR compound against you twice as fast as historical stock market returns.",
+			why: "Credit cards and BNPL plans near 22% APR compound against you twice as fast as average stock returns.",
 			nextMove:
-				"Pay minimums on every account, automate zero new charges onto revolving cards, and throw every post-match surplus dollar at the highest-APR balance first.",
+				"Pay minimums on all accounts, stop new card balances, and send every post-match surplus dollar to the highest APR first.",
 			lessonSlugs: ["debt-payoff-avalanche-snowball", "credit-cards-bnpl"],
 			includeNextDollar: true,
 			priority: goalKey === "crush-debt" ? 94 : 89,
@@ -895,10 +891,10 @@ export function evaluateCheckup(
 				: `Grow Your Reserve Toward ${targetMonths} Months (~${fmtUSD(targetEmergencyDollars)})`,
 			impactBadge: `Target: ${fmtUSD(targetMilestone)}`,
 			why: starterStep
-				? "Without a starter buffer, a single car repair or medical bill forces you straight into 22%+ credit card debt."
-				: `For a ${household === "couple-dual" ? "dual-income couple" : "single-income household"}, ${targetMonths} months of core bills protects you against layoffs or deductibles.`,
+				? "Without a starter cushion, one car repair or medical bill lands on a 22%+ credit card."
+				: `For a ${household === "couple-dual" ? "dual-income couple" : "single-income household"}, ${targetMonths} months of core bills protects against layoffs and deductibles.`,
 			nextMove:
-				"Open a dedicated FDIC-insured HYSA (paying ~4%+ APY) separate from daily checking and automate a paycheck transfer.",
+				"Open a separate FDIC-insured HYSA (~4%+ APY) and automate a payday transfer.",
 			lessonSlugs: [
 				"debit-checking-emergency-fund",
 				"government-assistance-taxes",
@@ -916,9 +912,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: "Move 1–2 Months of Emergency Cash Out of 0.01% Checking",
 			impactBadge: `~${fmtUSD(missedInterest)}/yr lost yield`,
-			why: `Holding ~${fmtUSD(estCheckingCash)} in standard checking quietly forfeits ~4% risk-free annual interest — and blurs what's actually safe to spend.`,
+			why: `Leaving ~${fmtUSD(estCheckingCash)} in checking gives up ~4% risk-free interest and blurs what is safe to spend.`,
 			nextMove:
-				"Keep ~1 month of bills in checking for autopay, sweep the rest into an HYSA today, and keep topping up toward your full reserve.",
+				"Keep ~1 month of bills in checking for autopay, sweep the rest into an HYSA today, and build toward your full target.",
 			lessonSlugs: ["debit-checking-emergency-fund"],
 			includeNextDollar: true,
 			priority: goalKey === "safety-net" ? 83 : 73,
@@ -938,9 +934,9 @@ export function evaluateCheckup(
 			category: "spending",
 			title: `Bring Fixed Needs Down Toward 50% (Currently ~${needsPct}%)`,
 			impactBadge: `Target ~${fmtUSD(trimTarget)}/mo`,
-			why: `Fixed bills around ${fmtUSD(needsMonthly)}/mo lock up ${needsPct}% of your paycheck before discretionary life or wealth goals even begin.`,
+			why: `Fixed bills near ${fmtUSD(needsMonthly)}/mo claim ${needsPct}% of your paycheck before flexible spending or saving begins.`,
 			nextMove:
-				"Focus on the biggest levers: audit car payment + insurance deductibles, negotiate internet/phone bills, or review housing options before your next lease renewal.",
+				"Hit the biggest levers first: car payment and insurance deductibles, internet/phone rates, or housing options before lease renewal.",
 			lessonSlugs: [
 				"moving-out-roommates",
 				"cars-lease-vs-buy",
@@ -961,9 +957,9 @@ export function evaluateCheckup(
 			category: "spending",
 			title: `Right-Size Discretionary Spending (~${wantsPct}% of Take-Home)`,
 			impactBadge: `Free up ~${fmtUSD(trimWants)}/mo`,
-			why: `Trimming ~${fmtUSD(trimWants)}/mo of low-joy spending redirects ${fmtUSD(trimWants * 12)}/yr straight toward your goals without feeling deprived.`,
+			why: `Trimming ~${fmtUSD(trimWants)}/mo of low-value spending frees ${fmtUSD(trimWants * 12)}/yr for your goals without feeling deprived.`,
 			nextMove:
-				"Keep your favorite 1–2 splurges intentional, cancel dormant subscriptions, and move the freed amount out on payday automatically.",
+				"Keep your favorite 1–2 splurges, cancel unused subscriptions, and transfer the savings out automatically on payday.",
 			lessonSlugs: ["budgeting-lifestyle-creep"],
 			priority: goalKey === "breathing-room" ? 85 : 78,
 			annualUpside: trimWants * 12,
@@ -978,9 +974,9 @@ export function evaluateCheckup(
 			category: "spending",
 			title: "Run a 15-Minute Lookback on Last Month's Bank & Card Statements",
 			impactBadge: "Spot 5%–10% leaks",
-			why: 'Choosing "Not sure" on fixed or flexible spending is completely normal — most people underestimate recurring wants by $150–$400/mo until they check.',
+			why: 'Picking "Not sure" is normal—most people underestimate recurring wants by $150–$400/mo until they check.',
 			nextMove:
-				"Tag last month's transactions into Needs vs. Wants once (no ongoing spreadsheet needed) to confirm your true monthly surplus.",
+				"Sort last month's transactions into Needs vs. Wants once (no ongoing spreadsheet) to find your true monthly surplus.",
 			lessonSlugs: ["budgeting-lifestyle-creep", "first-job-paycheck"],
 			priority: 81,
 			annualUpside: auditSave * 12,
@@ -1012,9 +1008,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: "Split Extra Cash Smartly vs. 6%–10% Moderate-APR Debt",
 			impactBadge: "6%–10% guaranteed",
-			why: "Paying extra on 7%–9% loans beats risk-free cash yields, though capturing your 401(k) match and tax-advantaged accounts often stays competitive.",
+			why: "Extra payments on 7%–9% loans beat safe cash yields, though your 401(k) match and tax-advantaged accounts stay competitive.",
 			nextMove:
-				"Lock in your employer match and emergency fund first, then put extra dollars toward loans above ~7% APR.",
+				"Capture your employer match and finish your emergency fund first, then direct extra cash to loans above ~7% APR.",
 			lessonSlugs: [
 				"debt-payoff-avalanche-snowball",
 				"college-roi-student-loans",
@@ -1052,14 +1048,14 @@ export function evaluateCheckup(
 		pushCandidate({
 			id: "tax-advantaged-stack",
 			category: "planning",
-			title: `Put ${year} Tax-Advantaged Space First (Roth IRA ${fmtUSD(iraAnnual)} · HSA ${fmtUSD(hsaAnnual)})`,
+			title: `Use ${year} Tax-Advantaged Space First (Roth IRA ${fmtUSD(iraAnnual)} · HSA ${fmtUSD(hsaAnnual)})`,
 			impactBadge: `${year} cap: ${fmtUSD(iraAnnual + hsaAnnual)}`,
 			why: noEmployerPlan
-				? `Before investing in a regular taxable brokerage, ${year} IRS limits let you shelter up to ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and—if you earn 1099/solo business income without an employer plan—up to ${fmtUSD(solo401kCap)} total in a Solo 401(k).`
-				: `Before investing in a regular taxable brokerage, ${year} IRS limits let you shelter up to ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and ${fmtUSD(k401Cap)} per worker in a 401(k).`,
+				? `Before buying in a taxable brokerage, ${year} IRS limits let you shelter ${fmtUSD(iraAnnual)} in Roth IRAs and ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible). With 1099 or solo profit and no workplace plan, a Solo 401(k) shelters up to ${fmtUSD(solo401kCap)}.`
+				: `Before buying in a taxable brokerage, ${year} IRS limits let you shelter ${fmtUSD(iraAnnual)} in Roth IRAs, ${fmtUSD(hsaAnnual)} in an HSA (if HDHP-eligible), and ${fmtUSD(k401Cap)} per worker in a 401(k).`,
 			nextMove: noEmployerPlan
-				? "Automate monthly transfers into low-fee index funds inside Roth IRA / HSA (or a Solo 401(k) if you have self-employment profit) before overflow hits taxable accounts."
-				: "Automate monthly transfers into low-fee index funds inside Roth IRA / HSA before overflow hits taxable accounts.",
+				? "Automate monthly index-fund buys inside your Roth IRA and HSA (plus a Solo 401(k) if self-employed) before overflow hits taxable accounts."
+				: "Automate monthly index-fund buys inside your Roth IRA and HSA before overflow hits taxable accounts.",
 			lessonSlugs: noEmployerPlan
 				? [
 						"401k-match-roth-ira",
@@ -1086,9 +1082,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: "Keep 1–5 Year Down Payment / Car Cash Out of Volatile Stocks",
 			impactBadge: "Protect 1–5 yr goal",
-			why: "Money needed within 5 years can drop 25%+ right before closing if parked in equities; keeping it in an HYSA or Treasury ladder locks in principal.",
+			why: "Cash needed within 5 years can drop 25%+ right before closing if invested in stocks. An HYSA or Treasury ladder protects your principal.",
 			nextMove:
-				"Separate your milestone fund in an HYSA, aim for 20% home down payment to skip PMI, and stress-test 5–7+ year ownership horizons.",
+				"Park your goal fund in a separate HYSA, aim for 20% down on a home to skip PMI, and stress-test a 5–7+ year stay.",
 			lessonSlugs: [
 				"rent-vs-buy-home",
 				"mortgages-amortization",
@@ -1107,9 +1103,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: "Audit Index Fund Fees & Model Your Savings-Rate Timeline",
 			impactBadge: `Savings rate: ~${Math.max(0, savingsPct)}%`,
-			why: "With core cash flow and safety nets intact, keeping fund expense ratios near 0.03%–0.10% and bumping your savings rate by 3%–5% shaves years off financial independence.",
+			why: "With cash flow and safety nets solid, keeping fund fees at 0.03%–0.10% and lifting your savings rate 3%–5% trims years off financial independence.",
 			nextMove:
-				"Check your 401(k) and IRA fund expense ratios and explore your Coast FIRE number in Minty's calculators.",
+				"Check your 401(k) and IRA expense ratios and run your Coast FIRE number in Minty's calculators.",
 			lessonSlugs: ["investing-stocks-index-funds", "fire-savings-rate"],
 			includeNextDollar: true,
 			priority: 55,
@@ -1121,9 +1117,9 @@ export function evaluateCheckup(
 			category: "spending",
 			title: "Automate Raise Splits to Guard Against Future Lifestyle Creep",
 			impactBadge: "Lock in your margin",
-			why: "Even healthy budgets drift upward over time unless raises and bonuses are routed automatically before hitting checking.",
+			why: "Even strong budgets drift upward unless raises and bonuses route to savings before hitting checking.",
 			nextMove:
-				"Pre-commit 50%–75% of your next raise directly into savings or investments on payday.",
+				"Pre-commit 50%–75% of your next raise straight to savings or investments on payday.",
 			lessonSlugs: ["budgeting-lifestyle-creep", "simple-vs-compound-interest"],
 			priority: 50,
 			annualUpside: roundTo50(monthlyIncome * 0.025) * 12,
@@ -1134,9 +1130,9 @@ export function evaluateCheckup(
 			category: "planning",
 			title: `Verify ${year} W-2 Withholding & Marginal Tax Opportunities`,
 			impactBadge: "Tax efficiency check",
-			why: "Big tax refunds are interest-free loans to the IRS, while small pre-tax or credit tweaks keep more of every paycheck working year-round.",
+			why: "Large tax refunds are interest-free loans to the IRS, and small pre-tax or credit tweaks keep more of each paycheck working all year.",
 			nextMove:
-				"Check your last paystub withholding against your marginal bracket and confirm eligible credits or pre-tax accounts.",
+				"Check your paystub withholding against your marginal bracket and confirm eligible credits or pre-tax accounts.",
 			lessonSlugs: [
 				"w2-withholding-tax-returns",
 				"tax-brackets-and-states",
@@ -1193,17 +1189,17 @@ export function evaluateCheckup(
 
 	// Verdict headline
 	let verdictTone: "good" | "caution" | "warn" = "good";
-	let verdictTitle = `Strong Trajectory — ${scoreTier} Financial Snapshot (${healthScore}/100)`;
-	let verdictBody = `Your range choices point to ~${fmtUSD(Math.max(0, surplusMonthly))}/mo in positive cash flow (${Math.max(0, savingsPct)}% savings rate). Focus next on tax-advantaged efficiency and your top 1–5 year goal.`;
+	let verdictTitle = `Strong Trajectory (${healthScore}/100 · ${scoreTier})`;
+	let verdictBody = `Your ranges point to ~${fmtUSD(Math.max(0, surplusMonthly))}/mo in positive cash flow (${Math.max(0, savingsPct)}% savings rate). Focus next on tax-advantaged accounts and your top 1–5 year goal.`;
 
 	if (surplusMonthly < 0 || debtKey === "high-apr-large" || healthScore < 45) {
 		verdictTone = "warn";
 		verdictTitle =
 			surplusMonthly < 0
-				? `Cash-Flow Pressure Detected — ~${fmtUSD(Math.abs(surplusMonthly))}/mo Estimated Gap`
+				? `Cash-Flow Pressure: ~${fmtUSD(Math.abs(surplusMonthly))}/mo Estimated Gap`
 				: `Urgent Foundation Wins Available (${healthScore}/100 · ${scoreTier})`;
 		verdictBody =
-			"Closing any monthly deficit, capturing free 401(k) match dollars, and wiping out 15%+ APR debt deliver immediate, guaranteed relief before adding complex investments.";
+			"Closing any monthly deficit, claiming free 401(k) match dollars, and clearing 15%+ APR debt deliver immediate, guaranteed relief before adding more investments.";
 	} else if (
 		healthScore < 75 ||
 		matchKey === "missing" ||
@@ -1214,12 +1210,12 @@ export function evaluateCheckup(
 		verdictTone = "caution";
 		verdictTitle = `Solid Base with High-Return Tweaks Ready (${healthScore}/100 · ${scoreTier})`;
 		verdictBody =
-			"A few targeted adjustments — like optimizing your cash yield, capturing every match dollar, or trimming one spending leak — can add thousands over the next few years.";
+			"A few focused moves—raising cash yield, claiming your full match, or plugging one spending leak—can add thousands over the next few years.";
 	}
 
 	if (hasPlaceholderEstimate) {
 		verdictBody +=
-			' (Uses cautious placeholders where you selected "Not sure" — update anytime via the chips above.)';
+			' (Uses cautious estimates where you picked "Not sure"—edit anytime via the chips above.)';
 	}
 
 	const kpis: CheckupKpi[] = [
@@ -1254,7 +1250,7 @@ export function evaluateCheckup(
 			id: "needs",
 			label: "Fixed Needs",
 			currentLabel: `~${needsPct}% (${fmtUSD(needsMonthly)}/mo)`,
-			targetLabel: "≤50% target",
+			targetLabel: "Up to 50% target",
 			fillPct: clamp((needsTier.score / 20) * 100, 8, 100),
 			tone:
 				needsTier.score >= 16
@@ -1268,7 +1264,7 @@ export function evaluateCheckup(
 			id: "wants",
 			label: "Discretionary Wants",
 			currentLabel: `~${wantsPct}% (${fmtUSD(wantsMonthly)}/mo)`,
-			targetLabel: "≤30% target",
+			targetLabel: "Up to 30% target",
 			fillPct: clamp((wantsTier.score / 20) * 100, 8, 100),
 			tone:
 				wantsTier.score >= 16
@@ -1311,7 +1307,7 @@ export function evaluateCheckup(
 		kind: "gauge",
 		title: "Financial Health Score",
 		subtitle:
-			"Equal-weight snapshot across bills, wants, cash cushion, debt, and savings",
+			"Equal-weight score across bills, wants, cash cushion, debt, and saving",
 		value: healthScore,
 		min: 0,
 		max: 100,
@@ -1362,8 +1358,7 @@ export function evaluateCheckup(
 	const cashFlowWaterfall: ScenarioChartSpec = {
 		kind: "waterfall",
 		title: "Estimated Monthly Cash-Flow Bridge",
-		subtitle:
-			"How your monthly paycheck flows from take-home to leftover surplus or gap",
+		subtitle: "How your paycheck flows from take-home to surplus or gap",
 		unit: "$",
 		steps: [
 			{
@@ -1443,8 +1438,8 @@ export function evaluateCheckup(
 		title: "10-Year Potential Wealth Impact",
 		subtitle:
 			surplusMonthly < 0
-				? `Illustrative 7%/yr compounding: ~${fmtUSD(currentMonthlySave)}/mo saved today vs. ~${fmtUSD(improvedMonthlySave)}/mo after closing your monthly gap`
-				: `Illustrative 7%/yr compounding: ~${fmtUSD(currentMonthlySave)}/mo current path vs. ~${fmtUSD(improvedMonthlySave)}/mo (+${fmtUSD(improvedMonthlySave - currentMonthlySave)}/mo from suggested moves)`,
+				? `7%/yr illustration: ~${fmtUSD(currentMonthlySave)}/mo saved today vs. ~${fmtUSD(improvedMonthlySave)}/mo after closing your gap`
+				: `7%/yr illustration: ~${fmtUSD(currentMonthlySave)}/mo current pace vs. ~${fmtUSD(improvedMonthlySave)}/mo (+${fmtUSD(improvedMonthlySave - currentMonthlySave)}/mo from suggested moves)`,
 		xLabel: "Year",
 		yFormat: "$",
 		highlightSpread: true,
