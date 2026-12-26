@@ -58,11 +58,6 @@ const FONT_SIZE_OPTIONS: Array<{ id: FontSize; label: string }> = [
 	{ id: "lg", label: "Large" },
 ];
 
-const THEME_OPTIONS: Array<{ id: ThemeMode; label: string }> = [
-	{ id: "light", label: "Light" },
-	{ id: "dark", label: "Dark" },
-];
-
 const TAX_YEAR_OPTIONS: Array<{ id: BenchmarkYear; label: string }> =
 	BENCHMARK_YEARS.map((year) => ({
 		id: year,
@@ -165,6 +160,8 @@ export function SiteHeader({
 	const showToolsMenu = openMenu === "tools" || hoverMenu === "tools";
 	const showRoadmapMenu = openMenu === "roadmap" || hoverMenu === "roadmap";
 	const settingsOpen = openMenu === "settings";
+	const nextTheme: ThemeMode = theme === "dark" ? "light" : "dark";
+	const themeToggleLabel = `Switch to ${nextTheme} theme`;
 	const isToolActive = TOOL_ITEMS.some((item) => item.nav === activeNav);
 
 	const closeAllMenus = () => {
@@ -556,10 +553,39 @@ export function SiteHeader({
 						) : null}
 					</div>
 
+					<button
+						type="button"
+						className="header-icon-btn"
+						aria-label={themeToggleLabel}
+						title={themeToggleLabel}
+						onClick={() => onSelectTheme(nextTheme)}
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width={18}
+							height={18}
+							fill="none"
+							stroke="currentColor"
+							strokeWidth={1.9}
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							aria-hidden="true"
+						>
+							{theme === "dark" ? (
+								<>
+									<circle cx={12} cy={12} r={4} />
+									<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+								</>
+							) : (
+								<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+							)}
+						</svg>
+					</button>
+
 					<div className="settings-wrap" ref={settingsWrapRef}>
 						<button
 							type="button"
-							className={`settings-btn${settingsOpen ? " is-open" : ""}`}
+							className={`header-icon-btn${settingsOpen ? " is-open" : ""}`}
 							aria-label="Settings"
 							aria-expanded={settingsOpen}
 							aria-haspopup="dialog"
@@ -592,12 +618,6 @@ export function SiteHeader({
 									options={FONT_SIZE_OPTIONS}
 									value={fontSize}
 									onSelect={onSelectFontSize}
-								/>
-								<SettingsGroup
-									label="Theme"
-									options={THEME_OPTIONS}
-									value={theme}
-									onSelect={onSelectTheme}
 								/>
 								<SettingsGroup
 									label="Tax benchmarks"
