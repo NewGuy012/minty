@@ -72,28 +72,28 @@ export function getStage3Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Instead of asking workers for one giant tax bill every April, employers hold back an estimated slice of each paycheck and send it to the government throughout the year. Filing a tax return is simply your yearly check-in to settle up the exact amount you owed.",
-						"Understanding paycheck withholding and tax returns matters so you don't treat a big refund like bonus cash—or get blindsided by an unexpected bill. Setting your withholding accurately keeps more of your own money in your pocket all year without owing a surprise lump sum in April.",
+						"Instead of billing you once a year, employers hold back an estimated slice of each paycheck for taxes. Filing a tax return in April simply settles the difference between what you prepaid and what you actually owed.",
+						"Knowing how this works stops you from treating a big refund like bonus cash—or getting blindsided by an April bill. Accurate withholding keeps more of your paycheck in your hands all year without a surprise bill later.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Paycheck withholding is only a rough prepayment toward your actual April tax return. When you start a W-2 job, you submit [[Form W-4|w4]] so payroll estimates how much federal tax to hold back from each paycheck. Every January, your employer sends [[Form W-2|w2]] reporting your total wages and taxes already prepaid.",
-						"When you file Form 1040 by April 15, the IRS calculates your real tax bill and compares it against W-2 withholding. Overpaid during the year? You get a [[Tax Refund|tax-refund]] of your own cash. Underpaid (often from two jobs or side gigs)? You owe the balance.",
+						"When you start a W-2 job, you submit [[Form W-4|w4]] so payroll knows how much federal tax to hold back each payday. Every January, your employer sends [[Form W-2|w2]] listing your total wages and taxes prepaid.",
+						"When you file Form 1040 by April 15, the IRS compares your real tax bill to your W-2 withholding. Overpaid? You get a [[Tax Refund|tax-refund]] of your own cash. Underpaid (often from two jobs or side gigs)? You owe the rest.",
 					],
 					analogy: {
 						title: "Paying With a $100 Bill and Celebrating the Change",
-						body: "Handing a grocery cashier $100 for a $60 cart gets you $40 back, but the groceries weren't discounted—you just handed over too much upfront. Your [[Form W-4|w4]] sets how much cash you hand the IRS each payday, and an April [[Tax Refund|tax-refund]] is simply your own change coming back months late at 0% interest.",
+						body: "Handing a cashier $100 for $60 of groceries gets you $40 back, not a discount. Your [[Form W-4|w4]] sets how much cash you hand over each payday, and an April [[Tax Refund|tax-refund]] is just your own change returning months late at 0% interest.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Your actual annual tax liability is identical whether you get a $3,600 refund or break even—W-4 only changes cash timing.",
-						"Aiming near $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) earns returns for you.",
-						"Update your W-4 whenever you get married (check Step 2 for dual incomes), start a second job, or add [[1099 freelance income|form-1099]] (Step 4(c) lets W-2 payroll cover side [[estimated taxes|estimated-taxes]]) to avoid an April surprise bill.",
+						"Your real yearly tax bill is identical whether you get a $3,600 refund or break even. Your W-4 only changes cash timing.",
+						"Aiming near a $0 refund keeps extra cash in your paychecks all year where an HYSA or 401(k) can earn returns.",
+						"Update your W-4 when you marry (check Step 2 for two incomes), start a second job, or add [[1099 freelance income|form-1099]]. Step 4(c) lets W-2 payroll cover side [[estimated taxes|estimated-taxes]] so April brings no surprises.",
 					],
 				},
 			],
@@ -103,47 +103,47 @@ export function getStage3Lessons(
 					mistake:
 						'Paying steep software upsells or taking a "refund advance" loan on a simple W-2 return.',
 					instead:
-						"With straightforward [[Form W-2|w2]] wages, use IRS Free File or low-cost filing and wait 2–3 weeks for direct deposit of your [[Tax Refund|tax-refund]].",
+						"For straightforward [[Form W-2|w2]] wages, use IRS Free File or low-cost filing and wait 2–3 weeks for direct deposit of your [[Tax Refund|tax-refund]].",
 				},
 				{
 					stakes: "Late-Payment Penalties",
 					mistake:
 						"Treating an April 15 filing extension as an extension to pay—or skipping quarterly 1099 taxes.",
 					instead:
-						"Extensions only move paperwork to Oct 15, not payment—pay estimated tax due by April 15 and set aside 25%–30% of [[Form 1099|form-1099]] net profit.",
+						"Extensions move paperwork to Oct 15, not payment. Pay estimated tax owed by April 15 and set aside 25%–30% of [[Form 1099|form-1099]] net profit.",
 				},
 			],
 			myths: [
 				{
-					myth: "Getting a $3,600 tax refund means the IRS gave me extra money—people who break even got a bad deal.",
+					myth: "A $3,600 tax refund means the IRS gave me extra money—people who break even got a bad deal.",
 					reality:
-						"Your actual annual tax owed stays identical! A $3,600 [[Tax Refund|tax-refund]] simply means $300/month was unnecessarily held out of your paychecks all year at 0% interest.",
+						"Your yearly tax owed stays identical. A $3,600 [[Tax Refund|tax-refund]] just means $300/month was over-withheld from your paychecks all year at 0% interest.",
 				},
 				{
-					myth: "If I owe $200 in April, it means I'm in trouble or messed up my taxes.",
+					myth: "Owing $200 in April means I messed up my taxes or am in trouble.",
 					reality:
-						"Breaking even within a few hundred dollars either way means your [[Form W-4|w4]] was dialed in accurately—you kept your paycheck cash working for you all year instead of lending it interest-free.",
+						"Landing within a few hundred dollars of $0 means your [[Form W-4|w4]] was dialed in. You kept your paycheck cash working for you all year instead of lending it interest-free.",
 				},
 				{
-					myth: "Side-gig or 1099 freelance cash automatically has taxes taken out just like my W-2 job.",
+					myth: "Side-gig or 1099 pay automatically has taxes withheld like a W-2 job.",
 					reality:
-						"Clients send [[1099s|form-1099]] without withholding federal, state, or self-employment taxes—you must set aside ~25%–30% or increase W-4 withholding to avoid an April surprise bill.",
+						"Clients send [[1099s|form-1099]] with $0 withheld. Set aside ~25%–30% or raise W-4 withholding to avoid an April surprise bill.",
 				},
 			],
 			faqs: [
 				{
 					question: "What is the difference between a W-4 and a W-2?",
 					answer:
-						"You fill out [[Form W-4|w4]] when starting a job so payroll estimates tax withholding each payday; your employer sends [[Form W-2|w2]] in January summarizing what you earned and prepaid.",
+						"You give HR [[Form W-4|w4]] when starting a job so payroll estimates your withholding. Your employer sends [[Form W-2|w2]] in January showing what you earned and prepaid.",
 				},
 				{
 					question: "When does working two W-2 jobs cause a surprise tax bill?",
-					answer: `Each employer withholds taxes as if that job is your only income—giving you the ${singleStd} standard deduction twice unless you check the 'Multiple Jobs or Spouse Works' box in Step 2 on [[Form W-4|w4]].`,
+					answer: `Each payroll system assumes that job is your only income, giving you the ${singleStd} standard deduction twice unless you check 'Multiple Jobs or Spouse Works' in Step 2 of [[Form W-4|w4]].`,
 				},
 				{
 					question: "Do I pay a penalty if I owe money in April?",
 					answer:
-						"Generally no underpayment penalty applies if you owe under $1,000 at filing or prepaid at least 90% of this year's tax—or 100% of last year's tax (110% if prior-year AGI exceeded $150,000; $75,000 if married filing separately).",
+						"Usually no underpayment penalty applies if you owe under $1,000 at filing, or prepaid at least 90% of this year's tax—or 100% of last year's tax (110% if prior-year AGI topped $150,000; $75,000 if married filing separately).",
 				},
 			],
 			stories: [
@@ -152,9 +152,9 @@ export function getStage3Lessons(
 					title:
 						"Why Smaller Refunds Made Workers Feel Taxed More Even When Taxes Fell",
 					summary:
-						"After the 2018 tax overhaul updated IRS payroll tables, millions of W-2 workers received roughly $80–$150 more per paycheck all year—shrinking their April [[Tax Refund|tax-refund]] by ~$1,000–$1,800. Headlines filled with frustration from filers who felt penalized even though their actual total tax bill went down, purely because fewer dollars were over-withheld.",
+						"After the 2018 tax overhaul updated IRS withholding tables, millions of W-2 workers saw $80–$150 more per paycheck all year, shrinking their April [[Tax Refund|tax-refund]] by ~$1,000–$1,800. Many filers felt penalized even though their actual total tax bill went down—simply because less was over-withheld.",
 					takeaway:
-						"Always check your total annual tax on Form 1040 (not the size of your April refund check) to judge what you actually paid.",
+						"Check your total annual tax on Form 1040, not your refund check, to see what you actually paid.",
 				},
 			],
 			scenario: {
@@ -247,7 +247,7 @@ export function getStage3Lessons(
 								: refundOrOwed < -250
 									? `Surprise ${fmtUSD(Math.abs(refundOrOwed))} tax bill due in April`
 									: `Dialed-in W-4: your real tax bill (${fmtUSD(actualFedTax)}) matches withholding`,
-						verdictBody: `Notice your true federal tax (${fmtUSD(actualFedTax)}) never changes when you adjust your W-4—only the timing changes. Over-withholding locks away ${fmtUSD(Math.max(0, refundOrOwed))} you could have kept in an HYSA earning ~${fmtUSD(hysaEarned)}/yr.`,
+						verdictBody: `Your true federal tax (${fmtUSD(actualFedTax)}) never changes when you tweak your W-4—only the timing changes. Over-withholding locks away ${fmtUSD(Math.max(0, refundOrOwed))} that could earn ~${fmtUSD(hysaEarned)}/yr in an HYSA.`,
 						verdictTone:
 							Math.abs(refundOrOwed) <= 400
 								? "good"
@@ -401,28 +401,28 @@ export function getStage3Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"In the US, income taxes work in layers called brackets—meaning higher tax rates apply only to the top portion of your income, not every dollar you earned. On top of federal income tax, workers also pay payroll taxes for Social Security and Medicare, plus state income tax in most states.",
-						"Knowing how brackets work matters because a raise never makes you take home less money. It also helps you compare job offers in different states honestly, since where you live can change your take-home pay by thousands a year.",
+						"US income taxes work in layers called brackets: higher rates apply only to the top slice of your income, never your whole paycheck. Most workers also pay Social Security, Medicare, and state income taxes.",
+						"A raise can never lower your take-home pay. Understanding how federal, state, and payroll taxes stack also helps you compare offers across states honestly.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Federal tax brackets apply in progressive layers—so crossing from the 12% bracket into the 22% bracket never retroactively raises the tax rate on your earlier dollars. Only income above the threshold hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] substantially lower.",
-						`Alongside federal income tax, workers pay [[FICA Taxes|fica]]—6.2% Social Security (capped at ${ssCap} wages in ${year}) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to ${year === 2027 ? "flat (Illinois 4.95%) or progressive (California, Colorado, New York)" : "flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York)"}.`,
+						"Crossing from the 12% federal bracket into 22% never raises taxes on your earlier dollars. Only income above the cutoff hits your [[Marginal Tax Rate|marginal-tax-rate]], keeping your overall [[Effective Tax Rate|effective-tax-rate]] much lower.",
+						`Workers also pay [[FICA Taxes|fica]]—6.2% Social Security (capped at ${ssCap} in ${year}) and 1.45% Medicare (+0.9% over $200k)—plus state income tax ranging from 0% (Texas, Florida) to ${year === 2027 ? "flat (Illinois 4.95%) or progressive (California, Colorado, New York)" : "flat (Colorado 4.4%, Illinois 4.95%) or progressive (California, New York)"}.`,
 					],
 					analogy: {
 						title: "Filling a Row of Buckets in Order",
-						body: `Picture your income pouring into buckets labeled 0% (${singleStd} standard deduction), 10%, 12%, and 22%. Each bucket must fill to the brim before the overflow spills into the next one—so a raise that reaches the 22% bucket only taxes the spilled-over top dollars at your [[Marginal Tax Rate|marginal-tax-rate]], never the lower buckets already filled.`,
+						body: `Picture your income pouring into buckets labeled 0% (${singleStd} standard deduction), 10%, 12%, and 22%. Each bucket fills to the brim before overflowing into the next, so a raise only taxes the spilled-over top dollars at your [[Marginal Tax Rate|marginal-tax-rate]].`,
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Never turn down a raise or overtime out of fear of 'entering a higher tax bracket'—you always net more money.",
-						`In ${year}, a single filer's first ${singleStd} of wages is shielded completely at 0% by the standard deduction—and filing [[Married Filing Jointly|mfj]] later doubles brackets up through the 32% tier.`,
-						"Evaluate job relocations using combined federal + state + FICA after-tax pay alongside local housing costs.",
+						"Never turn down a raise or overtime out of fear of entering a higher tax bracket. You always take home more.",
+						`In ${year}, a single filer's first ${singleStd} of income is taxed at 0% via the standard deduction. Filing [[Married Filing Jointly|mfj]] doubles brackets through the 32% tier.`,
+						"Compare job moves using combined federal, state, and FICA take-home pay alongside local housing costs.",
 					],
 				},
 			],
@@ -430,48 +430,48 @@ export function getStage3Lessons(
 				{
 					stakes: "Withholding Confusion",
 					mistake:
-						"Mistaking higher paycheck withholding on a bonus or overtime week for a permanent tax hike.",
+						"Mistaking higher withholding on a bonus or overtime check for a permanent tax hike.",
 					instead:
-						"Payroll often withholds bonuses at 22% supplemental or extrapolates one big check—excess withholding refunds at filing since bonuses use your regular [[Marginal Tax Rate|marginal-tax-rate]].",
+						"Payroll often withholds bonuses at 22% or annualizes one big check. Any extra withholding returns at filing since bonuses use your normal [[Marginal Tax Rate|marginal-tax-rate]].",
 				},
 				{
 					stakes: "Two-State Tax Surprises",
 					mistake:
-						"Working remotely across state lines or moving mid-year without tracking residency dates.",
+						"Working remotely across state lines or moving mid-year without tracking dates.",
 					instead:
-						"Update HR's physical work address promptly, log exact move dates, and check part-year returns and credits for taxes paid to another state.",
+						"Update your work address with HR right away, log your move dates, and check part-year returns and credits for taxes paid to another state.",
 				},
 			],
 			myths: [
 				{
-					myth: "Getting a raise that pushes me into the 22% tax bracket can actually make my take-home paycheck go down.",
+					myth: "A raise that pushes me into the 22% bracket can make my take-home pay go down.",
 					reality:
-						"Impossible under progressive brackets! Only the extra dollars above the bracket threshold are taxed at 22%, so earning $1 more always leaves you with more [[Net Pay|net-pay]].",
+						"Impossible under progressive brackets. Only the extra dollars above the cutoff are taxed at 22%, so earning $1 more always leaves you with more [[Net Pay|net-pay]].",
 				},
 				{
-					myth: "If my marginal tax bracket is 22%, then 22% of my entire paycheck goes to the IRS.",
-					reality: `Because your ${singleStd} standard deduction is taxed at 0% and lower slices fill the 10% and 12% buckets, your [[Effective Tax Rate|effective-tax-rate]] is much lower than your [[Marginal Tax Rate|marginal-tax-rate]].`,
+					myth: "If I am in the 22% bracket, 22% of my entire paycheck goes to the IRS.",
+					reality: `Your ${singleStd} standard deduction is taxed at 0% and lower slices fill the 10% and 12% buckets, so your [[Effective Tax Rate|effective-tax-rate]] is far below your [[Marginal Tax Rate|marginal-tax-rate]].`,
 				},
 				{
-					myth: "Moving to a 0% income tax state always lowers my total tax burden automatically.",
+					myth: "Moving to a 0% income tax state always lowers my total tax bill.",
 					reality:
-						"States with 0% wage tax (like Texas or Florida) often rely on higher property taxes and sales taxes—always compare combined income + housing + local taxes.",
+						"States with 0% wage tax (like Texas or Florida) often charge higher property and sales taxes. Always compare combined income, housing, and local taxes.",
 				},
 			],
 			faqs: [
 				{
-					question: `Why does the Social Security tax stop at ${ssCap} in ${year}?`,
-					answer: `By law, the 6.2% Social Security portion of [[FICA Taxes|fica]] applies only up to the annual wage cap (${ssCap} in ${year}), while 1.45% Medicare applies to all wages (+0.9% above $200,000).`,
+					question: `Why does Social Security tax stop at ${ssCap} in ${year}?`,
+					answer: `By law, the 6.2% Social Security slice of [[FICA Taxes|fica]] applies only up to the yearly wage cap (${ssCap} in ${year}). Medicare (1.45%) applies to all wages, plus 0.9% over $200,000.`,
 				},
 				{
 					question: "What does marginal tax rate actually tell me?",
 					answer:
-						"Your [[Marginal Tax Rate|marginal-tax-rate]] tells you the tax rate on your *next* dollar of income—or how many cents you save per dollar contributed to a [[Traditional 401(k)|traditional-retirement]] or HSA.",
+						"Your [[Marginal Tax Rate|marginal-tax-rate]] is the tax rate on your next dollar of income—and how many cents you save per dollar put into a [[Traditional 401(k)|traditional-retirement]] or HSA.",
 				},
 				{
-					question: "Do overtime wages get taxed at a permanently higher rate?",
+					question: "Are overtime wages taxed at a permanently higher rate?",
 					answer:
-						"No—excess paycheck withholding comes back at filing. Under temporary 2025–2028 federal rules, eligible workers can also deduct up to $12,500 ($25,000 joint) of FLSA overtime premium pay (phasing out above $150k/$300k MAGI), though FICA and state taxes still apply.",
+						"No. Extra paycheck withholding comes back when you file. Under temporary 2025–2028 federal rules, eligible workers can also deduct up to $12,500 ($25,000 joint) of FLSA overtime premium pay (phasing out above $150k/$300k MAGI), though FICA and state taxes still apply.",
 				},
 			],
 			stories: [
@@ -480,14 +480,14 @@ export function getStage3Lessons(
 					title:
 						"Why Free Agents and Tech Founders Track State Marginal Brackets",
 					summary:
-						"When NBA and MLB free agents sign identical $30M contracts in Texas or Florida (0% state income tax) versus California (up to 12.3%+), state brackets alone create millions in [[Net Pay|net-pay]] difference—even though federal brackets treat both players identically and only tax the top dollars at the highest [[Marginal Tax Rate|marginal-tax-rate]].",
+						"When pro athletes sign identical $30M contracts in Texas or Florida (0% state income tax) vs. California (up to 12.3%+), state taxes alone shift [[Net Pay|net-pay]] by millions—even though federal brackets treat both players identically and only tax the top slice at the highest [[Marginal Tax Rate|marginal-tax-rate]].",
 					takeaway:
-						"Never fear a federal raise crossing a bracket line, and always evaluate interstate moves using combined federal, state, and local taxes.",
+						"Never fear a federal raise crossing a bracket line, and always compare state moves using total federal, state, and local taxes.",
 				},
 			],
 			scenario: {
 				prompt:
-					"Test a raise crossing the 12% -> 22% line and compare federal, state, and FICA taxes across states:",
+					"Test a raise crossing from the 12% to 22% bracket and compare federal, state, and FICA taxes:",
 				choices: [
 					{
 						id: "ca-bracket",
@@ -567,7 +567,7 @@ export function getStage3Lessons(
 					});
 
 					return {
-						verdictTitle: `${fmtPct(pay.marginalFederalRate, 0)} marginal bracket -> ${fmtPct(fedDetail.totalTax / gross)} effective federal rate`,
+						verdictTitle: `${fmtPct(pay.marginalFederalRate, 0)} marginal bracket → ${fmtPct(fedDetail.totalTax / gross)} effective federal rate`,
 						verdictBody: `After the ${singleStd} standard deduction, your taxable income is ${fmtUSD(fedTaxable)}. Only the top dollars hit ${fmtPct(pay.marginalFederalRate, 0)}, while Social Security stops taxing wages above ${ssCap}.`,
 						verdictTone: "good",
 						metrics: [
@@ -692,28 +692,28 @@ export function getStage3Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Tax deductions and tax credits are the two main ways the tax code lowers what you owe—but they work very differently. A deduction shrinks the portion of your income that gets taxed, while a credit shrinks your actual tax bill dollar for dollar.",
-						"Knowing the difference matters because two breaks with the exact same dollar label can have wildly different values. Spotting real credits—and knowing when the automatic standard deduction already beats itemizing—keeps you from overpaying or chasing bad tax tips.",
+						"Deductions and credits both lower what you owe, but work very differently. A deduction shrinks the income you get taxed on; a credit cuts your actual tax bill dollar for dollar.",
+						"Two tax breaks with the exact same dollar label can have wildly different payouts. Spotting real credits—and knowing when the standard deduction already beats itemizing—keeps you from overpaying or chasing bad write-off advice.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`Deductions work by lowering your taxable income, whereas credits cut your tax bill directly. Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). An itemized [[Tax Deduction|tax-deduction]] only saves taxes once your combined itemized expenses top ${singleStd}—and even then, each dollar saves only your marginal bracket rate (such as 22¢).`,
-						"By contrast, a [[Tax Credit|tax-credit]]—like education credits, the [[Child Tax Credit|child-tax-credit]], or saver credits—subtracts straight from your final IRS bill dollar-for-dollar whether you itemize or not, while pre-tax accounts like a [[Dependent Care FSA|dependent-care-fsa]] trim taxable wages upfront.",
+						`Every filer starts with the ${year} [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married). Itemizing a [[Tax Deduction|tax-deduction]] only saves taxes once your itemized expenses beat ${singleStd}, and each extra dollar saves only your marginal rate (like 22¢).`,
+						"A [[Tax Credit|tax-credit]]—such as education credits, the [[Child Tax Credit|child-tax-credit]], or the saver's credit—comes straight off your tax bill dollar-for-dollar even when you take the standard deduction. Pre-tax accounts like a [[Dependent Care FSA|dependent-care-fsa]] trim taxable wages upfront.",
 					],
 					analogy: {
 						title: "A Checkout Gift Card vs. a Pre-Tax Subtotal Coupon",
-						body: `A [[Tax Credit|tax-credit]] works like a $2,000 gift card handed straight to the cashier—it cuts your final IRS bill dollar-for-dollar. A [[Tax Deduction|tax-deduction]] only trims the subtotal before your tax rate applies (saving 22¢ per dollar in the 22% bracket), and itemized receipts only beat the free automatic ${singleStd} [[Standard Deduction|standard-deduction]] coupon if your stack adds up higher than it.`,
+						body: `A [[Tax Credit|tax-credit]] is a gift card handed straight to the cashier—every dollar comes right off your final bill. A [[Tax Deduction|tax-deduction]] only lowers the subtotal before tax is calculated, and itemized receipts only beat the free automatic ${singleStd} [[Standard Deduction|standard-deduction]] coupon if your stack is bigger.`,
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves at most $100–$370 (or $0 if under the standard deduction).",
-						"Never spend $1 just to get a 'tax deduction'—paying $1 to save 22¢ still leaves you 78¢ poorer.",
-						"Above-the-line deductions like [[Traditional 401(k)|traditional-retirement]] and HSA contributions lower taxable pay on top of your standard deduction.",
+						"A $1,000 credit saves up to $1,000 in cash taxes; a $1,000 deduction saves $100–$370 (or $0 if you do not itemize).",
+						"Never spend $1 just for a tax write-off. Spending $1 to save 22¢ still leaves you 78¢ poorer.",
+						"Above-the-line deductions like [[Traditional 401(k)|traditional-retirement]] and HSA contributions lower taxable pay on top of the standard deduction.",
 					],
 				},
 			],
@@ -723,47 +723,46 @@ export function getStage3Lessons(
 					mistake:
 						"Skipping education or saver's credits because you assume you \"don't itemize.\"",
 					instead:
-						"[[Tax Credits|tax-credit]] like the American Opportunity Tax Credit stack right on top of the [[Standard Deduction|standard-deduction]]—save Form 1098-T and course receipts.",
+						"[[Tax Credits|tax-credit]] like the American Opportunity Tax Credit stack on top of the [[Standard Deduction|standard-deduction]]. Save Form 1098-T and course receipts.",
 				},
 				{
 					stakes: "Phaseout Cliffs",
-					mistake:
-						"Losing credit or IRA deduction eligibility from a small bump in AGI.",
+					mistake: "Losing a credit or IRA deduction from a small bump in AGI.",
 					instead:
-						"Track your [[Adjusted Gross Income (AGI)|agi]] near phaseout cutoffs; pre-tax 401(k) or HSA contributions directly lower AGI to preserve eligibility.",
+						"Watch your [[Adjusted Gross Income (AGI)|agi]] near phaseout cutoffs. Pre-tax 401(k) or HSA contributions directly lower AGI to keep eligibility.",
 				},
 			],
 			myths: [
 				{
 					myth: "Spending $2,000 on something 'tax-deductible' means I get $2,000 back on my taxes.",
-					reality: `If you take the ${singleStd} [[Standard Deduction|standard-deduction]], a small itemized deduction saves $0! Even if you itemize in the 22% bracket, a $2,000 deduction only cuts taxes by $440—never $2,000.`,
+					reality: `If you take the ${singleStd} [[Standard Deduction|standard-deduction]], a small itemized write-off saves $0. Even when itemizing in the 22% bracket, a $2,000 deduction saves $440—never $2,000.`,
 				},
 				{
-					myth: "Donating to charity gives you zero federal tax break unless you itemize.",
-					reality: `Starting in 2026, non-itemizers can claim an above-the-line cash charity deduction up to $1,000 single ($2,000 MFJ; DAFs excluded). Most other itemized costs—like mortgage interest and state/local taxes (SALT cap ${saltCap} in ${year}, sunsetting after 2029)—still only save tax once they beat the ${singleStd} [[Standard Deduction|standard-deduction]].`,
+					myth: "Donating to charity gives zero federal tax break unless you itemize.",
+					reality: `Starting in 2026, non-itemizers can take an above-the-line cash charity deduction up to $1,000 single ($2,000 MFJ; DAFs excluded). Other itemized costs—like mortgage interest and state/local taxes (SALT cap ${saltCap} in ${year}, expiring after 2029)—still only help once they beat the ${singleStd} [[Standard Deduction|standard-deduction]].`,
 				},
 				{
 					myth: "Tax credits and tax deductions affect my refund in basically the same way.",
 					reality:
-						"A [[Tax Credit|tax-credit]] cuts your tax bill dollar-for-dollar, while a [[Tax Deduction|tax-deduction]] only trims taxable income—making a $1,000 credit roughly 4x–8x stronger than a $1,000 deduction.",
+						"A [[Tax Credit|tax-credit]] cuts your tax bill dollar-for-dollar, while a [[Tax Deduction|tax-deduction]] only trims taxable income—making a credit roughly 4×–8× stronger than an equal deduction.",
 				},
 			],
 			faqs: [
 				{
 					question: `Can I claim both the ${singleStd} standard deduction and my Traditional 401(k) or HSA contributions?`,
 					answer:
-						"Yes! [[Pre-tax 401(k)|traditional-retirement]], HSA, and traditional IRA/student-loan-interest adjustments lower your [[adjusted gross income|agi]] *before* the [[Standard Deduction|standard-deduction]] applies.",
+						"Yes. [[Pre-tax 401(k)|traditional-retirement]], HSA, traditional IRA, and student-loan interest deductions lower your [[adjusted gross income|agi]] before the [[Standard Deduction|standard-deduction]] even applies.",
 				},
 				{
 					question:
 						"What makes a tax credit 'refundable' vs. 'non-refundable'?",
 					answer:
-						"A non-refundable credit can zero out your IRS tax bill but no further, while a refundable credit (like parts of the EITC or Child Tax Credit) pays the leftover excess to you in cash.",
+						"A non-refundable credit can bring your IRS tax bill down to $0 and stops there. A refundable credit (like parts of the EITC or Child Tax Credit) pays the leftover balance to you in cash.",
 				},
 				{
 					question:
 						"Do most young adults itemize deductions or take the standard deduction?",
-					answer: `Most filers take the [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married in ${year}) because rent is never federally deductible and student-loan interest is claimed above the line—though the temporary ${saltCap} SALT cap (expiring after 2029) lets more homeowners in high-tax states itemize.`,
+					answer: `Most take the [[Standard Deduction|standard-deduction]] (${singleStd} single / ${mfjStd} married in ${year}) because rent is not federally deductible and student-loan interest is claimed above the line. However, the temporary ${saltCap} SALT cap (through 2029) lets more homeowners in high-tax states itemize.`,
 				},
 			],
 			scenario: {
@@ -888,8 +887,8 @@ export function getStage3Lessons(
 								label: "Deduction Savings",
 								value: fmtUSD(res.deductionSavings),
 								hint: alreadyItemizing
-									? "Marginal rate x amount"
-									: `Needs > ${singleStd} to count`,
+									? "Marginal rate × amount"
+									: `Needs over ${singleStd} to count`,
 							},
 							{
 								label: "Credit Savings",
@@ -967,34 +966,34 @@ export function getStage3Lessons(
 			stageId: "stage-3",
 			title: "Side Hustles, 1099 Income & Business Deductions",
 			subtitle:
-				"Why side-hustle profit owes 15.3% self-employment tax on top of your W-2 bracket—and how Schedule C + QBI cut the bill.",
+				"Why side profit owes 15.3% self-employment tax above your W-2 bracket—and how Schedule C and QBI cut it.",
 			readMinutes: 4,
 			sections: [
 				{
 					heading: "What & Why",
 					body: [
-						"Starting a side hustle—freelancing, tutoring, consulting, reselling, or gig work—alongside a full-time W-2 job pays you directly with zero taxes withheld upfront. Instead of a W-2, clients and platforms report those payments on Form 1099.",
-						"Understanding 1099 taxes before spending your side earnings matters because independent income adds both Social Security/Medicare payroll taxes and your top income-tax bracket. Tracking real business costs and setting aside the tax slice per deposit turns side work into real wealth instead of an April shock.",
+						"Side work—freelancing, tutoring, consulting, reselling, or gig apps—pays you directly with $0 withheld upfront. Clients and platforms report those payments on Form 1099 instead of a W-2.",
+						"Independent income owes both Social Security/Medicare payroll taxes and your top income-tax bracket. Tracking business costs and setting aside the tax slice per deposit turns side work into wealth instead of an April shock.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`When you earn side profit, it stacks right on top of your W-2 wages at your [[Marginal Tax Rate|marginal-tax-rate]] plus 15.3% [[Self-Employment Tax|self-employment-tax]] (12.4% Social Security up to ${ssCap} combined with W-2 pay in ${year}, plus 2.9% Medicare on 92.35% of profit). Fortunately, you can deduct half of regular SE tax before income tax applies.`,
-						`To shrink what gets taxed, track legitimate [[Schedule C|schedule-c]] expenses (equipment, software, supplies, business mileage) in a separate account, and claim the permanent 20% [[QBI Deduction (Section 199A)|qbi-deduction]] on eligible profit (below ${qbiThresh} single taxable income in ${year}). Once side taxes top $1,000/yr, pay [[Quarterly Estimated Taxes|estimated-taxes]] or raise W-4 Step 4(c) withholding.`,
+						`Side profit stacks on top of W-2 wages at your [[Marginal Tax Rate|marginal-tax-rate]] plus 15.3% [[Self-Employment Tax|self-employment-tax]] (12.4% Social Security up to ${ssCap} combined with W-2 pay in ${year}, plus 2.9% Medicare on 92.35% of profit). You also deduct half of SE tax before income tax applies.`,
+						`Track valid [[Schedule C|schedule-c]] expenses (gear, software, supplies, business mileage) in a separate account, and claim the permanent 20% [[QBI Deduction (Section 199A)|qbi-deduction]] below ${qbiThresh} single taxable income in ${year}. Once side taxes pass $1,000/yr, pay [[Quarterly Estimated Taxes|estimated-taxes]] or raise W-4 Step 4(c) withholding.`,
 					],
 					analogy: {
 						title: "Being Both the Employee and the Boss at the FICA Counter",
-						body: "On a W-2 paycheck, payroll takes 7.65% from you and your employer quietly pays the matching 7.65% behind the scenes. On 1099 side income, you play both roles—paying both halves (15.3% [[Self-Employment Tax|self-employment-tax]] on 92.35% of net profit) before subtracting the 'boss half' from taxable income.",
+						body: "On a W-2 paycheck, you pay 7.65% payroll tax and your employer pays the other 7.65% behind the scenes. On 1099 income, you wear both hats—paying both halves through [[Self-Employment Tax|self-employment-tax]], then deducting the employer half on your income taxes.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Move ~25%–35% of side-hustle net profit into an HYSA tax bucket on every deposit—or raise W-4 Step 4(c) withholding at your day job.",
-						"Every $1,000 of valid [[Schedule C|schedule-c]] business deductions cuts self-employment, federal, and state taxes simultaneously.",
-						`Once W-2 wages already exceed ${ssCap} (${year}), side-hustle profits skip the 12.4% Social Security portion of SE tax.`,
+						"Sweep 25%–35% of side profit into an HYSA tax bucket on every deposit—or raise W-4 Step 4(c) withholding at your day job.",
+						"Every $1,000 of real [[Schedule C|schedule-c]] business expenses trims self-employment, federal, and state taxes at once.",
+						`Once W-2 wages pass ${ssCap} (${year}), side profits skip the 12.4% Social Security half of SE tax.`,
 					],
 				},
 			],
@@ -1002,51 +1001,50 @@ export function getStage3Lessons(
 				{
 					stakes: "Missed Write-Offs & Audit Mess",
 					mistake:
-						"Mixing side-hustle deposits and gear receipts inside your personal checking account.",
+						"Mixing side-hustle payouts and receipts inside your personal checking account.",
 					instead:
-						"Open a separate checking account and log receipts monthly so every legitimate [[Schedule C|schedule-c]] expense stays clean and verifiable.",
+						"Use a separate checking account and log receipts monthly so every valid [[Schedule C|schedule-c]] expense stays clean and easy to prove.",
 				},
 				{
 					stakes: "Underpayment Penalties",
 					mistake:
-						"Spending 100% of gross 1099 payments and ignoring quarterly estimated taxes.",
+						"Spending 100% of gross 1099 payouts and skipping quarterly estimated taxes.",
 					instead:
-						"Hold a dedicated tax reserve and pay [[Quarterly Estimated Taxes|estimated-taxes]] by April 15, June 15, Sept 15, and Jan 15—or boost [[Form W-4|w4]] withholding.",
+						"Keep a dedicated tax reserve and pay [[Quarterly Estimated Taxes|estimated-taxes]] by April 15, June 15, Sept 15, and Jan 15—or boost [[Form W-4|w4]] withholding.",
 				},
 			],
 			myths: [
 				{
 					myth: `Clients only send a federal Form 1099-NEC above ${form1099Nec}, so side income under ${form1099Nec} is tax-free.`,
 					reality:
-						"Every dollar of business profit is reportable income, and [[Self-Employment Tax|self-employment-tax]] kicks in as soon as annual net side earnings reach $400—with or without a 1099 form.",
+						"All business profit is taxable income, and [[Self-Employment Tax|self-employment-tax]] starts at $400 in annual net side profit—with or without a 1099 form.",
 				},
 				{
 					myth: "Buying a $2,000 laptop as a 'business write-off' basically makes it free.",
 					reality:
-						"A [[Schedule C|schedule-c]] deduction saves your combined marginal + SE rate (~30%–42%), so a $2,000 purchase still costs ~$1,160–$1,400 net—only buy tools that genuinely earn revenue.",
+						"A [[Schedule C|schedule-c]] deduction saves your combined marginal + SE rate (~30%–42%), so a $2,000 laptop still costs ~$1,160–$1,400 out of pocket. Only buy tools that earn money.",
 				},
 				{
-					myth: "Side-hustle income gets taxed at a flat 15% rate separate from my regular salary.",
+					myth: "Side-hustle income is taxed at a flat 15% rate separate from my salary.",
 					reality:
-						"Side-hustle profit stacks on top of your W-2 wages at your top federal + state bracket *plus* 15.3% [[Self-Employment Tax|self-employment-tax]], eased by the 20% [[QBI Deduction|qbi-deduction]].",
+						"Side profit stacks on top of your W-2 pay at your top federal + state bracket plus 15.3% [[Self-Employment Tax|self-employment-tax]], softened by the 20% [[QBI Deduction|qbi-deduction]].",
 				},
 			],
 			faqs: [
 				{
 					question:
-						"Can I cover side-hustle taxes through my W-2 paycheck instead of quarterly IRS payments?",
+						"Can I cover side-hustle taxes through my W-2 paycheck instead of quarterly payments?",
 					answer:
-						"Yes! Adding extra withholding on [[Form W-4|w4]] Step 4(c) counts as paid evenly all year by the IRS—eliminating [[Quarterly Estimated Taxes|estimated-taxes]] forms for modest side income.",
+						"Yes. Extra withholding via [[Form W-4|w4]] Step 4(c) counts as paid evenly all year, letting you skip [[Quarterly Estimated Taxes|estimated-taxes]] forms for modest side income.",
 				},
 				{
 					question: "How does the 20% QBI deduction help side hustlers?",
-					answer: `Below ${qbiThresh} single taxable income in ${year}, the [[QBI Deduction|qbi-deduction]] lets eligible sole proprietors deduct 20% of net business income—with a ${qbiMin} minimum for ${qbiMinActive}+ active QBI—from federal income tax (though SE tax still applies).`,
+					answer: `Below ${qbiThresh} single taxable income in ${year}, the [[QBI Deduction|qbi-deduction]] lets eligible sole proprietors deduct 20% of net business income from federal income tax (with a ${qbiMin} minimum for ${qbiMinActive}+ active QBI). SE tax still applies.`,
 				},
 				{
-					question:
-						"Can I contribute side-hustle profits to a retirement account?",
+					question: "Can I put side-hustle profits into a retirement account?",
 					answer:
-						"Yes—once your side income grows, you can shelter profits inside a [[Solo 401(k)|solo-401k]] or Roth IRA, cutting current income taxes even further.",
+						"Yes. Once profits grow, you can shelter cash in a [[Solo 401(k)|solo-401k]] or Roth IRA, cutting income taxes even further.",
 				},
 			],
 			stories: [
@@ -1054,13 +1052,13 @@ export function getStage3Lessons(
 					era: "2020–2025 Gig & Creator Economy",
 					title: "Why First-Time Freelancers Faced $4,000+ April Tax Bills",
 					summary:
-						"Millions of W-2 workers added $10,000–$20,000 in weekend consulting, tutoring, or delivery work—only to spend 100% of gross [[Form 1099|form-1099]] payouts without saving receipts or paying [[Quarterly Estimated Taxes|estimated-taxes]]. Come April, combined 15.3% [[Self-Employment Tax|self-employment-tax]], 22% federal bracket, and state taxes triggered painful lump-sum bills plus penalties.",
+						"Millions of W-2 workers added $10,000–$20,000 in weekend consulting, tutoring, or gig work and spent every dollar of [[Form 1099|form-1099]] pay without tracking costs or paying [[Quarterly Estimated Taxes|estimated-taxes]]. By April, 15.3% [[Self-Employment Tax|self-employment-tax]], 22% federal tax, and state tax created painful bills plus penalties.",
 					takeaway:
-						"Auto-sweep 25%–35% of side profit into an HYSA tax bucket and track Schedule C costs from client number one.",
+						"Auto-save 25%–35% of side profit into a tax HYSA and log Schedule C costs from client one.",
 				},
 			],
 			scenario: {
-				prompt: `Stack a side hustle onto a W-2 salary under ${year} tax rules to see SE tax, Schedule C savings, QBI, and quarterly targets:`,
+				prompt: `Stack side income onto a W-2 salary under ${year} tax rules to see SE tax, Schedule C savings, QBI, and quarterly targets:`,
 				primerChoiceId: "typical-gig",
 				choices: [
 					{
@@ -1172,7 +1170,7 @@ export function getStage3Lessons(
 						verdictTitle:
 							sim.netProfit === 0
 								? sim.netCashKept < 0
-									? `Net operating loss of ${fmtUSD(-sim.netCashKept)} — $0 side-hustle tax owed`
+									? `Net operating loss of ${fmtUSD(-sim.netCashKept)}—$0 side-hustle tax owed`
 									: "Break-even side hustle ($0 profit, $0 tax owed)"
 								: `Keep ${fmtUSD(sim.netCashKept)} after ${fmtUSD(sim.totalSideTax)} tax (${fmtPct(sim.effectiveSideTaxRate)} of profit)`,
 						verdictBody:
@@ -1344,24 +1342,24 @@ export function getStage3Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"Every payday, a share of your paycheck helps fund public services and safety-net programs—like retirement benefits, healthcare coverage, unemployment pay after a layoff, and tax credits for lower-wage workers.",
-						"Knowing where your tax dollars go and what public safety nets exist matters because you already pay into them every week. If you ever face a layoff or a lean income year, understanding what support exists can help you bridge the gap without draining retirement savings or taking on high-interest debt.",
+						"Every payday, your taxes fund major public services and safety nets—retirement benefits, healthcare, unemployment pay after a layoff, and credits for lower-wage workers.",
+						"You already pay into these programs every week. Knowing what exists helps you bridge a layoff or lean year without raiding retirement savings or taking on high-interest debt.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						"Your federal income and payroll withholdings pool into major national programs—including the social safety net you fund every payday—rather than sitting in one giant welfare pot. Nearly half of federal outlays (FY2025–26 CBO) fund Healthcare via Medicare and Medicaid (26%) and Social Security (22%), alongside safety-net programs, defense, and debt interest.",
-						"When layoffs hit or wages drop, state [[unemployment insurance (UI)|unemployment-insurance]] temporarily replaces part of lost paychecks (note: taxable UI counts toward AGI for credit phase-outs), while refundable tax credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households—paying out even if you owe $0 in federal income tax.",
+						"Nearly half of federal spending (FY2025–26 CBO) goes to Healthcare via Medicare and Medicaid (26%) and Social Security (22%), alongside safety-net programs, defense, and interest on the national debt.",
+						"During a layoff or low-wage year, state [[unemployment insurance (UI)|unemployment-insurance]] replaces part of your lost paycheck (taxable UI counts toward AGI for credit phaseouts). Refundable credits like the [[Earned Income Tax Credit (EITC)|eitc]] boost working households even if you owe $0 federal income tax.",
 					],
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"Roughly 48¢ of every federal dollar (FY2025–26 CBO) funds Healthcare & Medicare (26%) and Social Security (22%).",
-						"Another ~26¢ supports safety-net programs, veterans, education, and other agencies; ~14¢ pays Net Interest—now exceeding ~12¢ for Defense.",
-						"UI benefits are temporary, capped weekly by each state, and count as taxable income (affecting EITC AGI phase-outs)—making an HYSA emergency fund essential.",
+						"About 48¢ of every federal dollar (FY2025–26 CBO) funds Healthcare/Medicare (26%) and Social Security (22%).",
+						"Another ~26¢ covers safety-net programs, veterans, education, and agencies; ~14¢ pays Net Interest—now above ~12¢ for Defense.",
+						"UI is temporary, capped weekly by your state, and taxable (affecting EITC AGI phaseouts). An HYSA emergency fund still matters.",
 					],
 				},
 			],
@@ -1369,33 +1367,33 @@ export function getStage3Lessons(
 				{
 					stakes: "Lost Benefit Weeks",
 					mistake:
-						"Waiting weeks after a layoff to file for Unemployment Insurance—or missing weekly certifications.",
+						"Waiting weeks after a layoff to apply for Unemployment Insurance—or missing weekly check-ins.",
 					instead:
-						"[[Unemployment Insurance|unemployment-insurance]] rarely pays retroactively for delayed weeks; apply immediately after job loss and submit weekly logs on time.",
+						"[[Unemployment Insurance|unemployment-insurance]] rarely pays retroactively for delayed weeks. File right away after job loss and submit weekly logs on time.",
 				},
 				{
 					stakes: "Unclaimed Refunds",
 					mistake:
-						"Skipping a tax return in a low-income year because wages fell below the filing threshold.",
+						"Skipping a tax return in a low-income year because your pay fell below the filing cutoff.",
 					instead:
-						"You only get back withheld paycheck taxes or refundable credits like the [[EITC|eitc]] if you file—use IRS Free File or VITA to claim cash you earned.",
+						"You only get back withheld taxes or refundable credits like the [[EITC|eitc]] if you file. Use IRS Free File or VITA to claim cash you earned.",
 				},
 			],
 			myths: [
 				{
 					myth: "Almost half of every federal tax dollar goes to cash welfare checks for people who don't work.",
 					reality:
-						"Over half of federal + payroll spending funds Social Security and Healthcare (Medicare/Medicaid), and major work supports like the [[EITC|eitc]] specifically reward earned wages.",
+						"Nearly half of federal spending funds Social Security and Healthcare (Medicare/Medicaid), and major work supports like the [[EITC|eitc]] specifically reward earned wages.",
 				},
 				{
-					myth: "Unemployment insurance replaces 100% of my salary if I ever get laid off.",
+					myth: "Unemployment insurance replaces 100% of my salary if I get laid off.",
 					reality:
-						"[[State UI|unemployment-insurance]] usually covers ~40%–55% of prior wages up to a strict weekly state cap (often $400–$850/wk) and typically runs up to 26 weeks—never full paycheck replacement.",
+						"[[State UI|unemployment-insurance]] typically covers ~40%–55% of prior pay up to a weekly state cap (often $400–$850/wk) for up to 26 weeks—never full paycheck replacement.",
 				},
 				{
-					myth: "Unemployment benefits and refundable tax credits are never taxed or tied to work.",
+					myth: "Unemployment benefits and refundable credits are untaxed and unrelated to work.",
 					reality:
-						"Unemployment checks count as taxable federal income on your return, while the [[EITC|eitc]] strictly requires earned wages from work to qualify.",
+						"Unemployment checks count as taxable federal income, and the [[EITC|eitc]] strictly requires earned wages from work.",
 				},
 			],
 			faqs: [
@@ -1403,18 +1401,18 @@ export function getStage3Lessons(
 					question:
 						"Do I lose Unemployment Insurance eligibility if I quit voluntarily?",
 					answer:
-						"In most cases yes—state UI covers workers laid off through no fault of their own, not voluntary quits or terminations for serious misconduct.",
+						"Usually yes. State UI covers workers laid off through no fault of their own, not voluntary quits or firings for serious misconduct.",
 				},
 				{
 					question: "Should I have taxes withheld from unemployment checks?",
 					answer:
-						"Electing 10% federal withholding on UI payments avoids a surprise tax bill the following April if you return to work later in the year.",
+						"Electing 10% federal withholding on UI payments prevents a surprise tax bill next April if you return to work later in the year.",
 				},
 				{
 					question:
-						"Why can a low-earning worker still qualify for the EITC with $0 federal tax owed?",
+						"How can a low-earning worker qualify for the EITC with $0 tax owed?",
 					answer:
-						"The [[EITC|eitc]] is fully refundable—meaning even if your standard deduction wipes out all income tax owed, the credit pays out directly as part of your refund.",
+						"The [[EITC|eitc]] is refundable. Even when the standard deduction wipes out all income tax owed, the credit pays out directly as part of your refund.",
 				},
 			],
 			stories: [
@@ -1422,13 +1420,13 @@ export function getStage3Lessons(
 					era: "2020 COVID-19 Layoff Wave",
 					title: "When 20+ Million Job Losses Tested State Unemployment Caps",
 					summary:
-						"In spring 2020, weekly state unemployment offices faced historic claim spikes—and workers discovered standard state UI caps (often $275–$550/week before temporary federal supplements) replaced under half of prior wages for many earners and ran dry after ~26 weeks, while also generating unexpected 1099-G tax bills the next April.",
+						"In spring 2020, record claim spikes revealed how standard state UI caps (often $275–$550/week before temporary federal boosts) replaced under half of prior pay for many workers, lasted ~26 weeks, and triggered surprise 1099-G tax bills the next April.",
 					takeaway:
-						"Treat [[unemployment insurance|unemployment-insurance]] and credits like the [[EITC|eitc]] as a partial bridge—not a substitute for your own 3–6 month HYSA reserve.",
+						"Treat [[unemployment insurance|unemployment-insurance]] and the [[EITC|eitc]] as a partial bridge—never a replacement for your own 3–6 month HYSA reserve.",
 				},
 			],
 			scenario: {
-				prompt: `Explore where every tax dollar goes—and test how Unemployment Insurance + ${year} EITC cushion a job loss:`,
+				prompt: `See where each tax dollar goes and how Unemployment Insurance + ${year} EITC cushion a job loss:`,
 				choices: [
 					{
 						id: "layoff-3mo",
@@ -1505,7 +1503,7 @@ export function getStage3Lessons(
 								? `Full-year earner (${fmtUSD(annualIncome)}): funds the safety net via FICA & income taxes`
 								: `UI + EITC cushions ${fmtPct(net.replacementPct, 0)} of normal income (${fmtUSD(net.uiBenefit + net.eitcCredit)} support)`,
 						verdictBody:
-							"Your payroll and income taxes pool into Social Security, healthcare, and stabilization programs. During a temporary job gap, state unemployment insurance plus refundable credits soften the drop—though an emergency fund still bridges deductibles and gaps.",
+							"Your taxes fund Social Security, healthcare, and stabilization programs. During a job gap, state UI and refundable credits soften the drop, while your emergency fund bridges deductibles and shortfalls.",
 						verdictTone: monthsOff > 0 ? "caution" : "good",
 						metrics: [
 							{
@@ -1633,28 +1631,28 @@ export function getStage3Lessons(
 				{
 					heading: "What & Why",
 					body: [
-						"When you owe money on more than one account—like a credit card, a car loan, and a student loan—you still pay the minimum on each, then aim any extra cash at one target debt at a time.",
-						"Having a clear payoff order matters because spreading extra money randomly—or putting off high-interest debt—drains thousands in avoidable interest. Picking a strategy that fits both the math and your motivation gets you debt-free faster and shows you when to start investing too.",
+						"When you carry multiple debts—like a credit card, car loan, and student loan—you pay the minimum on each, then throw all extra cash at one target at a time.",
+						"Spreading extra money randomly or letting high-APR debt linger costs thousands in avoidable interest. Picking a clear payoff order gets you debt-free faster and shows when to start investing.",
 					],
 				},
 				{
 					heading: "How It Works",
 					body: [
-						`Most young adults carry a mix of debt rather than one loan: perhaps a 24% credit card, a 7.5% auto loan, and a ${studentRatePct} student loan. After paying required minimums on every account, choosing a payoff order comes down to mathematically optimal interest savings versus behavioral momentum: the [[Debt Avalanche|debt-avalanche]] directs all extra cash at the highest-APR balance first (minimizing total interest), while the [[Debt Snowball|debt-snowball]] attacks the smallest dollar balance first for rapid psychological wins.`,
-						"Just as critical is comparing debt payoff against investing via [[Opportunity Cost|opportunity-cost]]: paying off a 24% card delivers an instant, tax-free 24% guaranteed return that stock markets cannot touch. Below ~6%–7%, investing in a 401(k) match or broad index funds often pulls ahead—above ~8%, crushing the debt wins.",
+						`After paying every minimum, choose between math and momentum. The [[Debt Avalanche|debt-avalanche]] sends all extra cash to the highest-APR balance first (such as a 24% card before a 7.5% car loan or ${studentRatePct} student loan) to pay the least interest. The [[Debt Snowball|debt-snowball]] targets the smallest dollar balance first for quick wins.`,
+						"Always weigh payoff against investing using [[Opportunity Cost|opportunity-cost]]. Wiping out a 24% card gives a guaranteed, tax-free 24% return that stocks cannot beat. Above ~8% APR, crush debt first; below ~6%–7%, grabbing a 401(k) match or investing often pulls ahead.",
 					],
 					analogy: {
 						title: "Plugging a Firehose Leak Before Filling the Tank",
-						body: "Investing extra cash at an expected ~8% return while carrying a 24% credit card is like filling a tank with a firehose-sized hole in the bottom—the [[Opportunity Cost|opportunity-cost]] drains water three times faster than you pour it in. The [[Debt Avalanche|debt-avalanche]] patches the widest leak first to save the most cash, while the [[Debt Snowball|debt-snowball]] plugs the smallest hole first for fast visible wins.",
+						body: "Investing spare cash while carrying a 24% credit card is like filling a tank with a firehose-sized hole in the bottom—[[Opportunity Cost|opportunity-cost]] drains water three times faster than you pour it in. [[Debt Avalanche|debt-avalanche]] patches the widest leak first; [[Debt Snowball|debt-snowball]] plugs the smallest hole first for quick wins.",
 					},
 				},
 				{
 					heading: "Key Takeaways",
 					body: [],
 					bullets: [
-						"After graduation or combining finances with a partner, capture any 100% employer 401(k) match first, then unleash Avalanche on whichever balance carries the highest APR above 8%.",
-						"Roll every freed minimum payment automatically into the next debt rather than absorbing it into lifestyle spending.",
-						"If motivation is your biggest hurdle and the APR gap is tiny, Snowball beats quitting—just don't ignore a 24% card for a slightly smaller 6% loan.",
+						"Grab any employer 401(k) match first, then aim Avalanche at whichever debt has the highest APR above 8%.",
+						"Roll every freed minimum payment straight into the next debt instead of absorbing it into spending.",
+						"If motivation is your biggest hurdle and APRs are close, Snowball beats quitting—just never ignore a 24% card for a 6% loan.",
 					],
 				},
 			],
@@ -1664,31 +1662,31 @@ export function getStage3Lessons(
 					mistake:
 						'Sending extra loan payments without specifying "apply to principal only."',
 					instead:
-						"Many servicers default to advancing next month's due date instead of shrinking balance—set extra payments to hit principal directly under [[Debt Avalanche|debt-avalanche]] or [[Debt Snowball|debt-snowball]].",
+						"Many servicers advance next month's due date instead of shrinking your balance. Set extra payments to hit principal directly under [[Debt Avalanche|debt-avalanche]] or [[Debt Snowball|debt-snowball]].",
 				},
 				{
 					stakes: "Double-Debt Rebound",
 					mistake:
-						"Consolidating credit cards with a loan or 0% transfer—then running the cleared cards back up.",
+						"Consolidating cards with a loan or 0% transfer—then running the cleared cards back up.",
 					instead:
-						"Fix monthly cash flow first, remove cleared cards from saved checkouts, and factor in any 3%–5% transfer fee before moving balances.",
+						"Fix monthly cash flow first, delete cleared cards from saved checkouts, and include any 3%–5% transfer fee in the math.",
 				},
 			],
 			myths: [
 				{
-					myth: "Splitting extra cash evenly across all three debts is faster and fairer than focusing on one debt.",
+					myth: "Splitting extra cash evenly across all three debts is faster and fairer than focusing on one.",
 					reality:
-						"Spreading extra payments evenly leaves a 24% APR credit card lingering years longer—[[Debt Avalanche|debt-avalanche]] concentrates firepower on the highest rate first and clears total debt sooner for less interest.",
+						"Splitting extra cash leaves a 24% card dragging on for years. [[Debt Avalanche|debt-avalanche]] focuses firepower on the highest rate first and clears total debt sooner for less interest.",
 				},
 				{
-					myth: "You should always invest extra cash in the stock market because stocks average ~8%–10%.",
+					myth: "You should always invest extra cash because stocks average 8%–10%.",
 					reality:
-						"That ignores taxes and [[Opportunity Cost|opportunity-cost]]: an 8% expected market return comes with volatility and capital gains tax, while wiping out 24% card debt earns a guaranteed 24% risk-free return.",
+						"That ignores risk, taxes, and [[Opportunity Cost|opportunity-cost]]. Market returns fluctuate and get taxed, while paying off a 24% card earns a guaranteed, tax-free 24% return.",
 				},
 				{
-					myth: "Debt Snowball and Debt Avalanche produce basically the exact same total cost.",
+					myth: "Debt Snowball and Debt Avalanche cost basically the same.",
 					reality:
-						"When your smallest balance happens to be a 6%–7% car or student loan while a larger balance sits at 24% APR, [[Debt Snowball|debt-snowball]] can cost hundreds or thousands more in unnecessary card interest.",
+						"When your smallest balance is a 6%–7% car or student loan while a bigger balance sits at 24% APR, [[Debt Snowball|debt-snowball]] can cost hundreds or thousands more in card interest.",
 				},
 			],
 			stories: [
@@ -1697,34 +1695,32 @@ export function getStage3Lessons(
 					title:
 						"Why 21%–24%+ Average Credit Card APRs Changed the Debt-vs-Invest Playbook",
 					summary:
-						"Before 2022, average US credit card APRs hovered near 16%. By 2024–2025, Federal Reserve G.19 data showed average card APRs hitting 21.5%–23%+—nearly triple historical stock returns after taxes. Household borrowers who stopped splitting small extra payments and shifted into strict [[Debt Avalanche|debt-avalanche]] mode saved thousands in compounding finance charges.",
+						"Before 2022, average US card APRs sat near 16%. By 2024–2025, Federal Reserve data showed card APRs reaching 21.5%–23%+—nearly triple typical after-tax stock returns. Borrowers who switched from scattered payments to strict [[Debt Avalanche|debt-avalanche]] payoff saved thousands in compounding interest.",
 					takeaway:
-						"Once you clear high-APR cards above 8%, your cash flow unlocks instantly—never invest spare taxable dollars while 20%+ APR debt compounds against you.",
+						"Never invest spare taxable cash while 20%+ APR debt compounds against you. Clear high-APR balances above 8% first.",
 				},
 			],
 			faqs: [
 				{
-					question:
-						"When does Debt Snowball actually make sense over Debt Avalanche?",
+					question: "When does Debt Snowball make sense over Debt Avalanche?",
 					answer:
-						"If two debts carry similar APRs (say 6.5% vs. 7.5%) or knocking out a tiny $600 medical bill immediately frees cash-flow breathing room and keeps you committed, [[Debt Snowball|debt-snowball]] works well—just avoid letting 20%+ cards sit.",
+						"When two debts have close APRs (like 6.5% vs. 7.5%) or clearing a tiny $600 bill fast frees cash flow and keeps you motivated, [[Debt Snowball|debt-snowball]] works well. Just do not let 20%+ cards sit.",
 				},
 				{
-					question:
-						"Should I pause 401(k) contributions completely until all student and auto debt is $0?",
+					question: "Should I pause 401(k) contributions until all debt is $0?",
 					answer:
-						"Keep contributing enough to grab 100% of your [[Employer Match|employer-match]] (an instant 100% return beats even 24% card interest), then direct post-match cash at high-APR debt.",
+						"Keep contributing enough to capture 100% of your [[Employer Match|employer-match]]—free matching money beats even 24% card interest—then send extra cash at high-APR debt.",
 				},
 				{
 					question:
 						"Where is the rough APR cutoff between paying extra debt vs. investing?",
 					answer:
-						"High-APR debt (>=8%–10%) is an immediate payoff priority; moderate 5%–7% debt sits in a middle zone where funding a Roth IRA / HSA often beats or ties paying down principal.",
+						"Debt at 8%–10%+ APR is a top payoff priority. Moderate 5%–7% debt is a middle zone where funding a Roth IRA or HSA often ties or beats paying down principal.",
 				},
 			],
 			scenario: {
 				prompt:
-					"You have $400/mo extra above minimums across a 24% Credit Card, 7.5% Auto Loan, and 6.52% Student Loan. Pick your payoff strategy:",
+					"You have $400/mo extra above minimums across a 24% Credit Card, 7.5% Auto Loan, and 6.52% Student Loan. Pick your strategy:",
 				primerChoiceId: "avalanche",
 				choices: [
 					{
@@ -1873,7 +1869,7 @@ export function getStage3Lessons(
 					const fmtPayoff = (s: {
 						hitDebtFree: boolean;
 						payoffMonths: number;
-					}) => (s.hitDebtFree ? `${s.payoffMonths} mo` : "> 120 mo");
+					}) => (s.hitDebtFree ? `${s.payoffMonths} mo` : "120+ mo");
 
 					return {
 						verdictTitle:
@@ -1902,7 +1898,7 @@ export function getStage3Lessons(
 								value: fmtPayoff(active),
 								hint: active.hitDebtFree
 									? `${(active.payoffMonths / 12).toFixed(1)} yrs`
-									: "> 10 yrs",
+									: "10+ yrs",
 							},
 							{
 								label: "Total Interest Paid",
@@ -2038,7 +2034,7 @@ export function getStage3Lessons(
 					],
 					correctIndex: 0,
 					explanation:
-						"Every dollar paid toward 24% APR debt saves nearly 4x the interest of a 6.5% loan—maximizing net worth and speed.",
+						"Every dollar paid toward 24% APR debt saves nearly 4× the interest of a 6.5% loan, growing net worth faster.",
 				},
 			],
 		},
