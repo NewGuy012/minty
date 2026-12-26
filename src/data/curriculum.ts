@@ -15,7 +15,7 @@ export const STAGES: Stage[] = [
 		title: "Starting Out & Money Basics",
 		ageRange: "Ages 16–20",
 		summary:
-			"Read your first paycheck, put compound interest on your side, and build low-expense budgeting habits early.",
+			"Read your first paycheck, put compound interest to work, and build simple budgeting habits early.",
 	},
 	{
 		id: "stage-2",
@@ -31,7 +31,7 @@ export const STAGES: Stage[] = [
 		title: "First Career: Taxes & Paying Off Debt",
 		ageRange: "Ages 21–26",
 		summary:
-			"Master W-2 withholding, tax brackets, credits, side-hustle 1099 taxes, safety nets, and multi-debt payoff.",
+			"Master W-2 withholding, tax brackets, credits, 1099 side-hustle taxes, safety nets, and debt payoff.",
 	},
 	{
 		id: "stage-4",
@@ -39,7 +39,7 @@ export const STAGES: Stage[] = [
 		title: "Job Benefits, Insurance & Cars",
 		ageRange: "Ages 22–28",
 		summary:
-			"Capture 401(k) matches, pair HDHPs with HSAs, handle RSU vests, and price cars plus auto insurance.",
+			"Capture 401(k) matches, pair HDHPs with HSAs, handle RSUs, and price cars plus auto insurance.",
 	},
 	{
 		id: "stage-5",
@@ -47,7 +47,7 @@ export const STAGES: Stage[] = [
 		title: "Marriage, Home & Kids",
 		ageRange: "Ages 24–35",
 		summary:
-			"Navigate joint taxes and splitting finances, run honest rent-vs-buy and mortgage math, and plan for childcare and 529s.",
+			"Handle joint taxes and fair bill splits, run honest rent-vs-buy and mortgage math, and plan for childcare and 529s.",
 	},
 	{
 		id: "stage-6",
@@ -55,7 +55,7 @@ export const STAGES: Stage[] = [
 		title: "Investing & Retirement",
 		ageRange: "Ages 25–45+",
 		summary:
-			"Compound in low-fee index funds, master capital gains in taxable accounts, and let time build retirement.",
+			"Invest in low-fee index funds, master capital gains in taxable accounts, and let time build retirement.",
 	},
 	{
 		id: "stage-7",
@@ -64,7 +64,7 @@ export const STAGES: Stage[] = [
 		ageRange: "Optional · Anytime",
 		optional: true,
 		summary:
-			"Optional deep dives on leaving your W-2 to start a business, early retirement (FIRE) math, and sizing speculative bets.",
+			"Optional deep dives on leaving your W-2 to go solo, early retirement (FIRE) math, and sizing speculative bets.",
 	},
 	{
 		id: "stage-8",
